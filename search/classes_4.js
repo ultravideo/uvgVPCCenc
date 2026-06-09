@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['frame_0',['Frame',['../structuvgvpcc__enc_1_1Frame.html',1,'uvgvpcc_enc']]]
+  ['framecontext_0',['FrameContext',['../structuvgvpcc__enc_1_1FrameContext.html',1,'uvgvpcc_enc']]]
 ];

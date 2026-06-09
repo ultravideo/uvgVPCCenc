@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.1.0</span>
+   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">uvgVPCCenc is an open-source real-time V-PCC encoder library written in C++ from scratch.</div>
   </td>
@@ -76,7 +76,11 @@ $(function() {
 
 <p>This is the complete list of members for <a class="el" href="classPatchGeneration.html">PatchGeneration</a>, including all inherited members.</p>
 <table class="directory">
-  <tr class="even"><td class="entry"><a class="el" href="classPatchGeneration.html#a0f5554a29116f3ceeba740292bffa5d7">generateFramePatches</a>(std::shared_ptr&lt; uvgvpcc_enc::Frame &gt; frame)</td><td class="entry"><a class="el" href="classPatchGeneration.html">PatchGeneration</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classPatchGeneration.html#a6873fb428a0c637c9d5f7e229d42b3b3">generateFramePatches</a>(std::shared_ptr&lt; uvgvpcc_enc::FrameContext &gt; frameInput)</td><td class="entry"><a class="el" href="classPatchGeneration.html">PatchGeneration</a></td><td class="entry"><span class="mlabel">static</span></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classPatchGeneration.html#a10f9f2a1860c09405188fa3b001af6f4">PatchGeneration</a>(const std::shared_ptr&lt; uvgvpcc_enc::FrameContext &gt; &amp;frameInput)</td><td class="entry"><a class="el" href="classPatchGeneration.html">PatchGeneration</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classPatchGeneration.html#a06755e4fd677a855bbdd48db9b9775bc">ppiAssignationSlicing</a>(const std::vector&lt; uvgutils::VectorN&lt; typeGeometryInput, 3 &gt; &gt; &amp;pointsGeometry, std::vector&lt; size_t &gt; &amp;pointPPIs)</td><td class="entry"><a class="el" href="classPatchGeneration.html">PatchGeneration</a></td><td class="entry"></td></tr>
+  <tr class="odd"><td class="entry"><a class="el" href="classPatchGeneration.html#a4b27e0a04709ea332d0d969f60b11649">refineSegmentation</a>(std::vector&lt; size_t &gt; &amp;pointsPPIs, const std::vector&lt; uvgutils::VectorN&lt; double, 3 &gt; &gt; &amp;pointsNormals, const std::vector&lt; uvgutils::VectorN&lt; typeGeometryInput, 3 &gt; &gt; &amp;pointsGeometry, const size_t &amp;frameId)</td><td class="entry"><a class="el" href="classPatchGeneration.html">PatchGeneration</a></td><td class="entry"></td></tr>
+  <tr class="even"><td class="entry"><a class="el" href="classPatchGeneration.html#a8cbbd3503f9b92fef442ed1c0fc7eb09">refineSegmentation_NewRS</a>(std::vector&lt; size_t &gt; &amp;pointsPPIs, const std::vector&lt; bool &gt; &amp;normalExists, const std::vector&lt; uvgutils::VectorN&lt; typeGeometryInput, 3 &gt; &gt; &amp;pointsGeometry, const size_t &amp;frameId)</td><td class="entry"><a class="el" href="classPatchGeneration.html">PatchGeneration</a></td><td class="entry"></td></tr>
 </table></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>

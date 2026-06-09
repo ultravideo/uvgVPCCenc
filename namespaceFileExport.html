@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.1.0</span>
+   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">uvgVPCCenc is an open-source real-time V-PCC encoder library written in C++ from scratch.</div>
   </td>
@@ -81,45 +81,45 @@ $(function() {
 Functions</h2></td></tr>
 <tr class="memitem:a0f5b11ba0211d2438a37b61e881ef298" id="r_a0f5b11ba0211d2438a37b61e881ef298"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a0f5b11ba0211d2438a37b61e881ef298">cleanIntermediateFiles</a> ()</td></tr>
 <tr class="separator:a0f5b11ba0211d2438a37b61e881ef298"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a9ab9dedac041f25b341246202db71a42" id="r_a9ab9dedac041f25b341246202db71a42"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a9ab9dedac041f25b341246202db71a42">exportPointCloudNormalComputation</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; double, 3 &gt; &gt; &amp;normals)</td></tr>
-<tr class="separator:a9ab9dedac041f25b341246202db71a42"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3508d8090e6df89b9f0532ce22387e55" id="r_a3508d8090e6df89b9f0532ce22387e55"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a3508d8090e6df89b9f0532ce22387e55">exportPointCloudNormalOrientation</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; double, 3 &gt; &gt; &amp;normals)</td></tr>
-<tr class="separator:a3508d8090e6df89b9f0532ce22387e55"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a41bacc142c592180673dcb824ce8d80e" id="r_a41bacc142c592180673dcb824ce8d80e"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a41bacc142c592180673dcb824ce8d80e">exportPointCloudInitialSegmentation</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, const std::vector&lt; size_t &gt; &amp;pointsPPIs)</td></tr>
-<tr class="separator:a41bacc142c592180673dcb824ce8d80e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2418208f6ecb69a280b4830060567098" id="r_a2418208f6ecb69a280b4830060567098"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a2418208f6ecb69a280b4830060567098">exportPointCloudSubslices</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; uint8_t, 3 &gt; &gt; &amp;attributes, const std::string &amp;axisStr)</td></tr>
-<tr class="separator:a2418208f6ecb69a280b4830060567098"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:abb8595255f8a5176d227c0b8dfa9ca19" id="r_abb8595255f8a5176d227c0b8dfa9ca19"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#abb8595255f8a5176d227c0b8dfa9ca19">exportPointCloudPPIAttributionSlicing</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, const std::vector&lt; size_t &gt; &amp;pointsPPIs)</td></tr>
-<tr class="separator:abb8595255f8a5176d227c0b8dfa9ca19"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a0a4a47addb40f5b7f846592a92895c90" id="r_a0a4a47addb40f5b7f846592a92895c90"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a0a4a47addb40f5b7f846592a92895c90">exportPointCloudRefineSegmentation</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, const std::vector&lt; size_t &gt; &amp;pointsPPIs)</td></tr>
-<tr class="separator:a0a4a47addb40f5b7f846592a92895c90"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a05bd491ceaac33ece5f9ce26395d0cbd" id="r_a05bd491ceaac33ece5f9ce26395d0cbd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a05bd491ceaac33ece5f9ce26395d0cbd">exportPointCloudPatchSegmentationColor</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame)</td></tr>
-<tr class="separator:a05bd491ceaac33ece5f9ce26395d0cbd"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a77ccae02b99d57cd4d828bee46139f51" id="r_a77ccae02b99d57cd4d828bee46139f51"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a77ccae02b99d57cd4d828bee46139f51">exportPointCloudPatchSegmentationBorder</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame)</td></tr>
-<tr class="separator:a77ccae02b99d57cd4d828bee46139f51"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afa65f718975b30cc1387729f9e355b75" id="r_afa65f718975b30cc1387729f9e355b75"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#afa65f718975b30cc1387729f9e355b75">exportPointCloudPatchSegmentationBorderBlank</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame)</td></tr>
-<tr class="separator:afa65f718975b30cc1387729f9e355b75"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7ffbcd5dbb931da7c5137f2c85a862ad" id="r_a7ffbcd5dbb931da7c5137f2c85a862ad"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a7ffbcd5dbb931da7c5137f2c85a862ad">exportImageOccupancy</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame)</td></tr>
-<tr class="separator:a7ffbcd5dbb931da7c5137f2c85a862ad"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af3572e7dc6a5bb93770e300f64313b2f" id="r_af3572e7dc6a5bb93770e300f64313b2f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#af3572e7dc6a5bb93770e300f64313b2f">exportImageOccupancyDS</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame)</td></tr>
-<tr class="separator:af3572e7dc6a5bb93770e300f64313b2f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af8cb0e8959f542254301b74c640e376b" id="r_af8cb0e8959f542254301b74c640e376b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#af8cb0e8959f542254301b74c640e376b">exportImageAttribute</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame)</td></tr>
-<tr class="separator:af8cb0e8959f542254301b74c640e376b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:add57770ddcd8337550f0ade0b90a0902" id="r_add57770ddcd8337550f0ade0b90a0902"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#add57770ddcd8337550f0ade0b90a0902">exportImageGeometry</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame)</td></tr>
-<tr class="separator:add57770ddcd8337550f0ade0b90a0902"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7ce79028d0f1956f0de29a43ffbdc27b" id="r_a7ce79028d0f1956f0de29a43ffbdc27b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a7ce79028d0f1956f0de29a43ffbdc27b">exportImageAttributeBgFill</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame)</td></tr>
-<tr class="separator:a7ce79028d0f1956f0de29a43ffbdc27b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a14f1fd295139088b2c1c130ebd36dbe3" id="r_a14f1fd295139088b2c1c130ebd36dbe3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a14f1fd295139088b2c1c130ebd36dbe3">exportImageGeometryBgFill</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame)</td></tr>
-<tr class="separator:a14f1fd295139088b2c1c130ebd36dbe3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a38357fd7781625e0a9c44f6d1ce8b04c" id="r_a38357fd7781625e0a9c44f6d1ce8b04c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a38357fd7781625e0a9c44f6d1ce8b04c">exportImageAttributeYUV</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;frame)</td></tr>
-<tr class="separator:a38357fd7781625e0a9c44f6d1ce8b04c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5bf11439b1d7b6993e08aa86dc20f32c" id="r_a5bf11439b1d7b6993e08aa86dc20f32c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a5bf11439b1d7b6993e08aa86dc20f32c">exportPointCloudNormalComputation</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; double, 3 &gt; &gt; &amp;normals)</td></tr>
+<tr class="separator:a5bf11439b1d7b6993e08aa86dc20f32c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8959873035ba508d4b7d4b74a9f630f1" id="r_a8959873035ba508d4b7d4b74a9f630f1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a8959873035ba508d4b7d4b74a9f630f1">exportPointCloudNormalOrientation</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; double, 3 &gt; &gt; &amp;normals)</td></tr>
+<tr class="separator:a8959873035ba508d4b7d4b74a9f630f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9b737be066e6ab3be754dcd40fc60611" id="r_a9b737be066e6ab3be754dcd40fc60611"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a9b737be066e6ab3be754dcd40fc60611">exportPointCloudInitialSegmentation</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, const std::vector&lt; size_t &gt; &amp;pointsPPIs)</td></tr>
+<tr class="separator:a9b737be066e6ab3be754dcd40fc60611"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a66ba7e0fe8522f95d9b1b012bab28eb9" id="r_a66ba7e0fe8522f95d9b1b012bab28eb9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a66ba7e0fe8522f95d9b1b012bab28eb9">exportPointCloudSubslices</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; uint8_t, 3 &gt; &gt; &amp;attributes, const std::string &amp;axisStr)</td></tr>
+<tr class="separator:a66ba7e0fe8522f95d9b1b012bab28eb9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a63a0afebb7a97f85c8c84fa0a226bccc" id="r_a63a0afebb7a97f85c8c84fa0a226bccc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a63a0afebb7a97f85c8c84fa0a226bccc">exportPointCloudPPIAttributionSlicing</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, const std::vector&lt; size_t &gt; &amp;pointsPPIs)</td></tr>
+<tr class="separator:a63a0afebb7a97f85c8c84fa0a226bccc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa4a1d8c13b10669d2f50ea4b6b0a6719" id="r_aa4a1d8c13b10669d2f50ea4b6b0a6719"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#aa4a1d8c13b10669d2f50ea4b6b0a6719">exportPointCloudRefineSegmentation</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, const std::vector&lt; size_t &gt; &amp;pointsPPIs)</td></tr>
+<tr class="separator:aa4a1d8c13b10669d2f50ea4b6b0a6719"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac7e1ab1003fff5abb5e283bab74578b0" id="r_ac7e1ab1003fff5abb5e283bab74578b0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#ac7e1ab1003fff5abb5e283bab74578b0">exportPointCloudPatchSegmentationColor</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame)</td></tr>
+<tr class="separator:ac7e1ab1003fff5abb5e283bab74578b0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af9a6abe8fc68282c5dea892d67b66cef" id="r_af9a6abe8fc68282c5dea892d67b66cef"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#af9a6abe8fc68282c5dea892d67b66cef">exportPointCloudPatchSegmentationBorder</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame)</td></tr>
+<tr class="separator:af9a6abe8fc68282c5dea892d67b66cef"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab5f161f7a6ca91faaa89ebeede8d1d9f" id="r_ab5f161f7a6ca91faaa89ebeede8d1d9f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#ab5f161f7a6ca91faaa89ebeede8d1d9f">exportPointCloudPatchSegmentationBorderBlank</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame)</td></tr>
+<tr class="separator:ab5f161f7a6ca91faaa89ebeede8d1d9f"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aef244294604099e86d341d1f3c5d290a" id="r_aef244294604099e86d341d1f3c5d290a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#aef244294604099e86d341d1f3c5d290a">exportImageOccupancy</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame)</td></tr>
+<tr class="separator:aef244294604099e86d341d1f3c5d290a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4b1236779eab0d8a4fb8ba605efacd2c" id="r_a4b1236779eab0d8a4fb8ba605efacd2c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a4b1236779eab0d8a4fb8ba605efacd2c">exportImageOccupancyDS</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame)</td></tr>
+<tr class="separator:a4b1236779eab0d8a4fb8ba605efacd2c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8d0ae97c74568807a0ae603fe57c29c4" id="r_a8d0ae97c74568807a0ae603fe57c29c4"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a8d0ae97c74568807a0ae603fe57c29c4">exportImageAttribute</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame)</td></tr>
+<tr class="separator:a8d0ae97c74568807a0ae603fe57c29c4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aea416bb5e9dcc32a5f69fd7109a222c0" id="r_aea416bb5e9dcc32a5f69fd7109a222c0"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#aea416bb5e9dcc32a5f69fd7109a222c0">exportImageGeometry</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame)</td></tr>
+<tr class="separator:aea416bb5e9dcc32a5f69fd7109a222c0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aed35b56e40cc96bdd5a5e5e4fca0047c" id="r_aed35b56e40cc96bdd5a5e5e4fca0047c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#aed35b56e40cc96bdd5a5e5e4fca0047c">exportImageAttributeBgFill</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame)</td></tr>
+<tr class="separator:aed35b56e40cc96bdd5a5e5e4fca0047c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a99cff20378c351dc23dc5212da56a3f2" id="r_a99cff20378c351dc23dc5212da56a3f2"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a99cff20378c351dc23dc5212da56a3f2">exportImageGeometryBgFill</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame)</td></tr>
+<tr class="separator:a99cff20378c351dc23dc5212da56a3f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a91a8bf535b6efd36d5b70eb0948df9ff" id="r_a91a8bf535b6efd36d5b70eb0948df9ff"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a91a8bf535b6efd36d5b70eb0948df9ff">exportImageAttributeYUV</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;frame)</td></tr>
+<tr class="separator:a91a8bf535b6efd36d5b70eb0948df9ff"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7f638e98ce327128e84bd34f78bf98bc" id="r_a7f638e98ce327128e84bd34f78bf98bc"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a7f638e98ce327128e84bd34f78bf98bc">exportOccupancyBitstream</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1GOF.html">uvgvpcc_enc::GOF</a> &gt; &amp;gof, const std::vector&lt; uint8_t &gt; &amp;bitstream, const std::string &amp;codecExtension)</td></tr>
 <tr class="separator:a7f638e98ce327128e84bd34f78bf98bc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1dd387de242c49e6c29330cef47cd738" id="r_a1dd387de242c49e6c29330cef47cd738"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a1dd387de242c49e6c29330cef47cd738">exportAttributeBitstream</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1GOF.html">uvgvpcc_enc::GOF</a> &gt; &amp;gof, const std::vector&lt; uint8_t &gt; &amp;bitstream, const std::string &amp;codecExtension)</td></tr>
 <tr class="separator:a1dd387de242c49e6c29330cef47cd738"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a303ebe8ace06be8e35f50ac2ee1c2b18" id="r_a303ebe8ace06be8e35f50ac2ee1c2b18"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a303ebe8ace06be8e35f50ac2ee1c2b18">exportGeometryBitstream</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1GOF.html">uvgvpcc_enc::GOF</a> &gt; &amp;gof, const std::vector&lt; uint8_t &gt; &amp;bitstream, const std::string &amp;codecExtension)</td></tr>
 <tr class="separator:a303ebe8ace06be8e35f50ac2ee1c2b18"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7aeaa297ad205055b403629f094bec0d" id="r_a7aeaa297ad205055b403629f094bec0d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a7aeaa297ad205055b403629f094bec0d">exportAtlasInformation</a> (const size_t &amp;<a class="el" href="uvgvpcc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>, const std::string &amp;logLine)</td></tr>
+<tr class="memitem:a7aeaa297ad205055b403629f094bec0d" id="r_a7aeaa297ad205055b403629f094bec0d"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceFileExport.html#a7aeaa297ad205055b403629f094bec0d">exportAtlasInformation</a> (const size_t &amp;<a class="el" href="uvgvpccenc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>, const std::string &amp;logLine)</td></tr>
 <tr class="separator:a7aeaa297ad205055b403629f094bec0d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
@@ -179,11 +179,6 @@ Here is the caller graph for this function:</div>
 Here is the call graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a7aeaa297ad205055b403629f094bec0d_cgraph.svg" width="439" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a7aeaa297ad205055b403629f094bec0d_icgraph.svg" width="543" height="86"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
@@ -276,8 +271,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="af8cb0e8959f542254301b74c640e376b" name="af8cb0e8959f542254301b74c640e376b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af8cb0e8959f542254301b74c640e376b">&#9670;&#160;</a></span>exportImageAttribute()</h2>
+<a id="a8d0ae97c74568807a0ae603fe57c29c4" name="a8d0ae97c74568807a0ae603fe57c29c4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8d0ae97c74568807a0ae603fe57c29c4">&#9670;&#160;</a></span>exportImageAttribute()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -285,7 +280,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportImageAttribute </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em></td><td>)</td>
           <td></td>
         </tr>
@@ -294,13 +289,13 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_af8cb0e8959f542254301b74c640e376b_cgraph.svg" width="427" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a8d0ae97c74568807a0ae603fe57c29c4_cgraph.svg" width="427" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="a7ce79028d0f1956f0de29a43ffbdc27b" name="a7ce79028d0f1956f0de29a43ffbdc27b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7ce79028d0f1956f0de29a43ffbdc27b">&#9670;&#160;</a></span>exportImageAttributeBgFill()</h2>
+<a id="aed35b56e40cc96bdd5a5e5e4fca0047c" name="aed35b56e40cc96bdd5a5e5e4fca0047c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aed35b56e40cc96bdd5a5e5e4fca0047c">&#9670;&#160;</a></span>exportImageAttributeBgFill()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -308,7 +303,7 @@ Here is the call graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportImageAttributeBgFill </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em></td><td>)</td>
           <td></td>
         </tr>
@@ -317,18 +312,18 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a7ce79028d0f1956f0de29a43ffbdc27b_cgraph.svg" width="427" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_aed35b56e40cc96bdd5a5e5e4fca0047c_cgraph.svg" width="427" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a7ce79028d0f1956f0de29a43ffbdc27b_icgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_aed35b56e40cc96bdd5a5e5e4fca0047c_icgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
 </div>
-<a id="a38357fd7781625e0a9c44f6d1ce8b04c" name="a38357fd7781625e0a9c44f6d1ce8b04c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a38357fd7781625e0a9c44f6d1ce8b04c">&#9670;&#160;</a></span>exportImageAttributeYUV()</h2>
+<a id="a91a8bf535b6efd36d5b70eb0948df9ff" name="a91a8bf535b6efd36d5b70eb0948df9ff"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a91a8bf535b6efd36d5b70eb0948df9ff">&#9670;&#160;</a></span>exportImageAttributeYUV()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -336,7 +331,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportImageAttributeYUV </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em></td><td>)</td>
           <td></td>
         </tr>
@@ -345,18 +340,18 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a38357fd7781625e0a9c44f6d1ce8b04c_cgraph.svg" width="455" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a91a8bf535b6efd36d5b70eb0948df9ff_cgraph.svg" width="455" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a38357fd7781625e0a9c44f6d1ce8b04c_icgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a91a8bf535b6efd36d5b70eb0948df9ff_icgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
 </div>
-<a id="add57770ddcd8337550f0ade0b90a0902" name="add57770ddcd8337550f0ade0b90a0902"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#add57770ddcd8337550f0ade0b90a0902">&#9670;&#160;</a></span>exportImageGeometry()</h2>
+<a id="aea416bb5e9dcc32a5f69fd7109a222c0" name="aea416bb5e9dcc32a5f69fd7109a222c0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aea416bb5e9dcc32a5f69fd7109a222c0">&#9670;&#160;</a></span>exportImageGeometry()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -364,7 +359,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportImageGeometry </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em></td><td>)</td>
           <td></td>
         </tr>
@@ -373,13 +368,13 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_add57770ddcd8337550f0ade0b90a0902_cgraph.svg" width="435" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_aea416bb5e9dcc32a5f69fd7109a222c0_cgraph.svg" width="435" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="a14f1fd295139088b2c1c130ebd36dbe3" name="a14f1fd295139088b2c1c130ebd36dbe3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a14f1fd295139088b2c1c130ebd36dbe3">&#9670;&#160;</a></span>exportImageGeometryBgFill()</h2>
+<a id="a99cff20378c351dc23dc5212da56a3f2" name="a99cff20378c351dc23dc5212da56a3f2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a99cff20378c351dc23dc5212da56a3f2">&#9670;&#160;</a></span>exportImageGeometryBgFill()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -387,7 +382,7 @@ Here is the call graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportImageGeometryBgFill </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em></td><td>)</td>
           <td></td>
         </tr>
@@ -396,18 +391,18 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a14f1fd295139088b2c1c130ebd36dbe3_cgraph.svg" width="435" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a99cff20378c351dc23dc5212da56a3f2_cgraph.svg" width="435" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a14f1fd295139088b2c1c130ebd36dbe3_icgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a99cff20378c351dc23dc5212da56a3f2_icgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
 </div>
-<a id="a7ffbcd5dbb931da7c5137f2c85a862ad" name="a7ffbcd5dbb931da7c5137f2c85a862ad"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7ffbcd5dbb931da7c5137f2c85a862ad">&#9670;&#160;</a></span>exportImageOccupancy()</h2>
+<a id="aef244294604099e86d341d1f3c5d290a" name="aef244294604099e86d341d1f3c5d290a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aef244294604099e86d341d1f3c5d290a">&#9670;&#160;</a></span>exportImageOccupancy()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -415,7 +410,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportImageOccupancy </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em></td><td>)</td>
           <td></td>
         </tr>
@@ -424,13 +419,13 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a7ffbcd5dbb931da7c5137f2c85a862ad_cgraph.svg" width="442" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_aef244294604099e86d341d1f3c5d290a_cgraph.svg" width="442" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="af3572e7dc6a5bb93770e300f64313b2f" name="af3572e7dc6a5bb93770e300f64313b2f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af3572e7dc6a5bb93770e300f64313b2f">&#9670;&#160;</a></span>exportImageOccupancyDS()</h2>
+<a id="a4b1236779eab0d8a4fb8ba605efacd2c" name="a4b1236779eab0d8a4fb8ba605efacd2c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4b1236779eab0d8a4fb8ba605efacd2c">&#9670;&#160;</a></span>exportImageOccupancyDS()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -438,7 +433,7 @@ Here is the call graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportImageOccupancyDS </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em></td><td>)</td>
           <td></td>
         </tr>
@@ -447,12 +442,12 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_af3572e7dc6a5bb93770e300f64313b2f_cgraph.svg" width="459" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a4b1236779eab0d8a4fb8ba605efacd2c_cgraph.svg" width="459" height="36"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_af3572e7dc6a5bb93770e300f64313b2f_icgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a4b1236779eab0d8a4fb8ba605efacd2c_icgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
@@ -501,8 +496,8 @@ Here is the caller graph for this function:</div>
 
 </div>
 </div>
-<a id="a41bacc142c592180673dcb824ce8d80e" name="a41bacc142c592180673dcb824ce8d80e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a41bacc142c592180673dcb824ce8d80e">&#9670;&#160;</a></span>exportPointCloudInitialSegmentation()</h2>
+<a id="a9b737be066e6ab3be754dcd40fc60611" name="a9b737be066e6ab3be754dcd40fc60611"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9b737be066e6ab3be754dcd40fc60611">&#9670;&#160;</a></span>exportPointCloudInitialSegmentation()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -510,7 +505,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportPointCloudInitialSegmentation </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em>, </td>
         </tr>
         <tr>
@@ -535,18 +530,13 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a41bacc142c592180673dcb824ce8d80e_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a41bacc142c592180673dcb824ce8d80e_icgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a9b737be066e6ab3be754dcd40fc60611_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="a9ab9dedac041f25b341246202db71a42" name="a9ab9dedac041f25b341246202db71a42"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9ab9dedac041f25b341246202db71a42">&#9670;&#160;</a></span>exportPointCloudNormalComputation()</h2>
+<a id="a5bf11439b1d7b6993e08aa86dc20f32c" name="a5bf11439b1d7b6993e08aa86dc20f32c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5bf11439b1d7b6993e08aa86dc20f32c">&#9670;&#160;</a></span>exportPointCloudNormalComputation()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -554,7 +544,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportPointCloudNormalComputation </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em>, </td>
         </tr>
         <tr>
@@ -579,18 +569,13 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a9ab9dedac041f25b341246202db71a42_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a9ab9dedac041f25b341246202db71a42_icgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a5bf11439b1d7b6993e08aa86dc20f32c_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="a3508d8090e6df89b9f0532ce22387e55" name="a3508d8090e6df89b9f0532ce22387e55"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3508d8090e6df89b9f0532ce22387e55">&#9670;&#160;</a></span>exportPointCloudNormalOrientation()</h2>
+<a id="a8959873035ba508d4b7d4b74a9f630f1" name="a8959873035ba508d4b7d4b74a9f630f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8959873035ba508d4b7d4b74a9f630f1">&#9670;&#160;</a></span>exportPointCloudNormalOrientation()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -598,7 +583,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportPointCloudNormalOrientation </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em>, </td>
         </tr>
         <tr>
@@ -623,18 +608,13 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a3508d8090e6df89b9f0532ce22387e55_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a3508d8090e6df89b9f0532ce22387e55_icgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a8959873035ba508d4b7d4b74a9f630f1_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="a77ccae02b99d57cd4d828bee46139f51" name="a77ccae02b99d57cd4d828bee46139f51"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a77ccae02b99d57cd4d828bee46139f51">&#9670;&#160;</a></span>exportPointCloudPatchSegmentationBorder()</h2>
+<a id="af9a6abe8fc68282c5dea892d67b66cef" name="af9a6abe8fc68282c5dea892d67b66cef"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af9a6abe8fc68282c5dea892d67b66cef">&#9670;&#160;</a></span>exportPointCloudPatchSegmentationBorder()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -642,7 +622,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportPointCloudPatchSegmentationBorder </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em></td><td>)</td>
           <td></td>
         </tr>
@@ -651,18 +631,13 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a77ccae02b99d57cd4d828bee46139f51_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a77ccae02b99d57cd4d828bee46139f51_icgraph.svg" width="422" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_af9a6abe8fc68282c5dea892d67b66cef_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="afa65f718975b30cc1387729f9e355b75" name="afa65f718975b30cc1387729f9e355b75"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afa65f718975b30cc1387729f9e355b75">&#9670;&#160;</a></span>exportPointCloudPatchSegmentationBorderBlank()</h2>
+<a id="ab5f161f7a6ca91faaa89ebeede8d1d9f" name="ab5f161f7a6ca91faaa89ebeede8d1d9f"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab5f161f7a6ca91faaa89ebeede8d1d9f">&#9670;&#160;</a></span>exportPointCloudPatchSegmentationBorderBlank()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -670,7 +645,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportPointCloudPatchSegmentationBorderBlank </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em></td><td>)</td>
           <td></td>
         </tr>
@@ -679,18 +654,13 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_afa65f718975b30cc1387729f9e355b75_cgraph.svg" width="420" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_afa65f718975b30cc1387729f9e355b75_icgraph.svg" width="443" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_ab5f161f7a6ca91faaa89ebeede8d1d9f_cgraph.svg" width="420" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="a05bd491ceaac33ece5f9ce26395d0cbd" name="a05bd491ceaac33ece5f9ce26395d0cbd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a05bd491ceaac33ece5f9ce26395d0cbd">&#9670;&#160;</a></span>exportPointCloudPatchSegmentationColor()</h2>
+<a id="ac7e1ab1003fff5abb5e283bab74578b0" name="ac7e1ab1003fff5abb5e283bab74578b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac7e1ab1003fff5abb5e283bab74578b0">&#9670;&#160;</a></span>exportPointCloudPatchSegmentationColor()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -698,7 +668,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportPointCloudPatchSegmentationColor </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em></td><td>)</td>
           <td></td>
         </tr>
@@ -707,18 +677,13 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a05bd491ceaac33ece5f9ce26395d0cbd_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a05bd491ceaac33ece5f9ce26395d0cbd_icgraph.svg" width="422" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_ac7e1ab1003fff5abb5e283bab74578b0_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="abb8595255f8a5176d227c0b8dfa9ca19" name="abb8595255f8a5176d227c0b8dfa9ca19"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abb8595255f8a5176d227c0b8dfa9ca19">&#9670;&#160;</a></span>exportPointCloudPPIAttributionSlicing()</h2>
+<a id="a63a0afebb7a97f85c8c84fa0a226bccc" name="a63a0afebb7a97f85c8c84fa0a226bccc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a63a0afebb7a97f85c8c84fa0a226bccc">&#9670;&#160;</a></span>exportPointCloudPPIAttributionSlicing()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -726,7 +691,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportPointCloudPPIAttributionSlicing </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em>, </td>
         </tr>
         <tr>
@@ -751,13 +716,13 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_abb8595255f8a5176d227c0b8dfa9ca19_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a63a0afebb7a97f85c8c84fa0a226bccc_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="a0a4a47addb40f5b7f846592a92895c90" name="a0a4a47addb40f5b7f846592a92895c90"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0a4a47addb40f5b7f846592a92895c90">&#9670;&#160;</a></span>exportPointCloudRefineSegmentation()</h2>
+<a id="aa4a1d8c13b10669d2f50ea4b6b0a6719" name="aa4a1d8c13b10669d2f50ea4b6b0a6719"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa4a1d8c13b10669d2f50ea4b6b0a6719">&#9670;&#160;</a></span>exportPointCloudRefineSegmentation()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -765,7 +730,7 @@ Here is the call graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportPointCloudRefineSegmentation </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em>, </td>
         </tr>
         <tr>
@@ -790,18 +755,18 @@ Here is the call graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a0a4a47addb40f5b7f846592a92895c90_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_aa4a1d8c13b10669d2f50ea4b6b0a6719_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a0a4a47addb40f5b7f846592a92895c90_icgraph.svg" width="100%" height="381"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_aa4a1d8c13b10669d2f50ea4b6b0a6719_icgraph.svg" width="531" height="166"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>
 </div>
-<a id="a2418208f6ecb69a280b4830060567098" name="a2418208f6ecb69a280b4830060567098"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2418208f6ecb69a280b4830060567098">&#9670;&#160;</a></span>exportPointCloudSubslices()</h2>
+<a id="a66ba7e0fe8522f95d9b1b012bab28eb9" name="a66ba7e0fe8522f95d9b1b012bab28eb9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a66ba7e0fe8522f95d9b1b012bab28eb9">&#9670;&#160;</a></span>exportPointCloudSubslices()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -809,7 +774,7 @@ Here is the caller graph for this function:</div>
         <tr>
           <td class="memname">void FileExport::exportPointCloudSubslices </td>
           <td>(</td>
-          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a> &gt; &amp;&#160;</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a> &gt; &amp;&#160;</td>
           <td class="paramname"><em>frame</em>, </td>
         </tr>
         <tr>
@@ -840,7 +805,7 @@ Here is the caller graph for this function:</div>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a2418208f6ecb69a280b4830060567098_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceFileExport_a66ba7e0fe8522f95d9b1b012bab28eb9_cgraph.svg" width="399" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 
 </div>

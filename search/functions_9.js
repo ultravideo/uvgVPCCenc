@@ -1,6 +1,7 @@
 var searchData=
 [
-  ['job_0',['job',['../classuvgutils_1_1Job.html#a67a3542c39812bb8c26e7a43c6a0d248',1,'uvgutils::Job::Job(std::string name, std::size_t priority, JobFunction func)'],['../classuvgutils_1_1Job.html#a05e3aa0a59ebb28fe34d91ab72eb3783',1,'uvgutils::Job::Job(std::string name, std::size_t priority, Func &amp;&amp;func, Args &amp;&amp;... args)']]],
-  ['jobkey_1',['jobkey',['../classuvgutils_1_1jobKey.html#a22ada2286f63f456476abc0f5df2cd66',1,'uvgutils::jobKey::jobKey(const size_t &amp;gofId, const size_t &amp;frameId, const std::string &amp;funcName)'],['../classuvgutils_1_1jobKey.html#a79fb35ba096f1a4373a2d1045f4fa677',1,'uvgutils::jobKey::jobKey(const size_t &amp;gofId, const std::string &amp;funcName)']]],
-  ['jobstatetostr_2',['jobStateToStr',['../namespaceuvgutils.html#ab91367f5f20b6033f5dcedabbfe60193',1,'uvgutils']]]
+  ['kdtree_0',['KdTree',['../classKdTree.html#a1ed190951d4eeaf9ae45795eb4d720a5',1,'KdTree']]],
+  ['knn_1',['knn',['../classKdTree.html#ae3fa20e77d0294978ca988e8db51c5d2',1,'KdTree']]],
+  ['knndist_2',['knnDist',['../classKdTree.html#a2b721a8a88544c7fb154e2885308151e',1,'KdTree']]],
+  ['kvazaar_5flib_5flog_5fcallback_3',['kvazaar_lib_log_callback',['../catchLibLog_8cpp.html#adbbbbd21939ee7e3d31fde350c5fda01',1,'kvazaar_lib_log_callback(FILE *, const char *log_content,...):&#160;catchLibLog.cpp'],['../catchLibLog_8hpp.html#a5f8748abe42651fef063d6dfa8bc5d7d',1,'kvazaar_lib_log_callback(FILE *stream, const char *log_content,...):&#160;catchLibLog.cpp']]]
 ];

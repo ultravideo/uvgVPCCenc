@@ -1,11 +1,11 @@
 var searchData=
 [
   ['enablepatchsplitting_0',['enablePatchSplitting',['../structuvgvpcc__enc_1_1Parameters.html#a67f1644907ef332e3b11d8d0f5620650',1,'uvgvpcc_enc::Parameters']]],
-  ['encoderinfosei_1',['encoderInfoSEI',['../structuvgvpcc__enc_1_1Parameters.html#a08f7405fa84866518a786c6418a544b5',1,'uvgvpcc_enc::Parameters']]],
-  ['encodertype_5f_2',['encoderType_',['../classAbstract2DMapEncoder.html#a087c91ea35812670d4a1622f2907d773',1,'Abstract2DMapEncoder']]],
-  ['end_5f_3',['end_',['../structNormalOrientation_1_1WeightedEdge.html#ab0edc8fd1cf8df2197e52c579df461d2',1,'NormalOrientation::WeightedEdge']]],
-  ['eom_5fpatch_5fdata_5funit_5f_4',['eom_patch_data_unit_',['../structpatch__information__data.html#a4de242e606a6f80d6179fd33df0aeac4',1,'patch_information_data']]],
-  ['eps_5',['eps',['../structnanoflann_1_1SearchParameters.html#ad6fed78b662e89d55999f660f9fd4eae',1,'nanoflann::SearchParameters']]],
+  ['enablevoxelization_1',['enableVoxelization',['../structuvgformat_1_1Parameters.html#a4d657a2541685b11154ee2ee1a4be2d1',1,'uvgformat::Parameters']]],
+  ['encoderinfosei_2',['encoderInfoSEI',['../structuvgvpcc__enc_1_1Parameters.html#a08f7405fa84866518a786c6418a544b5',1,'uvgvpcc_enc::Parameters']]],
+  ['encodertype_5f_3',['encoderType_',['../classAbstract2DMapEncoder.html#a087c91ea35812670d4a1622f2907d773',1,'Abstract2DMapEncoder']]],
+  ['end_5f_4',['end_',['../structWeightedEdge.html#af2f09f1fa6038d06ee1ef28ef566e62a',1,'WeightedEdge']]],
+  ['eom_5fpatch_5fdata_5funit_5f_5',['eom_patch_data_unit_',['../structuvgv3cbitstream_1_1patch__information__data.html#a913fd7d22c3a279f8ca4ae1f7d635fe3',1,'uvgv3cbitstream::patch_information_data']]],
   ['errorsarefatal_6',['errorsAreFatal',['../structuvgvpcc__enc_1_1Parameters.html#a78a730a20d93ad2c6a3f5ca79918b6ff',1,'uvgvpcc_enc::Parameters']]],
   ['errorsarefataldefaultvalue_7',['errorsAreFatalDefaultValue',['../namespaceuvgutils.html#a963485360d17adce028b0c91ba0dc619',1,'uvgutils']]],
   ['exportintermediatefiles_8',['exportIntermediateFiles',['../structuvgvpcc__enc_1_1Parameters.html#a80e9d57a9715ed2685a968c91d79291b',1,'uvgvpcc_enc::Parameters']]],

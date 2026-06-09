@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.1.0</span>
+   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">uvgVPCCenc is an open-source real-time V-PCC encoder library written in C++ from scratch.</div>
   </td>
@@ -82,7 +82,7 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 
-<p><code>#include &lt;<a class="el" href="uvgvpcc_8hpp_source.html">uvgvpcc.hpp</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="types_8hpp_source.html">types.hpp</a>&gt;</code></p>
 <div class="dynheader">
 Collaboration diagram for uvgvpcc_enc::Patch:</div>
 <div class="dyncontent">
@@ -122,18 +122,20 @@ Public Attributes</h2></td></tr>
 <tr class="separator:a2ae4a3ef6999760ac40ecd166ca65f29"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab5bfc9cc18e3ae7efde470ea22e10553" id="r_ab5bfc9cc18e3ae7efde470ea22e10553"><td class="memItemLeft" align="right" valign="top">std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Patch.html#ab5bfc9cc18e3ae7efde470ea22e10553">patchOccupancyMap_</a></td></tr>
 <tr class="separator:ab5bfc9cc18e3ae7efde470ea22e10553"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a2bd38bfd6c1f9f9ef692dffacec16775" id="r_a2bd38bfd6c1f9f9ef692dffacec16775"><td class="memItemLeft" align="right" valign="top">std::vector&lt; uint8_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Patch.html#a2bd38bfd6c1f9f9ef692dffacec16775">patchOccupancyMapColor_</a></td></tr>
+<tr class="separator:a2bd38bfd6c1f9f9ef692dffacec16775"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1c314f22bef91691fabfdd586e1a426e" id="r_a1c314f22bef91691fabfdd586e1a426e"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Patch.html#a1c314f22bef91691fabfdd586e1a426e">widthInPixel_</a> = 0</td></tr>
 <tr class="separator:a1c314f22bef91691fabfdd586e1a426e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a98f14196a3f91169c7332e07b048a08a" id="r_a98f14196a3f91169c7332e07b048a08a"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Patch.html#a98f14196a3f91169c7332e07b048a08a">heightInPixel_</a> = 0</td></tr>
 <tr class="separator:a98f14196a3f91169c7332e07b048a08a"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac30a0f292ffaaf26ce28e3e5d868ebd1" id="r_ac30a0f292ffaaf26ce28e3e5d868ebd1"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Patch.html#ac30a0f292ffaaf26ce28e3e5d868ebd1">widthInOccBlk_</a></td></tr>
-<tr class="separator:ac30a0f292ffaaf26ce28e3e5d868ebd1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3584f85d4981509104441212d1562b33" id="r_a3584f85d4981509104441212d1562b33"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Patch.html#a3584f85d4981509104441212d1562b33">heightInOccBlk_</a></td></tr>
-<tr class="separator:a3584f85d4981509104441212d1562b33"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad31760292d785834efce63812b78ff26" id="r_ad31760292d785834efce63812b78ff26"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Patch.html#ad31760292d785834efce63812b78ff26">omDSPosX_</a></td></tr>
-<tr class="separator:ad31760292d785834efce63812b78ff26"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6b8d2d755f063e242ee75aa5b20aa2a1" id="r_a6b8d2d755f063e242ee75aa5b20aa2a1"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Patch.html#a6b8d2d755f063e242ee75aa5b20aa2a1">omDSPosY_</a></td></tr>
-<tr class="separator:a6b8d2d755f063e242ee75aa5b20aa2a1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abcf42dfaaa7d412c43a23117ceea7d36" id="r_abcf42dfaaa7d412c43a23117ceea7d36"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Patch.html#abcf42dfaaa7d412c43a23117ceea7d36">widthInPPBlk_</a></td></tr>
+<tr class="separator:abcf42dfaaa7d412c43a23117ceea7d36"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a214ee662d4efcfbfa826aab853c19cd4" id="r_a214ee662d4efcfbfa826aab853c19cd4"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Patch.html#a214ee662d4efcfbfa826aab853c19cd4">heightInPPBlk_</a></td></tr>
+<tr class="separator:a214ee662d4efcfbfa826aab853c19cd4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a05a688d14b9b019c307e17c08ce95ebc" id="r_a05a688d14b9b019c307e17c08ce95ebc"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Patch.html#a05a688d14b9b019c307e17c08ce95ebc">omPPPosX_</a></td></tr>
+<tr class="separator:a05a688d14b9b019c307e17c08ce95ebc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad58f989de98ad3ac78219984696bf08a" id="r_ad58f989de98ad3ac78219984696bf08a"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Patch.html#ad58f989de98ad3ac78219984696bf08a">omPPPosY_</a></td></tr>
+<tr class="separator:ad58f989de98ad3ac78219984696bf08a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0a77c346fb5dcc9559a6121deae7f3bb" id="r_a0a77c346fb5dcc9559a6121deae7f3bb"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Patch.html#a0a77c346fb5dcc9559a6121deae7f3bb">axisSwap_</a></td></tr>
 <tr class="separator:a0a77c346fb5dcc9559a6121deae7f3bb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a947a565cb0b525a8e51a534a99befca6" id="r_a947a565cb0b525a8e51a534a99befca6"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Patch.html#a947a565cb0b525a8e51a534a99befca6">depthL1_</a></td></tr>
@@ -380,20 +382,6 @@ Here is the call graph for this function:</div>
 
 </div>
 </div>
-<a id="a3584f85d4981509104441212d1562b33" name="a3584f85d4981509104441212d1562b33"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3584f85d4981509104441212d1562b33">&#9670;&#160;</a></span>heightInOccBlk_</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t uvgvpcc_enc::Patch::heightInOccBlk_</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a98f14196a3f91169c7332e07b048a08a" name="a98f14196a3f91169c7332e07b048a08a"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a98f14196a3f91169c7332e07b048a08a">&#9670;&#160;</a></span>heightInPixel_</h2>
 
@@ -402,6 +390,20 @@ Here is the call graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">size_t uvgvpcc_enc::Patch::heightInPixel_ = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a214ee662d4efcfbfa826aab853c19cd4" name="a214ee662d4efcfbfa826aab853c19cd4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a214ee662d4efcfbfa826aab853c19cd4">&#9670;&#160;</a></span>heightInPPBlk_</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t uvgvpcc_enc::Patch::heightInPPBlk_</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -450,28 +452,28 @@ Here is the call graph for this function:</div>
 
 </div>
 </div>
-<a id="ad31760292d785834efce63812b78ff26" name="ad31760292d785834efce63812b78ff26"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad31760292d785834efce63812b78ff26">&#9670;&#160;</a></span>omDSPosX_</h2>
+<a id="a05a688d14b9b019c307e17c08ce95ebc" name="a05a688d14b9b019c307e17c08ce95ebc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a05a688d14b9b019c307e17c08ce95ebc">&#9670;&#160;</a></span>omPPPosX_</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">size_t uvgvpcc_enc::Patch::omDSPosX_</td>
+          <td class="memname">size_t uvgvpcc_enc::Patch::omPPPosX_</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a6b8d2d755f063e242ee75aa5b20aa2a1" name="a6b8d2d755f063e242ee75aa5b20aa2a1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6b8d2d755f063e242ee75aa5b20aa2a1">&#9670;&#160;</a></span>omDSPosY_</h2>
+<a id="ad58f989de98ad3ac78219984696bf08a" name="ad58f989de98ad3ac78219984696bf08a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad58f989de98ad3ac78219984696bf08a">&#9670;&#160;</a></span>omPPPosY_</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">size_t uvgvpcc_enc::Patch::omDSPosY_</td>
+          <td class="memname">size_t uvgvpcc_enc::Patch::omPPPosY_</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -500,6 +502,20 @@ Here is the call graph for this function:</div>
       <table class="memname">
         <tr>
           <td class="memname">std::vector&lt;uint8_t&gt; uvgvpcc_enc::Patch::patchOccupancyMap_</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a2bd38bfd6c1f9f9ef692dffacec16775" name="a2bd38bfd6c1f9f9ef692dffacec16775"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2bd38bfd6c1f9f9ef692dffacec16775">&#9670;&#160;</a></span>patchOccupancyMapColor_</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;uint8_t&gt; uvgvpcc_enc::Patch::patchOccupancyMapColor_</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -632,20 +648,6 @@ Here is the call graph for this function:</div>
 
 </div>
 </div>
-<a id="ac30a0f292ffaaf26ce28e3e5d868ebd1" name="ac30a0f292ffaaf26ce28e3e5d868ebd1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac30a0f292ffaaf26ce28e3e5d868ebd1">&#9670;&#160;</a></span>widthInOccBlk_</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t uvgvpcc_enc::Patch::widthInOccBlk_</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <a id="a1c314f22bef91691fabfdd586e1a426e" name="a1c314f22bef91691fabfdd586e1a426e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1c314f22bef91691fabfdd586e1a426e">&#9670;&#160;</a></span>widthInPixel_</h2>
 
@@ -660,8 +662,22 @@ Here is the call graph for this function:</div>
 
 </div>
 </div>
+<a id="abcf42dfaaa7d412c43a23117ceea7d36" name="abcf42dfaaa7d412c43a23117ceea7d36"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abcf42dfaaa7d412c43a23117ceea7d36">&#9670;&#160;</a></span>widthInPPBlk_</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t uvgvpcc_enc::Patch::widthInPPBlk_</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
-<li>src/libuvgvpccenc/include/uvgvpcc/<a class="el" href="uvgvpcc_8hpp_source.html">uvgvpcc.hpp</a></li>
+<li>src/libuvgvpccenc/utils/<a class="el" href="types_8hpp_source.html">types.hpp</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

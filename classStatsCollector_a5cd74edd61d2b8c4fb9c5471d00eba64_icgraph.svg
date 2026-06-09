@@ -66,7 +66,7 @@ var sectionId = 'dynsection-5';
 <!-- Node2 -->
 <g id="Node000002" class="node">
 <title>Node2</title>
-<g id="a_Node000002"><a xlink:href="classBitstreamGeneration.html#a575d20f0f40bad111cab04d0b4f259ee" target="_top" xlink:title=" ">
+<g id="a_Node000002"><a xlink:href="classBitstreamGeneration.html#acb1668a86b1682b4043ae04db9fd178f" target="_top" xlink:title=" ">
 <polygon fill="white" stroke="#666666" points="425,-54 283,-54 283,-24 425,-24 425,-54"/>
 <text text-anchor="start" x="291" y="-42" font-family="Helvetica,sans-Serif" font-size="10.00">BitstreamGeneration</text>
 <text text-anchor="middle" x="354" y="-31" font-family="Helvetica,sans-Serif" font-size="10.00">::createV3CGOFBitstream</text>
@@ -104,7 +104,7 @@ var sectionId = 'dynsection-5';
 <!-- Node5 -->
 <g id="Node000005" class="node">
 <title>Node5</title>
-<g id="a_Node000005"><a xlink:href="namespaceuvgvpcc__enc_1_1API.html#ac96f1663ec59a1bbc04778ae958780fa" target="_top" xlink:title="Entry point of the uvgVPCCenc library. Take as input a frame. Create all the jobs for processing this...">
+<g id="a_Node000005"><a xlink:href="namespaceuvgvpcc__enc_1_1API.html#a69b67f40ff544ba840a735dc965ec185" target="_top" xlink:title="Entry point of the uvgVPCCenc library. Take as input a uvgFrame. Create all the jobs for processing t...">
 <polygon fill="white" stroke="#666666" points="233.5,-30 90.5,-30 90.5,0 233.5,0 233.5,-30"/>
 <text text-anchor="start" x="98.5" y="-18" font-family="Helvetica,sans-Serif" font-size="10.00">uvgvpcc_enc::API::encode</text>
 <text text-anchor="middle" x="162" y="-7" font-family="Helvetica,sans-Serif" font-size="10.00">Frame</text>

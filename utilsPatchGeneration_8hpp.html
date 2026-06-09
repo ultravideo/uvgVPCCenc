@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.1.0</span>
+   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">uvgVPCCenc is an open-source real-time V-PCC encoder library written in C++ from scratch.</div>
   </td>
@@ -76,6 +76,7 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
+<a href="#enum-members">Enumerations</a> &#124;
 <a href="#func-members">Functions</a> &#124;
 <a href="#var-members">Variables</a>  </div>
   <div class="headertitle"><div class="title">utilsPatchGeneration.hpp File Reference</div></div>
@@ -84,7 +85,7 @@ $(function() {
 <div class="textblock"><code>#include &lt;sys/types.h&gt;</code><br />
 <code>#include &lt;cstdint&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
-<code>#include &quot;<a class="el" href="robin__hood_8h_source.html">robin_hood.h</a>&quot;</code><br />
+<code>#include &lt;robin_hood.h&gt;</code><br />
 <code>#include &quot;<a class="el" href="constants_8hpp_source.html">utils/constants.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="utils_8hpp_source.html">uvgutils/utils.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="log_8hpp_source.html">uvgutils/log.hpp</a>&quot;</code><br />
@@ -105,6 +106,17 @@ This graph shows which files directly or indirectly include this file:</div>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structvector3Hash.html">vector3Hash&lt; T &gt;</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structVoxelAttribute.html">VoxelAttribute</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
+Enumerations</h2></td></tr>
+<tr class="memitem:a0d28d3ba3f42ec77cba289dae8c76f9a" id="r_a0d28d3ba3f42ec77cba289dae8c76f9a"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="utilsPatchGeneration_8hpp.html#a0d28d3ba3f42ec77cba289dae8c76f9a">VoxClass</a> : uint8_t { <a class="el" href="utilsPatchGeneration_8hpp.html#a0d28d3ba3f42ec77cba289dae8c76f9aa38a74ee0f8764437c5fce05a7b4964e1">NO_EDGE</a> = 0x00
+, <a class="el" href="utilsPatchGeneration_8hpp.html#a0d28d3ba3f42ec77cba289dae8c76f9aa65b769e144d69965fbc4623d218f5482">INDIRECT_EDGE</a> = 0x01
+, <a class="el" href="utilsPatchGeneration_8hpp.html#a0d28d3ba3f42ec77cba289dae8c76f9aa3e74ba2f26b6ed0b5d41cc93f16c8657">M_DIRECT_EDGE</a> = 0x10
+, <a class="el" href="utilsPatchGeneration_8hpp.html#a0d28d3ba3f42ec77cba289dae8c76f9aaa6e24de26ad4ca9840f537ef6debbca3">S_DIRECT_EDGE</a> = 0x11
+ }</td></tr>
+<tr class="separator:a0d28d3ba3f42ec77cba289dae8c76f9a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -112,7 +124,7 @@ Functions</h2></td></tr>
 <tr class="memitem:a254e1f999f13aa89c65618b5cd6f707e"><td class="memTemplItemLeft" align="right" valign="top">double&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="utilsPatchGeneration_8hpp.html#a254e1f999f13aa89c65618b5cd6f707e">dotProduct</a> (const std::array&lt; T, 3 &gt; &amp;arr1, const std::array&lt; TT, 3 &gt; &amp;arr2)</td></tr>
 <tr class="separator:a254e1f999f13aa89c65618b5cd6f707e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a18f0e878038ced54295d93eadc7ea15c" id="r_a18f0e878038ced54295d93eadc7ea15c"><td class="memTemplParams" colspan="2">template&lt;typename keyType &gt; </td></tr>
-<tr class="memitem:a18f0e878038ced54295d93eadc7ea15c"><td class="memTemplItemLeft" align="right" valign="top">keyType&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="utilsPatchGeneration_8hpp.html#a18f0e878038ced54295d93eadc7ea15c">location1DFromCoordinates</a> (const int <a class="el" href="slicingComputation_8cpp.html#a6150e0515f7202e2fb518f7206ed97dc">x</a>, const int <a class="el" href="slicingComputation_8cpp.html#a0a2f84ed7838f07779ae24c5a9086d33">y</a>, const int z, const size_t gdb, const size_t gdb2)</td></tr>
+<tr class="memitem:a18f0e878038ced54295d93eadc7ea15c"><td class="memTemplItemLeft" align="right" valign="top">keyType&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="utilsPatchGeneration_8hpp.html#a18f0e878038ced54295d93eadc7ea15c">location1DFromCoordinates</a> (const int x, const int y, const int z, const size_t gdb, const size_t gdb2)</td></tr>
 <tr class="separator:a18f0e878038ced54295d93eadc7ea15c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a61585719de30a6c8b4a6f65766a6e941" id="r_a61585719de30a6c8b4a6f65766a6e941"><td class="memTemplParams" colspan="2">template&lt;typename keyType &gt; </td></tr>
 <tr class="memitem:a61585719de30a6c8b4a6f65766a6e941"><td class="memTemplItemLeft" align="right" valign="top">keyType&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="utilsPatchGeneration_8hpp.html#a61585719de30a6c8b4a6f65766a6e941">location1DFromPoint</a> (const <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &amp;point, const size_t gdb, const size_t gdb2)</td></tr>
@@ -125,6 +137,35 @@ Variables</h2></td></tr>
 <tr class="memitem:a55c3b815998c208f3d1488090d15dec8" id="r_a55c3b815998c208f3d1488090d15dec8"><td class="memItemLeft" align="right" valign="top">const std::array&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; uint8_t, 3 &gt;, 114 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="utilsPatchGeneration_8hpp.html#a55c3b815998c208f3d1488090d15dec8">patchColors</a></td></tr>
 <tr class="separator:a55c3b815998c208f3d1488090d15dec8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="a0d28d3ba3f42ec77cba289dae8c76f9a" name="a0d28d3ba3f42ec77cba289dae8c76f9a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d28d3ba3f42ec77cba289dae8c76f9a">&#9670;&#160;</a></span>VoxClass</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="utilsPatchGeneration_8hpp.html#a0d28d3ba3f42ec77cba289dae8c76f9a">VoxClass</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a0d28d3ba3f42ec77cba289dae8c76f9aa38a74ee0f8764437c5fce05a7b4964e1" name="a0d28d3ba3f42ec77cba289dae8c76f9aa38a74ee0f8764437c5fce05a7b4964e1"></a>NO_EDGE&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a0d28d3ba3f42ec77cba289dae8c76f9aa65b769e144d69965fbc4623d218f5482" name="a0d28d3ba3f42ec77cba289dae8c76f9aa65b769e144d69965fbc4623d218f5482"></a>INDIRECT_EDGE&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a0d28d3ba3f42ec77cba289dae8c76f9aa3e74ba2f26b6ed0b5d41cc93f16c8657" name="a0d28d3ba3f42ec77cba289dae8c76f9aa3e74ba2f26b6ed0b5d41cc93f16c8657"></a>M_DIRECT_EDGE&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a0d28d3ba3f42ec77cba289dae8c76f9aaa6e24de26ad4ca9840f537ef6debbca3" name="a0d28d3ba3f42ec77cba289dae8c76f9aaa6e24de26ad4ca9840f537ef6debbca3"></a>S_DIRECT_EDGE&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
 <h2 class="groupheader">Function Documentation</h2>
 <a id="a254e1f999f13aa89c65618b5cd6f707e" name="a254e1f999f13aa89c65618b5cd6f707e"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a254e1f999f13aa89c65618b5cd6f707e">&#9670;&#160;</a></span>dotProduct()</h2>
@@ -161,11 +202,6 @@ template&lt;typename T , typename TT &gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
-<div class="dynheader">
-Here is the caller graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="utilsPatchGeneration_8hpp_a254e1f999f13aa89c65618b5cd6f707e_icgraph.svg" width="100%" height="376"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
-</div>
 
 </div>
 </div>
@@ -320,11 +356,6 @@ template&lt;typename keyType &gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="utilsPatchGeneration_8hpp_ab18bfceeb4a48a9bd18002f5dfa76bea_cgraph.svg" width="314" height="139"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
-</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">

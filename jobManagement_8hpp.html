@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.1.0</span>
+   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">uvgVPCCenc is an open-source real-time V-PCC encoder library written in C++ from scratch.</div>
   </td>
@@ -84,8 +84,8 @@ $(function() {
 <div class="textblock"><code>#include &lt;functional&gt;</code><br />
 <code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;optional&gt;</code><br />
-<code>#include &lt;unordered_map&gt;</code><br />
 <code>#include &quot;<a class="el" href="threadqueue_8hpp_source.html">threadqueue.hpp</a>&quot;</code><br />
+<code>#include &lt;robin_hood.h&gt;</code><br />
 <code>#include &quot;<a class="el" href="log_8hpp_source.html">uvgutils/log.hpp</a>&quot;</code><br />
 <code>#include &quot;jobManagement.tpp&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
@@ -96,7 +96,7 @@ Include dependency graph for jobManagement.hpp:</div>
 </div><div class="textblock"><div class="dynheader">
 This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="jobManagement_8hpp__dep__incl.svg" width="510" height="124"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="jobManagement_8hpp__dep__incl.svg" width="534" height="124"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="jobManagement_8hpp_source.html">Go to the source code of this file.</a></p>
@@ -119,11 +119,11 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
 Macros</h2></td></tr>
-<tr class="memitem:a8e97b02884a44ca755a06d45f890b87f" id="r_a8e97b02884a44ca755a06d45f890b87f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="jobManagement_8hpp.html#a8e97b02884a44ca755a06d45f890b87f">JOBF</a>(<a class="el" href="uvgvpcc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>,  frameId,  priority,  func, ...)&#160;&#160;&#160;    <a class="el" href="structuvgutils_1_1JobManager.html#a358577db9fa5e1805d3cf0f15fa643a6">uvgutils::JobManager::make_job</a>(<a class="el" href="uvgvpcc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>, frameId, priority, std::string(#func), func, ##__VA_ARGS__)</td></tr>
+<tr class="memitem:a8e97b02884a44ca755a06d45f890b87f" id="r_a8e97b02884a44ca755a06d45f890b87f"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="jobManagement_8hpp.html#a8e97b02884a44ca755a06d45f890b87f">JOBF</a>(<a class="el" href="uvgvpccenc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>,  frameId,  priority,  func, ...)&#160;&#160;&#160;    <a class="el" href="structuvgutils_1_1JobManager.html#a358577db9fa5e1805d3cf0f15fa643a6">uvgutils::JobManager::make_job</a>(<a class="el" href="uvgvpccenc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>, frameId, priority, std::string(#func), func, ##__VA_ARGS__)</td></tr>
 <tr class="separator:a8e97b02884a44ca755a06d45f890b87f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a67213a44f9d8f5aad015a902f0c8eb79" id="r_a67213a44f9d8f5aad015a902f0c8eb79"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="jobManagement_8hpp.html#a67213a44f9d8f5aad015a902f0c8eb79">JOBG</a>(<a class="el" href="uvgvpcc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>,  priority,  func, ...)&#160;&#160;&#160;<a class="el" href="structuvgutils_1_1JobManager.html#a358577db9fa5e1805d3cf0f15fa643a6">uvgutils::JobManager::make_job</a>(<a class="el" href="uvgvpcc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>, priority, std::string(#func), func, ##__VA_ARGS__)</td></tr>
+<tr class="memitem:a67213a44f9d8f5aad015a902f0c8eb79" id="r_a67213a44f9d8f5aad015a902f0c8eb79"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="jobManagement_8hpp.html#a67213a44f9d8f5aad015a902f0c8eb79">JOBG</a>(<a class="el" href="uvgvpccenc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>,  priority,  func, ...)&#160;&#160;&#160;<a class="el" href="structuvgutils_1_1JobManager.html#a358577db9fa5e1805d3cf0f15fa643a6">uvgutils::JobManager::make_job</a>(<a class="el" href="uvgvpccenc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>, priority, std::string(#func), func, ##__VA_ARGS__)</td></tr>
 <tr class="separator:a67213a44f9d8f5aad015a902f0c8eb79"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa49b6a1041bf80c96599056af0bc5b4a" id="r_aa49b6a1041bf80c96599056af0bc5b4a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="jobManagement_8hpp.html#aa49b6a1041bf80c96599056af0bc5b4a">TO_STRING</a>(<a class="el" href="slicingComputation_8cpp.html#a6150e0515f7202e2fb518f7206ed97dc">x</a>)&#160;&#160;&#160;#<a class="el" href="slicingComputation_8cpp.html#a6150e0515f7202e2fb518f7206ed97dc">x</a></td></tr>
+<tr class="memitem:aa49b6a1041bf80c96599056af0bc5b4a" id="r_aa49b6a1041bf80c96599056af0bc5b4a"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="jobManagement_8hpp.html#aa49b6a1041bf80c96599056af0bc5b4a">TO_STRING</a>(x)&#160;&#160;&#160;#x</td></tr>
 <tr class="separator:aa49b6a1041bf80c96599056af0bc5b4a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Macro Definition Documentation</h2>
@@ -137,7 +137,7 @@ Macros</h2></td></tr>
           <td class="memname">#define JOBF</td>
           <td>(</td>
           <td class="paramtype">&#160;</td>
-          <td class="paramname"><a class="el" href="uvgvpcc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>, </td>
+          <td class="paramname"><a class="el" href="uvgvpccenc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -166,7 +166,7 @@ Macros</h2></td></tr>
         <tr>
           <td></td>
           <td>)</td>
-          <td></td><td>&#160;&#160;&#160;    <a class="el" href="structuvgutils_1_1JobManager.html#a358577db9fa5e1805d3cf0f15fa643a6">uvgutils::JobManager::make_job</a>(<a class="el" href="uvgvpcc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>, frameId, priority, std::string(#func), func, ##__VA_ARGS__)</td>
+          <td></td><td>&#160;&#160;&#160;    <a class="el" href="structuvgutils_1_1JobManager.html#a358577db9fa5e1805d3cf0f15fa643a6">uvgutils::JobManager::make_job</a>(<a class="el" href="uvgvpccenc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>, frameId, priority, std::string(#func), func, ##__VA_ARGS__)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -183,7 +183,7 @@ Macros</h2></td></tr>
           <td class="memname">#define JOBG</td>
           <td>(</td>
           <td class="paramtype">&#160;</td>
-          <td class="paramname"><a class="el" href="uvgvpcc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>, </td>
+          <td class="paramname"><a class="el" href="uvgvpccenc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -206,7 +206,7 @@ Macros</h2></td></tr>
         <tr>
           <td></td>
           <td>)</td>
-          <td></td><td>&#160;&#160;&#160;<a class="el" href="structuvgutils_1_1JobManager.html#a358577db9fa5e1805d3cf0f15fa643a6">uvgutils::JobManager::make_job</a>(<a class="el" href="uvgvpcc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>, priority, std::string(#func), func, ##__VA_ARGS__)</td>
+          <td></td><td>&#160;&#160;&#160;<a class="el" href="structuvgutils_1_1JobManager.html#a358577db9fa5e1805d3cf0f15fa643a6">uvgutils::JobManager::make_job</a>(<a class="el" href="uvgvpccenc_8cpp.html#a965c4c92a7105f32cedcc11e0fb91c08">gofId</a>, priority, std::string(#func), func, ##__VA_ARGS__)</td>
         </tr>
       </table>
 </div><div class="memdoc">
@@ -223,8 +223,8 @@ Macros</h2></td></tr>
           <td class="memname">#define TO_STRING</td>
           <td>(</td>
           <td class="paramtype">&#160;</td>
-          <td class="paramname"><a class="el" href="slicingComputation_8cpp.html#a6150e0515f7202e2fb518f7206ed97dc">x</a></td><td>)</td>
-          <td>&#160;&#160;&#160;#<a class="el" href="slicingComputation_8cpp.html#a6150e0515f7202e2fb518f7206ed97dc">x</a></td>
+          <td class="paramname">x</td><td>)</td>
+          <td>&#160;&#160;&#160;#x</td>
         </tr>
       </table>
 </div><div class="memdoc">

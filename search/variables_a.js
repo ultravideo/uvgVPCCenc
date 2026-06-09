@@ -1,17 +1,11 @@
 var searchData=
 [
-  ['last_0',['last',['../structbitstream__t.html#a98e50030703c31c80df221946bcf8d93',1,'bitstream_t']]],
-  ['leaf_5fmax_5fsize_1',['leaf_max_size',['../structnanoflann_1_1KDTreeSingleIndexAdaptorParams.html#aa355e5ec6b36fbf75a77aef8b5287fca',1,'nanoflann::KDTreeSingleIndexAdaptorParams']]],
-  ['leaf_5fmax_5fsize_5f_2',['leaf_max_size_',['../classnanoflann_1_1KDTreeBaseClass.html#a2a9e0c84c47df6f7139b07a9ce96fd6f',1,'nanoflann::KDTreeBaseClass::leaf_max_size_'],['../classnanoflann_1_1KDTreeSingleIndexDynamicAdaptor.html#a3b3f1b748c483716bc9b8cf3f2aaf287',1,'nanoflann::KDTreeSingleIndexDynamicAdaptor::leaf_max_size_']]],
-  ['left_3',['left',['../structnanoflann_1_1KDTreeBaseClass_1_1Node.html#a0954d127eacfacd28f3441010883743f',1,'nanoflann::KDTreeBaseClass::Node']]],
-  ['len_4',['len',['../structuvg__data__chunk.html#afc2c5bc9a3c624583909a8d806430c4f',1,'uvg_data_chunk::len'],['../structbitstream__t.html#a3b363299b822123ed3fb9f031023fb48',1,'bitstream_t::len'],['../structuvgvpcc__enc_1_1API_1_1v3c__chunk.html#aa240bd9215dfbf7560c2fbd5930e077c',1,'uvgvpcc_enc::API::v3c_chunk::len']]],
-  ['listdata_5',['listData',['../structminiply_1_1PLYProperty.html#a92eb8c8f69d5d79baa4233314379c194',1,'miniply::PLYProperty']]],
-  ['location_6',['location',['../structnal__info.html#a0e2eee94ebf7b8f71c9ccd465d4f7c81',1,'nal_info']]],
-  ['log2quantizersizex_7',['log2QuantizerSizeX',['../structuvgvpcc__enc_1_1Parameters.html#a2f93061ac401a72abf93d03c79f7c174',1,'uvgvpcc_enc::Parameters']]],
-  ['log2quantizersizey_8',['log2QuantizerSizeY',['../structuvgvpcc__enc_1_1Parameters.html#a3cddd7ec1a6a6b634ba18cd19b916d75',1,'uvgvpcc_enc::Parameters']]],
-  ['loglevel_9',['logLevel',['../structuvgvpcc__enc_1_1Parameters.html#a0c01000c8756e0d955e9d57da4f863a6',1,'uvgvpcc_enc::Parameters']]],
-  ['logleveldefaultvalue_10',['logLevelDefaultValue',['../namespaceuvgutils.html#a0a76a9c494b0c833262263059767664b',1,'uvgutils']]],
-  ['low_11',['low',['../structnanoflann_1_1KDTreeBaseClass_1_1Interval.html#a75c5eb8ad6655399a320ab2347ba68e5',1,'nanoflann::KDTreeBaseClass::Interval']]],
-  ['lowdelaybitstream_12',['lowDelayBitstream',['../structuvgvpcc__enc_1_1Parameters.html#acc95ab30c9b3e6a51b9d1161793e5fc7',1,'uvgvpcc_enc::Parameters']]],
-  ['lr_13',['lr',['../structnanoflann_1_1KDTreeBaseClass_1_1Node.html#ac0c16fb175aa8bc7559e5e1dd803432f',1,'nanoflann::KDTreeBaseClass::Node']]]
+  ['last_0',['last',['../structuvgv3cbitstream_1_1bitstream__t.html#a000a69ddb50c5f5d9202f186dd28f1d3',1,'uvgv3cbitstream::bitstream_t']]],
+  ['len_1',['len',['../structuvgv3cbitstream_1_1v3c__unit.html#af6057986e2bb34a39ee1512734f0deda',1,'uvgv3cbitstream::v3c_unit::len'],['../structuvgv3cbitstream_1_1uvg__data__chunk.html#a6e925d8bd80e7a8497c62211413f8be3',1,'uvgv3cbitstream::uvg_data_chunk::len'],['../structuvgv3cbitstream_1_1bitstream__t.html#a23fbb5b202092d1822c53e171fdcaeff',1,'uvgv3cbitstream::bitstream_t::len'],['../structuvgv3cbitstream_1_1SerializedUnit.html#aae340f4aa0ec7559c617b066dfc6f2c6',1,'uvgv3cbitstream::SerializedUnit::len']]],
+  ['location_2',['location',['../structuvgv3cbitstream_1_1nal__info.html#ade90a25f8126edeffc1e0ae3f8599411',1,'uvgv3cbitstream::nal_info']]],
+  ['log2quantizersizex_3',['log2QuantizerSizeX',['../structuvgvpcc__enc_1_1Parameters.html#a2f93061ac401a72abf93d03c79f7c174',1,'uvgvpcc_enc::Parameters']]],
+  ['log2quantizersizey_4',['log2QuantizerSizeY',['../structuvgvpcc__enc_1_1Parameters.html#a3cddd7ec1a6a6b634ba18cd19b916d75',1,'uvgvpcc_enc::Parameters']]],
+  ['loglevel_5',['loglevel',['../structuvgformat_1_1Parameters.html#aa23626c24c713b022c7a6deec0ca5e56',1,'uvgformat::Parameters::logLevel'],['../structuvgvpcc__enc_1_1Parameters.html#a0c01000c8756e0d955e9d57da4f863a6',1,'uvgvpcc_enc::Parameters::logLevel']]],
+  ['logleveldefaultvalue_6',['logLevelDefaultValue',['../namespaceuvgutils.html#a0a76a9c494b0c833262263059767664b',1,'uvgutils']]],
+  ['lowdelaybitstream_7',['lowDelayBitstream',['../structuvgvpcc__enc_1_1Parameters.html#acc95ab30c9b3e6a51b9d1161793e5fc7',1,'uvgvpcc_enc::Parameters']]]
 ];

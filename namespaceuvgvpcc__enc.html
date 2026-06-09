@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.1.0</span>
+   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">uvgVPCCenc is an open-source real-time V-PCC encoder library written in C++ from scratch.</div>
   </td>
@@ -91,11 +91,10 @@ Namespaces</h2></td></tr>
 Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classuvgvpcc__enc_1_1CommonMemory.html">CommonMemory</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Frame.html">Frame</a></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">FrameContext</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encoder-internal per-frame state.  <a href="structuvgvpcc__enc_1_1FrameContext.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1GOF.html">GOF</a></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1ParameterInfo.html">ParameterInfo</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgvpcc__enc_1_1Parameters.html">Parameters</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -122,17 +121,6 @@ Enumerations</h2></td></tr>
 <br />
  }</td></tr>
 <tr class="separator:a438ef88972527efe2497ebae7692e6ca"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a3dccc2812db619d45f2cccb9979b1791" id="r_a3dccc2812db619d45f2cccb9979b1791"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceuvgvpcc__enc.html#a3dccc2812db619d45f2cccb9979b1791">ParameterType</a> { <br />
-&#160;&#160;<a class="el" href="namespaceuvgvpcc__enc.html#a3dccc2812db619d45f2cccb9979b1791a375be9937aadb91151f521b0fd0d8d92">BOOL</a>
-, <a class="el" href="namespaceuvgvpcc__enc.html#a3dccc2812db619d45f2cccb9979b1791a431584040676fade50c17b5a2b7da0bd">INT</a>
-, <a class="el" href="namespaceuvgvpcc__enc.html#a3dccc2812db619d45f2cccb9979b1791a3afaf2bea30a00cacf776a73055b8386">UINT</a>
-, <a class="el" href="namespaceuvgvpcc__enc.html#a3dccc2812db619d45f2cccb9979b1791aba53b33a71ffee6d9ba768efb3a32b27">STRING</a>
-, <br />
-&#160;&#160;<a class="el" href="namespaceuvgvpcc__enc.html#a3dccc2812db619d45f2cccb9979b1791a9ea084be3fd0513286e7764a63ad0e15">FLOAT</a>
-, <a class="el" href="namespaceuvgvpcc__enc.html#a3dccc2812db619d45f2cccb9979b1791a1be5cc1af98c159bbd0f1dd60c1ed0eb">DOUBLE</a>
-<br />
- }</td></tr>
-<tr class="separator:a3dccc2812db619d45f2cccb9979b1791"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -186,28 +174,6 @@ Variables</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Enumeration Type Documentation</h2>
-<a id="a3dccc2812db619d45f2cccb9979b1791" name="a3dccc2812db619d45f2cccb9979b1791"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3dccc2812db619d45f2cccb9979b1791">&#9670;&#160;</a></span>ParameterType</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">enum <a class="el" href="namespaceuvgvpcc__enc.html#a3dccc2812db619d45f2cccb9979b1791">uvgvpcc_enc::ParameterType</a></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<table class="fieldtable">
-<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a3dccc2812db619d45f2cccb9979b1791a375be9937aadb91151f521b0fd0d8d92" name="a3dccc2812db619d45f2cccb9979b1791a375be9937aadb91151f521b0fd0d8d92"></a>BOOL&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a3dccc2812db619d45f2cccb9979b1791a431584040676fade50c17b5a2b7da0bd" name="a3dccc2812db619d45f2cccb9979b1791a431584040676fade50c17b5a2b7da0bd"></a>INT&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a3dccc2812db619d45f2cccb9979b1791a3afaf2bea30a00cacf776a73055b8386" name="a3dccc2812db619d45f2cccb9979b1791a3afaf2bea30a00cacf776a73055b8386"></a>UINT&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a3dccc2812db619d45f2cccb9979b1791aba53b33a71ffee6d9ba768efb3a32b27" name="a3dccc2812db619d45f2cccb9979b1791aba53b33a71ffee6d9ba768efb3a32b27"></a>STRING&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a3dccc2812db619d45f2cccb9979b1791a9ea084be3fd0513286e7764a63ad0e15" name="a3dccc2812db619d45f2cccb9979b1791a9ea084be3fd0513286e7764a63ad0e15"></a>FLOAT&#160;</td><td class="fielddoc"></td></tr>
-<tr><td class="fieldname"><a id="a3dccc2812db619d45f2cccb9979b1791a1be5cc1af98c159bbd0f1dd60c1ed0eb" name="a3dccc2812db619d45f2cccb9979b1791a1be5cc1af98c159bbd0f1dd60c1ed0eb"></a>DOUBLE&#160;</td><td class="fielddoc"></td></tr>
-</table>
-
-</div>
-</div>
 <a id="a438ef88972527efe2497ebae7692e6ca" name="a438ef88972527efe2497ebae7692e6ca"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a438ef88972527efe2497ebae7692e6ca">&#9670;&#160;</a></span>PPI</h2>
 
@@ -259,7 +225,7 @@ Variables</h2></td></tr>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceuvgvpcc__enc_a32c76f976a12d83e4002ec04551c3fbc_cgraph.svg" width="451" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceuvgvpcc__enc_a32c76f976a12d83e4002ec04551c3fbc_cgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
@@ -391,6 +357,11 @@ Here is the caller graph for this function:</div>
         </tr>
       </table>
 </div><div class="memdoc">
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="namespaceuvgvpcc__enc_a5f0085b986c3146442ec6cfc354a1e1f_cgraph.svg" width="466" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">

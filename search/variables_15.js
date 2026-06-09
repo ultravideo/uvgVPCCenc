@@ -1,8 +1,6 @@
 var searchData=
 [
-  ['w_0',['w',['../structPointCloud__Quat_1_1Point.html#a5cf713da6707a8548256cb6955aeefce',1,'PointCloud_Quat::Point']]],
-  ['wastedmemory_1',['wastedMemory',['../classnanoflann_1_1PooledAllocator.html#a733a428738269c0a6d099dd975aa20a0',1,'nanoflann::PooledAllocator']]],
-  ['weight_5f_2',['weight_',['../structNormalOrientation_1_1WeightedEdge.html#ac282903e6603d8e590341b8d26f5651f',1,'NormalOrientation::WeightedEdge']]],
-  ['widthinoccblk_5f_3',['widthInOccBlk_',['../structuvgvpcc__enc_1_1Patch.html#ac30a0f292ffaaf26ce28e3e5d868ebd1',1,'uvgvpcc_enc::Patch']]],
-  ['widthinpixel_5f_4',['widthInPixel_',['../structuvgvpcc__enc_1_1Patch.html#a1c314f22bef91691fabfdd586e1a426e',1,'uvgvpcc_enc::Patch']]]
+  ['weight_5f_0',['weight_',['../structWeightedEdge.html#a1c19019de7b49c9fb4fed11aeb1ea431',1,'WeightedEdge']]],
+  ['widthinpixel_5f_1',['widthInPixel_',['../structuvgvpcc__enc_1_1Patch.html#a1c314f22bef91691fabfdd586e1a426e',1,'uvgvpcc_enc::Patch']]],
+  ['widthinppblk_5f_2',['widthInPPBlk_',['../structuvgvpcc__enc_1_1Patch.html#abcf42dfaaa7d412c43a23117ceea7d36',1,'uvgvpcc_enc::Patch']]]
 ];

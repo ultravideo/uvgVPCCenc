@@ -1,19 +1,13 @@
 var searchData=
 [
-  ['radius_0',['radius',['../classnanoflann_1_1RadiusResultSet.html#a31110cc73f82eb69e0e020717bf04dcc',1,'nanoflann::RadiusResultSet']]],
-  ['raw_5fpatch_5fdata_5funit_5f_1',['raw_patch_data_unit_',['../structpatch__information__data.html#aa9f702a32e4f57bc5cc66158f6b20beb',1,'patch_information_data']]],
-  ['ref_5flists_2',['ref_lists',['../structatlas__sequence__parameter__set.html#a780fc9c279c38adc26ae1ba210bc2c39',1,'atlas_sequence_parameter_set']]],
+  ['r_0',['r',['../voxelization_8cpp.html#ae5055f8129c8292e7d97df6a7402d9ac',1,'voxelization.cpp']]],
+  ['raw_5fpatch_5fdata_5funit_5f_1',['raw_patch_data_unit_',['../structuvgv3cbitstream_1_1patch__information__data.html#a0d8a7b1417883a0a80e644b37717ab45',1,'uvgv3cbitstream::patch_information_data']]],
+  ['ref_5flists_2',['ref_lists',['../structuvgv3cbitstream_1_1atlas__sequence__parameter__set.html#a88077a750d8437e3fd2c3fd7f7330705',1,'uvgv3cbitstream::atlas_sequence_parameter_set']]],
   ['referencepatchid_5f_3',['referencePatchId_',['../structuvgvpcc__enc_1_1Patch.html#a8e0322de56b28446366e8e52c051f362',1,'uvgvpcc_enc::Patch']]],
   ['refinesegmentationidevdist_4',['refineSegmentationIDEVDist',['../structuvgvpcc__enc_1_1Parameters.html#aabf7412225c15ed6ca8c632a5789091c',1,'uvgvpcc_enc::Parameters']]],
   ['refinesegmentationiterationcount_5',['refineSegmentationIterationCount',['../structuvgvpcc__enc_1_1Parameters.html#aa875f493a31dabb2898f1f2b4e6872f6',1,'uvgvpcc_enc::Parameters']]],
   ['refinesegmentationlambda_6',['refineSegmentationLambda',['../structuvgvpcc__enc_1_1Parameters.html#a3f41d8ce02161b0a1cb36e9e39b3996d',1,'uvgvpcc_enc::Parameters']]],
   ['refinesegmentationmaxnnvoxeldistancelut_7',['refineSegmentationMaxNNVoxelDistanceLUT',['../structuvgvpcc__enc_1_1Parameters.html#a0e4b7f5480f14212c3797d65855f4a18',1,'uvgvpcc_enc::Parameters']]],
-  ['refs_8',['refs',['../structatlas__tile__header.html#a06a2245a704d17daaa1ffede3c300df8',1,'atlas_tile_header']]],
-  ['removedpoints_5f_9',['removedPoints_',['../classnanoflann_1_1KDTreeSingleIndexDynamicAdaptor.html#a61dbbca97a882ebcfbb0e18d33033386',1,'nanoflann::KDTreeSingleIndexDynamicAdaptor']]],
-  ['reversedependencies_5f_10',['reverseDependencies_',['../classuvgutils_1_1Job.html#a2cfeb72894a4dac74dd10ee7186f3381',1,'uvgutils::Job']]],
-  ['right_11',['right',['../structnanoflann_1_1KDTreeBaseClass_1_1Node.html#aa3c0e043ad01bb01dc45c1a3b3b46829',1,'nanoflann::KDTreeBaseClass::Node']]],
-  ['root_5fbbox_5f_12',['root_bbox_',['../classnanoflann_1_1KDTreeBaseClass.html#a9f89305d43e68ff67d7e42b324ddd2e6',1,'nanoflann::KDTreeBaseClass']]],
-  ['root_5fnode_5f_13',['root_node_',['../classnanoflann_1_1KDTreeBaseClass.html#a0d9f7c2b7fddcc129c7eca50705942a8',1,'nanoflann::KDTreeBaseClass']]],
-  ['rowcount_14',['rowCount',['../structminiply_1_1PLYProperty.html#a8ff1425fde363243e99262f72e2e3b12',1,'miniply::PLYProperty']]],
-  ['rowstride_15',['rowStride',['../structminiply_1_1PLYElement.html#a229ce73cc5f3f3c210872991ec8c589c',1,'miniply::PLYElement']]]
+  ['refs_8',['refs',['../structuvgv3cbitstream_1_1atlas__tile__header.html#ae442326eb3bba9144bbd3087ca923cc4',1,'uvgv3cbitstream::atlas_tile_header']]],
+  ['reversedependencies_5f_9',['reverseDependencies_',['../classuvgutils_1_1Job.html#a2cfeb72894a4dac74dd10ee7186f3381',1,'uvgutils::Job']]]
 ];

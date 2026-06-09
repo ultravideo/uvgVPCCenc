@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.1.0</span>
+   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">uvgVPCCenc is an open-source real-time V-PCC encoder library written in C++ from scratch.</div>
   </td>
@@ -75,15 +75,12 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
-<a href="#namespaces">Namespaces</a> &#124;
 <a href="#enum-members">Enumerations</a> &#124;
-<a href="#func-members">Functions</a> &#124;
 <a href="#var-members">Variables</a>  </div>
   <div class="headertitle"><div class="title">slicingComputation.cpp File Reference</div></div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &quot;<a class="el" href="slicingComputation_8hpp_source.html">slicingComputation.hpp</a>&quot;</code><br />
-<code>#include &lt;algorithm&gt;</code><br />
+<div class="textblock"><code>#include &lt;algorithm&gt;</code><br />
 <code>#include &lt;array&gt;</code><br />
 <code>#include &lt;cassert&gt;</code><br />
 <code>#include &lt;cmath&gt;</code><br />
@@ -98,106 +95,127 @@ $(function() {
 <code>#include &lt;optional&gt;</code><br />
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;vector&gt;</code><br />
-<code>#include &quot;<a class="el" href="slicingPpiSegmenter_8hpp_source.html">slicingPpiSegmenter.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="robin__hood_8h_source.html">robin_hood.h</a>&quot;</code><br />
+<code>#include &lt;robin_hood.h&gt;</code><br />
 <code>#include &quot;<a class="el" href="fileExport_8hpp_source.html">utils/fileExport.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="parameters_8hpp_source.html">utils/parameters.hpp</a>&quot;</code><br />
+<code>#include &quot;utils/parameters.hpp&quot;</code><br />
 <code>#include &quot;<a class="el" href="constants_8hpp_source.html">utils/constants.hpp</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="utils_8hpp_source.html">uvgutils/utils.hpp</a>&quot;</code><br />
-<code>#include &quot;<a class="el" href="uvgvpcc_8hpp_source.html">uvgvpcc/uvgvpcc.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="types_8hpp_source.html">utils/types.hpp</a>&quot;</code><br />
+<code>#include &quot;<a class="el" href="patchGeneration_8hpp_source.html">patchGeneration.hpp</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for slicingComputation.cpp:</div>
 <div class="dyncontent">
 <div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="slicingComputation_8cpp__incl.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 </div><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="namespaces" name="namespaces"></a>
-Namespaces</h2></td></tr>
-<tr class="memitem:namespaceslicingComputation" id="r_namespaceslicingComputation"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceslicingComputation.html">slicingComputation</a></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
-<tr class="memitem:ae5e8f2733c0c50b8c57f91854e8c5097" id="r_ae5e8f2733c0c50b8c57f91854e8c5097"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceslicingComputation.html#ae5e8f2733c0c50b8c57f91854e8c5097">slicingComputation::Axis</a> : uint8_t { <a class="el" href="namespaceslicingComputation.html#ae5e8f2733c0c50b8c57f91854e8c5097a02129bb861061d1a052c592e2dc6b383">slicingComputation::X</a>
-, <a class="el" href="namespaceslicingComputation.html#ae5e8f2733c0c50b8c57f91854e8c5097a57cec4137b614c87cb4e24a3d003a3e0">slicingComputation::Y</a>
-, <a class="el" href="namespaceslicingComputation.html#ae5e8f2733c0c50b8c57f91854e8c5097a21c2e59531c8710156d34a3c30ac81d5">slicingComputation::Z</a>
+<tr class="memitem:abaa1272e2fbfd8049b90c57954e0998a" id="r_abaa1272e2fbfd8049b90c57954e0998a"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="slicingComputation_8cpp.html#abaa1272e2fbfd8049b90c57954e0998a">Axis</a> : uint8_t { <a class="el" href="slicingComputation_8cpp.html#abaa1272e2fbfd8049b90c57954e0998aa02129bb861061d1a052c592e2dc6b383">X</a>
+, <a class="el" href="slicingComputation_8cpp.html#abaa1272e2fbfd8049b90c57954e0998aa57cec4137b614c87cb4e24a3d003a3e0">Y</a>
+, <a class="el" href="slicingComputation_8cpp.html#abaa1272e2fbfd8049b90c57954e0998aa21c2e59531c8710156d34a3c30ac81d5">Z</a>
  }</td></tr>
-<tr class="separator:ae5e8f2733c0c50b8c57f91854e8c5097"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
-Functions</h2></td></tr>
-<tr class="memitem:ae5161357748b4c04d5a0e45acc6b24d0" id="r_ae5161357748b4c04d5a0e45acc6b24d0"><td class="memTemplParams" colspan="2">template&lt;typename indexType &gt; </td></tr>
-<tr class="memitem:ae5161357748b4c04d5a0e45acc6b24d0"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceslicingComputation.html#ae5161357748b4c04d5a0e45acc6b24d0">slicingComputation::ppiAssignationSlicing</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">uvgvpcc_enc::Frame</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, std::vector&lt; size_t &gt; &amp;pointPPIs)</td></tr>
-<tr class="separator:ae5161357748b4c04d5a0e45acc6b24d0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad451996cc4e539a49d664f78e9f39061" id="r_ad451996cc4e539a49d664f78e9f39061"><td class="memItemLeft" align="right" valign="top">template void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceslicingComputation.html#ad451996cc4e539a49d664f78e9f39061">slicingComputation::ppiAssignationSlicing&lt; uint16_t &gt;</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">uvgvpcc_enc::Frame</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, std::vector&lt; size_t &gt; &amp;pointPPIs)</td></tr>
-<tr class="separator:ad451996cc4e539a49d664f78e9f39061"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a10efbe9fa53dc58f834aaf4efa951b76" id="r_a10efbe9fa53dc58f834aaf4efa951b76"><td class="memItemLeft" align="right" valign="top">template void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceslicingComputation.html#a10efbe9fa53dc58f834aaf4efa951b76">slicingComputation::ppiAssignationSlicing&lt; uint32_t &gt;</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">uvgvpcc_enc::Frame</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, std::vector&lt; size_t &gt; &amp;pointPPIs)</td></tr>
-<tr class="separator:a10efbe9fa53dc58f834aaf4efa951b76"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8ae47c8045b07629ebc445037a88e834" id="r_a8ae47c8045b07629ebc445037a88e834"><td class="memItemLeft" align="right" valign="top">template void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceslicingComputation.html#a8ae47c8045b07629ebc445037a88e834">slicingComputation::ppiAssignationSlicing&lt; uint64_t &gt;</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">uvgvpcc_enc::Frame</a> &gt; &amp;frame, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, std::vector&lt; size_t &gt; &amp;pointPPIs)</td></tr>
-<tr class="separator:a8ae47c8045b07629ebc445037a88e834"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="separator:abaa1272e2fbfd8049b90c57954e0998a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="var-members" name="var-members"></a>
 Variables</h2></td></tr>
-<tr class="memitem:a1147785457fea9fd6d79085bce6faff7" id="r_a1147785457fea9fd6d79085bce6faff7"><td class="memItemLeft" align="right" valign="top">constexpr std::array&lt; size_t, 2 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceslicingComputation.html#a1147785457fea9fd6d79085bce6faff7">slicingComputation::axisX</a> = {1, 2}</td></tr>
-<tr class="separator:a1147785457fea9fd6d79085bce6faff7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7d6da6e8ed0600b83b48102fdb9aa72e" id="r_a7d6da6e8ed0600b83b48102fdb9aa72e"><td class="memItemLeft" align="right" valign="top">constexpr std::array&lt; size_t, 2 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceslicingComputation.html#a7d6da6e8ed0600b83b48102fdb9aa72e">slicingComputation::axisY</a> = {0, 2}</td></tr>
-<tr class="separator:a7d6da6e8ed0600b83b48102fdb9aa72e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6de79f9efe8381b62037c5b5749336d1" id="r_a6de79f9efe8381b62037c5b5749336d1"><td class="memItemLeft" align="right" valign="top">constexpr std::array&lt; size_t, 2 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceslicingComputation.html#a6de79f9efe8381b62037c5b5749336d1">slicingComputation::axisZ</a> = {1, 0}</td></tr>
-<tr class="separator:a6de79f9efe8381b62037c5b5749336d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8502d68e5bf45fc4c21f79bec810033c" id="r_a8502d68e5bf45fc4c21f79bec810033c"><td class="memItemLeft" align="right" valign="top">constexpr std::array&lt; size_t, 2 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="slicingComputation_8cpp.html#a8502d68e5bf45fc4c21f79bec810033c">axisX</a> = {1, 2}</td></tr>
+<tr class="separator:a8502d68e5bf45fc4c21f79bec810033c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a53025794aae56f3f611543e9e4b7de0b" id="r_a53025794aae56f3f611543e9e4b7de0b"><td class="memItemLeft" align="right" valign="top">constexpr std::array&lt; size_t, 2 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="slicingComputation_8cpp.html#a53025794aae56f3f611543e9e4b7de0b">axisY</a> = {0, 2}</td></tr>
+<tr class="separator:a53025794aae56f3f611543e9e4b7de0b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a920ccbe8a2b4f51693af955bff96e636" id="r_a920ccbe8a2b4f51693af955bff96e636"><td class="memItemLeft" align="right" valign="top">constexpr std::array&lt; size_t, 2 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="slicingComputation_8cpp.html#a920ccbe8a2b4f51693af955bff96e636">axisZ</a> = {1, 0}</td></tr>
+<tr class="separator:a920ccbe8a2b4f51693af955bff96e636"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Enumeration Type Documentation</h2>
+<a id="abaa1272e2fbfd8049b90c57954e0998a" name="abaa1272e2fbfd8049b90c57954e0998a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#abaa1272e2fbfd8049b90c57954e0998a">&#9670;&#160;</a></span>Axis</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="slicingComputation_8cpp.html#abaa1272e2fbfd8049b90c57954e0998a">Axis</a> : uint8_t</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="abaa1272e2fbfd8049b90c57954e0998aa02129bb861061d1a052c592e2dc6b383" name="abaa1272e2fbfd8049b90c57954e0998aa02129bb861061d1a052c592e2dc6b383"></a>X&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="abaa1272e2fbfd8049b90c57954e0998aa57cec4137b614c87cb4e24a3d003a3e0" name="abaa1272e2fbfd8049b90c57954e0998aa57cec4137b614c87cb4e24a3d003a3e0"></a>Y&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="abaa1272e2fbfd8049b90c57954e0998aa21c2e59531c8710156d34a3c30ac81d5" name="abaa1272e2fbfd8049b90c57954e0998aa21c2e59531c8710156d34a3c30ac81d5"></a>Z&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
 <h2 class="groupheader">Variable Documentation</h2>
-<a id="a136f63e4bdcb023ccf5c52988908d9f9" name="a136f63e4bdcb023ccf5c52988908d9f9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a136f63e4bdcb023ccf5c52988908d9f9">&#9670;&#160;</a></span>currentSubsliceChildPos1D</h2>
+<a id="a8502d68e5bf45fc4c21f79bec810033c" name="a8502d68e5bf45fc4c21f79bec810033c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8502d68e5bf45fc4c21f79bec810033c">&#9670;&#160;</a></span>axisX</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::vector&lt;size_t&gt; currentSubsliceChildPos1D</td>
+          <td class="memname">constexpr std::array&lt;size_t, 2&gt; axisX = {1, 2}</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a784db7536bc7155207469160eaf84ef7" name="a784db7536bc7155207469160eaf84ef7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a784db7536bc7155207469160eaf84ef7">&#9670;&#160;</a></span>pos1DToIndexSlicePointsNotInASubsliceYet</h2>
+<a id="a53025794aae56f3f611543e9e4b7de0b" name="a53025794aae56f3f611543e9e4b7de0b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a53025794aae56f3f611543e9e4b7de0b">&#9670;&#160;</a></span>axisY</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacerobin__hood.html#a20afd1ea1998a2159eefa6cff3b03e8e">robin_hood::unordered_flat_map</a>&lt;size_t, size_t&gt; pos1DToIndexSlicePointsNotInASubsliceYet</td>
+          <td class="memname">constexpr std::array&lt;size_t, 2&gt; axisY = {0, 2}</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>
 </div>
-<a id="a6150e0515f7202e2fb518f7206ed97dc" name="a6150e0515f7202e2fb518f7206ed97dc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6150e0515f7202e2fb518f7206ed97dc">&#9670;&#160;</a></span>x</h2>
+<a id="a920ccbe8a2b4f51693af955bff96e636" name="a920ccbe8a2b4f51693af955bff96e636"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a920ccbe8a2b4f51693af955bff96e636">&#9670;&#160;</a></span>axisZ</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">int x</td>
+          <td class="memname">constexpr std::array&lt;size_t, 2&gt; axisZ = {1, 0}</td>
         </tr>
       </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a0a2f84ed7838f07779ae24c5a9086d33" name="a0a2f84ed7838f07779ae24c5a9086d33"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0a2f84ed7838f07779ae24c5a9086d33">&#9670;&#160;</a></span>y</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">int y</td>
-        </tr>
-      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">constexpr</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
 </div>

@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.1.0</span>
+   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">uvgVPCCenc is an open-source real-time V-PCC encoder library written in C++ from scratch.</div>
   </td>
@@ -75,7 +75,7 @@ $(function() {
 <div class="contents">
 <div class="textblock"><p><a class="anchor" id="md_README"></a></p>
 <p>uvgVPCCenc is an academic, open-source volumetric video encoder for the state-of-the-art Video-based Point Cloud Compression (V-PCC) standard. It serves as a research platform for new coding tool development and a practical V-PCC encoder for public use.</p>
-<p>uvgVPCCenc is being developed in C++ under the permissive BSD-3-Clause license. It accepts point cloud frames as input (with geometry being positive integers), supports all voxel sizes, and runs on Linux. uvgVPCCenc 1.0 implements a functional encoding pipeline using only essential coding tools and algorithms inspired by the TMC2 reference software. It prioritizes practical encoding by omitting tools, like geometry reconstruction and lossless tools.</p>
+<p>uvgVPCCenc is being developed in C++ under the permissive BSD-3-Clause-Clear license. It accepts point cloud frames as input (with geometry being positive integers), supports all voxel sizes, and runs on Linux. uvgVPCCenc 1.0 implements a functional encoding pipeline using only essential coding tools and algorithms inspired by the TMC2 reference software. It prioritizes practical encoding by omitting tools, like geometry reconstruction and lossless tools.</p>
 <p>uvgVPCCenc is still under development. Speed and RD-quality will continue to improve.</p>
 <p>Join our Discord channel to contact us <a href="https://discord.gg/fZpub7BPUA"><img src="https://img.shields.io/discord/973260924288901140?style=plastic" alt="Discord" class="inline"/></a>.</p>
 <p><a href="https://ultravideo.fi/uvgvpccenc.html">https://ultravideo.fi/uvgvpccenc.html</a> for more information.</p>
@@ -127,6 +127,7 @@ Compile documentation</h2>
 <h1><a class="anchor" id="autotoc_md8"></a>
 Using uvgVPCCenc</h1>
 <p>To demonstrate how to use the uvgVPCCenc library, a straightforward example application is provided in src/app, with its <a class="el" href="uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh...">main()</a> function located in <a href="src/app/uvgVPCCencAppExample.cpp">uvgVPCCencAppExample.cpp</a>.</p>
+<p>The library emits ordered batches of complete V3C units. The application is responsible for packaging those units into a V3C sample stream for file output or transport.</p>
 <h2><a class="anchor" id="autotoc_md9"></a>
 Example:</h2>
 <div class="fragment"><div class="line">uvgVPCCenc -i &lt;path_to_ply&gt; -n 10 -o out.vpcc</div>

@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.1.0</span>
+   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">uvgVPCCenc is an open-source real-time V-PCC encoder library written in C++ from scratch.</div>
   </td>
@@ -79,244 +79,42 @@ $(function() {
 
 <p><code>#include &lt;<a class="el" href="atlas__context_8hpp_source.html">atlas_context.hpp</a>&gt;</code></p>
 <div class="dynheader">
+Inheritance diagram for atlas_context:</div>
+<div class="dyncontent">
+<div class="center"><iframe scrolling="no" frameborder="0" src="classatlas__context__inherit__graph.svg" width="227" height="310"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+<div class="dynheader">
 Collaboration diagram for atlas_context:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="classatlas__context__coll__graph.svg" width="222" height="331"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="classatlas__context__coll__graph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a5a9f9cf848a601636ef6440c5cbb404c" id="r_a5a9f9cf848a601636ef6440c5cbb404c"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classatlas__context.html#a5a9f9cf848a601636ef6440c5cbb404c">atlas_context</a> ()</td></tr>
-<tr class="separator:a5a9f9cf848a601636ef6440c5cbb404c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab8ec1ad86f080f516412ed2ab4bd9004" id="r_ab8ec1ad86f080f516412ed2ab4bd9004"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classatlas__context.html#ab8ec1ad86f080f516412ed2ab4bd9004">initialize_atlas_context</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1GOF.html">uvgvpcc_enc::GOF</a> &gt; &amp;gofUVG, const <a class="el" href="structuvgvpcc__enc_1_1Parameters.html">uvgvpcc_enc::Parameters</a> &amp;paramUVG)</td></tr>
-<tr class="separator:ab8ec1ad86f080f516412ed2ab4bd9004"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a24296684ad259ec9f83aec0bd2bbf53c" id="r_a24296684ad259ec9f83aec0bd2bbf53c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classatlas__context.html#a24296684ad259ec9f83aec0bd2bbf53c">write_atlas_sub_bitstream</a> (<a class="el" href="structbitstream__t.html">bitstream_t</a> *stream)</td></tr>
-<tr class="separator:a24296684ad259ec9f83aec0bd2bbf53c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab3da4e46b1b81ce24bcc82e93c4fe3ab" id="r_ab3da4e46b1b81ce24bcc82e93c4fe3ab"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classatlas__context.html#ab3da4e46b1b81ce24bcc82e93c4fe3ab">write_atlas_parameter_set_nals</a> (<a class="el" href="structbitstream__t.html">bitstream_t</a> *stream)</td></tr>
-<tr class="separator:ab3da4e46b1b81ce24bcc82e93c4fe3ab"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a144495d5cb47643d5d9bcf4283a8f97f" id="r_a144495d5cb47643d5d9bcf4283a8f97f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classatlas__context.html#a144495d5cb47643d5d9bcf4283a8f97f">write_atlas_nal</a> (<a class="el" href="structbitstream__t.html">bitstream_t</a> *stream, size_t index)</td></tr>
-<tr class="separator:a144495d5cb47643d5d9bcf4283a8f97f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a56450f7f8e92c4a07026d4d7c4be7dcd" id="r_a56450f7f8e92c4a07026d4d7c4be7dcd"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classatlas__context.html#a56450f7f8e92c4a07026d4d7c4be7dcd">write_atlas_eob</a> (<a class="el" href="structbitstream__t.html">bitstream_t</a> *stream)</td></tr>
-<tr class="separator:a56450f7f8e92c4a07026d4d7c4be7dcd"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab7f36f51fd63313956940483725e7d14" id="r_ab7f36f51fd63313956940483725e7d14"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structatlas__tile__layer__rbsp.html">atlas_tile_layer_rbsp</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classatlas__context.html#ab7f36f51fd63313956940483725e7d14">get_atlases</a> ()</td></tr>
-<tr class="separator:ab7f36f51fd63313956940483725e7d14"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2e215ff6eeee7012a216e4c859d00b5d" id="r_a2e215ff6eeee7012a216e4c859d00b5d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structatlas__sequence__parameter__set.html">atlas_sequence_parameter_set</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classatlas__context.html#a2e215ff6eeee7012a216e4c859d00b5d">get_asps</a> ()</td></tr>
-<tr class="separator:a2e215ff6eeee7012a216e4c859d00b5d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a6980a55f3615aeb89860d4d25074d4a2" id="r_a6980a55f3615aeb89860d4d25074d4a2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structatlas__frame__parameter__set.html">atlas_frame_parameter_set</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classatlas__context.html#a6980a55f3615aeb89860d4d25074d4a2">get_afps</a> ()</td></tr>
-<tr class="separator:a6980a55f3615aeb89860d4d25074d4a2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad1b6fdc234da002f648e8a089323bd93" id="r_ad1b6fdc234da002f648e8a089323bd93"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classatlas__context.html#ad1b6fdc234da002f648e8a089323bd93">get_gof_id</a> () const</td></tr>
-<tr class="separator:ad1b6fdc234da002f648e8a089323bd93"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a2d20c3113012e6780408490dfab6ac68" id="r_a2d20c3113012e6780408490dfab6ac68"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classatlas__context.html#a2d20c3113012e6780408490dfab6ac68">get_atlas_sub_size</a> ()</td></tr>
-<tr class="separator:a2d20c3113012e6780408490dfab6ac68"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa2f2930342bb50258b99aee8e6119633" id="r_aa2f2930342bb50258b99aee8e6119633"><td class="memItemLeft" align="right" valign="top">std::vector&lt; size_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classatlas__context.html#aa2f2930342bb50258b99aee8e6119633">get_ad_nal_sizes</a> ()</td></tr>
-<tr class="separator:aa2f2930342bb50258b99aee8e6119633"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:afc8b9ede4ceb6e2e1d134bc2d6d16a67" id="r_afc8b9ede4ceb6e2e1d134bc2d6d16a67"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classatlas__context.html#afc8b9ede4ceb6e2e1d134bc2d6d16a67">get_ad_nal_precision</a> ()</td></tr>
-<tr class="separator:afc8b9ede4ceb6e2e1d134bc2d6d16a67"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac6d1b6e1b0782e62993f7f85ec8c9faf" id="r_ac6d1b6e1b0782e62993f7f85ec8c9faf"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classatlas__context.html#ac6d1b6e1b0782e62993f7f85ec8c9faf">initialize_atlas_context</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1GOF.html">uvgvpcc_enc::GOF</a> &gt; &amp;gofUVG)</td></tr>
+<tr class="separator:ac6d1b6e1b0782e62993f7f85ec8c9faf"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="inherited" name="inherited"></a>
+Additional Inherited Members</h2></td></tr>
+<tr class="inherit_header pub_attribs_structuvgv3cbitstream_1_1AtlasContext"><td colspan="2" onclick="javascript:toggleInherit('pub_attribs_structuvgv3cbitstream_1_1AtlasContext')"><img src="closed.png" alt="-"/>&#160;Public Attributes inherited from <a class="el" href="structuvgv3cbitstream_1_1AtlasContext.html">uvgv3cbitstream::AtlasContext</a></td></tr>
+<tr class="memitem:aed4cfcac293ccbbf72ee48003a4a7378 inherit pub_attribs_structuvgv3cbitstream_1_1AtlasContext" id="r_aed4cfcac293ccbbf72ee48003a4a7378"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structuvgv3cbitstream_1_1atlas__sequence__parameter__set.html">atlas_sequence_parameter_set</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgv3cbitstream_1_1AtlasContext.html#aed4cfcac293ccbbf72ee48003a4a7378">asps_</a></td></tr>
+<tr class="separator:aed4cfcac293ccbbf72ee48003a4a7378 inherit pub_attribs_structuvgv3cbitstream_1_1AtlasContext"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8283ac5de39b95e567708ada3cada84b inherit pub_attribs_structuvgv3cbitstream_1_1AtlasContext" id="r_a8283ac5de39b95e567708ada3cada84b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structuvgv3cbitstream_1_1atlas__frame__parameter__set.html">atlas_frame_parameter_set</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgv3cbitstream_1_1AtlasContext.html#a8283ac5de39b95e567708ada3cada84b">afps_</a></td></tr>
+<tr class="separator:a8283ac5de39b95e567708ada3cada84b inherit pub_attribs_structuvgv3cbitstream_1_1AtlasContext"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:abe546faa6faee2de8eba16b15e8486c8 inherit pub_attribs_structuvgv3cbitstream_1_1AtlasContext" id="r_abe546faa6faee2de8eba16b15e8486c8"><td class="memItemLeft" align="right" valign="top">std::vector&lt; <a class="el" href="structuvgv3cbitstream_1_1atlas__tile__layer__rbsp.html">atlas_tile_layer_rbsp</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgv3cbitstream_1_1AtlasContext.html#abe546faa6faee2de8eba16b15e8486c8">atlas_data_</a></td></tr>
+<tr class="separator:abe546faa6faee2de8eba16b15e8486c8 inherit pub_attribs_structuvgv3cbitstream_1_1AtlasContext"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0bf5328af1050772548d0078f565dbfd inherit pub_attribs_structuvgv3cbitstream_1_1AtlasContext" id="r_a0bf5328af1050772548d0078f565dbfd"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgv3cbitstream_1_1AtlasContext.html#a0bf5328af1050772548d0078f565dbfd">gof_id_</a> = 0</td></tr>
+<tr class="separator:a0bf5328af1050772548d0078f565dbfd inherit pub_attribs_structuvgv3cbitstream_1_1AtlasContext"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af0562b39d20334f4dde401790492fe52 inherit pub_attribs_structuvgv3cbitstream_1_1AtlasContext" id="r_af0562b39d20334f4dde401790492fe52"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgv3cbitstream_1_1AtlasContext.html#af0562b39d20334f4dde401790492fe52">atlas_sub_size_</a> = 0</td></tr>
+<tr class="separator:af0562b39d20334f4dde401790492fe52 inherit pub_attribs_structuvgv3cbitstream_1_1AtlasContext"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8fbac0a28bc77f85e648ccee746c4bfc inherit pub_attribs_structuvgv3cbitstream_1_1AtlasContext" id="r_a8fbac0a28bc77f85e648ccee746c4bfc"><td class="memItemLeft" align="right" valign="top">std::vector&lt; size_t &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgv3cbitstream_1_1AtlasContext.html#a8fbac0a28bc77f85e648ccee746c4bfc">ad_nal_sizes_</a> = {}</td></tr>
+<tr class="separator:a8fbac0a28bc77f85e648ccee746c4bfc inherit pub_attribs_structuvgv3cbitstream_1_1AtlasContext"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa0a47acef8b776b46e01999f7b274970 inherit pub_attribs_structuvgv3cbitstream_1_1AtlasContext" id="r_aa0a47acef8b776b46e01999f7b274970"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgv3cbitstream_1_1AtlasContext.html#aa0a47acef8b776b46e01999f7b274970">ad_nal_precision_</a> = 0</td></tr>
+<tr class="separator:aa0a47acef8b776b46e01999f7b274970 inherit pub_attribs_structuvgv3cbitstream_1_1AtlasContext"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
-<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a5a9f9cf848a601636ef6440c5cbb404c" name="a5a9f9cf848a601636ef6440c5cbb404c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5a9f9cf848a601636ef6440c5cbb404c">&#9670;&#160;</a></span>atlas_context()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">atlas_context::atlas_context </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
 <h2 class="groupheader">Member Function Documentation</h2>
-<a id="afc8b9ede4ceb6e2e1d134bc2d6d16a67" name="afc8b9ede4ceb6e2e1d134bc2d6d16a67"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afc8b9ede4ceb6e2e1d134bc2d6d16a67">&#9670;&#160;</a></span>get_ad_nal_precision()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t atlas_context::get_ad_nal_precision </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="aa2f2930342bb50258b99aee8e6119633" name="aa2f2930342bb50258b99aee8e6119633"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa2f2930342bb50258b99aee8e6119633">&#9670;&#160;</a></span>get_ad_nal_sizes()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::vector&lt; size_t &gt; atlas_context::get_ad_nal_sizes </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a6980a55f3615aeb89860d4d25074d4a2" name="a6980a55f3615aeb89860d4d25074d4a2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6980a55f3615aeb89860d4d25074d4a2">&#9670;&#160;</a></span>get_afps()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="structatlas__frame__parameter__set.html">atlas_frame_parameter_set</a> &amp; atlas_context::get_afps </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a2e215ff6eeee7012a216e4c859d00b5d" name="a2e215ff6eeee7012a216e4c859d00b5d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2e215ff6eeee7012a216e4c859d00b5d">&#9670;&#160;</a></span>get_asps()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="structatlas__sequence__parameter__set.html">atlas_sequence_parameter_set</a> &amp; atlas_context::get_asps </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a2d20c3113012e6780408490dfab6ac68" name="a2d20c3113012e6780408490dfab6ac68"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2d20c3113012e6780408490dfab6ac68">&#9670;&#160;</a></span>get_atlas_sub_size()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t atlas_context::get_atlas_sub_size </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ab7f36f51fd63313956940483725e7d14" name="ab7f36f51fd63313956940483725e7d14"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab7f36f51fd63313956940483725e7d14">&#9670;&#160;</a></span>get_atlases()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">std::vector&lt; <a class="el" href="structatlas__tile__layer__rbsp.html">atlas_tile_layer_rbsp</a> &gt; &amp; atlas_context::get_atlases </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ad1b6fdc234da002f648e8a089323bd93" name="ad1b6fdc234da002f648e8a089323bd93"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad1b6fdc234da002f648e8a089323bd93">&#9670;&#160;</a></span>get_gof_id()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">size_t atlas_context::get_gof_id </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="ab8ec1ad86f080f516412ed2ab4bd9004" name="ab8ec1ad86f080f516412ed2ab4bd9004"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab8ec1ad86f080f516412ed2ab4bd9004">&#9670;&#160;</a></span>initialize_atlas_context()</h2>
+<a id="ac6d1b6e1b0782e62993f7f85ec8c9faf" name="ac6d1b6e1b0782e62993f7f85ec8c9faf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac6d1b6e1b0782e62993f7f85ec8c9faf">&#9670;&#160;</a></span>initialize_atlas_context()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -325,35 +123,7 @@ Public Member Functions</h2></td></tr>
           <td class="memname">void atlas_context::initialize_atlas_context </td>
           <td>(</td>
           <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1GOF.html">uvgvpcc_enc::GOF</a> &gt; &amp;&#160;</td>
-          <td class="paramname"><em>gofUVG</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const <a class="el" href="structuvgvpcc__enc_1_1Parameters.html">uvgvpcc_enc::Parameters</a> &amp;&#160;</td>
-          <td class="paramname"><em>paramUVG</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-</div>
-</div>
-<a id="a56450f7f8e92c4a07026d4d7c4be7dcd" name="a56450f7f8e92c4a07026d4d7c4be7dcd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a56450f7f8e92c4a07026d4d7c4be7dcd">&#9670;&#160;</a></span>write_atlas_eob()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void atlas_context::write_atlas_eob </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structbitstream__t.html">bitstream_t</a> *&#160;</td>
-          <td class="paramname"><em>stream</em></td><td>)</td>
+          <td class="paramname"><em>gofUVG</em></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -361,86 +131,7 @@ Public Member Functions</h2></td></tr>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="classatlas__context_a56450f7f8e92c4a07026d4d7c4be7dcd_cgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
-</div>
-
-</div>
-</div>
-<a id="a144495d5cb47643d5d9bcf4283a8f97f" name="a144495d5cb47643d5d9bcf4283a8f97f"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a144495d5cb47643d5d9bcf4283a8f97f">&#9670;&#160;</a></span>write_atlas_nal()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void atlas_context::write_atlas_nal </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structbitstream__t.html">bitstream_t</a> *&#160;</td>
-          <td class="paramname"><em>stream</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">size_t&#160;</td>
-          <td class="paramname"><em>index</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="classatlas__context_a144495d5cb47643d5d9bcf4283a8f97f_cgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
-</div>
-
-</div>
-</div>
-<a id="ab3da4e46b1b81ce24bcc82e93c4fe3ab" name="ab3da4e46b1b81ce24bcc82e93c4fe3ab"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab3da4e46b1b81ce24bcc82e93c4fe3ab">&#9670;&#160;</a></span>write_atlas_parameter_set_nals()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void atlas_context::write_atlas_parameter_set_nals </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structbitstream__t.html">bitstream_t</a> *&#160;</td>
-          <td class="paramname"><em>stream</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="classatlas__context_ab3da4e46b1b81ce24bcc82e93c4fe3ab_cgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
-</div>
-
-</div>
-</div>
-<a id="a24296684ad259ec9f83aec0bd2bbf53c" name="a24296684ad259ec9f83aec0bd2bbf53c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a24296684ad259ec9f83aec0bd2bbf53c">&#9670;&#160;</a></span>write_atlas_sub_bitstream()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">void atlas_context::write_atlas_sub_bitstream </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="structbitstream__t.html">bitstream_t</a> *&#160;</td>
-          <td class="paramname"><em>stream</em></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<div class="dynheader">
-Here is the call graph for this function:</div>
-<div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="classatlas__context_a24296684ad259ec9f83aec0bd2bbf53c_cgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="classatlas__context_ac6d1b6e1b0782e62993f7f85ec8c9faf_cgraph.svg" width="100%" height="429"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>

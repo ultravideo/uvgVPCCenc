@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.1.0</span>
+   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">uvgVPCCenc is an open-source real-time V-PCC encoder library written in C++ from scratch.</div>
   </td>
@@ -71,6 +71,7 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="classPatchGeneration-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">PatchGeneration Class Reference</div></div>
@@ -81,17 +82,50 @@ $(function() {
 <div class="dynheader">
 Collaboration diagram for PatchGeneration:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="classPatchGeneration__coll__graph.svg" width="199" height="76"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="classPatchGeneration__coll__graph.svg" width="199" height="171"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
+Public Member Functions</h2></td></tr>
+<tr class="memitem:a10f9f2a1860c09405188fa3b001af6f4" id="r_a10f9f2a1860c09405188fa3b001af6f4"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPatchGeneration.html#a10f9f2a1860c09405188fa3b001af6f4">PatchGeneration</a> (const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">uvgvpcc_enc::FrameContext</a> &gt; &amp;frameInput)</td></tr>
+<tr class="separator:a10f9f2a1860c09405188fa3b001af6f4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4b27e0a04709ea332d0d969f60b11649" id="r_a4b27e0a04709ea332d0d969f60b11649"><td class="memTemplParams" colspan="2">template&lt;typename keyType &gt; </td></tr>
+<tr class="memitem:a4b27e0a04709ea332d0d969f60b11649"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classPatchGeneration.html#a4b27e0a04709ea332d0d969f60b11649">refineSegmentation</a> (std::vector&lt; size_t &gt; &amp;pointsPPIs, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; double, 3 &gt; &gt; &amp;pointsNormals, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, const size_t &amp;frameId)</td></tr>
+<tr class="separator:a4b27e0a04709ea332d0d969f60b11649"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8cbbd3503f9b92fef442ed1c0fc7eb09" id="r_a8cbbd3503f9b92fef442ed1c0fc7eb09"><td class="memTemplParams" colspan="2">template&lt;typename keyType &gt; </td></tr>
+<tr class="memitem:a8cbbd3503f9b92fef442ed1c0fc7eb09"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classPatchGeneration.html#a8cbbd3503f9b92fef442ed1c0fc7eb09">refineSegmentation_NewRS</a> (std::vector&lt; size_t &gt; &amp;pointsPPIs, const std::vector&lt; bool &gt; &amp;normalExists, const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, const size_t &amp;frameId)</td></tr>
+<tr class="separator:a8cbbd3503f9b92fef442ed1c0fc7eb09"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a06755e4fd677a855bbdd48db9b9775bc" id="r_a06755e4fd677a855bbdd48db9b9775bc"><td class="memTemplParams" colspan="2">template&lt;typename indexType &gt; </td></tr>
+<tr class="memitem:a06755e4fd677a855bbdd48db9b9775bc"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classPatchGeneration.html#a06755e4fd677a855bbdd48db9b9775bc">ppiAssignationSlicing</a> (const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;pointsGeometry, std::vector&lt; size_t &gt; &amp;pointPPIs)</td></tr>
+<tr class="separator:a06755e4fd677a855bbdd48db9b9775bc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-static-methods" name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
-<tr class="memitem:a0f5554a29116f3ceeba740292bffa5d7" id="r_a0f5554a29116f3ceeba740292bffa5d7"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPatchGeneration.html#a0f5554a29116f3ceeba740292bffa5d7">generateFramePatches</a> (std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">uvgvpcc_enc::Frame</a> &gt; frame)</td></tr>
-<tr class="separator:a0f5554a29116f3ceeba740292bffa5d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6873fb428a0c637c9d5f7e229d42b3b3" id="r_a6873fb428a0c637c9d5f7e229d42b3b3"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classPatchGeneration.html#a6873fb428a0c637c9d5f7e229d42b3b3">generateFramePatches</a> (std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">uvgvpcc_enc::FrameContext</a> &gt; frameInput)</td></tr>
+<tr class="separator:a6873fb428a0c637c9d5f7e229d42b3b3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+<a id="a10f9f2a1860c09405188fa3b001af6f4" name="a10f9f2a1860c09405188fa3b001af6f4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a10f9f2a1860c09405188fa3b001af6f4">&#9670;&#160;</a></span>PatchGeneration()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">PatchGeneration::PatchGeneration </td>
+          <td>(</td>
+          <td class="paramtype">const std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">uvgvpcc_enc::FrameContext</a> &gt; &amp;&#160;</td>
+          <td class="paramname"><em>frameInput</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <h2 class="groupheader">Member Function Documentation</h2>
-<a id="a0f5554a29116f3ceeba740292bffa5d7" name="a0f5554a29116f3ceeba740292bffa5d7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0f5554a29116f3ceeba740292bffa5d7">&#9670;&#160;</a></span>generateFramePatches()</h2>
+<a id="a6873fb428a0c637c9d5f7e229d42b3b3" name="a6873fb428a0c637c9d5f7e229d42b3b3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6873fb428a0c637c9d5f7e229d42b3b3">&#9670;&#160;</a></span>generateFramePatches()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -102,8 +136,8 @@ Static Public Member Functions</h2></td></tr>
         <tr>
           <td class="memname">void PatchGeneration::generateFramePatches </td>
           <td>(</td>
-          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1Frame.html">uvgvpcc_enc::Frame</a> &gt;&#160;</td>
-          <td class="paramname"><em>frame</em></td><td>)</td>
+          <td class="paramtype">std::shared_ptr&lt; <a class="el" href="structuvgvpcc__enc_1_1FrameContext.html">uvgvpcc_enc::FrameContext</a> &gt;&#160;</td>
+          <td class="paramname"><em>frameInput</em></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -116,19 +150,153 @@ Static Public Member Functions</h2></td></tr>
 <div class="dynheader">
 Here is the call graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="classPatchGeneration_a0f5554a29116f3ceeba740292bffa5d7_cgraph.svg" width="100%" height="600"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="classPatchGeneration_a6873fb428a0c637c9d5f7e229d42b3b3_cgraph.svg" width="448" height="135"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 <div class="dynheader">
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
-<div class="center"><iframe scrolling="no" frameborder="0" src="classPatchGeneration_a0f5554a29116f3ceeba740292bffa5d7_icgraph.svg" width="547" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="classPatchGeneration_a6873fb428a0c637c9d5f7e229d42b3b3_icgraph.svg" width="547" height="51"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+</div>
+
+</div>
+</div>
+<a id="a06755e4fd677a855bbdd48db9b9775bc" name="a06755e4fd677a855bbdd48db9b9775bc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a06755e4fd677a855bbdd48db9b9775bc">&#9670;&#160;</a></span>ppiAssignationSlicing()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename indexType &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">template void PatchGeneration::ppiAssignationSlicing&lt; uint64_t &gt; </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;&#160;</td>
+          <td class="paramname"><em>pointsGeometry</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; size_t &gt; &amp;&#160;</td>
+          <td class="paramname"><em>pointPPIs</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="classPatchGeneration_a06755e4fd677a855bbdd48db9b9775bc_cgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+</div>
+
+</div>
+</div>
+<a id="a4b27e0a04709ea332d0d969f60b11649" name="a4b27e0a04709ea332d0d969f60b11649"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4b27e0a04709ea332d0d969f60b11649">&#9670;&#160;</a></span>refineSegmentation()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename keyType &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">template void PatchGeneration::refineSegmentation&lt; uint64_t &gt; </td>
+          <td>(</td>
+          <td class="paramtype">std::vector&lt; size_t &gt; &amp;&#160;</td>
+          <td class="paramname"><em>pointsPPIs</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; double, 3 &gt; &gt; &amp;&#160;</td>
+          <td class="paramname"><em>pointsNormals</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;&#160;</td>
+          <td class="paramname"><em>pointsGeometry</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const size_t &amp;&#160;</td>
+          <td class="paramname"><em>frameId</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="classPatchGeneration_a4b27e0a04709ea332d0d969f60b11649_cgraph.svg" width="100%" height="376"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+</div>
+
+</div>
+</div>
+<a id="a8cbbd3503f9b92fef442ed1c0fc7eb09" name="a8cbbd3503f9b92fef442ed1c0fc7eb09"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8cbbd3503f9b92fef442ed1c0fc7eb09">&#9670;&#160;</a></span>refineSegmentation_NewRS()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename keyType &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">template void PatchGeneration::refineSegmentation_NewRS&lt; uint64_t &gt; </td>
+          <td>(</td>
+          <td class="paramtype">std::vector&lt; size_t &gt; &amp;&#160;</td>
+          <td class="paramname"><em>pointsPPIs</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; bool &gt; &amp;&#160;</td>
+          <td class="paramname"><em>normalExists</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::vector&lt; <a class="el" href="classuvgutils_1_1VectorN.html">uvgutils::VectorN</a>&lt; <a class="el" href="namespaceuvgvpcc__enc.html#aa57c25323a3e0431ab72477c855be165">typeGeometryInput</a>, 3 &gt; &gt; &amp;&#160;</td>
+          <td class="paramname"><em>pointsGeometry</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const size_t &amp;&#160;</td>
+          <td class="paramname"><em>frameId</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the call graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="classPatchGeneration_a8cbbd3503f9b92fef442ed1c0fc7eb09_cgraph.svg" width="100%" height="376"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>
 </div>
 <hr/>The documentation for this class was generated from the following files:<ul>
 <li>src/libuvgvpccenc/patchGeneration/<a class="el" href="patchGeneration_8hpp_source.html">patchGeneration.hpp</a></li>
+<li>src/libuvgvpccenc/patchGeneration/<a class="el" href="normalComputation_8cpp.html">normalComputation.cpp</a></li>
+<li>src/libuvgvpccenc/patchGeneration/<a class="el" href="normalOrientation_8cpp.html">normalOrientation.cpp</a></li>
 <li>src/libuvgvpccenc/patchGeneration/<a class="el" href="patchGeneration_8cpp.html">patchGeneration.cpp</a></li>
+<li>src/libuvgvpccenc/patchGeneration/<a class="el" href="patchSegmentation_8cpp.html">patchSegmentation.cpp</a></li>
+<li>src/libuvgvpccenc/patchGeneration/<a class="el" href="ppiSegmentation_8cpp.html">ppiSegmentation.cpp</a></li>
+<li>src/libuvgvpccenc/patchGeneration/<a class="el" href="slicingComputation_8cpp.html">slicingComputation.cpp</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->

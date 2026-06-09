@@ -21,7 +21,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.1.0</span>
+   <div id="projectname">uvgVPCCenc<span id="projectnumber">&#160;1.2.0</span>
    </div>
    <div id="projectbrief">uvgVPCCenc is an open-source real-time V-PCC encoder library written in C++ from scratch.</div>
   </td>
@@ -72,6 +72,7 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
+<a href="#typedef-members">Typedefs</a> &#124;
 <a href="#enum-members">Enumerations</a> &#124;
 <a href="#func-members">Functions</a> &#124;
 <a href="#var-members">Variables</a>  </div>
@@ -89,12 +90,19 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classuvgutils_1_1Logger.html">Logger</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structuvgutils_1_1ParameterInfo.html">ParameterInfo</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classuvgutils_1_1ThreadQueue.html">ThreadQueue</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classuvgutils_1_1Timer.html">Timer</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classuvgutils_1_1VectorN.html">VectorN</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="typedef-members" name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:a73f6ed89cc5e6671d7810df746ad408e" id="r_a73f6ed89cc5e6671d7810df746ad408e"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceuvgutils.html#a73f6ed89cc5e6671d7810df746ad408e">ParameterMap</a> = std::unordered_map&lt; std::string, <a class="el" href="structuvgutils_1_1ParameterInfo.html">ParameterInfo</a> &gt;</td></tr>
+<tr class="separator:a73f6ed89cc5e6671d7810df746ad408e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="enum-members" name="enum-members"></a>
 Enumerations</h2></td></tr>
@@ -110,6 +118,17 @@ Enumerations</h2></td></tr>
 <br />
  }</td></tr>
 <tr class="separator:af527d264e2f0277159b52e943f27eb7d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a11e6e7c5fdd7b0ef075e430cc3ccc454" id="r_a11e6e7c5fdd7b0ef075e430cc3ccc454"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceuvgutils.html#a11e6e7c5fdd7b0ef075e430cc3ccc454">ParameterType</a> { <br />
+&#160;&#160;<a class="el" href="namespaceuvgutils.html#a11e6e7c5fdd7b0ef075e430cc3ccc454aed990d985c28502a56c1c799e3fad854">BOOL</a>
+, <a class="el" href="namespaceuvgutils.html#a11e6e7c5fdd7b0ef075e430cc3ccc454a01d9c86ccdf7f95f7688bb98f14b7fa9">INT</a>
+, <a class="el" href="namespaceuvgutils.html#a11e6e7c5fdd7b0ef075e430cc3ccc454aa5ce04f084ca74597dbc4cad9029ed97">UINT</a>
+, <a class="el" href="namespaceuvgutils.html#a11e6e7c5fdd7b0ef075e430cc3ccc454a1e39752940c13527fa0b2f63893835c3">STRING</a>
+, <br />
+&#160;&#160;<a class="el" href="namespaceuvgutils.html#a11e6e7c5fdd7b0ef075e430cc3ccc454a6bcef7b1f363f082c20f3f988acc91fd">FLOAT</a>
+, <a class="el" href="namespaceuvgutils.html#a11e6e7c5fdd7b0ef075e430cc3ccc454ad523899c91abdfc3b7b584ac73aba1e8">DOUBLE</a>
+<br />
+ }</td></tr>
+<tr class="separator:a11e6e7c5fdd7b0ef075e430cc3ccc454"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a49dce874e7975462a57356f94779bb52" id="r_a49dce874e7975462a57356f94779bb52"><td class="memItemLeft" align="right" valign="top">enum &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceuvgutils.html#a49dce874e7975462a57356f94779bb52">threadqueue_job_state</a> { <br />
 &#160;&#160;<a class="el" href="namespaceuvgutils.html#a49dce874e7975462a57356f94779bb52aa899bec22d028a9d3bc3f51773f10fb4">THREADQUEUE_JOB_STATE_PAUSED</a>
 , <a class="el" href="namespaceuvgutils.html#a49dce874e7975462a57356f94779bb52ae7f220a5fe14521ffab7bd52e7d0f88d">THREADQUEUE_JOB_STATE_WAITING</a>
@@ -126,6 +145,8 @@ Functions</h2></td></tr>
 <tr class="memitem:a23ce6b582fdbb41460330991a1be8d31" id="r_a23ce6b582fdbb41460330991a1be8d31"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="namespaceuvgutils.html#af527d264e2f0277159b52e943f27eb7d">LogLevel</a> LEVEL&gt; </td></tr>
 <tr class="memitem:a23ce6b582fdbb41460330991a1be8d31"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespaceuvgutils.html#a23ce6b582fdbb41460330991a1be8d31">log</a> (const std::string &amp;context, const std::string &amp;message)</td></tr>
 <tr class="separator:a23ce6b582fdbb41460330991a1be8d31"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0bba9e11758af475d3a5168f179dc004" id="r_a0bba9e11758af475d3a5168f179dc004"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceuvgutils.html#a0bba9e11758af475d3a5168f179dc004">setParameterValue</a> (<a class="el" href="namespaceuvgutils.html#a73f6ed89cc5e6671d7810df746ad408e">ParameterMap</a> &amp;parameterMap, const std::string &amp;parameterName, const std::string &amp;parameterValue, bool fromPreset)</td></tr>
+<tr class="separator:a0bba9e11758af475d3a5168f179dc004"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab91367f5f20b6033f5dcedabbfe60193" id="r_ab91367f5f20b6033f5dcedabbfe60193"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceuvgutils.html#ab91367f5f20b6033f5dcedabbfe60193">jobStateToStr</a> (<a class="el" href="namespaceuvgutils.html#a49dce874e7975462a57356f94779bb52">threadqueue_job_state</a> s)</td></tr>
 <tr class="separator:ab91367f5f20b6033f5dcedabbfe60193"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0abc693a4c9342061a1247ee333c53eb" id="r_a0abc693a4c9342061a1247ee333c53eb"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceuvgutils.html#a0abc693a4c9342061a1247ee333c53eb">zeroPad</a> (size_t value, size_t width)</td></tr>
@@ -152,6 +173,21 @@ Variables</h2></td></tr>
 <tr class="memitem:a1323eab36f93822507fe13d5bd5cab11" id="r_a1323eab36f93822507fe13d5bd5cab11"><td class="memItemLeft" align="right" valign="top">constexpr std::ostream *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespaceuvgutils.html#a1323eab36f93822507fe13d5bd5cab11">outputDefaultValue</a> = &amp;std::cerr</td></tr>
 <tr class="separator:a1323eab36f93822507fe13d5bd5cab11"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Typedef Documentation</h2>
+<a id="a73f6ed89cc5e6671d7810df746ad408e" name="a73f6ed89cc5e6671d7810df746ad408e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a73f6ed89cc5e6671d7810df746ad408e">&#9670;&#160;</a></span>ParameterMap</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="namespaceuvgutils.html#a73f6ed89cc5e6671d7810df746ad408e">uvgutils::ParameterMap</a> = typedef std::unordered_map&lt;std::string, <a class="el" href="structuvgutils_1_1ParameterInfo.html">ParameterInfo</a>&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+</div>
+</div>
 <h2 class="groupheader">Enumeration Type Documentation</h2>
 <a id="af527d264e2f0277159b52e943f27eb7d" name="af527d264e2f0277159b52e943f27eb7d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#af527d264e2f0277159b52e943f27eb7d">&#9670;&#160;</a></span>LogLevel</h2>
@@ -180,6 +216,28 @@ Variables</h2></td></tr>
 <tr><td class="fieldname"><a id="af527d264e2f0277159b52e943f27eb7dad4e245e32ce1419d1a8ffa7dc85d1790" name="af527d264e2f0277159b52e943f27eb7dad4e245e32ce1419d1a8ffa7dc85d1790"></a>PROFILING&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="af527d264e2f0277159b52e943f27eb7da2d3e4144aa384b18849ab9a8abad74d6" name="af527d264e2f0277159b52e943f27eb7da2d3e4144aa384b18849ab9a8abad74d6"></a>TRACE&#160;</td><td class="fielddoc"></td></tr>
 <tr><td class="fieldname"><a id="af527d264e2f0277159b52e943f27eb7dadc30ec20708ef7b0f641ef78b7880a15" name="af527d264e2f0277159b52e943f27eb7dadc30ec20708ef7b0f641ef78b7880a15"></a>DEBUG&#160;</td><td class="fielddoc"></td></tr>
+</table>
+
+</div>
+</div>
+<a id="a11e6e7c5fdd7b0ef075e430cc3ccc454" name="a11e6e7c5fdd7b0ef075e430cc3ccc454"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11e6e7c5fdd7b0ef075e430cc3ccc454">&#9670;&#160;</a></span>ParameterType</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum <a class="el" href="namespaceuvgutils.html#a11e6e7c5fdd7b0ef075e430cc3ccc454">uvgutils::ParameterType</a></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a11e6e7c5fdd7b0ef075e430cc3ccc454aed990d985c28502a56c1c799e3fad854" name="a11e6e7c5fdd7b0ef075e430cc3ccc454aed990d985c28502a56c1c799e3fad854"></a>BOOL&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a11e6e7c5fdd7b0ef075e430cc3ccc454a01d9c86ccdf7f95f7688bb98f14b7fa9" name="a11e6e7c5fdd7b0ef075e430cc3ccc454a01d9c86ccdf7f95f7688bb98f14b7fa9"></a>INT&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a11e6e7c5fdd7b0ef075e430cc3ccc454aa5ce04f084ca74597dbc4cad9029ed97" name="a11e6e7c5fdd7b0ef075e430cc3ccc454aa5ce04f084ca74597dbc4cad9029ed97"></a>UINT&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a11e6e7c5fdd7b0ef075e430cc3ccc454a1e39752940c13527fa0b2f63893835c3" name="a11e6e7c5fdd7b0ef075e430cc3ccc454a1e39752940c13527fa0b2f63893835c3"></a>STRING&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a11e6e7c5fdd7b0ef075e430cc3ccc454a6bcef7b1f363f082c20f3f988acc91fd" name="a11e6e7c5fdd7b0ef075e430cc3ccc454a6bcef7b1f363f082c20f3f988acc91fd"></a>FLOAT&#160;</td><td class="fielddoc"></td></tr>
+<tr><td class="fieldname"><a id="a11e6e7c5fdd7b0ef075e430cc3ccc454ad523899c91abdfc3b7b584ac73aba1e8" name="a11e6e7c5fdd7b0ef075e430cc3ccc454ad523899c91abdfc3b7b584ac73aba1e8"></a>DOUBLE&#160;</td><td class="fielddoc"></td></tr>
 </table>
 
 </div>
@@ -377,6 +435,51 @@ template&lt;<a class="el" href="namespaceuvgutils.html#af527d264e2f0277159b52e94
 Here is the caller graph for this function:</div>
 <div class="dyncontent">
 <div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceuvgutils_aa31c2e63fb27a196b33fbbd58a1ceab9_icgraph.svg" width="100%" height="300"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
+</div>
+
+</div>
+</div>
+<a id="a0bba9e11758af475d3a5168f179dc004" name="a0bba9e11758af475d3a5168f179dc004"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0bba9e11758af475d3a5168f179dc004">&#9670;&#160;</a></span>setParameterValue()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">void uvgutils::setParameterValue </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceuvgutils.html#a73f6ed89cc5e6671d7810df746ad408e">ParameterMap</a> &amp;&#160;</td>
+          <td class="paramname"><em>parameterMap</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>parameterName</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>parameterValue</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool&#160;</td>
+          <td class="paramname"><em>fromPreset</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+<div class="dynheader">
+Here is the caller graph for this function:</div>
+<div class="dyncontent">
+<div class="center"><div class="zoom"><iframe scrolling="no" frameborder="0" src="namespaceuvgutils_a0bba9e11758af475d3a5168f179dc004_icgraph.svg" width="100%" height="376"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div></div>
 </div>
 
 </div>

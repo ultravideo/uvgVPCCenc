@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['y_0',['Y',['../namespaceslicingComputation.html#ae5e8f2733c0c50b8c57f91854e8c5097a57cec4137b614c87cb4e24a3d003a3e0',1,'slicingComputation']]]
+  ['x_0',['X',['../slicingComputation_8cpp.html#abaa1272e2fbfd8049b90c57954e0998aa02129bb861061d1a052c592e2dc6b383',1,'slicingComputation.cpp']]]
 ];

@@ -20,7 +20,7 @@
 <!-- Node2 -->
 <g id="Node000002" class="node">
 <title>Node2</title>
-<g id="a_Node000002"><a xlink:href="classBitstreamGeneration.html#a575d20f0f40bad111cab04d0b4f259ee" target="_top" xlink:title=" ">
+<g id="a_Node000002"><a xlink:href="classBitstreamGeneration.html#acb1668a86b1682b4043ae04db9fd178f" target="_top" xlink:title=" ">
 <polygon fill="white" stroke="#666666" points="430,-67.5 288,-67.5 288,-37.5 430,-37.5 430,-67.5"/>
 <text text-anchor="start" x="296" y="-55.5" font-family="Helvetica,sans-Serif" font-size="10.00">BitstreamGeneration</text>
 <text text-anchor="middle" x="359" y="-44.5" font-family="Helvetica,sans-Serif" font-size="10.00">::createV3CGOFBitstream</text>
@@ -76,7 +76,7 @@
 <!-- Node5 -->
 <g id="Node000005" class="node">
 <title>Node5</title>
-<g id="a_Node000005"><a xlink:href="namespaceuvgvpcc__enc_1_1API.html#ac96f1663ec59a1bbc04778ae958780fa" target="_top" xlink:title="Entry point of the uvgVPCCenc library. Take as input a frame. Create all the jobs for processing this...">
+<g id="a_Node000005"><a xlink:href="namespaceuvgvpcc__enc_1_1API.html#a69b67f40ff544ba840a735dc965ec185" target="_top" xlink:title="Entry point of the uvgVPCCenc library. Take as input a uvgFrame. Create all the jobs for processing t...">
 <polygon fill="white" stroke="#666666" points="233.5,-43.5 90.5,-43.5 90.5,-13.5 233.5,-13.5 233.5,-43.5"/>
 <text text-anchor="start" x="98.5" y="-31.5" font-family="Helvetica,sans-Serif" font-size="10.00">uvgvpcc_enc::API::encode</text>
 <text text-anchor="middle" x="162" y="-20.5" font-family="Helvetica,sans-Serif" font-size="10.00">Frame</text>

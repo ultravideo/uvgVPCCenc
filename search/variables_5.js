@@ -1,18 +1,17 @@
 var searchData=
 [
-  ['first_0',['first',['../structnanoflann_1_1ResultItem.html#af0bde6901f6c26b99a8c67212cc41ddc',1,'nanoflann::ResultItem::first'],['../structrobin__hood_1_1pair.html#a65e663c4f353ff0ffb25a093ecb95c6d',1,'robin_hood::pair::first'],['../structbitstream__t.html#a08a95b0cbf1f02730848d4205cbfd04b',1,'bitstream_t::first']]],
-  ['fixedsize_1',['fixedSize',['../structminiply_1_1PLYElement.html#a0e94947dcb4014aa64777af9a38c36a8',1,'miniply::PLYElement']]],
-  ['flag_2',['flag',['../structoption.html#ab366eea5fe7be25c1928328ba715e353',1,'option']]],
-  ['flags_3',['flags',['../structnanoflann_1_1KDTreeSingleIndexAdaptorParams.html#aba1bcb3df6045e89ba6015ac190ebc3f',1,'nanoflann::KDTreeSingleIndexAdaptorParams']]],
-  ['frameattributemapsl1_4',['frameAttributeMapsL1',['../structuvgvpcc__enc_1_1GOF.html#a30ebfbe8352147ff798109f735d9981b',1,'uvgvpcc_enc::GOF']]],
-  ['frameattributemapsl2_5',['frameAttributeMapsL2',['../structuvgvpcc__enc_1_1GOF.html#a6161c5036cfc0588cc0c62a339ba19a4',1,'uvgvpcc_enc::GOF']]],
-  ['framegeometrymapsl1_6',['frameGeometryMapsL1',['../structuvgvpcc__enc_1_1GOF.html#a59fe1b73306d948ba31eef695d5981d7',1,'uvgvpcc_enc::GOF']]],
-  ['framegeometrymapsl2_7',['frameGeometryMapsL2',['../structuvgvpcc__enc_1_1GOF.html#ac17c2ea0d62a8e6a81450010420368b5',1,'uvgvpcc_enc::GOF']]],
-  ['frameid_8',['frameId',['../structuvgvpcc__enc_1_1Frame.html#ac96833f5d38c9fcb28b95ee879772eb2',1,'uvgvpcc_enc::Frame']]],
-  ['framenumber_9',['frameNumber',['../structuvgvpcc__enc_1_1Frame.html#ab63d5f997f707a3826adfa283f4e01ad',1,'uvgvpcc_enc::Frame']]],
-  ['frameoccupancymaps_10',['frameOccupancyMaps',['../structuvgvpcc__enc_1_1GOF.html#a40c965e89fe72766ff59228e21e2064b',1,'uvgvpcc_enc::GOF']]],
-  ['frameoccupancymapsds_11',['frameOccupancyMapsDS',['../structuvgvpcc__enc_1_1GOF.html#ad2d93adfc78a68e1a12022b4ae242ec5',1,'uvgvpcc_enc::GOF']]],
-  ['framepatches_12',['framePatches',['../structuvgvpcc__enc_1_1GOF.html#aece64d78abda75ee371c05fb974ac5bd',1,'uvgvpcc_enc::GOF']]],
-  ['frames_13',['frames',['../structuvgvpcc__enc_1_1GOF.html#a0e3987c394546fd98271afba713dbb10',1,'uvgvpcc_enc::GOF']]],
-  ['func_5f_14',['func_',['../classuvgutils_1_1Job.html#ada79af74c6329be65ea17cffbcefd026',1,'uvgutils::Job']]]
+  ['first_0',['first',['../structuvgv3cbitstream_1_1bitstream__t.html#a29ec3368d9c63fba353face2e3fe52c5',1,'uvgv3cbitstream::bitstream_t']]],
+  ['flag_1',['flag',['../structoption.html#ab366eea5fe7be25c1928328ba715e353',1,'option']]],
+  ['frameattributemapsl1_2',['frameAttributeMapsL1',['../structuvgvpcc__enc_1_1GOF.html#a30ebfbe8352147ff798109f735d9981b',1,'uvgvpcc_enc::GOF']]],
+  ['frameattributemapsl2_3',['frameAttributeMapsL2',['../structuvgvpcc__enc_1_1GOF.html#a6161c5036cfc0588cc0c62a339ba19a4',1,'uvgvpcc_enc::GOF']]],
+  ['framegeometrymapsl1_4',['frameGeometryMapsL1',['../structuvgvpcc__enc_1_1GOF.html#a59fe1b73306d948ba31eef695d5981d7',1,'uvgvpcc_enc::GOF']]],
+  ['framegeometrymapsl2_5',['frameGeometryMapsL2',['../structuvgvpcc__enc_1_1GOF.html#ac17c2ea0d62a8e6a81450010420368b5',1,'uvgvpcc_enc::GOF']]],
+  ['frameid_6',['frameId',['../structuvgvpcc__enc_1_1FrameContext.html#a94e0c09e1fb96b8bd398f29235ff3a3d',1,'uvgvpcc_enc::FrameContext']]],
+  ['framenumber_7',['framenumber',['../structuvgformat_1_1uvgFrame.html#a77a8f1688db96cb908cebf00662a61c6',1,'uvgformat::uvgFrame::frameNumber'],['../structuvgvpcc__enc_1_1FrameContext.html#afc6782973a6bd4ca35fbc488a04661c2',1,'uvgvpcc_enc::FrameContext::frameNumber']]],
+  ['frameoccupancymaps_8',['frameOccupancyMaps',['../structuvgvpcc__enc_1_1GOF.html#a40c965e89fe72766ff59228e21e2064b',1,'uvgvpcc_enc::GOF']]],
+  ['frameoccupancymapscolor_9',['frameOccupancyMapsColor',['../structuvgvpcc__enc_1_1GOF.html#aa7157b04ad84560ab2ba6ed921890117',1,'uvgvpcc_enc::GOF']]],
+  ['frameoccupancymapsds_10',['frameOccupancyMapsDS',['../structuvgvpcc__enc_1_1GOF.html#ad2d93adfc78a68e1a12022b4ae242ec5',1,'uvgvpcc_enc::GOF']]],
+  ['framepatches_11',['framePatches',['../structuvgvpcc__enc_1_1GOF.html#aece64d78abda75ee371c05fb974ac5bd',1,'uvgvpcc_enc::GOF']]],
+  ['frames_12',['frames',['../structuvgvpcc__enc_1_1GOF.html#a8997ff5f8f6d462016046e68b8d1fa26',1,'uvgvpcc_enc::GOF']]],
+  ['func_5f_13',['func_',['../classuvgutils_1_1Job.html#ada79af74c6329be65ea17cffbcefd026',1,'uvgutils::Job']]]
 ];
