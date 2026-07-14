@@ -36,6 +36,8 @@
 #include "utils/parameters.hpp"
 #include "uvgformat/uvgformat.hpp"
 
+#include <algorithm>
+#include <iterator>
 #include <stdexcept>
 
 #include "uvgutils/log.hpp"

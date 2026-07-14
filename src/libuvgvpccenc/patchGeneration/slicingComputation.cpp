@@ -1115,7 +1115,7 @@ void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<
         // Finally, propagate PPI from refined parents to their children.
         childPPIAttribution<indexType>(childToParentX, childToParentY, childToParentZ, pointPPIs); // OK
         
-    } else if (p_->presetName == "slow") {
+    } else if (p_->presetName == "slow" || p_->presetName == "nearLossless") {
         std::vector<bool> normalBool(nbPoints, false);
         finalPPIAttributionSlowPreset<indexType>(frame_, pointsGeometry, pointPPIsX, pointPPIsY, pointPPIsZ, childToParentX, childToParentY,
                                       childToParentZ, pointPPIs, normalBool);

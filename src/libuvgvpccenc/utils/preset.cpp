@@ -33,6 +33,7 @@
 
 #include "preset.hpp"
 
+#include <cassert>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -132,6 +133,55 @@ Preset preset_vox9_slow = {
     {"attributeEncodingPreset", "veryslow"}   // TODO(lf)-PRESET: Really useful ?
 };
 
+
+Preset preset_vox9_lossless = {
+    // ___ General parameters __ //
+    {"sizeGOF", "8"},
+
+    // ___ Voxelization ___ //       (grid-based segmentation)
+    {"geoBitDepthVoxelized", "9"},  // TODO(lf)-PRESET: fixed
+
+    // ___ Normal computation ___ //
+    {"normalComputationKnnCount", "12"},        // TODO(lf)-PRESET: fixed
+    {"normalComputationMaxDiagonalStep", "8"},  // TODO(lf)-PRESET: relaunch on all sequences all frames
+
+    // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
+    {"geoBitDepthRefineSegmentation", "8"},             // TODO(lf)-PRESET: fixed
+    {"refineSegmentationIDEVDist", "3"},
+    {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},   // TODO(lf)-PRESET: fixed
+    {"refineSegmentationLambda", "3"},                  // TODO(lf)-PRESET : should be tested with iterations
+    {"refineSegmentationIterationCount", "15"},         // old : 15 // TODO(lf)-PRESET : should be tested with lambda
+
+    // ___ PPI smoothing for Slicing Algorithm ___ //
+    {"slicingRefineSegmentationIDEVDist", "1"},
+    {"slicingRefineSegmentationMaxNNVoxelDistanceLUT", "4"},
+    {"slicingRefineSegmentationLambda", "5"},
+    {"slicingRefineSegmentationIterationCount", "10"},
+
+    // ___ Patch generation ___ //   (patch segmentation)
+    {"minPointCountPerCC", "5"},  // TODO(lf)-PRESET: fixed
+
+    // ___ Patch packing ___ //
+    {"mapWidth", "608"},
+    {"minimumMapHeight", "608"},
+
+    // ___ Occupancy map downscaling ___ //
+    {"omRefinementTreshold2", "1"},
+    {"omRefinementTreshold4", "1"},  // TODO(lf): This does not correlate with the CTC (and TMC2). Deeper profiling might be necessary.
+
+    // ___ 2D encoding parameters ___ //
+    {"sizeGOP2DEncoding", "8"},
+    {"occupancyEncodingPreset", "veryslow"},  // (Always lossless) Negligeable impact on both performance and bitrate (Kvazaar)
+    {"geometryEncodingPreset", "veryslow"},   // TODO(lf)-PRESET: Really useful ?
+    {"attributeEncodingPreset", "veryslow"},   // TODO(lf)-PRESET: Really useful ?
+    
+    {"geometryEncodingIsLossless", "true"},
+    {"attributeEncodingIsLossless", "true"},
+    {"occupancyMapDSResolution", "1"},
+    {"peakPerBlockBlockSize", "1"},
+};
+
+
 Preset preset_vox10_fast = {
     // ___ General parameters __ //
     {"sizeGOF", "16"},
@@ -214,6 +264,55 @@ Preset preset_vox10_slow = {
     {"geometryEncodingPreset", "veryslow"},
     {"attributeEncodingPreset", "veryslow"}};
 
+
+Preset preset_vox10_lossless = {
+    // ___ General parameters __ //
+    {"sizeGOF", "16"},
+
+    // ___ Voxelization ___ //       (grid-based segmentation)
+    {"geoBitDepthVoxelized", "10"},  // fixed
+
+    // ___ Normal computation ___ //
+    {"normalComputationKnnCount", "12"},
+    {"normalComputationMaxDiagonalStep", "8"},
+
+    // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
+    {"geoBitDepthRefineSegmentation", "9"},  // fixed
+    {"refineSegmentationIDEVDist", "3"},
+    {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
+    {"refineSegmentationLambda", "3.0"},
+    {"refineSegmentationIterationCount", "15"},  // old : 15
+
+    // ___ PPI smoothing for Slicing Algorithm ___ //
+    {"slicingRefineSegmentationIDEVDist", "1"},
+    {"slicingRefineSegmentationMaxNNVoxelDistanceLUT", "6"},
+    {"slicingRefineSegmentationLambda", "5"},
+    {"slicingRefineSegmentationIterationCount", "10"},
+
+    // ___ Patch generation ___ //   (patch segmentation)
+    {"minPointCountPerCC", "5"},
+
+    // ___ Patch packing ___ //
+    {"mapWidth", "1024"},
+    {"minimumMapHeight", "1024"},
+
+    // ___ Occupancy map downscaling ___ //
+    {"omRefinementTreshold2", "1"},
+    {"omRefinementTreshold4", "1"},  // TODO(lf): This does not correlate with the CTC (and TMC2). Deeper profiling might be necessary.
+
+    // ___ 2D encoding parameters ___ //
+    {"sizeGOP2DEncoding", "8"},
+    {"occupancyEncodingPreset", "veryslow"},
+    {"geometryEncodingPreset", "veryslow"},
+    {"attributeEncodingPreset", "veryslow"},
+
+    {"geometryEncodingIsLossless", "true"},
+    {"attributeEncodingIsLossless", "true"},
+    {"occupancyMapDSResolution", "1"},
+    {"peakPerBlockBlockSize", "1"},
+};
+
+
 Preset preset_vox11_fast = {
     // ___ General parameters __ //
     {"sizeGOF", "16"},
@@ -295,6 +394,57 @@ Preset preset_vox11_slow = {
     {"occupancyEncodingPreset", "veryslow"},
     {"geometryEncodingPreset", "veryslow"},
     {"attributeEncodingPreset", "veryslow"}};
+
+
+
+Preset preset_vox11_lossless = {
+    // ___ General parameters __ //
+    {"sizeGOF", "16"},
+
+    // ___ Voxelization ___ //       (grid-based segmentation)
+    {"geoBitDepthVoxelized", "10"},
+
+    // ___ Normal computation ___ //
+    {"normalComputationKnnCount", "9"},
+    {"normalComputationMaxDiagonalStep", "13"},
+
+    // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
+    {"geoBitDepthRefineSegmentation", "10"},
+    {"refineSegmentationIDEVDist", "3"},
+    {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
+    {"refineSegmentationLambda", "3.5"},
+    {"refineSegmentationIterationCount", "19"},
+
+    // ___ PPI smoothing for Slicing Algorithm ___ //
+    {"slicingRefineSegmentationIDEVDist", "3"},
+    {"slicingRefineSegmentationMaxNNVoxelDistanceLUT", "9"},
+    {"slicingRefineSegmentationLambda", "3.5"},
+    {"slicingRefineSegmentationIterationCount", "19"},
+
+    // ___ Patch generation ___ //   (patch segmentation)
+    {"minPointCountPerCC", "16"},
+
+    // ___ Patch packing ___ //
+    {"mapWidth", "2048"},
+    {"minimumMapHeight", "2048"},
+
+    // ___ Occupancy map downscaling ___ //
+    {"omRefinementTreshold2", "1"},
+    {"omRefinementTreshold4", "1"},  // TODO(lf): This does not correlate with the CTC (and TMC2). Deeper profiling might be necessary.
+
+    // ___ 2D encoding parameters ___ //
+    {"sizeGOP2DEncoding", "8"},
+    {"occupancyEncodingPreset", "veryslow"},
+    {"geometryEncodingPreset", "veryslow"},
+    {"attributeEncodingPreset", "veryslow"},
+
+    {"geometryEncodingIsLossless", "true"},
+    {"attributeEncodingIsLossless", "true"},
+    {"occupancyMapDSResolution", "1"},
+    {"peakPerBlockBlockSize", "1"},
+
+};
+
 // NOLINTEND(cert-err58-cpp,bugprone-throwing-static-initialization)
 
 void setPresetValues(const Preset& preset) {
@@ -311,25 +461,34 @@ void applyPresetCommon(const Parameters& param) {
         case 9:
             if (param.presetName == "fast") {
                 selectedPreset = preset_vox9_fast;
-            }
-            if (param.presetName == "slow") {
+            } else if (param.presetName == "slow") {
                 selectedPreset = preset_vox9_slow;
+            } else if (param.presetName == "nearLossless") {
+                selectedPreset = preset_vox9_lossless;
+            } else {
+                assert(false);
             }
             break;
         case 10:
             if (param.presetName == "fast") {
                 selectedPreset = preset_vox10_fast;
-            }
-            if (param.presetName == "slow") {
+            } else if (param.presetName == "slow") {
                 selectedPreset = preset_vox10_slow;
+            } else if (param.presetName == "nearLossless") {
+                selectedPreset = preset_vox10_lossless;
+            } else {
+                assert(false);
             }
             break;
         case 11:
             if (param.presetName == "fast") {
                 selectedPreset = preset_vox11_fast;
-            }
-            if (param.presetName == "slow") {
+            } else if (param.presetName == "slow") {
                 selectedPreset = preset_vox11_slow;
+            } else if (param.presetName == "nearLossless") {
+                selectedPreset = preset_vox11_lossless;
+            } else {
+                assert(false);
             }
             break;
         default:
@@ -355,13 +514,21 @@ void applyPreset(Parameters& param) {
             // Apply voxelization
             setParameterValue("geoBitDepthVoxelized", std::to_string(param.geoBitDepthInput - 1), true);
             setParameterValue("geoBitDepthRefineSegmentation", std::to_string(param.geoBitDepthInput - 2), true);
-        }
-        if (param.presetName == "slow") {
+        } else if (param.presetName == "slow") {
             setPresetValues(preset_vox9_slow);
             // Do not apply voxelization
             setParameterValue("geoBitDepthVoxelized", std::to_string(param.geoBitDepthInput), true);
             setParameterValue("geoBitDepthRefineSegmentation", std::to_string(param.geoBitDepthInput - 1), true);
-        }
+        } else if (param.presetName == "nearLossless") {
+            setPresetValues(preset_vox9_lossless);
+            // Do not apply voxelization
+            setParameterValue("geoBitDepthVoxelized", std::to_string(param.geoBitDepthInput), true);
+            setParameterValue("geoBitDepthRefineSegmentation", std::to_string(param.geoBitDepthInput - 1), true);
+        } else {
+            assert(false);
+        }  
+
+
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
             "LIBRARY INTERFACE",
             "uvgVPCCenc can support most of the point cloud voxel sizes (or input bit depths). However, it is tested only for voxel 9, 10 "
@@ -376,13 +543,19 @@ void applyPreset(Parameters& param) {
             // Adjust the voxelization
             setParameterValue("geoBitDepthVoxelized", std::to_string(param.geoBitDepthInput - 1), true);
             setParameterValue("geoBitDepthRefineSegmentation", std::to_string(param.geoBitDepthInput - 2), true);
-        }
-        if (param.presetName == "slow") {
+        } else if (param.presetName == "slow") {
             setPresetValues(preset_vox11_slow);
             // Adjust the non-voxelization
             setParameterValue("geoBitDepthVoxelized", std::to_string(param.geoBitDepthInput), true);
             setParameterValue("geoBitDepthRefineSegmentation", std::to_string(param.geoBitDepthInput - 1), true);
-        }
+        } else if (param.presetName == "nearLossless") {
+            setPresetValues(preset_vox11_lossless);
+            // Adjust the non-voxelization
+            setParameterValue("geoBitDepthVoxelized", std::to_string(param.geoBitDepthInput), true);
+            setParameterValue("geoBitDepthRefineSegmentation", std::to_string(param.geoBitDepthInput - 1), true);
+        } else {
+            assert(false);
+        }  
 
         // Adjust the size of the max size of the patch and maps dimension
         const std::string scaledSize = std::to_string((1 + param.geoBitDepthInput - 11) * 2048);

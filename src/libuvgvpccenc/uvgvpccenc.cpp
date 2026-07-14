@@ -347,11 +347,11 @@ void verifyConfig() {
         throw std::runtime_error("The peakPerBlockBlockSize (" + std::to_string(p_->peakPerBlockBlockSize) + ") must be a power of 2.\n");         
     }
 
-    if (p_->peakPerBlockBlockSize == 1) {
+    if (p_->peakPerBlockBlockSize == 1 && p_->presetName != "nearLossless") {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
                                                     "The peakPerBlockBlockSize (" +
         std::to_string(p_->peakPerBlockBlockSize) +
-        ") is equal to 1. This basically deactivate the peak per block filtering process.\n");            
+        ") is equal to 1. This deactivates the peak per block filtering process.\n");            
     }
 
     if (p_->peakPerBlockBlockSize > p_->occupancyMapDSResolution) {
@@ -360,6 +360,20 @@ void verifyConfig() {
             ") is greater than the occupancyMapDSResolution (" +
             std::to_string(p_->occupancyMapDSResolution) + "). The peak per block filtering works on blocks smaller or equal to the occupancy map downscaling blocks.");            
     }
+
+    if (p_->presetName == "nearLossless" && p_->occupancyMapDSResolution != 1) {
+        throw std::runtime_error("The presetName (" +
+            p_->presetName +
+            ") is lossless but the occupancyMapDSResolution (" +
+            std::to_string(p_->occupancyMapDSResolution) + ") is different from 1.");            
+    }
+
+    if (p_->presetName == "nearLossless") {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
+                                                    "The presetName (" +
+        p_->presetName + ") is nearLossless. The input ply and the decoded ply should have the exact same geometry. However, the attributes will differ due to the map conversion process in the decoder.\n");      
+    }
+
 
 }
 
@@ -414,7 +428,12 @@ void setRate() {
         try {
             setParameterValue("geometryEncodingQp", "16", false);
             setParameterValue("attributeEncodingQp", "22", false);
-            setParameterValue("occupancyMapDSResolution", "2", false);
+            
+            if(p_->presetName == "nearLossless") {
+                setParameterValue("occupancyMapDSResolution", "1", false);
+            } else {
+                setParameterValue("occupancyMapDSResolution", "2", false);
+            }
         } catch (const std::invalid_argument& e) {
             uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("API",
                                                              "A problem occured when assigning the values from the 'rate' parameter.\n");

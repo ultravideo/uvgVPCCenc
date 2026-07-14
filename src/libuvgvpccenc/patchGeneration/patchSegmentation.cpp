@@ -401,7 +401,7 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
             assert(d < patchDL1);
             assert(d != patch.depthL2_[p]);
             const typeGeometryInput deltaD = patchDL1 - d;      
-                if (d > patch.depthL2_[p]) {
+            if (d > patch.depthL2_[p]) {
                 // This point is between the two layers, it is discarded.
                 //          ------------------> axis
                 //                        L2  L1
@@ -418,6 +418,12 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
                 //  d_L1 = a / d_L2 = a-2 
                 //  d = a-1 --> d > d_L2  
                 //  
+                
+                if (p_->presetName == "nearLossless") {
+                    pointIsInAPatch[pointIndex] = false;
+                    mapLocation1D.emplace(loc1D, pointIndex);
+                }
+
                 continue;
             }
             // [1]
@@ -431,24 +437,38 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
                     //        L1  L2   |       L1  L2    |       L1    L2
                     //  [1]:  v   v    |  [2]: v - v *   |  [3]: v     v
                     //        X - X    |       X - X X   |       X - - X
+                    if (p_->presetName == "nearLossless") {
+                        pointIsInAPatch[overwrittenIdx] = false;
+                        mapLocation1D.emplace(overwrittenLoc1D, overwrittenIdx);
+                    }
                 }
                 patch.depthL2_[p] = d; // [3]
                 patch.depthPCidxL2_[p] = pointIndex; // [3]
                 resamplePointSetLocation1D.emplace(loc1D);
                 patch.sizeD_ = std::max<size_t>(patch.sizeD_, static_cast<size_t>(patch.depthL2_[p]));
+                
                 continue;
             }
             if (deltaD <= p_->maxAllowedDist2RawPointsDetection) {
                 // Out of range: 32
                 // Spiral case: inside a Connected Component, there is an overlapping
+                if (p_->presetName == "nearLossless") {
+                    pointIsInAPatch[pointIndex] = false;
+                    mapLocation1D.emplace(loc1D, pointIndex);
+                }
                 continue;
             }
+
             pointIsInAPatch[pointIndex] = false;
             mapLocation1D.emplace(loc1D, pointIndex);
         } else {
             assert(d < patchDL1);
             const typeGeometryInput deltaD = patchDL1 - d;
             if (deltaD < p_->surfaceThickness) {
+                if (p_->presetName == "nearLossless") {
+                    pointIsInAPatch[pointIndex] = false;
+                    mapLocation1D.emplace(loc1D, pointIndex);
+                }
                 continue;
             }
             pointIsInAPatch[pointIndex] = false;
@@ -551,9 +571,11 @@ inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::v
         const uvgutils::VectorN<typeGeometryInput, 3>& ptSeed = frame->pointsGeometry[seedIndex];
         if constexpr (!FirstIteration) {
             // Find a correct seed point to start a connected component
-            if (findNeighborSeed(ptSeed, resamplePointSetLocation1D)) {
-                pointCanBeASeed[seedIndex] = false;
-                continue;
+            if(p_->presetName != "nearLossless") {
+                if (findNeighborSeed(ptSeed, resamplePointSetLocation1D)) {
+                    pointCanBeASeed[seedIndex] = false;
+                    continue;
+                }
             }
         }
 
@@ -614,7 +636,8 @@ void PatchGeneration::patchSegmentation(const std::vector<size_t>& pointsPPIs) {
     while (!connectedComponents.empty()) {
         // Patches creation
         for (const ConnectedComponent& cc : connectedComponents) {
-            if (cc.points.size() < p_->minPointCountPerCC) continue;
+            
+            if (p_->presetName != "nearLossless" && cc.points.size() < p_->minPointCountPerCC) continue;
             patchList.emplace_back();
             auto& patch = patchList.back();
             patch.patchIndex_ = patchList.size();
@@ -686,7 +709,6 @@ void PatchGeneration::patchSegmentation(const std::vector<size_t>& pointsPPIs) {
         // stats.setNumberOfLostPoints(frame->frameId, numberOfLostPointPS);
         stats.collectData(frame_->frameId, DataId::NumberOfLostPoints, numberOfLostPointPS);
     }
-
 
     if (p_->exportIntermediateFiles) {
         FileExport::exportPointCloudPatchSegmentationColor(frame_);
