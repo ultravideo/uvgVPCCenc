@@ -651,7 +651,7 @@ void exportImageOccupancyDS(const std::shared_ptr<FrameContext>& frame) {
         const std::string outputPath = p_->intermediateFilesDir + "/07-occupancyDSRecolored/OCCUPANCY-DS-RECOLORED_f" +
                                        uvgutils::zeroPad(frame->frameNumber, 3) + "_RGB444_" +
                                        std::to_string(p_->mapWidth / p_->occupancyMapDSResolution) + "x" +
-                                       std::to_string(p_->mapWidth / p_->occupancyMapDSResolution) + ".rgb";
+                                       std::to_string(frame->mapHeightDS) + ".rgb";
         std::vector<uint8_t> occupancyMapDSRecolored(imageSize * 3);
         for (size_t i = 0; i < imageSize; ++i) {
             const uint8_t grayValue = 164 * (*frame->occupancyMapDS)[i];
