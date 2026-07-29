@@ -63,9 +63,9 @@ Preset preset_vox9_fast = {
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "2"},
     {"RSIDEVDist", "3"},
-    {"RSMaxNNVoxelDistanceLUT", "2"},  // old : 2
-    {"RSLambda", "3.5"},               // old : 3.5
-    {"RSIterationCount", "3"},         // old : 3
+    // {"SBPARSMaxNNVoxelDistanceLUT", "2"},  // old : 2
+    // {"SBPARSLambda", "3.5"},               // old : 3.5
+    // {"SBPARSIterationCount", "3"},         // old : 3
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
     {"SBPARSIDEVDist", "1"},
@@ -103,9 +103,9 @@ Preset preset_vox9_slow = {
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "1"},             // TODO(lf)-PRESET: fixed
     {"RSIDEVDist", "3"},
-    {"RSMaxNNVoxelDistanceLUT", "9"},   // TODO(lf)-PRESET: fixed
-    {"RSLambda", "3"},                  // TODO(lf)-PRESET : should be tested with iterations
-    {"RSIterationCount", "15"},         // old : 15 // TODO(lf)-PRESET : should be tested with lambda
+    // {"SBPARSMaxNNVoxelDistanceLUT", "9"},   // TODO(lf)-PRESET: fixed
+    // {"SBPARSLambda", "3"},                  // TODO(lf)-PRESET : should be tested with iterations
+    // {"SBPARSIterationCount", "15"},         // old : 15 // TODO(lf)-PRESET : should be tested with lambda
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
     {"SBPARSIDEVDist", "1"},
@@ -144,9 +144,9 @@ Preset preset_vox9_lossless = {
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "1"},             // TODO(lf)-PRESET: fixed
     {"RSIDEVDist", "3"},
-    {"RSMaxNNVoxelDistanceLUT", "9"},   // TODO(lf)-PRESET: fixed
-    {"RSLambda", "3"},                  // TODO(lf)-PRESET : should be tested with iterations
-    {"RSIterationCount", "15"},         // old : 15 // TODO(lf)-PRESET : should be tested with lambda
+    // {"SBPARSMaxNNVoxelDistanceLUT", "9"},   // TODO(lf)-PRESET: fixed
+    // {"SBPARSLambda", "3"},                  // TODO(lf)-PRESET : should be tested with iterations
+    // {"SBPARSIterationCount", "15"},         // old : 15 // TODO(lf)-PRESET : should be tested with lambda
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
     {"SBPARSIDEVDist", "1"},
@@ -190,9 +190,9 @@ Preset preset_vox10_fast = {
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "2"},  // fixed
     {"RSIDEVDist", "3"},
-    {"RSMaxNNVoxelDistanceLUT", "2"},
-    {"RSLambda", "3.5"},
-    {"RSIterationCount", "3"},  // old : 3
+    // {"SBPARSMaxNNVoxelDistanceLUT", "2"},
+    // {"SBPARSLambda", "3.5"},
+    // {"SBPARSIterationCount", "3"},  // old : 3
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
     {"SBPARSIDEVDist", "1"},
@@ -229,9 +229,9 @@ Preset preset_vox10_slow = {
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "1"},  // fixed
     {"RSIDEVDist", "3"},
-    {"RSMaxNNVoxelDistanceLUT", "9"},
-    {"RSLambda", "3.0"},
-    {"RSIterationCount", "15"},  // old : 15
+    // {"SBPARSMaxNNVoxelDistanceLUT", "9"},
+    // {"SBPARSLambda", "3.0"},
+    // {"SBPARSIterationCount", "15"},  // old : 15
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
     {"SBPARSIDEVDist", "1"},
@@ -269,9 +269,9 @@ Preset preset_vox10_lossless = {
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "1"},  // fixed
     {"RSIDEVDist", "3"},
-    {"RSMaxNNVoxelDistanceLUT", "9"},
-    {"RSLambda", "3.0"},
-    {"RSIterationCount", "15"},  // old : 15
+    // {"SBPARSMaxNNVoxelDistanceLUT", "9"},
+    // {"SBPARSLambda", "3.0"},
+    // {"SBPARSIterationCount", "15"},  // old : 15
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
     {"SBPARSIDEVDist", "1"},
@@ -315,9 +315,9 @@ Preset preset_vox11_fast = {
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "5"},
     {"RSIDEVDist", "3"},
-    {"RSMaxNNVoxelDistanceLUT", "5"},
-    {"RSLambda", "3.5"},
-    {"RSIterationCount", "9"},
+    // {"SBPARSMaxNNVoxelDistanceLUT", "5"},
+    // {"SBPARSLambda", "3.5"},
+    // {"SBPARSIterationCount", "9"},
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
     {"SBPARSIDEVDist", "3"},
@@ -354,9 +354,9 @@ Preset preset_vox11_slow = {
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "1"},
     {"RSIDEVDist", "3"},
-    {"RSMaxNNVoxelDistanceLUT", "9"},
-    {"RSLambda", "3.5"},
-    {"RSIterationCount", "19"},
+    // {"SBPARSMaxNNVoxelDistanceLUT", "9"},
+    // {"SBPARSLambda", "3.5"},
+    // {"SBPARSIterationCount", "19"},
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
     {"SBPARSIDEVDist", "3"},
@@ -395,9 +395,9 @@ Preset preset_vox11_lossless = {
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "1"},
     {"RSIDEVDist", "3"},
-    {"RSMaxNNVoxelDistanceLUT", "9"},
-    {"RSLambda", "3.5"},
-    {"RSIterationCount", "19"},
+    // {"SBPARSMaxNNVoxelDistanceLUT", "9"},
+    // {"SBPARSLambda", "3.5"},
+    // {"SBPARSIterationCount", "19"},
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
     {"SBPARSIDEVDist", "3"},

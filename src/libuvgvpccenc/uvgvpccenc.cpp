@@ -270,9 +270,9 @@ void verifyConfig() {
             "(statisticsDir parameter is empty).");
     }
 
-    if (p_->RSMaxNNVoxelDistanceLUT > adjacentPointsSearch.size()) {
-        throw std::runtime_error("The RSMaxNNVoxelDistanceLUT (" +
-                                 std::to_string(p_->RSMaxNNVoxelDistanceLUT) +
+    if (p_->SBPARSMaxNNVoxelDistanceLUT > adjacentPointsSearch.size()) {
+        throw std::runtime_error("The SBPARSMaxNNVoxelDistanceLUT (" +
+                                 std::to_string(p_->SBPARSMaxNNVoxelDistanceLUT) +
                                  ") needs to be smaller or equal to the size of the adjacentPointsSearch array (" +
                                  std::to_string(adjacentPointsSearch.size()) + ").");
     }
@@ -534,9 +534,9 @@ void setMode() {
 }
 
 void updateParametersForSlicing(const size_t distLUT, const double lambda, const size_t refineIteration) {
-    setParameterValue("RSMaxNNVoxelDistanceLUT", std::to_string(distLUT), true);
-    setParameterValue("RSLambda", std::to_string(lambda), true);
-    setParameterValue("RSIterationCount", std::to_string(refineIteration), true);
+    setParameterValue("SBPARSMaxNNVoxelDistanceLUT", std::to_string(distLUT), true);
+    setParameterValue("SBPARSLambda", std::to_string(lambda), true);
+    setParameterValue("SBPARSIterationCount", std::to_string(refineIteration), true);
 }
 
 // TODO(lf)check in debug mode for example if rate and occupancyMapDSResolution are both in the lib command line TODO(lf)a warning

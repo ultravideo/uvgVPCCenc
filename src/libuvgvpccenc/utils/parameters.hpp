@@ -90,12 +90,12 @@ struct Parameters {
     // TODO(lf)check the config if all concerned parameters are poqwer of two
     size_t geoBitDepthShiftRS;  // number of bit to substract from the geoBitDepthInput to obtain the refine segmentation geometry bit depth. 
     
-    size_t RSMaxNNVoxelDistanceLUT;
-    double RSLambda;
-    size_t RSIterationCount;
+    // size_t SBPARSMaxNNVoxelDistanceLUT;
+    // double SBPARSLambda;
+    // size_t SBPARSIterationCount;
     size_t RSIDEVDist;
     
-    bool useSBPA = false;
+    bool useSBPA = true;
     size_t SBPARSMaxNNVoxelDistanceLUT;
     double SBPARSLambda;
     size_t SBPARSIterationCount;
@@ -110,7 +110,7 @@ struct Parameters {
     size_t PSminPointCountPerCC;
     size_t PSMaxPropagationDistance = 3;
      
-    size_t useLPS = false;
+    size_t useLPS = true;
     size_t LPSminNAPValuePerCC;
     size_t LPSMaxPropagationDistance;
 
@@ -139,7 +139,7 @@ struct Parameters {
     // ___ Map generation ___ //
     size_t mapGenerationBackgroundValueAttribute = 128;
     size_t mapGenerationBackgroundValueGeometry = 128;
-    std::string attributeBgFill = "patchExtension";
+    std::string attributeBgFill = "bbpe";
     size_t blockSizeBBPE = 0;       // 0 means an automatic selection based on the chosen rate (BBPE+)
     bool useDirectAttributeMapConversion = true;
     bool dynamicMapHeight = true;
