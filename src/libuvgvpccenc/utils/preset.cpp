@@ -54,14 +54,14 @@ Preset preset_vox9_fast = {
     {"sizeGOF", "16"},
 
     // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthVoxelized", "8"},
+    {"geoBitDepthShiftVoxel", "1"},
 
     // ___ Normal computation ___ //
     {"normalComputationKnnCount", "6"},
     {"normalComputationMaxDiagonalStep", "4"},
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthRefineSegmentation", "7"},
+    {"geoBitDepthShiftRS", "2"},
     {"refineSegmentationIDEVDist", "3"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "2"},  // old : 2
     {"refineSegmentationLambda", "3.5"},               // old : 3.5
@@ -94,14 +94,14 @@ Preset preset_vox9_slow = {
     {"sizeGOF", "8"},
 
     // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthVoxelized", "9"},  // TODO(lf)-PRESET: fixed
+    {"geoBitDepthShiftVoxel", "0"},  // TODO(lf)-PRESET: fixed
 
     // ___ Normal computation ___ //
     {"normalComputationKnnCount", "12"},        // TODO(lf)-PRESET: fixed
     {"normalComputationMaxDiagonalStep", "8"},  // TODO(lf)-PRESET: relaunch on all sequences all frames
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthRefineSegmentation", "8"},             // TODO(lf)-PRESET: fixed
+    {"geoBitDepthShiftRS", "1"},             // TODO(lf)-PRESET: fixed
     {"refineSegmentationIDEVDist", "3"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},   // TODO(lf)-PRESET: fixed
     {"refineSegmentationLambda", "3"},                  // TODO(lf)-PRESET : should be tested with iterations
@@ -135,14 +135,14 @@ Preset preset_vox9_lossless = {
     {"sizeGOF", "8"},
 
     // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthVoxelized", "9"},  // TODO(lf)-PRESET: fixed
+    {"geoBitDepthShiftVoxel", "0"},  // TODO(lf)-PRESET: fixed
 
     // ___ Normal computation ___ //
     {"normalComputationKnnCount", "12"},        // TODO(lf)-PRESET: fixed
     {"normalComputationMaxDiagonalStep", "8"},  // TODO(lf)-PRESET: relaunch on all sequences all frames
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthRefineSegmentation", "8"},             // TODO(lf)-PRESET: fixed
+    {"geoBitDepthShiftRS", "1"},             // TODO(lf)-PRESET: fixed
     {"refineSegmentationIDEVDist", "3"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},   // TODO(lf)-PRESET: fixed
     {"refineSegmentationLambda", "3"},                  // TODO(lf)-PRESET : should be tested with iterations
@@ -181,14 +181,14 @@ Preset preset_vox10_fast = {
     {"sizeGOF", "16"},
 
     // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthVoxelized", "9"},  // fixed
+    {"geoBitDepthShiftVoxel", "1"},  // fixed
 
     // ___ Normal computation ___ //
     {"normalComputationKnnCount", "6"},
     {"normalComputationMaxDiagonalStep", "4"},
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthRefineSegmentation", "8"},  // fixed
+    {"geoBitDepthShiftRS", "2"},  // fixed
     {"refineSegmentationIDEVDist", "3"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "2"},
     {"refineSegmentationLambda", "3.5"},
@@ -220,14 +220,14 @@ Preset preset_vox10_slow = {
     {"sizeGOF", "16"},
 
     // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthVoxelized", "10"},  // fixed
+    {"geoBitDepthShiftVoxel", "0"},  // fixed
 
     // ___ Normal computation ___ //
     {"normalComputationKnnCount", "12"},
     {"normalComputationMaxDiagonalStep", "8"},
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthRefineSegmentation", "9"},  // fixed
+    {"geoBitDepthShiftRS", "1"},  // fixed
     {"refineSegmentationIDEVDist", "3"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
     {"refineSegmentationLambda", "3.0"},
@@ -260,14 +260,14 @@ Preset preset_vox10_lossless = {
     {"sizeGOF", "16"},
 
     // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthVoxelized", "10"},  // fixed
+    {"geoBitDepthShiftVoxel", "0"},  // fixed
 
     // ___ Normal computation ___ //
     {"normalComputationKnnCount", "12"},
     {"normalComputationMaxDiagonalStep", "8"},
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthRefineSegmentation", "9"},  // fixed
+    {"geoBitDepthShiftRS", "1"},  // fixed
     {"refineSegmentationIDEVDist", "3"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
     {"refineSegmentationLambda", "3.0"},
@@ -306,14 +306,14 @@ Preset preset_vox11_fast = {
     {"sizeGOF", "16"},
 
     // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthVoxelized", "9"},
+    {"geoBitDepthShiftVoxel", "2"},
 
     // ___ Normal computation ___ //
     {"normalComputationKnnCount", "8"},
     {"normalComputationMaxDiagonalStep", "8"},
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthRefineSegmentation", "6"},
+    {"geoBitDepthShiftRS", "5"},
     {"refineSegmentationIDEVDist", "3"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "5"},
     {"refineSegmentationLambda", "3.5"},
@@ -345,14 +345,14 @@ Preset preset_vox11_slow = {
     {"sizeGOF", "16"},
 
     // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthVoxelized", "10"},
+    {"geoBitDepthShiftVoxel", "1"},
 
     // ___ Normal computation ___ //
     {"normalComputationKnnCount", "9"},
     {"normalComputationMaxDiagonalStep", "13"},
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthRefineSegmentation", "10"},
+    {"geoBitDepthShiftRS", "1"},
     {"refineSegmentationIDEVDist", "3"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
     {"refineSegmentationLambda", "3.5"},
@@ -386,14 +386,14 @@ Preset preset_vox11_lossless = {
     {"sizeGOF", "16"},
 
     // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthVoxelized", "10"},
+    {"geoBitDepthShiftVoxel", "1"},
 
     // ___ Normal computation ___ //
     {"normalComputationKnnCount", "9"},
     {"normalComputationMaxDiagonalStep", "13"},
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthRefineSegmentation", "10"},
+    {"geoBitDepthShiftRS", "1"},
     {"refineSegmentationIDEVDist", "3"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
     {"refineSegmentationLambda", "3.5"},
@@ -491,24 +491,24 @@ void applyPreset(Parameters& param) {
     }
 
     if (param.geoBitDepthInput < 9) {
-        if (param.presetName == "fast") {
-            setPresetValues(preset_vox9_fast);
-            // Apply voxelization
-            setParameterValue("geoBitDepthVoxelized", std::to_string(param.geoBitDepthInput - 1), true);
-            setParameterValue("geoBitDepthRefineSegmentation", std::to_string(param.geoBitDepthInput - 2), true);
-        } else if (param.presetName == "slow") {
-            setPresetValues(preset_vox9_slow);
-            // Do not apply voxelization
-            setParameterValue("geoBitDepthVoxelized", std::to_string(param.geoBitDepthInput), true);
-            setParameterValue("geoBitDepthRefineSegmentation", std::to_string(param.geoBitDepthInput - 1), true);
-        } else if (param.presetName == "nearLossless") {
-            setPresetValues(preset_vox9_lossless);
-            // Do not apply voxelization
-            setParameterValue("geoBitDepthVoxelized", std::to_string(param.geoBitDepthInput), true);
-            setParameterValue("geoBitDepthRefineSegmentation", std::to_string(param.geoBitDepthInput - 1), true);
-        } else {
-            assert(false);
-        }  
+    //     if (param.presetName == "fast") {
+    //         setPresetValues(preset_vox9_fast);
+    //         // Apply voxelization
+    //         setParameterValue("geoBitDepthShiftVoxel", std::to_string(param.geoBitDepthInput - 1), true);
+    //         setParameterValue("geoBitDepthShiftRS", std::to_string(param.geoBitDepthInput - 2), true);
+    //     } else if (param.presetName == "slow") {
+    //         setPresetValues(preset_vox9_slow);
+    //         // Do not apply voxelization
+    //         setParameterValue("geoBitDepthShiftVoxel", std::to_string(param.geoBitDepthInput), true);
+    //         setParameterValue("geoBitDepthShiftRS", std::to_string(param.geoBitDepthInput - 1), true);
+    //     } else if (param.presetName == "nearLossless") {
+    //         setPresetValues(preset_vox9_lossless);
+    //         // Do not apply voxelization
+    //         setParameterValue("geoBitDepthShiftVoxel", std::to_string(param.geoBitDepthInput), true);
+    //         setParameterValue("geoBitDepthShiftRS", std::to_string(param.geoBitDepthInput - 1), true);
+    //     } else {
+    //         assert(false);
+    //     }  
 
 
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
@@ -520,24 +520,24 @@ void applyPreset(Parameters& param) {
     }
 
     if (param.geoBitDepthInput > 11) {
-        if (param.presetName == "fast") {
-            setPresetValues(preset_vox11_fast);
-            // Adjust the voxelization
-            setParameterValue("geoBitDepthVoxelized", std::to_string(param.geoBitDepthInput - 1), true);
-            setParameterValue("geoBitDepthRefineSegmentation", std::to_string(param.geoBitDepthInput - 2), true);
-        } else if (param.presetName == "slow") {
-            setPresetValues(preset_vox11_slow);
-            // Adjust the non-voxelization
-            setParameterValue("geoBitDepthVoxelized", std::to_string(param.geoBitDepthInput), true);
-            setParameterValue("geoBitDepthRefineSegmentation", std::to_string(param.geoBitDepthInput - 1), true);
-        } else if (param.presetName == "nearLossless") {
-            setPresetValues(preset_vox11_lossless);
-            // Adjust the non-voxelization
-            setParameterValue("geoBitDepthVoxelized", std::to_string(param.geoBitDepthInput), true);
-            setParameterValue("geoBitDepthRefineSegmentation", std::to_string(param.geoBitDepthInput - 1), true);
-        } else {
-            assert(false);
-        }  
+        // if (param.presetName == "fast") {
+        //     setPresetValues(preset_vox11_fast);
+        //     // Adjust the voxelization
+        //     setParameterValue("geoBitDepthShiftVoxel", std::to_string(param.geoBitDepthInput - 1), true);
+        //     setParameterValue("geoBitDepthShiftRS", std::to_string(param.geoBitDepthInput - 2), true);
+        // } else if (param.presetName == "slow") {
+        //     setPresetValues(preset_vox11_slow);
+        //     // Adjust the non-voxelization
+        //     setParameterValue("geoBitDepthShiftVoxel", std::to_string(param.geoBitDepthInput), true);
+        //     setParameterValue("geoBitDepthShiftRS", std::to_string(param.geoBitDepthInput - 1), true);
+        // } else if (param.presetName == "nearLossless") {
+        //     setPresetValues(preset_vox11_lossless);
+        //     // Adjust the non-voxelization
+        //     setParameterValue("geoBitDepthShiftVoxel", std::to_string(param.geoBitDepthInput), true);
+        //     setParameterValue("geoBitDepthShiftRS", std::to_string(param.geoBitDepthInput - 1), true);
+        // } else {
+        //     assert(false);
+        // }  
 
         // Adjust the size of the max size of the patch and maps dimension
         const std::string scaledSize = std::to_string((1 + param.geoBitDepthInput - 11) * 2048);

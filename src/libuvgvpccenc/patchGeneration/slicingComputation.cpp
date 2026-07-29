@@ -250,8 +250,8 @@ void intermediateFileSlicingFrameInit(const size_t& frameId) {
     for (auto& vec : arr) vec.clear();
 }
 
-inline size_t getPos1D(const int& x, const int& y) { return x + (y << p_->geoBitDepthVoxelized); }
-inline size_t getPos1D(const Point2D& pt) { return pt.x + (pt.y << p_->geoBitDepthVoxelized); }
+inline size_t getPos1D(const int& x, const int& y) { return x + (y << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel)); }
+inline size_t getPos1D(const Point2D& pt) { return pt.x + (pt.y << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel)); }
 
 constexpr size_t POS1D_NA = std::numeric_limits<size_t>::max();
 constexpr size_t INDEX_NA = std::numeric_limits<size_t>::max();
@@ -299,7 +299,7 @@ inline bool findNSetNextPoint(size_t& bestCandidateIndexSlice, size_t& distanceB
                               robin_hood::unordered_map<indexType, size_t>& childToParentAxis, const size_t& currentPointIndexPG,
                               const std::vector<size_t>& slice, std::vector<bool>& isInASubslice, MapSearch<axis>& mapSearch,
                               const Point2D& currentPoint2D, const Vector2D& previousVector) {
-    const size_t bitDepth = 1U << p_->geoBitDepthVoxelized;
+    const size_t bitDepth = 1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel);
 
     // select index of the right adjacent point list --> Need vector V in the function
     // Offset to transform [-3, 3] → [0, 6]
@@ -671,7 +671,7 @@ void createSlices(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& po
                   std::vector<std::optional<std::vector<size_t>>>& levelToSliceX,
                   std::vector<std::optional<std::vector<size_t>>>& levelToSliceY,
                   std::vector<std::optional<std::vector<size_t>>>& levelToSliceZ) {
-    const size_t nbMaxSlices = (1U << p_->geoBitDepthVoxelized);
+    const size_t nbMaxSlices = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel));
     const size_t estNbPointsPerSlice = nbMaxSlices * 2;
 
     for (size_t ptIndexPG = 0; ptIndexPG < pointsGeometry.size(); ++ptIndexPG) {
@@ -1018,7 +1018,7 @@ void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
 template<typename indexType>
 void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs) {
     // Create the 2D slices for each axis.
-    const size_t nbMaxSlices = (1U << p_->geoBitDepthVoxelized);
+    const size_t nbMaxSlices = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel));
     std::vector<std::optional<std::vector<size_t>>> levelToSliceX(nbMaxSlices);
     std::vector<std::optional<std::vector<size_t>>> levelToSliceY(nbMaxSlices);
     std::vector<std::optional<std::vector<size_t>>> levelToSliceZ(nbMaxSlices);
@@ -1054,7 +1054,7 @@ void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<
         std::vector<size_t> parentPointsIndexInPG(nbPoints);
         finalPPIAttributionFastPreset<indexType>(frame_, pointsGeometry, pointPPIsX, pointPPIsY, pointPPIsZ, childToParentX, childToParentY,
                                       childToParentZ, pointPPIs, parentPointsPPIs, parentPointsGeometry, normalBool, parentPointsIndexInPG);
-        const size_t gbdrs = p_->geoBitDepthRefineSegmentation;
+        const size_t gbdrs = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
         if(3*gbdrs <= 16) {
             PatchGeneration::refineSegmentation_NewRS<uint16_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
         } else if (3*gbdrs <= 32) {
@@ -1082,7 +1082,7 @@ void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<
         finalPPIAttributionSlowPreset<indexType>(frame_, pointsGeometry, pointPPIsX, pointPPIsY, pointPPIsZ, childToParentX, childToParentY,
                                       childToParentZ, pointPPIs, normalBool);
         // keyType is for location1D, which concatenate X, Y and Z coordinates in one number.
-        const size_t gbdrs3 = 3*p_->geoBitDepthRefineSegmentation;
+        const size_t gbdrs3 = 3*(p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
         if(gbdrs3 <= 16) {
             PatchGeneration::refineSegmentation_NewRS<uint16_t>(pointPPIs, normalBool, pointsGeometry, frameId);
         } else if (gbdrs3 <= 32) {
@@ -1139,7 +1139,7 @@ void PatchGeneration::childPPIAttribution_NewPS(const robin_hood::unordered_map<
 template<typename indexType>
 void PatchGeneration::ppiAssignationSlicing_NewPS(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs) {
     // Create the 2D slices for each axis.
-    const size_t nbMaxSlices = (1U << p_->geoBitDepthVoxelized);
+    const size_t nbMaxSlices = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel));
     std::vector<std::optional<std::vector<size_t>>> levelToSliceX(nbMaxSlices);
     std::vector<std::optional<std::vector<size_t>>> levelToSliceY(nbMaxSlices);
     std::vector<std::optional<std::vector<size_t>>> levelToSliceZ(nbMaxSlices);
@@ -1176,7 +1176,7 @@ void PatchGeneration::ppiAssignationSlicing_NewPS(const std::vector<uvgutils::Ve
         parentPointsIndexInPG_.resize(nbPoints);
         finalPPIAttributionFastPreset<indexType>(frame_, pointsGeometry, pointPPIsX, pointPPIsY, pointPPIsZ, childToParentX, childToParentY,
                                       childToParentZ, pointPPIs, parentPointsPPIs, parentPointsGeometry, normalBool, parentPointsIndexInPG_);
-        const size_t gbdrs = p_->geoBitDepthRefineSegmentation;
+        const size_t gbdrs = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
         if(3*gbdrs <= 16) {
             PatchGeneration::refineSegmentation_NewRS_NewPS<uint16_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
         } else if (3*gbdrs <= 32) {
@@ -1207,7 +1207,7 @@ void PatchGeneration::ppiAssignationSlicing_NewPS(const std::vector<uvgutils::Ve
         finalPPIAttributionSlowPreset<indexType>(frame_, pointsGeometry, pointPPIsX, pointPPIsY, pointPPIsZ, childToParentX, childToParentY,
                                       childToParentZ, pointPPIs, normalBool);
         // keyType is for location1D, which concatenate X, Y and Z coordinates in one number.
-         const size_t gbdrs3 = 3*p_->geoBitDepthRefineSegmentation;
+         const size_t gbdrs3 = 3*(p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
         if(gbdrs3 <= 16) {
             PatchGeneration::refineSegmentation_NewRS_NewPS<uint16_t>(pointPPIs, normalBool, pointsGeometry, frameId);
         } else if (gbdrs3 <= 32) {

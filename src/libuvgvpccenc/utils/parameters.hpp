@@ -52,6 +52,7 @@ struct Parameters {
     // ___ General parameters __ //
     size_t geoBitDepthInput;  // (inputGeometryBitDepth3D?) geometry3dCoordinatesBitdepth  // TODO(lf)rename in resolution or something more
                               // catchy ?
+
     std::string presetName;
     size_t sizeGOF;
     size_t nbThreadPCPart = 0;       // 0 means the actual number of detected threads
@@ -72,7 +73,11 @@ struct Parameters {
     bool lowDelayBitstream = false;
 
     // ___ Voxelization ___ //       (grid-based segmentation)
-    size_t geoBitDepthVoxelized;  // voxelizedGeometryBitDepth3D         // grid-based segmentation
+    size_t geoBitDepthShiftVoxel;  // number of bit to substract from the geoBitDepthInput to obtain the voxelized geometry bit depth. 
+
+    
+
+
 
     // ___ Slicing Algorithm ___ //
     bool activateSlicing = false;  // Boolean to activate the slicing algorithm or run the original algorithm
@@ -93,7 +98,9 @@ struct Parameters {
     const size_t projectionPlaneCount = 6;  // TODO(lf): move out from parameters ?
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    size_t geoBitDepthRefineSegmentation;  // refineSegmentationGeometryBitDepth3D
+    size_t geoBitDepthShiftRS;  // number of bit to substract from the geoBitDepthInput to obtain the refine segmentation geometry bit depth. 
+
+
     // TODO(lf)verify that all scale set by user are compatible
     size_t refineSegmentationMaxNNVoxelDistanceLUT;  // lf note : 9**2 = 81 ~ 192/2
     double refineSegmentationLambda;

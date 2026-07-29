@@ -190,8 +190,8 @@ If you want to maximize encoding speed and can trade off some compression effici
 - Use high QP values, e.g., `rate=32-42-4` (up to `rate=51-51-4`).
 - Disable double layer: `doubleLayer=false`.
 - Lower internal geometry bit depth:
-  - `geoBitDepthVoxelized=8`
-  - `geoBitDepthRefineSegmentation=7`
+  - `geoBitDepthShiftVoxel=1`
+  - `geoBitDepthShiftRS=2`
 
 
 #### Achieving Low Bitrate

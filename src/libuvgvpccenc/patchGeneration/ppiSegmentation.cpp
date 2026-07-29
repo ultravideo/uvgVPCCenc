@@ -145,13 +145,12 @@ inline bool checkNEV(const VoxClass voxClass, const size_t voxPPI, const std::ar
 }
 
 template<typename keyType>
-void voxelizationWithBitArray(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& inputPointsGeometry,
+void voxelizationRSWithBitArray(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& inputPointsGeometry,
                                             std::vector<bool>& occFlagArray, robin_hood::unordered_map<keyType, size_t>& voxelIdxMap,
                                             std::vector<keyType>& filledVoxels, std::vector<std::vector<size_t>>& pointListInVoxels) {
-    const size_t voxelizationShift =
-        p_->geoBitDepthVoxelized - p_->geoBitDepthRefineSegmentation;  // i.e. : 9 - 8 = 1 (meaning 2x2x2 voxel dimension)
-    const size_t gbdrs = p_->geoBitDepthRefineSegmentation;
-    const size_t gbdrs2 = p_->geoBitDepthRefineSegmentation * 2;        
+    const size_t voxelizationShift = p_->geoBitDepthShiftRS - p_->geoBitDepthShiftVoxel;  // i.e. : 2 - 1 = 1 (meaning 2x2x2 voxel dimension)
+    const size_t gbdrs = p_->geoBitDepthInput - p_->geoBitDepthShiftRS;
+    const size_t gbdrs2 = gbdrs * 2;        
 
     // TODO(lf): this is a simple heuristic from longdress (10->9->8). At least round up to the power of 2
     // (as it will already be done by the reserve function)
@@ -224,19 +223,19 @@ void fillNeighborAndAdjacentLists(std::vector<keyType>& filledVoxels, std::vecto
                                     robin_hood::unordered_map<keyType, size_t>& voxelIdxMap,
                                     std::vector<std::vector<size_t>>& ADJ_List, std::vector<std::vector<size_t>>& IDEV_List,
                                     std::vector<std::vector<size_t>>& pointListInVoxels, std::vector<double>& voxWeightList) {
-    const typeGeometryInput gridMaxAxisValue = (1U << p_->geoBitDepthRefineSegmentation) - 1;
+    const typeGeometryInput gridMaxAxisValue = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) - 1;
     // TODO(lf): verify this above minus 1 is correct and that it is done everywhere it is needed
     for (size_t v_idx = 0; v_idx < filledVoxels.size(); ++v_idx) {
         const size_t cur_pos_1D = filledVoxels[v_idx];
         // find valid 3D search range centered on cur_pos_1D //
         size_t num_nn_points = 0;  // The number of points within neighboring voxels
 
-        // Inverse of this operation : const size_t pos_1D = x + (y << p_->geoBitDepthRefineSegmentation) + (z <<
-        // (p_->geoBitDepthRefineSegmentation * 2)); For  p_->geoBitDepthRefineSegmentation==8, it is 00000000 00000000 00000000 00000000
+        // Inverse of this operation : const size_t pos_1D = x + (y << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) + (z <<
+        // ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2)); For  (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)==8, it is 00000000 00000000 00000000 00000000
         // 00000000 00000000 00000000 11111111
-        const size_t bitMask = (1U << p_->geoBitDepthRefineSegmentation) - 1;
-        const typeGeometryInput z = cur_pos_1D >> (p_->geoBitDepthRefineSegmentation * 2);
-        const typeGeometryInput y = (cur_pos_1D >> p_->geoBitDepthRefineSegmentation) & bitMask;
+        const size_t bitMask = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) - 1;
+        const typeGeometryInput z = cur_pos_1D >> ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2);
+        const typeGeometryInput y = (cur_pos_1D >> (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) & bitMask;
         const typeGeometryInput x = cur_pos_1D & bitMask;
 
         const uvgutils::VectorN<typeGeometryInput, 3> currentPoint = {x, y, z};
@@ -259,8 +258,8 @@ void fillNeighborAndAdjacentLists(std::vector<keyType>& filledVoxels, std::vecto
                 if (pointAdj[0] > gridMaxAxisValue || pointAdj[1] > gridMaxAxisValue || pointAdj[2] > gridMaxAxisValue) {
                     continue;
                 }
-                const keyType pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << p_->geoBitDepthRefineSegmentation) +
-                                                  (pointAdj[2] << (p_->geoBitDepthRefineSegmentation * 2));
+                const keyType pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) +
+                                                  (pointAdj[2] << ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2));
 
                 if (occFlagArray[pointAdjLocation1D]) {
                     const size_t neighbor_v_idx = voxelIdxMap.at(pointAdjLocation1D);
@@ -291,8 +290,8 @@ void computeExtendedScoreOnTheGo(std::vector<uint8_t>& hasBeenComputed, const si
     
         size_t num_nn_points = 0;
         size_t cur_pos_1D = filledVoxels[voxelIndex];
-        const typeGeometryInput z = cur_pos_1D >> (p_->geoBitDepthRefineSegmentation * 2);
-        const typeGeometryInput y = (cur_pos_1D >> p_->geoBitDepthRefineSegmentation) & bitMask;
+        const typeGeometryInput z = cur_pos_1D >> ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2);
+        const typeGeometryInput y = (cur_pos_1D >> (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) & bitMask;
         const typeGeometryInput x = cur_pos_1D & bitMask;
     
         const uvgutils::VectorN<typeGeometryInput, 3> currentPoint = {x, y, z};
@@ -313,8 +312,8 @@ void computeExtendedScoreOnTheGo(std::vector<uint8_t>& hasBeenComputed, const si
                     continue;
                 }
     
-                const size_t pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << p_->geoBitDepthRefineSegmentation) +
-                                                    (pointAdj[2] << (p_->geoBitDepthRefineSegmentation * 2));
+                const size_t pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) +
+                                                    (pointAdj[2] << ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2));
     
                 if (occFlagArray[pointAdjLocation1D]) {
                     const size_t neighbor_v_idx = voxelIdxMap.at(pointAdjLocation1D);
@@ -376,7 +375,7 @@ void fillNeighborAndAdjacentLists_NewRS(std::vector<keyType>& filledVoxels, std:
                                                 robin_hood::unordered_map<keyType, size_t>& voxelIdxMap,
                                                 std::vector<std::vector<size_t>>& ADJ_List, std::vector<std::vector<size_t>>& IDEV_List,
                                                 std::vector<std::vector<size_t>>& pointListInVoxels, std::vector<size_t>& nnPointCountList) { //  Spécifique au slicing
-    const typeGeometryInput gridMaxAxisValue = (1U << p_->geoBitDepthRefineSegmentation) - 1;
+    const typeGeometryInput gridMaxAxisValue = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) - 1;
     // TODO(lf): verify this above minus 1 is correct and that it is done everywhere it is needed
     for (size_t v_idx = 0; v_idx < filledVoxels.size(); ++v_idx) {
 
@@ -384,12 +383,12 @@ void fillNeighborAndAdjacentLists_NewRS(std::vector<keyType>& filledVoxels, std:
         // find valid 3D search range centered on cur_pos_1D //
         size_t num_nn_points = 0;  // The number of points within neighboring voxels
 
-        // Inverse of this operation : const size_t pos_1D = x + (y << p_->geoBitDepthRefineSegmentation) + (z <<
-        // (p_->geoBitDepthRefineSegmentation * 2)); For  p_->geoBitDepthRefineSegmentation==8, it is 00000000 00000000 00000000 00000000
+        // Inverse of this operation : const size_t pos_1D = x + (y << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) + (z <<
+        // ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2)); For  (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)==8, it is 00000000 00000000 00000000 00000000
         // 00000000 00000000 00000000 11111111
-        const size_t bitMask = (1U << p_->geoBitDepthRefineSegmentation) - 1;
-        const typeGeometryInput z = cur_pos_1D >> (p_->geoBitDepthRefineSegmentation * 2);
-        const typeGeometryInput y = (cur_pos_1D >> p_->geoBitDepthRefineSegmentation) & bitMask;
+        const size_t bitMask = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) - 1;
+        const typeGeometryInput z = cur_pos_1D >> ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2);
+        const typeGeometryInput y = (cur_pos_1D >> (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) & bitMask;
         const typeGeometryInput x = cur_pos_1D & bitMask;
 
         const uvgutils::VectorN<typeGeometryInput, 3> currentPoint = {x, y, z};
@@ -414,8 +413,8 @@ void fillNeighborAndAdjacentLists_NewRS(std::vector<keyType>& filledVoxels, std:
                     continue;
                 }
 
-                const size_t pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << p_->geoBitDepthRefineSegmentation) +
-                                                  (pointAdj[2] << (p_->geoBitDepthRefineSegmentation * 2));
+                const size_t pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) +
+                                                  (pointAdj[2] << ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2));
 
                 if (occFlagArray[pointAdjLocation1D]) {
                     const size_t neighbor_v_idx = voxelIdxMap.at(pointAdjLocation1D);
@@ -448,8 +447,8 @@ void computeExtendedScoreOnTheGo_NewRS(std::vector<uint8_t>& hasBeenComputed, co
     
         size_t num_nn_points = 0;
         size_t cur_pos_1D = filledVoxels[voxelIndex];
-        const typeGeometryInput z = cur_pos_1D >> (p_->geoBitDepthRefineSegmentation * 2);
-        const typeGeometryInput y = (cur_pos_1D >> p_->geoBitDepthRefineSegmentation) & bitMask;
+        const typeGeometryInput z = cur_pos_1D >> ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2);
+        const typeGeometryInput y = (cur_pos_1D >> (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) & bitMask;
         const typeGeometryInput x = cur_pos_1D & bitMask;
     
         const uvgutils::VectorN<typeGeometryInput, 3> currentPoint = {x, y, z};
@@ -470,8 +469,8 @@ void computeExtendedScoreOnTheGo_NewRS(std::vector<uint8_t>& hasBeenComputed, co
                     continue;
                 }
     
-                const size_t pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << p_->geoBitDepthRefineSegmentation) +
-                                                    (pointAdj[2] << (p_->geoBitDepthRefineSegmentation * 2));
+                const size_t pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) +
+                                                    (pointAdj[2] << ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2));
     
                 if (occFlagArray[pointAdjLocation1D]) {
                     const size_t neighbor_v_idx = voxelIdxMap.at(pointAdjLocation1D);
@@ -504,7 +503,7 @@ void fillNeighborAndAdjacentLists_NewRS_NewPS(std::vector<keyType>& filledVoxels
                                                 robin_hood::unordered_map<keyType, size_t>& voxelIdxMap,
                                                 std::vector<std::vector<size_t>>& ADJ_List, std::vector<std::vector<size_t>>& IDEV_List, std::vector<std::vector<size_t>>& ADJPSList,
                                                 std::vector<std::vector<size_t>>& pointListInVoxels, std::vector<size_t>& nnPointCountList) { //  Spécifique au slicing
-    const typeGeometryInput gridMaxAxisValue = (1U << p_->geoBitDepthRefineSegmentation) - 1;
+    const typeGeometryInput gridMaxAxisValue = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) - 1;
     // TODO(lf): verify this above minus 1 is correct and that it is done everywhere it is needed
     for (size_t v_idx = 0; v_idx < filledVoxels.size(); ++v_idx) {
 
@@ -512,12 +511,12 @@ void fillNeighborAndAdjacentLists_NewRS_NewPS(std::vector<keyType>& filledVoxels
         // find valid 3D search range centered on cur_pos_1D //
         size_t num_nn_points = 0;  // The number of points within neighboring voxels
 
-        // Inverse of this operation : const size_t pos_1D = x + (y << p_->geoBitDepthRefineSegmentation) + (z <<
-        // (p_->geoBitDepthRefineSegmentation * 2)); For  p_->geoBitDepthRefineSegmentation==8, it is 00000000 00000000 00000000 00000000
+        // Inverse of this operation : const size_t pos_1D = x + (y << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) + (z <<
+        // ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2)); For  (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)==8, it is 00000000 00000000 00000000 00000000
         // 00000000 00000000 00000000 11111111
-        const size_t bitMask = (1U << p_->geoBitDepthRefineSegmentation) - 1;
-        const typeGeometryInput z = cur_pos_1D >> (p_->geoBitDepthRefineSegmentation * 2);
-        const typeGeometryInput y = (cur_pos_1D >> p_->geoBitDepthRefineSegmentation) & bitMask;
+        const size_t bitMask = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) - 1;
+        const typeGeometryInput z = cur_pos_1D >> ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2);
+        const typeGeometryInput y = (cur_pos_1D >> (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) & bitMask;
         const typeGeometryInput x = cur_pos_1D & bitMask;
 
         const uvgutils::VectorN<typeGeometryInput, 3> currentPoint = {x, y, z};
@@ -542,8 +541,8 @@ void fillNeighborAndAdjacentLists_NewRS_NewPS(std::vector<keyType>& filledVoxels
                     continue;
                 }
 
-                const size_t pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << p_->geoBitDepthRefineSegmentation) +
-                                                  (pointAdj[2] << (p_->geoBitDepthRefineSegmentation * 2));
+                const size_t pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) +
+                                                  (pointAdj[2] << ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2));
 
                 if (occFlagArray[pointAdjLocation1D]) {
                     const size_t neighbor_v_idx = voxelIdxMap.at(pointAdjLocation1D);
@@ -637,8 +636,8 @@ void PatchGeneration::refineSegmentation(std::vector<size_t>& pointsPPIs,
                                       const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
                                       const size_t& frameId) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Refine segmentation of frame " + std::to_string(frameId) + "\n");
-    const size_t gbdrs = p_->geoBitDepthRefineSegmentation;
-    const size_t gbdrs2 = p_->geoBitDepthRefineSegmentation * 2;
+    const size_t gbdrs = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
+    const size_t gbdrs2 = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2;
     const size_t gridSize = 1U << gbdrs;
     const int maxVal = gridSize - 1;
     
@@ -650,7 +649,7 @@ void PatchGeneration::refineSegmentation(std::vector<size_t>& pointsPPIs,
     std::vector<keyType> filledVoxels;                    // list of location1D
     std::vector<std::vector<size_t>> pointListInVoxels;  // for each voxel, the list of the index of the points inside
 
-    voxelizationWithBitArray<keyType>(pointsGeometry, occFlagArray, voxelIdxMap, filledVoxels, pointListInVoxels);
+    voxelizationRSWithBitArray<keyType>(pointsGeometry, occFlagArray, voxelIdxMap, filledVoxels, pointListInVoxels);
 
     const size_t voxelCount = filledVoxels.size();
 
@@ -794,8 +793,8 @@ void PatchGeneration::refineSegmentation_NewRS(std::vector<size_t>& pointsPPIs,
                                       const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
                                       const size_t& frameId) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Refine segmentation of frame " + std::to_string(frameId) + "\n");
-    const size_t gbdrs = p_->geoBitDepthRefineSegmentation;
-    const size_t gbdrs2 = p_->geoBitDepthRefineSegmentation * 2;
+    const size_t gbdrs = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
+    const size_t gbdrs2 = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2;
     const size_t gridSize = 1U << gbdrs;
     const int maxVal = gridSize - 1;
     
@@ -807,7 +806,7 @@ void PatchGeneration::refineSegmentation_NewRS(std::vector<size_t>& pointsPPIs,
     std::vector<keyType> filledVoxels;                    // list of location1D
     std::vector<std::vector<size_t>> pointListInVoxels;  // for each voxel, the list of the index of the points inside
 
-    voxelizationWithBitArray<keyType>(pointsGeometry, occFlagArray, voxelIdxMap, filledVoxels, pointListInVoxels);
+    voxelizationRSWithBitArray<keyType>(pointsGeometry, occFlagArray, voxelIdxMap, filledVoxels, pointListInVoxels);
 
     const size_t voxelCount = filledVoxels.size();
 
@@ -960,8 +959,8 @@ void PatchGeneration::refineSegmentation_NewRS_NewPS(std::vector<size_t>& points
                                       const size_t& frameId) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Refine segmentation of frame " + std::to_string(frameId) + "\n");
     //std::cout << "REFINE NEW PS" << std::endl;
-    const size_t gbdrs = p_->geoBitDepthRefineSegmentation;
-    const size_t gbdrs2 = p_->geoBitDepthRefineSegmentation * 2;
+    const size_t gbdrs = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
+    const size_t gbdrs2 = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2;
     const size_t gridSize = 1U << gbdrs;
     const int maxVal = gridSize - 1;
     
@@ -973,7 +972,7 @@ void PatchGeneration::refineSegmentation_NewRS_NewPS(std::vector<size_t>& points
     std::vector<keyType> filledVoxels;                    // list of location1D
     //std::vector<std::vector<size_t>> pointListInVoxels;  // for each voxel, the list of the index of the points inside
 
-    voxelizationWithBitArray<keyType>(pointsGeometry, occFlagArray, voxelIdxMap, filledVoxels, voxListInRSVoxels_);
+    voxelizationRSWithBitArray<keyType>(pointsGeometry, occFlagArray, voxelIdxMap, filledVoxels, voxListInRSVoxels_);
 
     const size_t voxelCount = filledVoxels.size();
 

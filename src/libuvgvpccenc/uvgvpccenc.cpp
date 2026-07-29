@@ -311,40 +311,40 @@ void verifyConfig() {
     }    
 
     
-    if (p_->geoBitDepthInput < p_->geoBitDepthVoxelized) {
+    if (p_->geoBitDepthInput < p_->geoBitDepthShiftVoxel) {
         throw std::runtime_error("The geoBitDepthInput (" +
             std::to_string(p_->geoBitDepthInput) +
-            ") is smaller than the geoBitDepthVoxelized (" +
-            std::to_string(p_->geoBitDepthVoxelized) + ")."); 
+            ") is smaller than the geoBitDepthShiftVoxel (" +
+            std::to_string(p_->geoBitDepthShiftVoxel) + ")."); 
     }    
         
-    if (p_->geoBitDepthVoxelized < p_->geoBitDepthRefineSegmentation) {
-        throw std::runtime_error("The geoBitDepthVoxelized (" +
-            std::to_string(p_->geoBitDepthVoxelized) +
-            ") is smaller than the geoBitDepthRefineSegmentation (" +
-            std::to_string(p_->geoBitDepthRefineSegmentation) + ")."); 
+    if (p_->geoBitDepthShiftRS < p_->geoBitDepthShiftVoxel) {
+        throw std::runtime_error("The geoBitDepthShiftRS (" +
+            std::to_string(p_->geoBitDepthShiftRS) +
+            ") is smaller than the geoBitDepthShiftVoxel (" +
+            std::to_string(p_->geoBitDepthShiftVoxel) + ")."); 
     }
 
-    if (p_->geoBitDepthVoxelized == p_->geoBitDepthRefineSegmentation) {
+    if (p_->geoBitDepthShiftVoxel == p_->geoBitDepthShiftRS) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
-                                                           "The geoBitDepthVoxelized (" +
-            std::to_string(p_->geoBitDepthVoxelized) +
-            ") is equal to the geoBitDepthRefineSegmentation (" +
-            std::to_string(p_->geoBitDepthRefineSegmentation) + "). The refine segmentation is supposed to work on a lower voxelization level. Expect lower coding efficiency.\n");            
+                                                           "The geoBitDepthShiftVoxel (" +
+            std::to_string(p_->geoBitDepthShiftVoxel) +
+            ") is equal to the geoBitDepthShiftRS (" +
+            std::to_string(p_->geoBitDepthShiftRS) + "). Refine segmentation voxels are the core of the refine segmentation. Currently, the algorithm works on the point level (or the grid-based voxel level) not on RS voxels. Expect lower coding efficiency.\n");            
     }
 
-    if(p_->presetName == "fast" && (p_->geoBitDepthInput == p_->geoBitDepthVoxelized)) {
+    if(p_->presetName == "fast" && (0U == p_->geoBitDepthShiftVoxel)) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("New Patch Segmentation: VERIFY CONFIG",
-                                                           "The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is equal to the the geoBitDepthVoxelized (" 
-                                                            + std::to_string(p_->geoBitDepthVoxelized) + ") for fast preset."
+                                                           "The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is equal to the the voxel geometry bit depth (geoBitDepthShiftVoxel is " 
+                                                            + std::to_string(p_->geoBitDepthShiftVoxel) + ") for fast preset."
                                                            " The newPatchSegmentation is disabled.\n");
         setParameterValue("newPatchSegmentation", "0", false);
     }
 
-    if(p_->presetName == "slow" && (p_->geoBitDepthInput > p_->geoBitDepthVoxelized)) {
+    if(p_->presetName == "slow" && (0U > p_->geoBitDepthShiftVoxel)) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("New Patch Segmentation: VERIFY CONFIG",
-                                                           "The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is not equal to the the geoBitDepthVoxelized (" 
-                                                            + std::to_string(p_->geoBitDepthVoxelized) + ") for slow preset."
+                                                           "The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is not equal to the the voxel geometry bit depth (geoBitDepthShiftVoxel is " 
+                                                            + std::to_string(p_->geoBitDepthShiftVoxel) + ") for slow preset."
                                                            " The newPatchSegmentation is disabled.\n");
         setParameterValue("newPatchSegmentation", "0", false);
     }

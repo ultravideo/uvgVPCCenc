@@ -101,15 +101,15 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     }
 
     // Voxelization //
-    assert(p_->geoBitDepthInput >= p_->geoBitDepthVoxelized);
-    const bool useVoxelization = p_->geoBitDepthInput != p_->geoBitDepthVoxelized;
+    assert(p_->geoBitDepthInput >= p_->geoBitDepthInput-p_->geoBitDepthShiftVoxel);
+    const bool useVoxelization = 0U != p_->geoBitDepthShiftVoxel;
     std::vector<uvgutils::VectorN<typeGeometryInput, 3>> voxelizedGeometryBuffer;
     const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelizedPointsGeometry =
-    useVoxelization ? voxelizedGeometryBuffer : frame->pointsGeometry;
+        useVoxelization ? voxelizedGeometryBuffer : frame->pointsGeometry;
     std::vector<size_t> pointsIdToVoxelId;
 
     if (useVoxelization) {
-        voxelization(frame->pointsGeometry, voxelizedGeometryBuffer, pointsIdToVoxelId, p_->geoBitDepthInput, p_->geoBitDepthVoxelized);
+        voxelization(frame->pointsGeometry, voxelizedGeometryBuffer, pointsIdToVoxelId, p_->geoBitDepthInput, p_->geoBitDepthInput-p_->geoBitDepthShiftVoxel);
     }
 
     if(p_->exportStatistics){
@@ -152,7 +152,7 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
 
         // Projection Plane Index Segmentation //
         patchGenerator.initialSegmentation(voxelsPPIs, pointsNormal, voxelizedPointsGeometry, frame->frameId);
-        const size_t gbdrs = p_->geoBitDepthRefineSegmentation;
+        const size_t gbdrs = p_->geoBitDepthInput - p_->geoBitDepthShiftRS;
         if(3*gbdrs <= 16) {
             patchGenerator.refineSegmentation<uint16_t>(voxelsPPIs, pointsNormal, voxelizedPointsGeometry, frame->frameId);
         } else if (3*gbdrs <= 32) {

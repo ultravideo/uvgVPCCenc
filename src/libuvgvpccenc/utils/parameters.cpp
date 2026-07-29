@@ -84,7 +84,7 @@ void initializeParameterMap(Parameters& param) {
         {"lowDelayBitstream", {BOOL, "", &param.lowDelayBitstream}},
 
         // ___ Voxelization ___ //       (grid-based segmentation)
-        {"geoBitDepthVoxelized", {UINT, "", &param.geoBitDepthVoxelized}},
+        {"geoBitDepthShiftVoxel", {UINT, "", &param.geoBitDepthShiftVoxel}},
 
         // ___ Slicing Algorithm ___ //
         {"activateSlicing", {BOOL, "", &param.activateSlicing}},
@@ -102,7 +102,7 @@ void initializeParameterMap(Parameters& param) {
         // PPI segmentation //
 
         // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-        {"geoBitDepthRefineSegmentation", {UINT, "", &param.geoBitDepthRefineSegmentation}},
+        {"geoBitDepthShiftRS", {UINT, "", &param.geoBitDepthShiftRS}},
         {"refineSegmentationMaxNNVoxelDistanceLUT", {UINT, "", &param.refineSegmentationMaxNNVoxelDistanceLUT}},
         {"refineSegmentationLambda", {DOUBLE, "", &param.refineSegmentationLambda}},
         {"refineSegmentationIterationCount", {UINT, "", &param.refineSegmentationIterationCount}},

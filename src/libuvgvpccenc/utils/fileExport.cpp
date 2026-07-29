@@ -302,8 +302,8 @@ void exportPointCloudNormalComputation(const std::shared_ptr<FrameContext>& fram
         "EXPORT FILE", "Export intermediate point cloud after normal computation for frame " + std::to_string(frame->frameId) + ".\n");
 
     const std::string outputPath = p_->intermediateFilesDir + "/01-normalComputation/NORMAL-COMPUTATION_f" +
-                                   uvgutils::zeroPad(frame->frameNumber, 3) + "_vox" + std::to_string(p_->geoBitDepthVoxelized) + ".ply";
-    if (p_->geoBitDepthVoxelized == p_->geoBitDepthInput) {
+                                   uvgutils::zeroPad(frame->frameNumber, 3) + "_vox" + std::to_string(p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel) + ".ply";
+    if (p_->geoBitDepthShiftVoxel == 0U) {
         // If no voxelization
         exportPointCloud(outputPath, frame->pointsGeometry, frame->pointsAttribute, normals);
     } else {
@@ -320,8 +320,8 @@ void exportPointCloudNormalOrientation(const std::shared_ptr<FrameContext>& fram
         "EXPORT FILE", "Export intermediate point cloud after normal orientation for frame " + std::to_string(frame->frameId) + ".\n");
 
     const std::string outputPath = p_->intermediateFilesDir + "/02-normalOrientation/NORMAL-ORIENTATION_f" +
-                                   uvgutils::zeroPad(frame->frameNumber, 3) + "_vox" + std::to_string(p_->geoBitDepthVoxelized) + ".ply";
-    if (p_->geoBitDepthVoxelized == p_->geoBitDepthInput) {
+                                   uvgutils::zeroPad(frame->frameNumber, 3) + "_vox" + std::to_string(p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel) + ".ply";
+    if (p_->geoBitDepthShiftVoxel == 0U) {
         // If no voxelization
         exportPointCloud(outputPath, frame->pointsGeometry, frame->pointsAttribute, normals);
     } else {
@@ -338,7 +338,7 @@ void exportPointCloudInitialSegmentation(const std::shared_ptr<FrameContext>& fr
         "EXPORT FILE", "Export intermediate point cloud after initial segmentation for frame " + std::to_string(frame->frameId) + ".\n");
 
     const std::string outputPath = p_->intermediateFilesDir + "/03-initialSegmentation/INITIAL-SEGMENTATION_f" +
-                                   uvgutils::zeroPad(frame->frameNumber, 3) + "_vox" + std::to_string(p_->geoBitDepthVoxelized) + ".ply";
+                                   uvgutils::zeroPad(frame->frameNumber, 3) + "_vox" + std::to_string(p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel) + ".ply";
 
     std::vector<uvgutils::VectorN<uint8_t, 3>> attributes(pointsGeometry.size());
     for (size_t pointIndex = 0; pointIndex < pointsGeometry.size(); ++pointIndex) {
@@ -354,7 +354,7 @@ void exportPointCloudSubslices(const std::shared_ptr<FrameContext>& frame,
                                                                         " axis slicing for frame " + std::to_string(frame->frameId) + ".\n");
 
     const std::string outputPath = p_->intermediateFilesDir + "/0-" + axisStr + "Slicing/SLICING_" + axisStr + "_f" +
-                                   uvgutils::zeroPad(frame->frameNumber, 3) + "_vox" + std::to_string(p_->geoBitDepthVoxelized) + ".ply";
+                                   uvgutils::zeroPad(frame->frameNumber, 3) + "_vox" + std::to_string(p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel) + ".ply";
 
     exportPointCloud(outputPath, pointsGeometry, attributes);
 }
@@ -366,7 +366,7 @@ void exportPointCloudPPIAttributionSlicing(const std::shared_ptr<FrameContext>& 
         "EXPORT FILE", "Export intermediate point cloud after refine segmentation for frame " + std::to_string(frame->frameId) + ".\n");
 
     const std::string outputPath = p_->intermediateFilesDir + "/03-SlicingPPISegmentation/SLICING_PPI_SEGMENTATION_f" +
-                                   uvgutils::zeroPad(frame->frameNumber, 3) + "_vox" + std::to_string(p_->geoBitDepthVoxelized) + ".ply";
+                                   uvgutils::zeroPad(frame->frameNumber, 3) + "_vox" + std::to_string(p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel) + ".ply";
 
     std::vector<uvgutils::VectorN<uint8_t, 3>> attributes(pointsGeometry.size());
     for (size_t pointIndex = 0; pointIndex < pointsGeometry.size(); ++pointIndex) {
@@ -387,7 +387,7 @@ void exportPointCloudRefineSegmentation(const std::shared_ptr<FrameContext>& fra
         "EXPORT FILE", "Export intermediate point cloud after refine segmentation for frame " + std::to_string(frame->frameId) + ".\n");
 
     const std::string outputPath = p_->intermediateFilesDir + "/04-refineSegmentation/REFINE-SEGMENTATION_f" +
-                                   uvgutils::zeroPad(frame->frameNumber, 3) + "_vox" + std::to_string(p_->geoBitDepthVoxelized) + ".ply";
+                                   uvgutils::zeroPad(frame->frameNumber, 3) + "_vox" + std::to_string(p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel) + ".ply";
 
     std::vector<uvgutils::VectorN<uint8_t, 3>> attributes(pointsGeometry.size());
     for (size_t pointIndex = 0; pointIndex < pointsGeometry.size(); ++pointIndex) {
