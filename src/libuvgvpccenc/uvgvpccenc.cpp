@@ -391,7 +391,6 @@ void verifyConfig() {
         p_->presetName + ") is nearLossless. The input ply and the decoded ply should have the exact same geometry. However, the attributes will differ due to the map conversion process in the decoder.\n");      
     }
 
-
 }
 
 void setInputGeoPrecision() {
@@ -620,6 +619,26 @@ void parseUvgvpccParameters() {
 
         setParameterValue("intermediateFilesDir", dir + oss.str(), false);
     }    
+
+    if (p_->attributeBgFill == "bbpe") {
+        const size_t gqp = p_->geometryEncodingQp;
+        const size_t aqp = p_->attributeEncodingQp;
+        const size_t oqp = p_->occupancyMapDSResolution;
+        if (p_->blockSizeBBPE == 0) {
+             uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>(
+                    "API", "'attributeBgFill' is set to 'bbpe' and 'blockSizeBBPE' is set to 0 (default value). The 'blockSizeBBPE' therefore depends on the selected rate.\n");
+            if (gqp == 32 && aqp == 42 && oqp == 4) {setParameterValue("blockSizeBBPE", "16", false);}
+            else if (gqp == 28 && aqp == 37 && oqp == 4) {setParameterValue("blockSizeBBPE", "16", false);}
+            else if (gqp == 24 && aqp == 32 && oqp == 4) {setParameterValue("blockSizeBBPE", "8", false);}
+            else if (gqp == 20 && aqp == 27 && oqp == 4) {setParameterValue("blockSizeBBPE", "8", false);}
+            else if (gqp == 16 && aqp == 22 && oqp == 2) {setParameterValue("blockSizeBBPE", "8", false);}
+            else {
+                setParameterValue("blockSizeBBPE", "8", false);
+                uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
+                    "API", "'attributeBgFill' is set to 'bbpe' and 'blockSizeBBPE' is set to 0 (default value). The 'blockSizeBBPE' therefore depends on the selected rate. However, the selected rate is unknown. 'blockSizeBBPE' therefore use the value 8, which can be suboptimal for low bitrate configuration. Here are the chosen qps which do not match one of the five V-PCC rate: [" + std::to_string(gqp) + "," + std::to_string(aqp) + "," + std::to_string(oqp) + "]\n");
+            }
+        }
+    }
 }
 
 static void initializeContext() {

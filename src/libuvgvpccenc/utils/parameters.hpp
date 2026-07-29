@@ -142,7 +142,7 @@ struct Parameters {
     size_t mapGenerationBackgroundValueAttribute = 128;
     size_t mapGenerationBackgroundValueGeometry = 128;
     std::string attributeBgFill = "patchExtension";
-    size_t blockSizeBBPE = 8;
+    size_t blockSizeBBPE = 0;
     bool useTmc2YuvDownscaling = false;
     bool mapGenerationFillEmptyBlock = true;
     bool dynamicMapHeight = true;
@@ -162,8 +162,8 @@ struct Parameters {
         0;  // 0 by default means that this variable will have for value during execution the actual number of detected threads
     size_t occupancyMapDSResolution;  // 'Rate' or 'qp' for the occupancy map (downscalling factor)
     std::string occupancyEncodingPreset;
-    size_t omRefinementTreshold2;
-    size_t omRefinementTreshold4;
+    // size_t omRefinementTreshold2; // lf not supported yet
+    // size_t omRefinementTreshold4; // lf not supported yet
     std::string occupancyFFmpegCodecName;  // Name of the codec as specified in ffmpeg documentation
     std::string occupancyFFmpegCodecOptions;
     std::string occupancyFFmpegCodecParams;
