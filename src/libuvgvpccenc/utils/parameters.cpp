@@ -114,8 +114,11 @@ void initializeParameterMap(Parameters& param) {
         {"slicingRefineSegmentationIDEVDist", {UINT, "", &param.slicingRefineSegmentationIDEVDist}},
 
         // ___ Patch generation ___ //   (patch segmentation)
+        {"newPatchSegmentation", {UINT, "0,1,2", &param.newPatchSegmentation}},
         {"maxAllowedDist2RawPointsDetection", {UINT, "", &param.maxAllowedDist2RawPointsDetection}},
         {"minPointCountPerCC", {UINT, "", &param.minPointCountPerCC}},
+        {"minNAPValuePerCC", {UINT, "", &param.minNAPValuePerCC}},
+        {"newPatchSegmentationMaxPropagationDistance", {UINT, "", &param.newPatchSegmentationMaxPropagationDistance}},
         {"patchSegmentationMaxPropagationDistance", {UINT, "", &param.patchSegmentationMaxPropagationDistance}},
         {"enablePatchSplitting", {BOOL, "", &param.enablePatchSplitting}},
         {"minLevel", {UINT, "", &param.minLevel}},

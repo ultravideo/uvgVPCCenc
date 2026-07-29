@@ -44,7 +44,7 @@
 #include <string>
 #include <vector>
 
-#include "patchGeneration/kdTree.hpp"
+#include "kdTree.hpp"
 #include "utils/constants.hpp"
 #include "utils/parameters.hpp"
 #include "utilsPatchGeneration.hpp"
@@ -118,7 +118,18 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
 
     std::vector<size_t> voxelsPPIs(voxelizedPointsGeometry.size(),PPI_NON_ASSIGNED);
 
-    if (p_->activateSlicing) {
+    if (p_->activateSlicing && p_->newPatchSegmentation == 1) {
+        const size_t pointCount = voxelizedPointsGeometry.size();
+        if(pointCount <= std::numeric_limits<std::uint16_t>::max()) {
+            patchGenerator.ppiAssignationSlicing_NewPS<uint16_t>(voxelizedPointsGeometry, voxelsPPIs);
+        } else if (pointCount <= std::numeric_limits<std::uint32_t>::max()) {
+            patchGenerator.ppiAssignationSlicing_NewPS<uint32_t>(voxelizedPointsGeometry, voxelsPPIs);
+        } else if (pointCount <= std::numeric_limits<std::uint64_t>::max()) {
+            patchGenerator.ppiAssignationSlicing_NewPS<uint64_t>(voxelizedPointsGeometry, voxelsPPIs);
+        } else {
+            assert(false);
+        }
+    } else if (p_->activateSlicing) {
         const size_t pointCount = voxelizedPointsGeometry.size();
         if(pointCount <= std::numeric_limits<std::uint16_t>::max()) {
             patchGenerator.ppiAssignationSlicing<uint16_t>(voxelizedPointsGeometry, voxelsPPIs);
@@ -163,15 +174,28 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
 
     // Patch segmentation //
     // keyType is for location1D, which concatenate X, Y and Z coordinates in one number.
-    const size_t gbd3 = 3*p_->geoBitDepthInput;
-    if(gbd3 <= 16) {
-        patchGenerator.patchSegmentation<uint16_t>(pointsPPIs);
-    } else if (gbd3 <= 32) {
-        patchGenerator.patchSegmentation<uint32_t>(pointsPPIs);
-    } else if (gbd3 <= 64) {
-        patchGenerator.patchSegmentation<uint64_t>(pointsPPIs);
+    if(p_->activateSlicing && p_->newPatchSegmentation == 1) {
+        const size_t gbd3 = 3*p_->geoBitDepthInput;
+        if(gbd3 <= 16) {
+            patchGenerator.patchSegmentation_NewPS<uint16_t>(pointsPPIs, voxelsPPIs, pointsIdToVoxelId);
+        } else if (gbd3 <= 32) {
+            patchGenerator.patchSegmentation_NewPS<uint32_t>(pointsPPIs, voxelsPPIs, pointsIdToVoxelId);
+        } else if (gbd3 <= 64) {
+            patchGenerator.patchSegmentation_NewPS<uint64_t>(pointsPPIs, voxelsPPIs, pointsIdToVoxelId);
+        } else {
+            assert(false);
+        }
     } else {
-        assert(false);
+        const size_t gbd3 = 3*p_->geoBitDepthInput;
+        if(gbd3 <= 16) {
+            patchGenerator.patchSegmentation<uint16_t>(pointsPPIs);
+        } else if (gbd3 <= 32) {
+            patchGenerator.patchSegmentation<uint32_t>(pointsPPIs);
+        } else if (gbd3 <= 64) {
+            patchGenerator.patchSegmentation<uint64_t>(pointsPPIs);
+        } else {
+            assert(false);
+        }
     }
 
     if(p_->exportStatistics){

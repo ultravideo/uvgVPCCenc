@@ -108,8 +108,11 @@ struct Parameters {
     size_t slicingRefineSegmentationIDEVDist;
 
     // ___ Patch generation ___ //   (patch segmentation)
+    size_t newPatchSegmentation = 0; // 0 for default Patch segmentation | 1 for New Patch Segmentation 
     size_t maxAllowedDist2RawPointsDetection = 5;  // TODO(lf): add verification to avoid segfault because index out of bound
     size_t minPointCountPerCC;
+    size_t minNAPValuePerCC;
+    size_t newPatchSegmentationMaxPropagationDistance;
     size_t patchSegmentationMaxPropagationDistance = 3;
     // lf : for reworked function only. If the value is 4, the euclidian distance is 16.  // TODO(lf): the default value should be 2 I
     // guess // Nop, it should be 1 // TODO(lf): make sure to use <= instead of < in the for loop so to avoid this confusion.

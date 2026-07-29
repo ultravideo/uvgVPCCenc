@@ -333,6 +333,23 @@ void verifyConfig() {
             std::to_string(p_->geoBitDepthRefineSegmentation) + "). The refine segmentation is supposed to work on a lower voxelization level. Expect lower coding efficiency.\n");            
     }
 
+    if(p_->presetName == "fast" && (p_->geoBitDepthInput == p_->geoBitDepthVoxelized)) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("New Patch Segmentation: VERIFY CONFIG",
+                                                           "The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is equal to the the geoBitDepthVoxelized (" 
+                                                            + std::to_string(p_->geoBitDepthVoxelized) + ") for fast preset."
+                                                           " The newPatchSegmentation is disabled.\n");
+        setParameterValue("newPatchSegmentation", "0", false);
+    }
+
+    if(p_->presetName == "slow" && (p_->geoBitDepthInput > p_->geoBitDepthVoxelized)) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("New Patch Segmentation: VERIFY CONFIG",
+                                                           "The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is not equal to the the geoBitDepthVoxelized (" 
+                                                            + std::to_string(p_->geoBitDepthVoxelized) + ") for slow preset."
+                                                           " The newPatchSegmentation is disabled.\n");
+        setParameterValue("newPatchSegmentation", "0", false);
+    }
+
+
 
     if (!isPowerOfTwo(p_->occupancyMapDSResolution)) {
         throw std::runtime_error("The occupancyMapDSResolution (" + std::to_string(p_->occupancyMapDSResolution) + ") must be a power of 2.\n");         

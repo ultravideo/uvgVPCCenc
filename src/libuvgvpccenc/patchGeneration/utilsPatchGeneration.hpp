@@ -227,7 +227,48 @@ struct VoxelAttribute {
         updateFlag_(false), voxClass_(VoxClass::NO_EDGE), voxPPI_(0), voxScore_{0} {}
 };
 
-
+struct ConnectedComponent {
+    std::vector<size_t> points;
+    typeGeometryInput minU{};
+    typeGeometryInput minV{};
+    typeGeometryInput maxU{};
+    typeGeometryInput maxV{};
+    size_t ppi;
+    size_t tangentAxis;
+    size_t bitangentAxis;
+    explicit ConnectedComponent(const size_t& ppi) : ppi(ppi) {
+        switch (ppi) {
+            case 0:
+                tangentAxis = 2;
+                bitangentAxis = 1;
+                break;
+            case 1:
+                tangentAxis = 2;
+                bitangentAxis = 0;
+                break;
+            case 2:
+                tangentAxis = 0;
+                bitangentAxis = 1;
+                break;
+            case 3:
+                tangentAxis = 2;
+                bitangentAxis = 1;
+                break;
+            case 4:
+                tangentAxis = 2;
+                bitangentAxis = 0;
+                break;
+            case 5:
+                tangentAxis = 0;
+                bitangentAxis = 1;
+                break;
+            default:
+                assert(false);
+                break;
+        }
+        points.reserve(65536);  // TODO(lf): depends on heuristic for input geometry size
+    }
+};
 
 template <typename keyType>
 inline keyType location1DFromCoordinates(const int x, const int y, const int z, const size_t gdb, const size_t gdb2) {

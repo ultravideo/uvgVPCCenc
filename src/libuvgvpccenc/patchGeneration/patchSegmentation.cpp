@@ -59,49 +59,6 @@ using namespace uvgvpcc_enc;
 
 namespace {
 
-struct ConnectedComponent {
-    std::vector<size_t> points;
-    typeGeometryInput minU{};
-    typeGeometryInput minV{};
-    typeGeometryInput maxU{};
-    typeGeometryInput maxV{};
-    size_t ppi;
-    size_t tangentAxis;
-    size_t bitangentAxis;
-    explicit ConnectedComponent(const size_t& ppi) : ppi(ppi) {
-        switch (ppi) {
-            case 0:
-                tangentAxis = 2;
-                bitangentAxis = 1;
-                break;
-            case 1:
-                tangentAxis = 2;
-                bitangentAxis = 0;
-                break;
-            case 2:
-                tangentAxis = 0;
-                bitangentAxis = 1;
-                break;
-            case 3:
-                tangentAxis = 2;
-                bitangentAxis = 1;
-                break;
-            case 4:
-                tangentAxis = 2;
-                bitangentAxis = 0;
-                break;
-            case 5:
-                tangentAxis = 0;
-                bitangentAxis = 1;
-                break;
-            default:
-                assert(false);
-                break;
-        }
-        points.reserve(65536);  // TODO(lf): depends on heuristic for input geometry size
-    }
-};
-
 template<typename keyType>
 inline bool findNeighborSeed(const uvgutils::VectorN<typeGeometryInput, 3>& ptSeed,
                              const robin_hood::unordered_set<keyType>& resamplePointSetLocation1D) {
@@ -186,6 +143,49 @@ inline void createConnectedComponent(const std::shared_ptr<uvgvpcc_enc::FrameCon
                 cc.minV = std::min(cc.minV, adjV);
                 cc.maxU = std::max(cc.maxU, adjU);
                 cc.maxV = std::max(cc.maxV, adjV);
+            }
+        }
+    }
+}
+
+template <typename keyType>
+inline void createConnectedComponent_NPS(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const size_t& seedIndex,
+                                     robin_hood::unordered_map<size_t, bool>& pointIsInAPatch, ConnectedComponent& cc,
+                                     robin_hood::unordered_map<keyType, size_t>& mapLocation1D,
+                                     const uvgutils::VectorN<typeGeometryInput, 3>& ptSeed,
+                                     std::vector<size_t>& fifo) {
+    cc.points.push_back(seedIndex);
+    pointIsInAPatch[seedIndex] = true;
+    const size_t gbd = p_->geoBitDepthInput;
+    const size_t gbd2 = p_->geoBitDepthInput * 2;    
+    mapLocation1D.erase(location1DFromPoint<keyType>(ptSeed,gbd,gbd2));
+    
+    fifo.clear();
+    fifo.emplace_back(seedIndex);
+
+    const size_t adjacentRange = adjacentPointsSearchFlatOffsets[p_->newPatchSegmentationMaxPropagationDistance];
+    const int maxVal = (1U << gbd) - 1;
+    size_t fifoReadIndex = 0;
+    while (fifoReadIndex < fifo.size()) {
+        const size_t idx = fifo[fifoReadIndex++];
+        const auto& pt = frame->pointsGeometry[idx];
+
+        for(size_t i = 0; i < adjacentRange; ++i) {
+            const auto& shift = adjacentPointsSearchFlat[i];
+            const int x = static_cast<int>(pt[0]) + shift[0];
+            const int y = static_cast<int>(pt[1]) + shift[1];
+            const int z = static_cast<int>(pt[2]) + shift[2];
+
+            if (x < 0 || x > maxVal || y < 0 || y > maxVal || z < 0 || z > maxVal) continue;
+
+            const keyType adjLoc1D = location1DFromCoordinates<keyType>(x,y,z,gbd,gbd2);
+            auto it = mapLocation1D.find(adjLoc1D);
+            if (it != mapLocation1D.end()) {
+                const size_t adjPtIndex = it->second;
+                mapLocation1D.erase(it);
+                cc.points.push_back(adjPtIndex);
+                pointIsInAPatch[adjPtIndex] = true;
+                fifo.emplace_back(adjPtIndex);
             }
         }
     }
@@ -450,8 +450,14 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
                 continue;
             }
             if (deltaD <= p_->maxAllowedDist2RawPointsDetection) {
-                // Out of range: 32
-                // Spiral case: inside a Connected Component, there is an overlapping
+                // If we are here: 
+                    // deltaD > p_->surfaceThickness = 4
+                    // deltaD <= p_->maxAllowedDist2RawPointsDetection = 5 ==> deltaD = 5
+                    // So, if the point if too close to the surface thickness border, the point is discarded... 
+                    //      X - - X - X - - - - - - X 
+                    //      ^     ^   ^
+                    //      L1    L2| C 
+                    //      0 1 2 3 4 5 
                 if (p_->presetName == "nearLossless") {
                     pointIsInAPatch[pointIndex] = false;
                     mapLocation1D.emplace(loc1D, pointIndex);
@@ -473,6 +479,115 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
             }
             pointIsInAPatch[pointIndex] = false;
             mapLocation1D.emplace(loc1D, pointIndex);
+        }
+    }
+}
+
+template <typename keyType, size_t Ppi, bool DoubleLayer>
+inline void finalizePatch_NPS(const ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, Patch& patch,
+                          robin_hood::unordered_map<keyType, size_t>& binCC,
+                          const typeGeometryInput& extremum_D) {
+    constexpr size_t normalAxis = getPatchNormalAxis<Ppi>();
+    constexpr size_t tangentAxis = getPatchTangentAxis<Ppi>();
+    constexpr size_t bitangentAxis = getPatchBitangentAxis<Ppi>();
+    constexpr bool projectionMode = getPatchProjectionMode<Ppi>();
+
+    size_t CC_Count = 0;
+    patch.sizeD_ = 0;
+
+    if constexpr (DoubleLayer) {
+        patch.depthL2_ = patch.depthL1_;            // Deep copy
+        patch.depthPCidxL2_ = patch.depthPCidxL1_;  // Deep copy
+    }
+
+    const size_t gbd = p_->geoBitDepthInput;
+    const size_t gbd2 = p_->geoBitDepthInput * 2;
+
+    for (const size_t& pointIndex : cc.points) {
+        const auto& point = frame->pointsGeometry[pointIndex];
+        const size_t u = static_cast<size_t>(point[tangentAxis] - patch.posU_);
+        const size_t v = static_cast<size_t>(point[bitangentAxis] - patch.posV_);
+        const size_t p = v * patch.widthInPixel_ + u;
+        const typeGeometryInput patchDL1 = patch.depthL1_[p];
+        const keyType loc1D = location1DFromPoint<keyType>(point,gbd,gbd2);
+
+        if (patchDL1 == g_infiniteDepth) {
+            binCC.emplace(loc1D, pointIndex);
+            // lf: this point has been filtered (tmp_a>32). It will be processed during next iteration. There is no point in L1 here as the
+            // filtering process is done on block of pixels.
+            continue;
+        }
+        patch.sizeD_ = std::max<size_t>(patch.sizeD_, static_cast<size_t>(patchDL1));
+
+        const typeGeometryInput d = projectionMode ? (extremum_D - point[normalAxis]) : (point[normalAxis] - extremum_D);
+        //        ---------------------> axis
+        // If 0:   |   XX-X-------XX           " | " is extremum_D
+        //     d = ^~~~~~~~~~~~~~~~^    = pt - extremum_D
+        // If 1:       XX-X-------XX  |
+        //        d =  ^~~~~~~~~~~~~~~^ = extremum_D - pt              
+
+        if (patchDL1 == d) {
+            // lf: this point is part of L1
+            assert(patch.depthPCidxL1_[p] == pointIndex);
+            continue;
+        }
+
+        if constexpr (DoubleLayer) {
+            assert(d < patchDL1);
+            assert(d != patch.depthL2_[p]);
+            const typeGeometryInput deltaD = patchDL1 - d;      
+                if (d > patch.depthL2_[p]) {
+                // This point is between the two layers, it is discarded.
+                //          ------------------> axis
+                //                        L2  L1
+                //                        v   v
+                // If 0:   |   XX-X-------XX--X 
+                //                         ^
+                //  d_L1 = a / d_L2 = a-2 
+                //  d = a-1 --> d > d_L2  
+                //         
+                //             L1 L2
+                //             v  v
+                // If 1:       XX-X-------XX--X  | 
+                //              ^
+                //  d_L1 = a / d_L2 = a-2 
+                //  d = a-1 --> d > d_L2  
+                //
+                continue;
+            }
+            // [1]
+            if (deltaD <= p_->surfaceThickness) { // If the point is inside the surface thickness AND not between the two layers
+                    // The overwritten point is between the two layers, it is discarded.  * is the new point
+                    //        L1  L2   |       L1  L2    |       L1    L2
+                    //  [1]:  v   v    |  [2]: v - v *   |  [3]: v     v
+                    //        X - X    |       X - X X   |       X - - X
+
+                patch.depthL2_[p] = d; // [3]
+                patch.depthPCidxL2_[p] = pointIndex; // [3]
+                patch.sizeD_ = std::max<size_t>(patch.sizeD_, static_cast<size_t>(patch.depthL2_[p]));
+                continue;
+            }
+            if (deltaD <= p_->maxAllowedDist2RawPointsDetection) {
+                // Out of range: 5
+                // If we are here: 
+                    // deltaD > p_->surfaceThickness = 4
+                    // deltaD <= p_->maxAllowedDist2RawPointsDetection = 5 ==> deltaD = 5
+                    // So, if the point if too close to the surface thickness border, the point is discarded... 
+                    //      X - - X - X - - - - - - X 
+                    //      ^     ^   ^
+                    //      L1    L2| C 
+                    //      0 1 2 3 4 5 
+
+                continue;
+            }
+            binCC.emplace(loc1D, pointIndex);
+        } else {
+            assert(d < patchDL1);
+            const typeGeometryInput deltaD = patchDL1 - d;
+            if (deltaD < p_->surfaceThickness) {
+                continue;
+            }
+            binCC.emplace(loc1D, pointIndex);
         }
     }
 }
@@ -552,6 +667,28 @@ inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::s
     }
 }
 
+inline void computeCCBoundingBox(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, ConnectedComponent& cc){
+    const size_t uAxis = cc.tangentAxis;    // 0, 1 or 2
+    const size_t vAxis = cc.bitangentAxis;  // 0, 1 or 2
+
+    const auto& pt = frame->pointsGeometry[cc.points[0]];
+
+    cc.minU = pt[uAxis];
+    cc.minV = pt[vAxis];
+    cc.maxU = pt[uAxis];
+    cc.maxV = pt[vAxis];
+
+    for(const auto CCPointIdx : cc.points) {
+        const typeGeometryInput adjU = frame->pointsGeometry[CCPointIdx][uAxis];
+        const typeGeometryInput adjV = frame->pointsGeometry[CCPointIdx][vAxis];
+
+        cc.minU = std::min(cc.minU, adjU);
+        cc.minV = std::min(cc.minV, adjV);
+        cc.maxU = std::max(cc.maxU, adjU);
+        cc.maxV = std::max(cc.maxV, adjV);
+    }
+}
+
 template <typename keyType, bool FirstIteration>
 inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::vector<bool>& pointCanBeASeed,
                                       const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
@@ -583,6 +720,183 @@ inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::v
         const size_t ppiCC = pointsPPIs[seedIndex];
         connectedComponents.emplace_back(ppiCC);
         createConnectedComponent<keyType>(frame, seedIndex, pointIsInAPatch, connectedComponents.back(), mapList[ppiCC], ptSeed, sharedFifo);
+    }
+}
+
+template <typename keyType, bool FirstIteration>
+inline void createConnectedComponents_NPS(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
+                                      const size_t Ppi,
+                                      robin_hood::unordered_map<keyType, size_t>& binMap,
+                                      std::vector<ConnectedComponent>& connectedComponents) {
+    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",
+                                                     "Create connected components for frame " + std::to_string(frame->frameId) + "\n");
+
+    std::vector<size_t> sharedFifo;
+    robin_hood::unordered_map<size_t, bool> pointIsInAPatch;
+    for(const auto& pt : binMap) {
+        pointIsInAPatch[pt.second] = false; // Tous les indexes sont initialisés à false, ils ne sont pas dans un CC
+    }
+
+    for (auto& pair : pointIsInAPatch) { // Peut-être itérer sur la map
+        const size_t seedIndex = pair.first;
+        if (pointIsInAPatch[seedIndex]) continue;
+
+        const uvgutils::VectorN<typeGeometryInput, 3>& ptSeed = frame->pointsGeometry[seedIndex]; // /!\ ça ne fonctionne plus dans le sous-ensemble
+
+        // There is no neighboring point of this seed that is in the resample. It is then a correct seed.
+        connectedComponents.emplace_back(Ppi);
+        createConnectedComponent_NPS<keyType>(frame, seedIndex, pointIsInAPatch, connectedComponents.back(), binMap, ptSeed, sharedFifo);
+    }
+}
+
+template <typename keyType,size_t Ppi>
+inline void createPatch_NPS(std::vector<Patch>& patchList, ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
+                        std::vector<typeGeometryInput>& sharedPeakPerBlock) {
+    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Create patch for frame " + std::to_string(frame->frameId) + "\n");
+
+    // Stop condition for recursive function
+    if(cc.points.size() < p_->minPointCountPerCC) {
+        return;
+    }
+
+    computeCCBoundingBox(frame, cc);
+
+    // Patch point
+    // Long patch d'épaisseur 1
+    const double ccArea = (cc.maxU-cc.minU)*(cc.maxV-cc.minV);
+    if(ccArea == 0) { // also criterion for checking if maxU = minU or maxV = minV
+        return;       // <=> height = 0 or width = 0 
+    }
+    
+    const double ccPeri = 2.0 * (cc.maxU-cc.minU + cc.maxV-cc.minV);
+
+    if((ccArea / ccPeri) * cc.points.size() < p_->minNAPValuePerCC) {
+        return;
+    }
+
+
+    robin_hood::unordered_map<keyType, size_t> binCC;
+
+    patchList.emplace_back();
+    auto& patch = patchList.back();
+    patch.patchIndex_ = patchList.size();
+
+    constexpr size_t normalAxis = getPatchNormalAxis<Ppi>();
+    constexpr size_t tangentAxis = getPatchTangentAxis<Ppi>();
+    constexpr size_t bitangentAxis = getPatchBitangentAxis<Ppi>();
+    constexpr bool projectionMode = getPatchProjectionMode<Ppi>();
+
+    const size_t dsRes = p_->occupancyMapDSResolution;
+    const size_t width = cc.maxU - cc.minU;
+    const size_t height = cc.maxV - cc.minV;
+
+    const size_t ppbRes = p_->peakPerBlockBlockSize; // peak per block filter block size in pixel (resolution)
+
+    patch.normalAxis_ = normalAxis;
+    patch.tangentAxis_ = tangentAxis;
+    patch.bitangentAxis_ = bitangentAxis;
+    patch.projectionMode_ = projectionMode;
+    patch.patchPpi_ = Ppi;
+    patch.posU_ = cc.minU;
+    patch.posV_ = cc.minV;
+    // patch.widthInPPBlk_ = width / dsRes + 1;
+    // patch.heightInPPBlk_ = height / dsRes + 1;
+    // patch.widthInPixel_ = uvgutils::roundUp(width + 1, dsRes);
+    // patch.heightInPixel_ = uvgutils::roundUp(height + 1, dsRes);
+    // -----------
+    const size_t quantizerPatchSize = std::max(dsRes, std::max(ppbRes,p_->patchPackingBlockSize));
+    patch.widthInPixel_ = uvgutils::roundUp(width + 1, quantizerPatchSize); // TODO(lf) do we need the plus 1 ?
+    patch.heightInPixel_ = uvgutils::roundUp(height + 1, quantizerPatchSize);
+    patch.widthInPPBlk_ = patch.widthInPixel_ / p_->patchPackingBlockSize; 
+    patch.heightInPPBlk_ = patch.heightInPixel_ / p_->patchPackingBlockSize;
+    const size_t widthPeakPerBlockBlk = patch.widthInPixel_ / ppbRes;
+    const size_t heightPeakPerBlockBlk = patch.heightInPixel_ / ppbRes;
+    // -----------
+    const size_t patchSize = patch.widthInPixel_ * patch.heightInPixel_;
+    patch.patchOccupancyMap_.assign(patchSize, 0);
+
+    if(p_->exportIntermediateFiles) {
+        patch.patchOccupancyMapColor_.assign(patchSize, 0);
+    }
+
+    patch.area_ = patchSize;
+
+    // assert(patch.widthInPPBlk_ == patch.widthInPixel_ / dsRes && patch.heightInPPBlk_ == patch.heightInPixel_ / dsRes);
+
+    patch.depthL1_.assign(patchSize, g_infiniteDepth);
+    patch.depthPCidxL1_.assign(patchSize, g_infinitenumber);
+
+    // sharedPeakPerBlock.assign(patch.widthInPPBlk_ * patch.heightInPPBlk_, projectionMode ? g_infiniteDepth : 0);
+    sharedPeakPerBlock.assign(widthPeakPerBlockBlk * heightPeakPerBlockBlk, projectionMode ? g_infiniteDepth : 0);
+
+        // If projectionMode 0: positive axis --> find max --> init to 0
+        //                       ------------------> axis
+        //                    min               
+        //                     |    XX-X-------XX
+        //                     ---------------->^
+        // If projectionMode 1: negative axis --> find min --> init to infinite
+        //                       ------------------> axis
+        //                                           max
+        //                          XX-X-------XX     |
+        //                          ^<-----------------
+
+    int extremum_D = projectionMode ? 0 : g_infiniteDepth; // Was minD but can be a max. So name is now "extremum_D"
+
+    setInitialPatchL1<normalAxis, tangentAxis, bitangentAxis, projectionMode>(patch, cc, sharedPeakPerBlock, frame, extremum_D);
+
+    extremum_D = projectionMode ? static_cast<int>(uvgutils::roundUp(extremum_D, p_->minLevel)) :  static_cast<int>((extremum_D/p_->minLevel)*p_->minLevel);
+    patch.posD_ = static_cast<size_t>(extremum_D);
+
+    setPatchL1<projectionMode>(patch, extremum_D, sharedPeakPerBlock);
+
+    if (p_->doubleLayer) {
+        finalizePatch_NPS<keyType, Ppi, true>(cc, frame, patch, binCC, extremum_D);
+    } else {
+        finalizePatch_NPS<keyType, Ppi, false>(cc, frame, patch, binCC, extremum_D);
+    }
+
+    // Create the CC of the remaining points
+    std::vector<ConnectedComponent> newCCs;
+    createConnectedComponents_NPS<keyType, true>(frame, Ppi, binCC, newCCs);
+
+    // Recursive part
+    for(ConnectedComponent& cc_rec : newCCs) { // for CC recursive
+        createPatch_NPS<keyType, Ppi>(patchList, cc_rec, frame, sharedPeakPerBlock);
+    }
+}
+
+void collectLostPoints(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const std::vector<uvgvpcc_enc::Patch>& patchList) {
+    size_t numberOfLostPointPS = 0;
+    std::vector<uvgutils::VectorN<uint8_t, 3>> attributes(frame->pointsGeometry.size());
+    std::vector<bool> pointColored(frame->pointsGeometry.size(), false);
+    for (const auto& patch : patchList) {
+        const auto color = patchColors[patch.patchIndex_ % patchColors.size()];
+        for (size_t v = 0; v < patch.heightInPixel_; ++v) {
+            for (size_t u = 0; u < patch.widthInPixel_; ++u) {
+                const size_t pos = v * patch.widthInPixel_ + u;
+                const typeGeometryInput depth = patch.depthL1_[pos];
+                if (depth == g_infiniteDepth) {
+                    if (p_->doubleLayer) {
+                        assert(patch.depthL2_[pos] == g_infiniteDepth);
+                    }
+                    continue;
+                }
+                const size_t ptIndexL1 = patch.depthPCidxL1_[pos];
+                attributes[ptIndexL1] = color;
+                pointColored[ptIndexL1] = true;
+
+                if (!p_->doubleLayer) continue;
+                const size_t ptIndexL2 = patch.depthPCidxL2_[pos];
+                if (ptIndexL1 == ptIndexL2) continue;
+                attributes[ptIndexL2] = color;
+                pointColored[ptIndexL2] = true;
+            }
+        }
+    }
+    for (int i = 0; i < frame->pointsGeometry.size(); ++i) {
+        if (pointColored[i]) continue;
+        // Points that are not within a patch are colored in red
+        numberOfLostPointPS++;
     }
 }
 
@@ -728,5 +1042,230 @@ template void PatchGeneration::patchSegmentation<uint32_t>(
 );
 
 template void PatchGeneration::patchSegmentation<uint16_t>(
+    const std::vector<size_t>&
+);
+
+///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+////////////////////////////////////////////////////////////////// NEW PATCH SEGMENTATION ////////////////////////////////////////////////////////////////////
+/////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+template <typename keyType, bool isFastPreset>
+inline void PatchGeneration::createConnectedComponents_NewPS(const std::vector<size_t>& voxelsPPIs,
+                                      std::vector<ConnectedComponent>& connectedComponents,
+                                      std::vector<size_t>& vox2CC,
+                                      std::vector<size_t>& sharedFifo,
+                                      const std::vector<size_t>& parentPointIndexInPG
+                                      ) {
+    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",
+                                                     "Create connected components for frame " + std::to_string(frame_->frameId) + "\n");
+
+    std::vector<bool> voxelIsInAPatch(voxelsPPIs.size(), false);
+    std::vector<bool> voxRSIsInAPatch(RSvoxAttributeList_.size(), false);
+
+    size_t CCidx = 0;
+    size_t ppiCC = 69; // for undefined
+
+    // For loop on the big voxels of Refine Segmentation
+    for(size_t seedRSVoxIndex = 0 ; seedRSVoxIndex < RSvoxAttributeList_.size() ; seedRSVoxIndex++){
+        bool hasBeenMDEV = false;
+        size_t numberOfVoxInCC = 0;
+        // If the big RS voxel is in a patch, we continue
+        if(voxRSIsInAPatch[seedRSVoxIndex] == true) continue;
+        // Defaut value for patch detection
+        ppiCC = 69; // for undefined
+        // If the RS voxel is not uniform
+        if(RSvoxAttributeList_[seedRSVoxIndex].voxClass_ == VoxClass::M_DIRECT_EDGE) {
+            // Find a voxel inside that is not in a patch
+            bool voxFound = false;
+            for(size_t vox_idx : voxListInRSVoxels_[seedRSVoxIndex]) {
+                if constexpr (isFastPreset) {vox_idx = parentPointIndexInPG[vox_idx];}
+                // If such a voxel is found, its PPI defines the CCppi
+                if(voxelIsInAPatch[vox_idx] == false && voxFound == false) {
+                    ppiCC = voxelsPPIs[vox_idx];
+                    voxelIsInAPatch[vox_idx] = true;
+                    vox2CC[vox_idx] = CCidx;
+                    voxFound = true;
+                    numberOfVoxInCC++;
+                    hasBeenMDEV = true;
+                }
+                if(voxFound == true) {
+                    if(voxelIsInAPatch[vox_idx] == false && voxelsPPIs[vox_idx] == ppiCC){
+                        voxelIsInAPatch[vox_idx] = true;
+                        vox2CC[vox_idx] = CCidx;
+                        numberOfVoxInCC++;
+                    }
+                }
+            }
+            // If such a voxel is not found, in this case, the RS voxel is already in a patch (all of its voxels are in a patch)
+            if(voxFound == false) {
+                voxRSIsInAPatch[seedRSVoxIndex] = true;
+                continue;
+            }
+        // The RS voxel is uniform (NE-V, IDE-V or SDE-V): the voxels share the same PPI
+        } else {
+            // the CCppi is the one of the voxel
+            ppiCC = RSvoxAttributeList_[seedRSVoxIndex].voxPPI_;
+            // For the voxels inside the RS voxel
+            for(auto vox_idx : voxListInRSVoxels_[seedRSVoxIndex]) {
+                if constexpr (isFastPreset) {vox_idx = parentPointIndexInPG[vox_idx];}
+                // the voxel is in a patch
+                voxelIsInAPatch[vox_idx] = true;
+                // Attribution to the CC
+                vox2CC[vox_idx] = CCidx;
+                numberOfVoxInCC++;
+            }
+            voxRSIsInAPatch[seedRSVoxIndex] = true;
+        }
+        connectedComponents.emplace_back(ppiCC);
+        sharedFifo.clear();
+        sharedFifo.emplace_back(seedRSVoxIndex);
+        size_t fifo_idx = 0;
+        // While we find new neighbors
+        while(fifo_idx < sharedFifo.size()) {
+            const size_t idx = sharedFifo[fifo_idx++];
+            // For loop on the neighbors of the current RS voxel
+            for(size_t adjRSVoxidx : ADJList4PS_[idx]) {
+                // If the neighboring RS voxel is alreado in a patch, continue
+                if(voxRSIsInAPatch[adjRSVoxidx] == true) continue;
+                // If the neighboring RS voxel is MDE-V
+                if(RSvoxAttributeList_[adjRSVoxidx].voxClass_ == VoxClass::M_DIRECT_EDGE) {
+                    bool hasAVoxPPI = false;
+                    // For all voxels in the RS voxel
+                    for(auto vox_idx : voxListInRSVoxels_[adjRSVoxidx]) {
+                        if constexpr (isFastPreset) {vox_idx = parentPointIndexInPG[vox_idx];}
+                        // If the voxel's PPI is the same as the CCppi
+                        if(voxelsPPIs[vox_idx] == ppiCC && voxelIsInAPatch[vox_idx] == false) {
+                            // We put the voxel in the CC
+                            voxelIsInAPatch[vox_idx] = true;
+                            vox2CC[vox_idx] = CCidx;
+                            hasAVoxPPI = true;
+                            numberOfVoxInCC++;
+                        }
+                    }
+                    if(hasAVoxPPI == true) {
+                        sharedFifo.emplace_back(adjRSVoxidx);
+                    }
+                // If the neighboring RS voxel is uniform (NE-V, IDE-V or SDE-V)    
+                } else {
+                    // If the RS voxel's PPI is the same as the CCppi
+                    if(RSvoxAttributeList_[adjRSVoxidx].voxPPI_ == ppiCC) {
+                        // The RS voxel is considered in a patch
+                        voxRSIsInAPatch[adjRSVoxidx] = true;
+                        // We put all of its voxel in the patch
+                        for(auto vox_idx : voxListInRSVoxels_[adjRSVoxidx]) {
+                            if constexpr (isFastPreset) {vox_idx = parentPointIndexInPG[vox_idx];}
+                            voxelIsInAPatch[vox_idx] = true;
+                            vox2CC[vox_idx] = CCidx;
+                            numberOfVoxInCC++;
+                        }
+                        sharedFifo.emplace_back(adjRSVoxidx);
+                    }
+                }
+            }
+        }
+        CCidx++;
+        if(hasBeenMDEV == true) {
+            seedRSVoxIndex--;
+        }
+    }
+}
+
+template<typename keyType>
+void PatchGeneration::patchSegmentation_NewPS(const std::vector<size_t>& pointsPPIs, const std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& pointsIdToVoxelId) {
+    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",
+                                                     "Patch segmentation of frame " + std::to_string(frame_->frameId) + "\n");
+
+    const size_t pointCount = frame_->pointsGeometry.size();
+    
+    auto gofPtr = frame_->gof.lock();
+    assert(gofPtr);
+    const size_t framePos = frame_->frameId % p_->sizeGOF;
+    
+    // std::vector<bool> pointIsInAPatch(pointCount, true); // Will be local 
+    
+    std::vector<ConnectedComponent> connectedComponents;
+    connectedComponents.reserve(256);
+
+    std::vector<size_t> sharedFifo;
+    sharedFifo.reserve(65536);
+    std::vector<typeGeometryInput> sharedPeakPerBlock;
+    sharedPeakPerBlock.reserve(16384); 
+    
+
+    // Connected components creation (first iteration)
+    const size_t voxelCount = voxelsPPIs.size();
+    std::vector<size_t> vox2CC(voxelCount,0);
+
+    if(p_->presetName == "fast") {
+        createConnectedComponents_NewPS<keyType,true>(voxelsPPIs, connectedComponents, vox2CC, sharedFifo, parentPointsIndexInPG_);
+        for(size_t i = 0 ; i < pointsIdToVoxelId.size() ; i++) {
+            if(voxChildIdToVoxParentId_[pointsIdToVoxelId[i]] != std::numeric_limits<size_t>::max()) { // If point has value, it is a child
+                connectedComponents[vox2CC[voxChildIdToVoxParentId_[pointsIdToVoxelId[i]]]].points.push_back(i);
+            }
+            else {
+                connectedComponents[vox2CC[pointsIdToVoxelId[i]]].points.push_back(i);
+            }
+        }
+    } else { // Preset is slow
+        createConnectedComponents_NewPS<keyType,false>(voxelsPPIs, connectedComponents, vox2CC, sharedFifo, parentPointsIndexInPG_);
+        for(size_t i = 0 ; i < voxelsPPIs.size() ; i++) {
+            connectedComponents[vox2CC[i]].points.push_back(i);
+        }
+    }
+    
+    auto& patchList = *frame_->patchList;
+    patchList.reserve(256);
+
+    // Main for loop
+    for(ConnectedComponent& cc : connectedComponents) {
+        switch (cc.ppi) {
+            case 0:
+                createPatch_NPS<keyType,0>(patchList, cc, frame_, sharedPeakPerBlock);
+                break;
+            case 1:
+                createPatch_NPS<keyType,1>(patchList, cc, frame_, sharedPeakPerBlock);
+                break;
+            case 2:
+                createPatch_NPS<keyType,2>(patchList, cc, frame_, sharedPeakPerBlock);
+                break;
+            case 3:
+                createPatch_NPS<keyType,3>(patchList, cc, frame_, sharedPeakPerBlock);
+                break;
+            case 4:
+                createPatch_NPS<keyType,4>(patchList, cc, frame_, sharedPeakPerBlock);
+                break;
+            case 5:
+                createPatch_NPS<keyType,5>(patchList, cc, frame_, sharedPeakPerBlock);
+                break;
+            default:
+                assert(false);
+                break;
+        }
+    }
+
+    if(p_->exportStatistics){ // Only temporary
+        collectLostPoints(frame_, patchList);
+    }
+
+    if (p_->exportIntermediateFiles) {
+        FileExport::exportPointCloudPatchSegmentationColor(frame_);
+        FileExport::exportPointCloudPatchSegmentationBorder(frame_);
+        FileExport::exportPointCloudPatchSegmentationBorderBlank(frame_);
+    }
+}
+
+template void PatchGeneration::patchSegmentation_NewPS<uint64_t>(
+    const std::vector<size_t>&,
+    const std::vector<size_t>&,
+    const std::vector<size_t>& 
+);
+template void PatchGeneration::patchSegmentation_NewPS<uint32_t>(
+    const std::vector<size_t>&,
+    const std::vector<size_t>&,
+    const std::vector<size_t>&
+);
+template void PatchGeneration::patchSegmentation_NewPS<uint16_t>(
+    const std::vector<size_t>&,
+    const std::vector<size_t>&,
     const std::vector<size_t>&
 );
