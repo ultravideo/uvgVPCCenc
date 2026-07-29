@@ -238,8 +238,8 @@ void allocateMaps(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const
 }
 
 // TODO(lf): Why an integer only implementation is so bad in term of quality degradation? -> Probably because of PCQM
-void RGB444toYUV420(std::vector<uint8_t>& img, const size_t& width, const size_t& height) {
-    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("MapGeneration", "RGB444toYUV420\n");
+void RGB444toYUV420Direct(std::vector<uint8_t>& img, const size_t& width, const size_t& height) {
+    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("MapGeneration", "RGB444toYUV420Direct\n");
 
     const size_t imageSize = width * height;
     const size_t imageSizeUV = imageSize >> 2U;
@@ -506,15 +506,15 @@ void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameCo
     // lf: BT.709 standard is used within TMC2 for RGB->YUV conversion. Notice that some PCC metrics also applied such conversion, but may
     // used different conversion standards, resulting in incorrect quality assessment. TODO(lf): Find the mention of the conversion standard
     // within the ISO norm.
-    if (p_->useTmc2YuvDownscaling) {
+    if (p_->useDirectAttributeMapConversion) {
+        RGB444toYUV420Direct(*frame->attributeMapL1, p_->mapWidth, frame->mapHeight);
+        if (p_->doubleLayer) {
+            RGB444toYUV420Direct(*frame->attributeMapL2, p_->mapWidth, frame->mapHeight);
+        }
+    } else {
         RGB444toYUV420TMC2(*frame->attributeMapL1, p_->mapWidth, frame->mapHeight);
         if (p_->doubleLayer) {
             RGB444toYUV420TMC2(*frame->attributeMapL2, p_->mapWidth, frame->mapHeight);
-        }
-    } else {
-        RGB444toYUV420(*frame->attributeMapL1, p_->mapWidth, frame->mapHeight);
-        if (p_->doubleLayer) {
-            RGB444toYUV420(*frame->attributeMapL2, p_->mapWidth, frame->mapHeight);
         }
     }
 

@@ -50,9 +50,7 @@ namespace uvgvpcc_enc {
 // 'setParameters' function in the application instead.
 struct Parameters {
     // ___ General parameters __ //
-    size_t geoBitDepthInput;  // (inputGeometryBitDepth3D?) geometry3dCoordinatesBitdepth  // TODO(lf)rename in resolution or something more
-                              // catchy ?
-
+    size_t geoBitDepthInput; // number of bit used to store the input point cloud geometry coordinates
     std::string presetName;
     size_t sizeGOF;
     size_t nbThreadPCPart = 0;       // 0 means the actual number of detected threads
@@ -76,20 +74,10 @@ struct Parameters {
     size_t geoBitDepthShiftVoxel;  // number of bit to substract from the geoBitDepthInput to obtain the voxelized geometry bit depth. 
 
     
-
-
-
-    // ___ Slicing Algorithm ___ //
-    bool activateSlicing = false;  // Boolean to activate the slicing algorithm or run the original algorithm
-
-    // ___ KdTree ___ //
-    size_t kdTreeMaxLeafSize = 10;  // TODO(lf)deprecated no ? (as there are other parameterrs for it, for each kdtree case)
-
     // Normal computation //
+    size_t kdTreeMaxLeafSize = 10;  // TODO(lf)deprecated no ? (as there are other parameterrs for it, for each kdtree case)
     size_t normalComputationKnnCount;
     size_t normalComputationMaxDiagonalStep;
-
-    // Normal orientation //
     size_t normalOrientationKnnCount = 4;
 
     // PPI segmentation //
@@ -97,36 +85,39 @@ struct Parameters {
         {{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}, {-1.0, 0.0, 0.0}, {0.0, -1.0, 0.0}, {0.0, 0.0, -1.0}}};
     const size_t projectionPlaneCount = 6;  // TODO(lf): move out from parameters ?
 
-    // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    size_t geoBitDepthShiftRS;  // number of bit to substract from the geoBitDepthInput to obtain the refine segmentation geometry bit depth. 
-
-
+    // ___ Refine segmentation  ___  //    (fast grid-based refine segmentation)
     // TODO(lf)verify that all scale set by user are compatible
-    size_t refineSegmentationMaxNNVoxelDistanceLUT;  // lf note : 9**2 = 81 ~ 192/2
-    double refineSegmentationLambda;
-    size_t refineSegmentationIterationCount;
-
-    size_t refineSegmentationIDEVDist;
     // TODO(lf)check the config if all concerned parameters are poqwer of two
-    // Slicing Algorithm refine segmentation parameter
-    size_t slicingRefineSegmentationMaxNNVoxelDistanceLUT;  // lf note : 9**2 = 81 ~ 192/2
-    double slicingRefineSegmentationLambda;
-    size_t slicingRefineSegmentationIterationCount;
-    size_t slicingRefineSegmentationIDEVDist;
+    size_t geoBitDepthShiftRS;  // number of bit to substract from the geoBitDepthInput to obtain the refine segmentation geometry bit depth. 
+    
+    size_t RSMaxNNVoxelDistanceLUT;
+    double RSLambda;
+    size_t RSIterationCount;
+    size_t RSIDEVDist;
+    
+    bool useSBPA = false;
+    size_t SBPARSMaxNNVoxelDistanceLUT;
+    double SBPARSLambda;
+    size_t SBPARSIterationCount;
+    size_t SBPARSIDEVDist;
 
     // ___ Patch generation ___ //   (patch segmentation)
-    size_t newPatchSegmentation = 0; // 0 for default Patch segmentation | 1 for New Patch Segmentation 
-    size_t maxAllowedDist2RawPointsDetection = 5;  // TODO(lf): add verification to avoid segfault because index out of bound
-    size_t minPointCountPerCC;
-    size_t minNAPValuePerCC;
-    size_t newPatchSegmentationMaxPropagationDistance;
-    size_t patchSegmentationMaxPropagationDistance = 3;
+    // TODO(lf): add verification to avoid segfault because index out of bound (PSmaxAllowedDist2RawPointsDetection)
     // lf : for reworked function only. If the value is 4, the euclidian distance is 16.  // TODO(lf): the default value should be 2 I
     // guess // Nop, it should be 1 // TODO(lf): make sure to use <= instead of < in the for loop so to avoid this confusion.
-    bool enablePatchSplitting = true;
+
+    size_t PSmaxAllowedDist2RawPointsDetection = 5; 
+    size_t PSminPointCountPerCC;
+    size_t PSMaxPropagationDistance = 3;
+     
+    size_t useLPS = false;
+    size_t LPSminNAPValuePerCC;
+    size_t LPSMaxPropagationDistance;
+
     // TODO(lf)there is a mix with patchPackingBlockSize // TODO(lf)rename it as blocSizeOccupancyMap or something like this
-    size_t minLevel = 64;  // TODO(lf): must be a power of 2 ? So give the power of two and do only shifting, no division // might be
-                           // related to the different avaliable position of the projection plan of each path
+    // TODO(lf): must be a power of 2 ? So give the power of two and do only shifting, no division // might be
+    // related to the different avaliable position of the projection plan of each path
+    size_t minLevel = 64;  
     size_t log2QuantizerSizeX = 4;
     size_t log2QuantizerSizeY = 4;
     size_t quantizerSizeX = static_cast<size_t>(1) << log2QuantizerSizeX;  // TODO(lf): investigate
@@ -135,12 +126,12 @@ struct Parameters {
     size_t distanceFiltering = 32;  // tmp_a in TMC2 // TODO(lf) check impact on quality
     size_t peakPerBlockBlockSize = 2; // peak per block filtering size
 
-
     // ___ Patch packing ___ //
     size_t mapWidth;  // TODO(lf)check if it is a multipl of occupancy resolution
     size_t minimumMapHeight;
     // TODO(lf): lf : As Joose explain to me, in theory, it would be the height which is constant and equals to 64*nbThreads
     size_t spacePatchPacking = 1;
+    
     bool interPatchPacking;
     float gpaTresholdIoU = 0.3;  // global patch allocation threshold for the intersection over union process
     size_t patchPackingBlockSize = 4;  // link in the bitsream to asps.asps_log2_patch_packing_block_size
@@ -149,9 +140,8 @@ struct Parameters {
     size_t mapGenerationBackgroundValueAttribute = 128;
     size_t mapGenerationBackgroundValueGeometry = 128;
     std::string attributeBgFill = "patchExtension";
-    size_t blockSizeBBPE = 0;
-    bool useTmc2YuvDownscaling = false;
-    bool mapGenerationFillEmptyBlock = true;
+    size_t blockSizeBBPE = 0;       // 0 means an automatic selection based on the chosen rate (BBPE+)
+    bool useDirectAttributeMapConversion = true;
     bool dynamicMapHeight = true;
     
     // ___ 2D encoding parameters ___ //

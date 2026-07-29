@@ -87,7 +87,7 @@ void initializeParameterMap(Parameters& param) {
         {"geoBitDepthShiftVoxel", {UINT, "", &param.geoBitDepthShiftVoxel}},
 
         // ___ Slicing Algorithm ___ //
-        {"activateSlicing", {BOOL, "", &param.activateSlicing}},
+        {"useSBPA", {BOOL, "", &param.useSBPA}},
 
         // ___ KdTree ___ //
         {"kdTreeMaxLeafSize", {UINT, "", &param.kdTreeMaxLeafSize}},
@@ -103,24 +103,23 @@ void initializeParameterMap(Parameters& param) {
 
         // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
         {"geoBitDepthShiftRS", {UINT, "", &param.geoBitDepthShiftRS}},
-        {"refineSegmentationMaxNNVoxelDistanceLUT", {UINT, "", &param.refineSegmentationMaxNNVoxelDistanceLUT}},
-        {"refineSegmentationLambda", {DOUBLE, "", &param.refineSegmentationLambda}},
-        {"refineSegmentationIterationCount", {UINT, "", &param.refineSegmentationIterationCount}},
-        {"refineSegmentationIDEVDist", {UINT, "", &param.refineSegmentationIDEVDist}},
+        {"RSMaxNNVoxelDistanceLUT", {UINT, "", &param.RSMaxNNVoxelDistanceLUT}},
+        {"RSLambda", {DOUBLE, "", &param.RSLambda}},
+        {"RSIterationCount", {UINT, "", &param.RSIterationCount}},
+        {"RSIDEVDist", {UINT, "", &param.RSIDEVDist}},
         // __ PPI smoothing with Slicing Algorithm __ //
-        {"slicingRefineSegmentationMaxNNVoxelDistanceLUT", {UINT, "", &param.slicingRefineSegmentationMaxNNVoxelDistanceLUT}},
-        {"slicingRefineSegmentationLambda", {DOUBLE, "", &param.slicingRefineSegmentationLambda}},
-        {"slicingRefineSegmentationIterationCount", {UINT, "", &param.slicingRefineSegmentationIterationCount}},
-        {"slicingRefineSegmentationIDEVDist", {UINT, "", &param.slicingRefineSegmentationIDEVDist}},
+        {"SBPARSMaxNNVoxelDistanceLUT", {UINT, "", &param.SBPARSMaxNNVoxelDistanceLUT}},
+        {"SBPARSLambda", {DOUBLE, "", &param.SBPARSLambda}},
+        {"SBPARSIterationCount", {UINT, "", &param.SBPARSIterationCount}},
+        {"SBPARSIDEVDist", {UINT, "", &param.SBPARSIDEVDist}},
 
         // ___ Patch generation ___ //   (patch segmentation)
-        {"newPatchSegmentation", {UINT, "0,1,2", &param.newPatchSegmentation}},
-        {"maxAllowedDist2RawPointsDetection", {UINT, "", &param.maxAllowedDist2RawPointsDetection}},
-        {"minPointCountPerCC", {UINT, "", &param.minPointCountPerCC}},
-        {"minNAPValuePerCC", {UINT, "", &param.minNAPValuePerCC}},
-        {"newPatchSegmentationMaxPropagationDistance", {UINT, "", &param.newPatchSegmentationMaxPropagationDistance}},
-        {"patchSegmentationMaxPropagationDistance", {UINT, "", &param.patchSegmentationMaxPropagationDistance}},
-        {"enablePatchSplitting", {BOOL, "", &param.enablePatchSplitting}},
+        {"useLPS", {UINT, "0,1,2", &param.useLPS}},
+        {"PSmaxAllowedDist2RawPointsDetection", {UINT, "", &param.PSmaxAllowedDist2RawPointsDetection}},
+        {"PSminPointCountPerCC", {UINT, "", &param.PSminPointCountPerCC}},
+        {"LPSminNAPValuePerCC", {UINT, "", &param.LPSminNAPValuePerCC}},
+        {"LPSMaxPropagationDistance", {UINT, "", &param.LPSMaxPropagationDistance}},
+        {"PSMaxPropagationDistance", {UINT, "", &param.PSMaxPropagationDistance}},
         {"minLevel", {UINT, "", &param.minLevel}},
         {"log2QuantizerSizeX", {UINT, "", &param.log2QuantizerSizeX}},
         {"log2QuantizerSizeY", {UINT, "", &param.log2QuantizerSizeY}},
@@ -142,8 +141,7 @@ void initializeParameterMap(Parameters& param) {
         {"mapGenerationBackgroundValueGeometry", {UINT, "", &param.mapGenerationBackgroundValueGeometry}},
         {"attributeBgFill", {STRING, "none,patchExtension,bbpe,pushPull", &param.attributeBgFill}},
         {"blockSizeBBPE", {UINT, "0,1,2,4,8,16,32,64,128", &param.blockSizeBBPE}},
-        {"useTmc2YuvDownscaling", {BOOL, "", &param.useTmc2YuvDownscaling}},
-        {"mapGenerationFillEmptyBlock", {BOOL, "", &param.mapGenerationFillEmptyBlock}},
+        {"useDirectAttributeMapConversion", {BOOL, "", &param.useDirectAttributeMapConversion}},
         {"dynamicMapHeight", {BOOL, "", &param.dynamicMapHeight}},
 
         // ___ 2D encoding parameters ___ //

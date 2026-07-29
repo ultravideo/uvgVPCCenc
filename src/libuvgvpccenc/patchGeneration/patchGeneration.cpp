@@ -118,7 +118,7 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
 
     std::vector<size_t> voxelsPPIs(voxelizedPointsGeometry.size(),PPI_NON_ASSIGNED);
 
-    if (p_->activateSlicing && p_->newPatchSegmentation == 1) {
+    if (p_->useSBPA && p_->useLPS == 1) {
         const size_t pointCount = voxelizedPointsGeometry.size();
         if(pointCount <= std::numeric_limits<std::uint16_t>::max()) {
             patchGenerator.ppiAssignationSlicing_NewPS<uint16_t>(voxelizedPointsGeometry, voxelsPPIs);
@@ -129,7 +129,7 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
         } else {
             assert(false);
         }
-    } else if (p_->activateSlicing) {
+    } else if (p_->useSBPA) {
         const size_t pointCount = voxelizedPointsGeometry.size();
         if(pointCount <= std::numeric_limits<std::uint16_t>::max()) {
             patchGenerator.ppiAssignationSlicing<uint16_t>(voxelizedPointsGeometry, voxelsPPIs);
@@ -174,7 +174,7 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
 
     // Patch segmentation //
     // keyType is for location1D, which concatenate X, Y and Z coordinates in one number.
-    if(p_->activateSlicing && p_->newPatchSegmentation == 1) {
+    if(p_->useSBPA && p_->useLPS == 1) {
         const size_t gbd3 = 3*p_->geoBitDepthInput;
         if(gbd3 <= 16) {
             patchGenerator.patchSegmentation_NewPS<uint16_t>(pointsPPIs, voxelsPPIs, pointsIdToVoxelId);

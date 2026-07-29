@@ -63,7 +63,7 @@ template<typename keyType>
 inline bool findNeighborSeed(const uvgutils::VectorN<typeGeometryInput, 3>& ptSeed,
                              const robin_hood::unordered_set<keyType>& resamplePointSetLocation1D) {
 
-    const size_t adjacentRange = adjacentPointsSearchFlatOffsets[p_->maxAllowedDist2RawPointsDetection];
+    const size_t adjacentRange = adjacentPointsSearchFlatOffsets[p_->PSmaxAllowedDist2RawPointsDetection];
     const size_t gbd = p_->geoBitDepthInput;
     const size_t gbd2 = p_->geoBitDepthInput * 2;
     const int maxVal = (1U << gbd) - 1;
@@ -107,7 +107,7 @@ inline void createConnectedComponent(const std::shared_ptr<uvgvpcc_enc::FrameCon
     fifo.clear();
     fifo.emplace_back(seedIndex);
 
-    const size_t adjacentRange = adjacentPointsSearchFlatOffsets[p_->patchSegmentationMaxPropagationDistance];
+    const size_t adjacentRange = adjacentPointsSearchFlatOffsets[p_->PSMaxPropagationDistance];
     const int maxVal = (1U << gbd) - 1;
     size_t fifoReadIndex = 0;
     while (fifoReadIndex < fifo.size()) {
@@ -163,7 +163,7 @@ inline void createConnectedComponent_NPS(const std::shared_ptr<uvgvpcc_enc::Fram
     fifo.clear();
     fifo.emplace_back(seedIndex);
 
-    const size_t adjacentRange = adjacentPointsSearchFlatOffsets[p_->newPatchSegmentationMaxPropagationDistance];
+    const size_t adjacentRange = adjacentPointsSearchFlatOffsets[p_->LPSMaxPropagationDistance];
     const int maxVal = (1U << gbd) - 1;
     size_t fifoReadIndex = 0;
     while (fifoReadIndex < fifo.size()) {
@@ -449,10 +449,10 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
                 
                 continue;
             }
-            if (deltaD <= p_->maxAllowedDist2RawPointsDetection) {
+            if (deltaD <= p_->PSmaxAllowedDist2RawPointsDetection) {
                 // If we are here: 
                     // deltaD > p_->surfaceThickness = 4
-                    // deltaD <= p_->maxAllowedDist2RawPointsDetection = 5 ==> deltaD = 5
+                    // deltaD <= p_->PSmaxAllowedDist2RawPointsDetection = 5 ==> deltaD = 5
                     // So, if the point if too close to the surface thickness border, the point is discarded... 
                     //      X - - X - X - - - - - - X 
                     //      ^     ^   ^
@@ -567,11 +567,11 @@ inline void finalizePatch_NPS(const ConnectedComponent& cc, const std::shared_pt
                 patch.sizeD_ = std::max<size_t>(patch.sizeD_, static_cast<size_t>(patch.depthL2_[p]));
                 continue;
             }
-            if (deltaD <= p_->maxAllowedDist2RawPointsDetection) {
+            if (deltaD <= p_->PSmaxAllowedDist2RawPointsDetection) {
                 // Out of range: 5
                 // If we are here: 
                     // deltaD > p_->surfaceThickness = 4
-                    // deltaD <= p_->maxAllowedDist2RawPointsDetection = 5 ==> deltaD = 5
+                    // deltaD <= p_->PSmaxAllowedDist2RawPointsDetection = 5 ==> deltaD = 5
                     // So, if the point if too close to the surface thickness border, the point is discarded... 
                     //      X - - X - X - - - - - - X 
                     //      ^     ^   ^
@@ -755,7 +755,7 @@ inline void createPatch_NPS(std::vector<Patch>& patchList, ConnectedComponent& c
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Create patch for frame " + std::to_string(frame->frameId) + "\n");
 
     // Stop condition for recursive function
-    if(cc.points.size() < p_->minPointCountPerCC) {
+    if(cc.points.size() < p_->PSminPointCountPerCC) {
         return;
     }
 
@@ -770,7 +770,7 @@ inline void createPatch_NPS(std::vector<Patch>& patchList, ConnectedComponent& c
     
     const double ccPeri = 2.0 * (cc.maxU-cc.minU + cc.maxV-cc.minV);
 
-    if((ccArea / ccPeri) * cc.points.size() < p_->minNAPValuePerCC) {
+    if((ccArea / ccPeri) * cc.points.size() < p_->LPSminNAPValuePerCC) {
         return;
     }
 
@@ -951,7 +951,7 @@ void PatchGeneration::patchSegmentation(const std::vector<size_t>& pointsPPIs) {
         // Patches creation
         for (const ConnectedComponent& cc : connectedComponents) {
             
-            if (p_->presetName != "nearLossless" && cc.points.size() < p_->minPointCountPerCC) continue;
+            if (p_->presetName != "nearLossless" && cc.points.size() < p_->PSminPointCountPerCC) continue;
             patchList.emplace_back();
             auto& patch = patchList.back();
             patch.patchIndex_ = patchList.size();

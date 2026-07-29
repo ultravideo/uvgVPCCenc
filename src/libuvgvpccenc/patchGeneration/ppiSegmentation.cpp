@@ -243,7 +243,7 @@ void fillNeighborAndAdjacentLists(std::vector<keyType>& filledVoxels, std::vecto
         // TODO(lf): find a way to directly add cur_pos_1D and pointAdjLocation1D, and then check if it is a valid point without extracting
         // the x y and z values
 
-        const size_t distanceSearch = p_->refineSegmentationMaxNNVoxelDistanceLUT;
+        const size_t distanceSearch = p_->RSMaxNNVoxelDistanceLUT;
         for (size_t dist = 0; dist < distanceSearch; ++dist) {  // dist is squared distance
             for (const auto& shift : adjacentPointsSearch[dist]) {
                 uvgutils::VectorN<typeGeometryInput, 3> pointAdj;
@@ -274,7 +274,7 @@ void fillNeighborAndAdjacentLists(std::vector<keyType>& filledVoxels, std::vecto
                 }
             }
         }
-        voxWeightList[v_idx] = p_->refineSegmentationLambda / static_cast<double>(num_nn_points);  // NOLINT(clang-analyzer-core.DivideZero)
+        voxWeightList[v_idx] = p_->RSLambda / static_cast<double>(num_nn_points);  // NOLINT(clang-analyzer-core.DivideZero)
     }
 }
 
@@ -296,7 +296,7 @@ void computeExtendedScoreOnTheGo(std::vector<uint8_t>& hasBeenComputed, const si
     
         const uvgutils::VectorN<typeGeometryInput, 3> currentPoint = {x, y, z};
     
-        for (size_t dist = 0; dist < p_->refineSegmentationMaxNNVoxelDistanceLUT ; ++dist) {  // dist is squared distance
+        for (size_t dist = 0; dist < p_->RSMaxNNVoxelDistanceLUT ; ++dist) {  // dist is squared distance
             for (const auto& shift : adjacentPointsSearch[dist]) {
                 uvgutils::VectorN<typeGeometryInput, 3> pointAdj;
                 // TODO(lf): to discuss and verify : pointAdj need to be in signed type as the shift can generate negative values.
@@ -325,7 +325,7 @@ void computeExtendedScoreOnTheGo(std::vector<uint8_t>& hasBeenComputed, const si
                         voxExtendedScore[k] += voxAttributeList[neighbor_v_idx].voxScore_[k];
                     }
     
-                    const size_t IDEV_range = p_->refineSegmentationIDEVDist; //old:3 // TODO(lf)justifiy this value, and make it dependent on the geobitdepth
+                    const size_t IDEV_range = p_->RSIDEVDist; //old:3 // TODO(lf)justifiy this value, and make it dependent on the geobitdepth
                     if (dist <= IDEV_range) {
                         IDEV_List[voxelIndex].push_back(neighbor_v_idx);
                     }
@@ -334,7 +334,7 @@ void computeExtendedScoreOnTheGo(std::vector<uint8_t>& hasBeenComputed, const si
                 }
             }
         }
-        voxWeightList[voxelIndex] = p_->refineSegmentationLambda / static_cast<double>(num_nn_points);
+        voxWeightList[voxelIndex] = p_->RSLambda / static_cast<double>(num_nn_points);
     }
 }
 ///// End of Normal-based functions
@@ -348,7 +348,7 @@ inline void refinePointsPPIs_NewRS(std::vector<size_t>& pointsPPIs, const std::v
                                          const std::array<size_t,6>& voxExtendedScore, const size_t nnPointCount){ // Spécifique au Slicing
     std::array<double,6> weightedScoreSmooth{0};
     for (size_t k = 0; k < p_->projectionPlaneCount; ++k) {
-        weightedScoreSmooth[k] = p_->refineSegmentationLambda * static_cast<double>(voxExtendedScore[k]); 
+        weightedScoreSmooth[k] = p_->RSLambda * static_cast<double>(voxExtendedScore[k]); 
     }
     // For each point in the current voxel //
     for (const auto& pointIndex : pointsIndices) {
@@ -396,7 +396,7 @@ void fillNeighborAndAdjacentLists_NewRS(std::vector<keyType>& filledVoxels, std:
         // TODO(lf): find a way to directly add cur_pos_1D and pointAdjLocation1D, and then check if it is a valid point without extracting
         // the x y and z values
 
-        const size_t distanceSearch = p_->refineSegmentationMaxNNVoxelDistanceLUT;
+        const size_t distanceSearch = p_->RSMaxNNVoxelDistanceLUT;
         for (size_t dist = 0; dist < distanceSearch; ++dist) {  // dist is squared distance
             for (const auto& shift : adjacentPointsSearch[dist]) {
                 uvgutils::VectorN<typeGeometryInput, 3> pointAdj;
@@ -421,7 +421,7 @@ void fillNeighborAndAdjacentLists_NewRS(std::vector<keyType>& filledVoxels, std:
                     ADJ_List[v_idx].push_back(
                         neighbor_v_idx);  // TODO(lf): do a big check everywhere because here adjacent and neighbor are inverted
 
-                    // const size_t IDEV_range = p_->refineSegmentationIDEVDist;  // TODO(lf)justifiy thise value, and make it dependent on the geobitdepth
+                    // const size_t IDEV_range = p_->RSIDEVDist;  // TODO(lf)justifiy thise value, and make it dependent on the geobitdepth
                     const size_t IDEV_range = 1;  // TODO(lf)justifiy thise value, and make it dependent on the geobitdepth
                     if (dist <= IDEV_range) {
                         IDEV_List[v_idx].push_back(neighbor_v_idx);
@@ -453,7 +453,7 @@ void computeExtendedScoreOnTheGo_NewRS(std::vector<uint8_t>& hasBeenComputed, co
     
         const uvgutils::VectorN<typeGeometryInput, 3> currentPoint = {x, y, z};
     
-        for (size_t dist = 0; dist < p_->refineSegmentationMaxNNVoxelDistanceLUT ; ++dist) {  // dist is squared distance
+        for (size_t dist = 0; dist < p_->RSMaxNNVoxelDistanceLUT ; ++dist) {  // dist is squared distance
             for (const auto& shift : adjacentPointsSearch[dist]) {
                 uvgutils::VectorN<typeGeometryInput, 3> pointAdj;
                 // TODO(lf): to discuss and verify : pointAdj need to be in signed type as the shift can generate negative values.
@@ -482,9 +482,9 @@ void computeExtendedScoreOnTheGo_NewRS(std::vector<uint8_t>& hasBeenComputed, co
                         voxExtendedScore[k] += voxAttributeList[neighbor_v_idx].voxScore_[k];
                     }
     
-                    // const size_t IDEV_range = p_->slicingRefineSegmentationIDEVDist; //old:3 // TODO(lf)justifiy this value, and make it dependent on the geobitdepth
+                    // const size_t IDEV_range = p_->SBPARSIDEVDist; //old:3 // TODO(lf)justifiy this value, and make it dependent on the geobitdepth
                     if constexpr (!idevIsAdj){
-                        const size_t IDEV_range = p_->slicingRefineSegmentationIDEVDist; //old:3 // TODO(lf)justifiy this value, and make it dependent on the geobitdepth
+                        const size_t IDEV_range = p_->SBPARSIDEVDist; //old:3 // TODO(lf)justifiy this value, and make it dependent on the geobitdepth
                         if (dist <= IDEV_range) {
                             IDEV_List[voxelIndex].push_back(neighbor_v_idx);
                         }
@@ -524,7 +524,7 @@ void fillNeighborAndAdjacentLists_NewRS_NewPS(std::vector<keyType>& filledVoxels
         // TODO(lf): find a way to directly add cur_pos_1D and pointAdjLocation1D, and then check if it is a valid point without extracting
         // the x y and z values
 
-        const size_t distanceSearch = p_->refineSegmentationMaxNNVoxelDistanceLUT;
+        const size_t distanceSearch = p_->RSMaxNNVoxelDistanceLUT;
         for (size_t dist = 0; dist < distanceSearch; ++dist) {  // dist is squared distance
             for (const auto& shift : adjacentPointsSearch[dist]) {
                 uvgutils::VectorN<typeGeometryInput, 3> pointAdj;
@@ -549,7 +549,7 @@ void fillNeighborAndAdjacentLists_NewRS_NewPS(std::vector<keyType>& filledVoxels
                     ADJ_List[v_idx].push_back(
                         neighbor_v_idx);  // TODO(lf): do a big check everywhere because here adjacent and neighbor are inverted
 
-                    const size_t IDEV_range = p_->refineSegmentationIDEVDist;  // TODO(lf)justifiy thise value, and make it dependent on the geobitdepth
+                    const size_t IDEV_range = p_->RSIDEVDist;  // TODO(lf)justifiy thise value, and make it dependent on the geobitdepth
                     if (dist <= IDEV_range) {
                         IDEV_List[v_idx].push_back(neighbor_v_idx);
                     }
@@ -685,9 +685,9 @@ void PatchGeneration::refineSegmentation(std::vector<size_t>& pointsPPIs,
     std::vector<uint8_t> hasBeenComputed(voxelCount, 0);
 
     const size_t bitMask = (1U << gbdrs) - 1;
-    const size_t distanceSearch = p_->refineSegmentationMaxNNVoxelDistanceLUT;
+    const size_t distanceSearch = p_->RSMaxNNVoxelDistanceLUT;
 
-    for (size_t iter = 0; iter < p_->refineSegmentationIterationCount; ++iter) {
+    for (size_t iter = 0; iter < p_->RSIterationCount; ++iter) {
         for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
             // TODO(lf): should we use a stack of voxel index instead of a for loop with a lot of if(true) ?
             const VoxClass& voxClass = voxAttributeList[voxelIndex].voxClass_;
@@ -830,7 +830,7 @@ void PatchGeneration::refineSegmentation_NewRS(std::vector<size_t>& pointsPPIs,
     const std::vector<size_t> pointsPPIs_O = pointsPPIs;
     std::vector<std::vector<size_t>> ADJ_List(voxelCount);   // large    // This is voxNeighborsList
     std::vector<std::vector<size_t>> IDEV_List;  // small    // This is voxAdjacentsList
-    if(p_->slicingRefineSegmentationIDEVDist < p_->refineSegmentationMaxNNVoxelDistanceLUT - 1){
+    if(p_->SBPARSIDEVDist < p_->RSMaxNNVoxelDistanceLUT - 1){
         //std::cout << "Reserved" << std::endl;
         IDEV_List.resize(voxelCount);
     }
@@ -847,9 +847,9 @@ void PatchGeneration::refineSegmentation_NewRS(std::vector<size_t>& pointsPPIs,
     std::vector<uint8_t> hasBeenComputed(voxelCount, 0);
 
     const size_t bitMask = (1U << gbdrs) - 1;
-    const size_t distanceSearch = p_->refineSegmentationMaxNNVoxelDistanceLUT;
+    const size_t distanceSearch = p_->RSMaxNNVoxelDistanceLUT;
 
-    for (size_t iter = 0; iter < p_->refineSegmentationIterationCount; ++iter) {
+    for (size_t iter = 0; iter < p_->RSIterationCount; ++iter) {
         for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
             // TODO(lf): should we use a stack of voxel index instead of a for loop with a lot of if(true) ?
             const VoxClass& voxClass = voxAttributeList[voxelIndex].voxClass_;
@@ -861,7 +861,7 @@ void PatchGeneration::refineSegmentation_NewRS(std::vector<size_t>& pointsPPIs,
             }
             
             voxExtendedScore.fill(0);
-            if(p_->slicingRefineSegmentationIDEVDist >= p_->refineSegmentationMaxNNVoxelDistanceLUT - 1) {
+            if(p_->SBPARSIDEVDist >= p_->RSMaxNNVoxelDistanceLUT - 1) {
                 computeExtendedScoreOnTheGo_NewRS<keyType, true>(hasBeenComputed, voxelIndex, voxExtendedScore, voxAttributeList,
                                               ADJ_List, filledVoxels, occFlagArray, IDEV_List, bitMask, gridSize,
                                               voxelIdxMap, pointListInVoxels, nnPointCountList);
@@ -1011,11 +1011,11 @@ void PatchGeneration::refineSegmentation_NewRS_NewPS(std::vector<size_t>& points
     std::vector<uint8_t> hasBeenComputed(voxelCount, 0);
 
     const size_t bitMask = (1U << gbdrs) - 1;
-    const size_t distanceSearch = p_->refineSegmentationMaxNNVoxelDistanceLUT;
+    const size_t distanceSearch = p_->RSMaxNNVoxelDistanceLUT;
 
     fillNeighborAndAdjacentLists_NewRS_NewPS<keyType>(filledVoxels, occFlagArray, voxelIdxMap, ADJ_List, IDEV_List, ADJList4PS_, voxListInRSVoxels_, nnPointCountList);
 
-    for (size_t iter = 0; iter < p_->refineSegmentationIterationCount; ++iter) {
+    for (size_t iter = 0; iter < p_->RSIterationCount; ++iter) {
         for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
             // TODO(lf): should we use a stack of voxel index instead of a for loop with a lot of if(true) ?
             const VoxClass& voxClass = RSvoxAttributeList_[voxelIndex].voxClass_;

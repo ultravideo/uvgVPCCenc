@@ -270,9 +270,9 @@ void verifyConfig() {
             "(statisticsDir parameter is empty).");
     }
 
-    if (p_->refineSegmentationMaxNNVoxelDistanceLUT > adjacentPointsSearch.size()) {
-        throw std::runtime_error("The refineSegmentationMaxNNVoxelDistanceLUT (" +
-                                 std::to_string(p_->refineSegmentationMaxNNVoxelDistanceLUT) +
+    if (p_->RSMaxNNVoxelDistanceLUT > adjacentPointsSearch.size()) {
+        throw std::runtime_error("The RSMaxNNVoxelDistanceLUT (" +
+                                 std::to_string(p_->RSMaxNNVoxelDistanceLUT) +
                                  ") needs to be smaller or equal to the size of the adjacentPointsSearch array (" +
                                  std::to_string(adjacentPointsSearch.size()) + ").");
     }
@@ -296,16 +296,16 @@ void verifyConfig() {
                                  std::to_string(MAX_GOF_SIZE) + ").");        
     }
 
-    if (p_->maxAllowedDist2RawPointsDetection > adjacentPointsSearchFlatOffsets.size()) {
-        throw std::runtime_error("The maxAllowedDist2RawPointsDetection (" +
-                            std::to_string(p_->maxAllowedDist2RawPointsDetection) +
+    if (p_->PSmaxAllowedDist2RawPointsDetection > adjacentPointsSearchFlatOffsets.size()) {
+        throw std::runtime_error("The PSmaxAllowedDist2RawPointsDetection (" +
+                            std::to_string(p_->PSmaxAllowedDist2RawPointsDetection) +
                             ") is bigger than the size of adjacentPointsSearchFlatOffsets (" +
                             std::to_string(adjacentPointsSearchFlatOffsets.size()) + ")."); 
     }
 
-    if (p_->patchSegmentationMaxPropagationDistance > adjacentPointsSearchFlatOffsets.size()) {
-        throw std::runtime_error("The patchSegmentationMaxPropagationDistance (" +
-                            std::to_string(p_->patchSegmentationMaxPropagationDistance) +
+    if (p_->PSMaxPropagationDistance > adjacentPointsSearchFlatOffsets.size()) {
+        throw std::runtime_error("The PSMaxPropagationDistance (" +
+                            std::to_string(p_->PSMaxPropagationDistance) +
                             ") is bigger than the size of adjacentPointsSearchFlatOffsets (" +
                             std::to_string(adjacentPointsSearchFlatOffsets.size()) + ")."); 
     }    
@@ -337,16 +337,16 @@ void verifyConfig() {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("New Patch Segmentation: VERIFY CONFIG",
                                                            "The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is equal to the the voxel geometry bit depth (geoBitDepthShiftVoxel is " 
                                                             + std::to_string(p_->geoBitDepthShiftVoxel) + ") for fast preset."
-                                                           " The newPatchSegmentation is disabled.\n");
-        setParameterValue("newPatchSegmentation", "0", false);
+                                                           " The useLPS is disabled.\n");
+        setParameterValue("useLPS", "0", false);
     }
 
     if(p_->presetName == "slow" && (0U > p_->geoBitDepthShiftVoxel)) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("New Patch Segmentation: VERIFY CONFIG",
                                                            "The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is not equal to the the voxel geometry bit depth (geoBitDepthShiftVoxel is " 
                                                             + std::to_string(p_->geoBitDepthShiftVoxel) + ") for slow preset."
-                                                           " The newPatchSegmentation is disabled.\n");
-        setParameterValue("newPatchSegmentation", "0", false);
+                                                           " The useLPS is disabled.\n");
+        setParameterValue("useLPS", "0", false);
     }
 
 
@@ -534,9 +534,9 @@ void setMode() {
 }
 
 void updateParametersForSlicing(const size_t distLUT, const double lambda, const size_t refineIteration) {
-    setParameterValue("refineSegmentationMaxNNVoxelDistanceLUT", std::to_string(distLUT), true);
-    setParameterValue("refineSegmentationLambda", std::to_string(lambda), true);
-    setParameterValue("refineSegmentationIterationCount", std::to_string(refineIteration), true);
+    setParameterValue("RSMaxNNVoxelDistanceLUT", std::to_string(distLUT), true);
+    setParameterValue("RSLambda", std::to_string(lambda), true);
+    setParameterValue("RSIterationCount", std::to_string(refineIteration), true);
 }
 
 // TODO(lf)check in debug mode for example if rate and occupancyMapDSResolution are both in the lib command line TODO(lf)a warning
@@ -558,9 +558,9 @@ void parseUvgvpccParameters() {
         setParameterValue(paramPair.first, paramPair.second, false);
     }
     //  Change the Refine Segmentation parameters for the Slicing Algorithm
-    if (p_->activateSlicing) {
-        updateParametersForSlicing(p_->slicingRefineSegmentationMaxNNVoxelDistanceLUT,
-                                   p_->slicingRefineSegmentationLambda, p_->slicingRefineSegmentationIterationCount);
+    if (p_->useSBPA) {
+        updateParametersForSlicing(p_->SBPARSMaxNNVoxelDistanceLUT,
+                                   p_->SBPARSLambda, p_->SBPARSIterationCount);
     }
 
     const std::string detectedThreadNumber = std::to_string(std::thread::hardware_concurrency());

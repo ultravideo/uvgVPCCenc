@@ -62,21 +62,21 @@ Preset preset_vox9_fast = {
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "2"},
-    {"refineSegmentationIDEVDist", "3"},
-    {"refineSegmentationMaxNNVoxelDistanceLUT", "2"},  // old : 2
-    {"refineSegmentationLambda", "3.5"},               // old : 3.5
-    {"refineSegmentationIterationCount", "3"},         // old : 3
+    {"RSIDEVDist", "3"},
+    {"RSMaxNNVoxelDistanceLUT", "2"},  // old : 2
+    {"RSLambda", "3.5"},               // old : 3.5
+    {"RSIterationCount", "3"},         // old : 3
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"slicingRefineSegmentationIDEVDist", "1"},
-    {"slicingRefineSegmentationMaxNNVoxelDistanceLUT", "2"},
-    {"slicingRefineSegmentationLambda", "3.5"},
-    {"slicingRefineSegmentationIterationCount", "3"},
+    {"SBPARSIDEVDist", "1"},
+    {"SBPARSMaxNNVoxelDistanceLUT", "2"},
+    {"SBPARSLambda", "3.5"},
+    {"SBPARSIterationCount", "3"},
 
     // ___ Patch generation ___ //   (patch segmentation)
-    {"minPointCountPerCC", "16"},  // TODO(lf)-PRESET: subjective quality and performance only
-    {"minNAPValuePerCC", "75"},
-    {"newPatchSegmentationMaxPropagationDistance", "2"},
+    {"PSminPointCountPerCC", "16"},  // TODO(lf)-PRESET: subjective quality and performance only
+    {"LPSminNAPValuePerCC", "75"},
+    {"LPSMaxPropagationDistance", "2"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "608"},
@@ -102,21 +102,21 @@ Preset preset_vox9_slow = {
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "1"},             // TODO(lf)-PRESET: fixed
-    {"refineSegmentationIDEVDist", "3"},
-    {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},   // TODO(lf)-PRESET: fixed
-    {"refineSegmentationLambda", "3"},                  // TODO(lf)-PRESET : should be tested with iterations
-    {"refineSegmentationIterationCount", "15"},         // old : 15 // TODO(lf)-PRESET : should be tested with lambda
+    {"RSIDEVDist", "3"},
+    {"RSMaxNNVoxelDistanceLUT", "9"},   // TODO(lf)-PRESET: fixed
+    {"RSLambda", "3"},                  // TODO(lf)-PRESET : should be tested with iterations
+    {"RSIterationCount", "15"},         // old : 15 // TODO(lf)-PRESET : should be tested with lambda
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"slicingRefineSegmentationIDEVDist", "1"},
-    {"slicingRefineSegmentationMaxNNVoxelDistanceLUT", "4"},
-    {"slicingRefineSegmentationLambda", "5"},
-    {"slicingRefineSegmentationIterationCount", "10"},
+    {"SBPARSIDEVDist", "1"},
+    {"SBPARSMaxNNVoxelDistanceLUT", "4"},
+    {"SBPARSLambda", "5"},
+    {"SBPARSIterationCount", "10"},
 
     // ___ Patch generation ___ //   (patch segmentation)
-    {"minPointCountPerCC", "5"},  // TODO(lf)-PRESET: fixed
-    {"minNAPValuePerCC", "50"},
-    {"newPatchSegmentationMaxPropagationDistance", "2"},
+    {"PSminPointCountPerCC", "5"},  // TODO(lf)-PRESET: fixed
+    {"LPSminNAPValuePerCC", "50"},
+    {"LPSMaxPropagationDistance", "2"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "608"},
@@ -143,21 +143,21 @@ Preset preset_vox9_lossless = {
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "1"},             // TODO(lf)-PRESET: fixed
-    {"refineSegmentationIDEVDist", "3"},
-    {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},   // TODO(lf)-PRESET: fixed
-    {"refineSegmentationLambda", "3"},                  // TODO(lf)-PRESET : should be tested with iterations
-    {"refineSegmentationIterationCount", "15"},         // old : 15 // TODO(lf)-PRESET : should be tested with lambda
+    {"RSIDEVDist", "3"},
+    {"RSMaxNNVoxelDistanceLUT", "9"},   // TODO(lf)-PRESET: fixed
+    {"RSLambda", "3"},                  // TODO(lf)-PRESET : should be tested with iterations
+    {"RSIterationCount", "15"},         // old : 15 // TODO(lf)-PRESET : should be tested with lambda
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"slicingRefineSegmentationIDEVDist", "1"},
-    {"slicingRefineSegmentationMaxNNVoxelDistanceLUT", "4"},
-    {"slicingRefineSegmentationLambda", "5"},
-    {"slicingRefineSegmentationIterationCount", "10"},
+    {"SBPARSIDEVDist", "1"},
+    {"SBPARSMaxNNVoxelDistanceLUT", "4"},
+    {"SBPARSLambda", "5"},
+    {"SBPARSIterationCount", "10"},
 
     // ___ Patch generation ___ //   (patch segmentation)
-    {"minPointCountPerCC", "5"},  // TODO(lf)-PRESET: fixed
-    {"minNAPValuePerCC", "10"},
-    {"newPatchSegmentationMaxPropagationDistance", "3"},
+    {"PSminPointCountPerCC", "5"},  // TODO(lf)-PRESET: fixed
+    {"LPSminNAPValuePerCC", "10"},
+    {"LPSMaxPropagationDistance", "3"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "608"},
@@ -189,21 +189,21 @@ Preset preset_vox10_fast = {
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "2"},  // fixed
-    {"refineSegmentationIDEVDist", "3"},
-    {"refineSegmentationMaxNNVoxelDistanceLUT", "2"},
-    {"refineSegmentationLambda", "3.5"},
-    {"refineSegmentationIterationCount", "3"},  // old : 3
+    {"RSIDEVDist", "3"},
+    {"RSMaxNNVoxelDistanceLUT", "2"},
+    {"RSLambda", "3.5"},
+    {"RSIterationCount", "3"},  // old : 3
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"slicingRefineSegmentationIDEVDist", "1"},
-    {"slicingRefineSegmentationMaxNNVoxelDistanceLUT", "2"},
-    {"slicingRefineSegmentationLambda", "3.5"},
-    {"slicingRefineSegmentationIterationCount", "3"},
+    {"SBPARSIDEVDist", "1"},
+    {"SBPARSMaxNNVoxelDistanceLUT", "2"},
+    {"SBPARSLambda", "3.5"},
+    {"SBPARSIterationCount", "3"},
 
     // ___ Patch generation ___ //   (patch segmentation)
-    {"minPointCountPerCC", "16"},
-    {"minNAPValuePerCC", "150"},
-    {"newPatchSegmentationMaxPropagationDistance", "1"},
+    {"PSminPointCountPerCC", "16"},
+    {"LPSminNAPValuePerCC", "150"},
+    {"LPSMaxPropagationDistance", "1"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "1024"},
@@ -228,21 +228,21 @@ Preset preset_vox10_slow = {
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "1"},  // fixed
-    {"refineSegmentationIDEVDist", "3"},
-    {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
-    {"refineSegmentationLambda", "3.0"},
-    {"refineSegmentationIterationCount", "15"},  // old : 15
+    {"RSIDEVDist", "3"},
+    {"RSMaxNNVoxelDistanceLUT", "9"},
+    {"RSLambda", "3.0"},
+    {"RSIterationCount", "15"},  // old : 15
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"slicingRefineSegmentationIDEVDist", "1"},
-    {"slicingRefineSegmentationMaxNNVoxelDistanceLUT", "6"},
-    {"slicingRefineSegmentationLambda", "5"},
-    {"slicingRefineSegmentationIterationCount", "10"},
+    {"SBPARSIDEVDist", "1"},
+    {"SBPARSMaxNNVoxelDistanceLUT", "6"},
+    {"SBPARSLambda", "5"},
+    {"SBPARSIterationCount", "10"},
 
     // ___ Patch generation ___ //   (patch segmentation)
-    {"minPointCountPerCC", "5"},
-    {"minNAPValuePerCC", "75"},
-    {"newPatchSegmentationMaxPropagationDistance", "3"},
+    {"PSminPointCountPerCC", "5"},
+    {"LPSminNAPValuePerCC", "75"},
+    {"LPSMaxPropagationDistance", "3"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "1024"},
@@ -268,21 +268,21 @@ Preset preset_vox10_lossless = {
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "1"},  // fixed
-    {"refineSegmentationIDEVDist", "3"},
-    {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
-    {"refineSegmentationLambda", "3.0"},
-    {"refineSegmentationIterationCount", "15"},  // old : 15
+    {"RSIDEVDist", "3"},
+    {"RSMaxNNVoxelDistanceLUT", "9"},
+    {"RSLambda", "3.0"},
+    {"RSIterationCount", "15"},  // old : 15
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"slicingRefineSegmentationIDEVDist", "1"},
-    {"slicingRefineSegmentationMaxNNVoxelDistanceLUT", "6"},
-    {"slicingRefineSegmentationLambda", "5"},
-    {"slicingRefineSegmentationIterationCount", "10"},
+    {"SBPARSIDEVDist", "1"},
+    {"SBPARSMaxNNVoxelDistanceLUT", "6"},
+    {"SBPARSLambda", "5"},
+    {"SBPARSIterationCount", "10"},
 
     // ___ Patch generation ___ //   (patch segmentation)
-    {"minPointCountPerCC", "5"},
-    {"minNAPValuePerCC", "25"},
-    {"newPatchSegmentationMaxPropagationDistance", "3"},
+    {"PSminPointCountPerCC", "5"},
+    {"LPSminNAPValuePerCC", "25"},
+    {"LPSMaxPropagationDistance", "3"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "1024"},
@@ -314,21 +314,21 @@ Preset preset_vox11_fast = {
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "5"},
-    {"refineSegmentationIDEVDist", "3"},
-    {"refineSegmentationMaxNNVoxelDistanceLUT", "5"},
-    {"refineSegmentationLambda", "3.5"},
-    {"refineSegmentationIterationCount", "9"},
+    {"RSIDEVDist", "3"},
+    {"RSMaxNNVoxelDistanceLUT", "5"},
+    {"RSLambda", "3.5"},
+    {"RSIterationCount", "9"},
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"slicingRefineSegmentationIDEVDist", "3"},
-    {"slicingRefineSegmentationMaxNNVoxelDistanceLUT", "5"},
-    {"slicingRefineSegmentationLambda", "3.5"},
-    {"slicingRefineSegmentationIterationCount", "9"},
+    {"SBPARSIDEVDist", "3"},
+    {"SBPARSMaxNNVoxelDistanceLUT", "5"},
+    {"SBPARSLambda", "3.5"},
+    {"SBPARSIterationCount", "9"},
 
     // ___ Patch generation ___ //   (patch segmentation)
-    {"minPointCountPerCC", "16"},
-    {"minNAPValuePerCC", "25"},
-    {"newPatchSegmentationMaxPropagationDistance", "3"},
+    {"PSminPointCountPerCC", "16"},
+    {"LPSminNAPValuePerCC", "25"},
+    {"LPSMaxPropagationDistance", "3"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "2048"},
@@ -353,21 +353,21 @@ Preset preset_vox11_slow = {
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "1"},
-    {"refineSegmentationIDEVDist", "3"},
-    {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
-    {"refineSegmentationLambda", "3.5"},
-    {"refineSegmentationIterationCount", "19"},
+    {"RSIDEVDist", "3"},
+    {"RSMaxNNVoxelDistanceLUT", "9"},
+    {"RSLambda", "3.5"},
+    {"RSIterationCount", "19"},
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"slicingRefineSegmentationIDEVDist", "3"},
-    {"slicingRefineSegmentationMaxNNVoxelDistanceLUT", "9"},
-    {"slicingRefineSegmentationLambda", "3.5"},
-    {"slicingRefineSegmentationIterationCount", "19"},
+    {"SBPARSIDEVDist", "3"},
+    {"SBPARSMaxNNVoxelDistanceLUT", "9"},
+    {"SBPARSLambda", "3.5"},
+    {"SBPARSIterationCount", "19"},
 
     // ___ Patch generation ___ //   (patch segmentation)
-    {"minPointCountPerCC", "16"},
-    {"minNAPValuePerCC", "25"},
-    {"newPatchSegmentationMaxPropagationDistance", "3"},
+    {"PSminPointCountPerCC", "16"},
+    {"LPSminNAPValuePerCC", "25"},
+    {"LPSMaxPropagationDistance", "3"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "2048"},
@@ -394,21 +394,21 @@ Preset preset_vox11_lossless = {
 
     // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
     {"geoBitDepthShiftRS", "1"},
-    {"refineSegmentationIDEVDist", "3"},
-    {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
-    {"refineSegmentationLambda", "3.5"},
-    {"refineSegmentationIterationCount", "19"},
+    {"RSIDEVDist", "3"},
+    {"RSMaxNNVoxelDistanceLUT", "9"},
+    {"RSLambda", "3.5"},
+    {"RSIterationCount", "19"},
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"slicingRefineSegmentationIDEVDist", "3"},
-    {"slicingRefineSegmentationMaxNNVoxelDistanceLUT", "9"},
-    {"slicingRefineSegmentationLambda", "3.5"},
-    {"slicingRefineSegmentationIterationCount", "19"},
+    {"SBPARSIDEVDist", "3"},
+    {"SBPARSMaxNNVoxelDistanceLUT", "9"},
+    {"SBPARSLambda", "3.5"},
+    {"SBPARSIterationCount", "19"},
 
     // ___ Patch generation ___ //   (patch segmentation)
-    {"minPointCountPerCC", "16"},
-    {"minNAPValuePerCC", "25"},
-    {"newPatchSegmentationMaxPropagationDistance", "3"},
+    {"PSminPointCountPerCC", "16"},
+    {"LPSminNAPValuePerCC", "25"},
+    {"LPSMaxPropagationDistance", "3"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "2048"},
