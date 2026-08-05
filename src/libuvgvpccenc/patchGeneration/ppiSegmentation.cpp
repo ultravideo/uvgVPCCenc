@@ -244,7 +244,7 @@ void fillNeighborAndAdjacentLists(std::vector<keyType>& filledVoxels, std::vecto
         // the x y and z values
 
         const size_t distanceSearch = p_->SBPARSMaxNNVoxelDistanceLUT;
-        for (size_t dist = 0; dist < distanceSearch; ++dist) {  // dist is squared distance
+        for (size_t dist = 0; dist <= distanceSearch; ++dist) {  // dist is squared distance
             for (const auto& shift : adjacentPointsSearch[dist]) {
                 uvgutils::VectorN<typeGeometryInput, 3> pointAdj;
                 // TODO(lf): to discuss and verify : pointAdj need to be in signed type as the shift can generate negative values.
@@ -296,7 +296,7 @@ void computeExtendedScoreOnTheGo(std::vector<uint8_t>& hasBeenComputed, const si
     
         const uvgutils::VectorN<typeGeometryInput, 3> currentPoint = {x, y, z};
     
-        for (size_t dist = 0; dist < p_->SBPARSMaxNNVoxelDistanceLUT ; ++dist) {  // dist is squared distance
+        for (size_t dist = 0; dist <= p_->SBPARSMaxNNVoxelDistanceLUT ; ++dist) {  // dist is squared distance
             for (const auto& shift : adjacentPointsSearch[dist]) {
                 uvgutils::VectorN<typeGeometryInput, 3> pointAdj;
                 // TODO(lf): to discuss and verify : pointAdj need to be in signed type as the shift can generate negative values.
@@ -397,7 +397,7 @@ void fillNeighborAndAdjacentLists_NewRS(std::vector<keyType>& filledVoxels, std:
         // the x y and z values
 
         const size_t distanceSearch = p_->SBPARSMaxNNVoxelDistanceLUT;
-        for (size_t dist = 0; dist < distanceSearch; ++dist) {  // dist is squared distance
+        for (size_t dist = 0; dist <= distanceSearch; ++dist) {  // dist is squared distance
             for (const auto& shift : adjacentPointsSearch[dist]) {
                 uvgutils::VectorN<typeGeometryInput, 3> pointAdj;
                 // TODO(lf): to discuss and verify : pointAdj need to be in signed type as the shift can generate negative values.
@@ -453,7 +453,7 @@ void computeExtendedScoreOnTheGo_NewRS(std::vector<uint8_t>& hasBeenComputed, co
     
         const uvgutils::VectorN<typeGeometryInput, 3> currentPoint = {x, y, z};
     
-        for (size_t dist = 0; dist < p_->SBPARSMaxNNVoxelDistanceLUT ; ++dist) {  // dist is squared distance
+        for (size_t dist = 0; dist <= p_->SBPARSMaxNNVoxelDistanceLUT ; ++dist) {  // dist is squared distance
             for (const auto& shift : adjacentPointsSearch[dist]) {
                 uvgutils::VectorN<typeGeometryInput, 3> pointAdj;
                 // TODO(lf): to discuss and verify : pointAdj need to be in signed type as the shift can generate negative values.
@@ -525,7 +525,7 @@ void fillNeighborAndAdjacentLists_NewRS_NewPS(std::vector<keyType>& filledVoxels
         // the x y and z values
 
         const size_t distanceSearch = p_->SBPARSMaxNNVoxelDistanceLUT;
-        for (size_t dist = 0; dist < distanceSearch; ++dist) {  // dist is squared distance
+        for (size_t dist = 0; dist <= distanceSearch; ++dist) {  // dist is squared distance
             for (const auto& shift : adjacentPointsSearch[dist]) {
                 uvgutils::VectorN<typeGeometryInput, 3> pointAdj;
                 // TODO(lf): to discuss and verify : pointAdj need to be in signed type as the shift can generate negative values.
