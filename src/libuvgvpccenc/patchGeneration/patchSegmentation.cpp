@@ -754,22 +754,18 @@ inline void createPatch_NPS(std::vector<Patch>& patchList, ConnectedComponent& c
                         std::vector<typeGeometryInput>& sharedPeakPerBlock) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Create patch for frame " + std::to_string(frame->frameId) + "\n");
 
-    // Stop condition for recursive function
-    if(cc.points.size() < p_->PSminPointCountPerCC) {
-        return;
-    }
-
     computeCCBoundingBox(frame, cc);
 
-    // Patch point
-    // Long patch d'épaisseur 1
+    // Stop condition set for recursive function
+        // Patch point
+        // Long patch of thickness 1
     const double ccArea = (cc.maxU-cc.minU)*(cc.maxV-cc.minV);
     if(ccArea == 0) { // also criterion for checking if maxU = minU or maxV = minV
         return;       // <=> height = 0 or width = 0 
     }
     
+        // Simplified compactness condition
     const double ccPeri = 2.0 * (cc.maxU-cc.minU + cc.maxV-cc.minV);
-
     if((ccArea / ccPeri) * cc.points.size() < p_->LPSminNAPValuePerCC) {
         return;
     }
