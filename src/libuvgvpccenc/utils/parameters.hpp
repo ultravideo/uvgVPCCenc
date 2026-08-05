@@ -93,7 +93,6 @@ struct Parameters {
     // size_t SBPARSMaxNNVoxelDistanceLUT;
     // double SBPARSLambda;
     // size_t SBPARSIterationCount;
-    size_t RSIDEVDist;
     
     bool useSBPA = true;
     size_t SBPARSMaxNNVoxelDistanceLUT;

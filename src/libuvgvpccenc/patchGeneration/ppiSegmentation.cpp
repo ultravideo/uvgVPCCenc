@@ -325,7 +325,7 @@ void computeExtendedScoreOnTheGo(std::vector<uint8_t>& hasBeenComputed, const si
                         voxExtendedScore[k] += voxAttributeList[neighbor_v_idx].voxScore_[k];
                     }
     
-                    const size_t IDEV_range = p_->RSIDEVDist; //old:3 // TODO(lf)justifiy this value, and make it dependent on the geobitdepth
+                    const size_t IDEV_range = p_->SBPARSIDEVDist; //old:3 // TODO(lf)justifiy this value, and make it dependent on the geobitdepth
                     if (dist <= IDEV_range) {
                         IDEV_List[voxelIndex].push_back(neighbor_v_idx);
                     }
@@ -366,72 +366,6 @@ inline void refinePointsPPIs_NewRS(std::vector<size_t>& pointsPPIs, const std::v
             }
         }
         pointsPPIs[pointIndex] = PPIscoreMax;
-    }
-}
-
-// NOLINTNEXTLINE(readability-function-cognitive-complexity)
-template<typename keyType>
-void fillNeighborAndAdjacentLists_NewRS(std::vector<keyType>& filledVoxels, std::vector<bool>& occFlagArray,
-                                                robin_hood::unordered_map<keyType, size_t>& voxelIdxMap,
-                                                std::vector<std::vector<size_t>>& ADJ_List, std::vector<std::vector<size_t>>& IDEV_List,
-                                                std::vector<std::vector<size_t>>& pointListInVoxels, std::vector<size_t>& nnPointCountList) { //  Spécifique au slicing
-    const typeGeometryInput gridMaxAxisValue = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) - 1;
-    // TODO(lf): verify this above minus 1 is correct and that it is done everywhere it is needed
-    for (size_t v_idx = 0; v_idx < filledVoxels.size(); ++v_idx) {
-
-        const size_t cur_pos_1D = filledVoxels[v_idx];
-        // find valid 3D search range centered on cur_pos_1D //
-        size_t num_nn_points = 0;  // The number of points within neighboring voxels
-
-        // Inverse of this operation : const size_t pos_1D = x + (y << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) + (z <<
-        // ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2)); For  (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)==8, it is 00000000 00000000 00000000 00000000
-        // 00000000 00000000 00000000 11111111
-        const size_t bitMask = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) - 1;
-        const typeGeometryInput z = cur_pos_1D >> ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2);
-        const typeGeometryInput y = (cur_pos_1D >> (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) & bitMask;
-        const typeGeometryInput x = cur_pos_1D & bitMask;
-
-        const uvgutils::VectorN<typeGeometryInput, 3> currentPoint = {x, y, z};
-
-        // TODO(lf): find a way to directly add cur_pos_1D and pointAdjLocation1D, and then check if it is a valid point without extracting
-        // the x y and z values
-
-        const size_t distanceSearch = p_->SBPARSMaxNNVoxelDistanceLUT;
-        for (size_t dist = 0; dist <= distanceSearch; ++dist) {  // dist is squared distance
-            for (const auto& shift : adjacentPointsSearch[dist]) {
-                uvgutils::VectorN<typeGeometryInput, 3> pointAdj;
-                // TODO(lf): to discuss and verify : pointAdj need to be in signed type as the shift can generate negative values.
-                // However, such negative values, in usigned type, will be higher than the max treshold (the max boundary of the
-                // grid). By using this bit overflow, we divide by two the number of check (we don't check if the shifted point is
-                // higher than 0)
-                pointAdj[0] = currentPoint[0] + shift[0];
-                pointAdj[1] = currentPoint[1] + shift[1];
-                pointAdj[2] = currentPoint[2] + shift[2];
-
-                // check if valid 3D coordinate (not outside the grid) //
-                if (pointAdj[0] > gridMaxAxisValue || pointAdj[1] > gridMaxAxisValue || pointAdj[2] > gridMaxAxisValue) {
-                    continue;
-                }
-
-                const size_t pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) +
-                                                  (pointAdj[2] << ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2));
-
-                if (occFlagArray[pointAdjLocation1D]) {
-                    const size_t neighbor_v_idx = voxelIdxMap.at(pointAdjLocation1D);
-                    ADJ_List[v_idx].push_back(
-                        neighbor_v_idx);  // TODO(lf): do a big check everywhere because here adjacent and neighbor are inverted
-
-                    // const size_t IDEV_range = p_->RSIDEVDist;  // TODO(lf)justifiy thise value, and make it dependent on the geobitdepth
-                    const size_t IDEV_range = 1;  // TODO(lf)justifiy thise value, and make it dependent on the geobitdepth
-                    if (dist <= IDEV_range) {
-                        IDEV_List[v_idx].push_back(neighbor_v_idx);
-                    }
-
-                    num_nn_points += pointListInVoxels[neighbor_v_idx].size();
-                }
-            }
-        }
-        nnPointCountList[v_idx] = num_nn_points;
     }
 }
 
@@ -549,7 +483,7 @@ void fillNeighborAndAdjacentLists_NewRS_NewPS(std::vector<keyType>& filledVoxels
                     ADJ_List[v_idx].push_back(
                         neighbor_v_idx);  // TODO(lf): do a big check everywhere because here adjacent and neighbor are inverted
 
-                    const size_t IDEV_range = p_->RSIDEVDist;  // TODO(lf)justifiy thise value, and make it dependent on the geobitdepth
+                    const size_t IDEV_range = p_->SBPARSIDEVDist;  // TODO(lf)justifiy thise value, and make it dependent on the geobitdepth
                     if (dist <= IDEV_range) {
                         IDEV_List[v_idx].push_back(neighbor_v_idx);
                     }

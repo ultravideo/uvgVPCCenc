@@ -106,7 +106,6 @@ void initializeParameterMap(Parameters& param) {
         {"SBPARSMaxNNVoxelDistanceLUT", {UINT, "", &param.SBPARSMaxNNVoxelDistanceLUT}},
         {"SBPARSLambda", {DOUBLE, "", &param.SBPARSLambda}},
         {"SBPARSIterationCount", {UINT, "", &param.SBPARSIterationCount}},
-        {"RSIDEVDist", {UINT, "", &param.RSIDEVDist}},
         // __ PPI smoothing with Slicing Algorithm __ //
         {"SBPARSMaxNNVoxelDistanceLUT", {UINT, "", &param.SBPARSMaxNNVoxelDistanceLUT}},
         {"SBPARSLambda", {DOUBLE, "", &param.SBPARSLambda}},
