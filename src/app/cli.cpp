@@ -262,18 +262,25 @@ bool opts_parse(cli::opts_t& opts, const int& argc, const std::span<const char* 
         }
     }
 
+    const size_t detectedVoxelSize = select_voxel_size_auto(opts.inputPath);
     if (opts.inputGeoPrecision == 0) {
-        opts.inputGeoPrecision = select_voxel_size_auto(opts.inputPath);
-        if (opts.inputGeoPrecision == 0) {
-            throw std::runtime_error(
-                "Input geometry precision is not manually set by the application and it is not detected from the file name. The geometry "
-                "precision (the library parameter 'geoBitDepthInput', a.k.a voxel size) is a parameter needed by the encoder. It should be "
-                "set in the application using function 'uvgvpcc_enc::API::setParameter()'.\n");
+        if (detectedVoxelSize == 0) {
+            throw std::runtime_error("Input geometry precision (inputGeoPrecision, geoBitDepthInput) is required but was neither set nor detected from the input file name. "
+                "Specify it with the '-g' command-line option or via uvgvpcc_enc::API::setParameter().");
+        } else {
+            opts.inputGeoPrecision = detectedVoxelSize;
+            uvgutils::Logger::log<uvgutils::LogLevel::INFO>("APPLICATION","Input geometry precision was not specified and was automatically detected from the input file name: " +
+                    std::to_string(opts.inputGeoPrecision) + ".\n");            
         }
-        // else
-        uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
-            "APPLICATION", "The input geometry precision is not manually set by the application but it is detected from file name: " +
-                               std::to_string(opts.inputGeoPrecision) + ".\n");
+    } else {
+        if(detectedVoxelSize != 0) {
+            if (opts.inputGeoPrecision != detectedVoxelSize) {
+                uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("APPLICATION","The specified input geometry precision (" + std::to_string(opts.inputGeoPrecision) +
+                ") differs from the value detected from the input file (" + std::to_string(detectedVoxelSize) + "). The specified value will be used.\n");
+            }
+        }
+        uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("APPLICATION","Input geometry precision was specified and set to: " +
+            std::to_string(opts.inputGeoPrecision) + ".\n");    
     }
 
     if (opts.nbFrames == 0) {
