@@ -113,7 +113,7 @@ void initializeParameterMap(Parameters& param) {
         {"SBPARSIDEVDist", {UINT, "", &param.SBPARSIDEVDist}},
 
         // ___ Patch generation ___ //   (patch segmentation)
-        {"useLPS", {UINT, "0,1,2", &param.useLPS}},
+        {"useLPS", {BOOL, "", &param.useLPS}},
         {"PSmaxAllowedDist2RawPointsDetection", {UINT, "", &param.PSmaxAllowedDist2RawPointsDetection}},
         {"PSminPointCountPerCC", {UINT, "", &param.PSminPointCountPerCC}},
         {"LPSminNAPValuePerCC", {UINT, "", &param.LPSminNAPValuePerCC}},

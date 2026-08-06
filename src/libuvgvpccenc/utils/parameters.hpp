@@ -109,7 +109,7 @@ struct Parameters {
     size_t PSminPointCountPerCC;
     size_t PSMaxPropagationDistance = 3;
      
-    size_t useLPS = true;
+    bool useLPS = true;
     size_t LPSminNAPValuePerCC;
     size_t LPSMaxPropagationDistance;
     size_t LPSRSVoxelDistancePropagation = 0; // 6 adjacent faces of the RS-voxel

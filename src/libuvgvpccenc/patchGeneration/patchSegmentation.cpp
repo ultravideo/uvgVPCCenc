@@ -1192,7 +1192,7 @@ void PatchGeneration::patchSegmentation_LPS(const std::vector<size_t>& pointsPPI
     const size_t voxelCount = voxelsPPIs.size();
     std::vector<size_t> vox2CC(voxelCount,0);
 
-    // Fast SBPA 
+    // Fast SBPA = external PPI Attribution
         // Voxelization ON
         // Voxelization OFF
     
@@ -1200,7 +1200,7 @@ void PatchGeneration::patchSegmentation_LPS(const std::vector<size_t>& pointsPPI
         // Voxelization ON
         // Voxelization OFF
 
-    // Fast SBPA   # OK 
+    // Fast SBPA = external PPI Attribution
     if(p_->presetName == "fast" && p_->useSBPA == 1) {
         createConnectedComponents_LPS<keyType,true>(voxelsPPIs, connectedComponents, vox2CC, sharedFifo, parentPointsIndexInPG_);
         // --- Voxelization ON ---
@@ -1226,7 +1226,7 @@ void PatchGeneration::patchSegmentation_LPS(const std::vector<size_t>& pointsPPI
             }
         }
 
-    // Not Fast SBPA 
+    // Not Fast SBPA = External + Internal PPI Attribution
     // If normal-based, of slow SBPA, parentPointsIndexInPG_ is an empty and unused list.
     } else {
         createConnectedComponents_LPS<keyType,false>(voxelsPPIs, connectedComponents, vox2CC, sharedFifo, parentPointsIndexInPG_);

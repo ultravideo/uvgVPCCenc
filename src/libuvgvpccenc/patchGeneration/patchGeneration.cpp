@@ -163,7 +163,7 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
 
     // Patch segmentation //
     // keyType is for location1D, which concatenate X, Y and Z coordinates in one number.
-    if(p_->useLPS == 1) {
+    if(p_->useLPS) {
         const size_t gbd3 = 3*p_->geoBitDepthInput;
         if(gbd3 <= 16) {
             patchGenerator.patchSegmentation_LPS<uint16_t>(pointsPPIs, voxelsPPIs, pointsIdToVoxelId);

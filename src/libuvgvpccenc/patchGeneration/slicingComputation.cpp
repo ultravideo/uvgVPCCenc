@@ -1108,7 +1108,7 @@ void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<
         }
 
         // Finally, propagate PPI from refined parents to their children.
-        if(p_->useLPS == 1) {
+        if(p_->useLPS) {
             voxChildIdToVoxParentId_.resize(nbPoints, std::numeric_limits<size_t>::max()); 
         }
         PatchGeneration::childPPIAttribution<indexType>(childToParentX, childToParentY, childToParentZ, pointPPIs); // OK

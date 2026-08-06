@@ -340,7 +340,7 @@ void verifyConfig() {
     }
 
     if (p_->geoBitDepthShiftVoxel == p_->geoBitDepthShiftRS) {
-        if(p_->useLPS == 1 && p_->LPSRSVoxelDistancePropagation == 0) {
+        if(p_->useLPS && p_->LPSRSVoxelDistancePropagation == 0) {
             uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
                                                                "The geoBitDepthShiftVoxel (" +
                 std::to_string(p_->geoBitDepthShiftVoxel) +
@@ -356,25 +356,6 @@ void verifyConfig() {
                 std::to_string(p_->geoBitDepthShiftRS) + "). Refine segmentation voxels are the core of the refine segmentation. Currently, the algorithm works on the point level (or the grid-based voxel level) not on RS voxels. Expect lower coding efficiency.\n");
         }  
     }
-
-
-    // if(p_->presetName == "fast" && (0U == p_->geoBitDepthShiftVoxel)) {
-    //     uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("New Patch Segmentation: VERIFY CONFIG",
-    //                                                        "The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is equal to the the voxel geometry bit depth (geoBitDepthShiftVoxel is " 
-    //                                                         + std::to_string(p_->geoBitDepthShiftVoxel) + ") for fast preset."
-    //                                                        " The useLPS is disabled.\n");
-    //     setParameterValue("useLPS", "0", false);
-    // }
-
-    // if(p_->presetName == "slow" && (0U > p_->geoBitDepthShiftVoxel)) {
-    //     uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("New Patch Segmentation: VERIFY CONFIG",
-    //                                                        "The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is not equal to the the voxel geometry bit depth (geoBitDepthShiftVoxel is " 
-    //                                                         + std::to_string(p_->geoBitDepthShiftVoxel) + ") for slow preset."
-    //                                                        " The useLPS is disabled.\n");
-    //     setParameterValue("useLPS", "0", false);
-    // }
-
-
 
     if (!isPowerOfTwo(p_->occupancyMapDSResolution)) {
         throw std::runtime_error("The occupancyMapDSResolution (" + std::to_string(p_->occupancyMapDSResolution) + ") must be a power of 2.\n");         

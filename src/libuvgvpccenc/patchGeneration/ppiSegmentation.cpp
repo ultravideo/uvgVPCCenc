@@ -276,7 +276,7 @@ void fillNeighborAndAdjacentLists(std::vector<keyType>& filledVoxels, std::vecto
                     }
 
                     // If Lightweight Patch Segmentation is used (LPS)
-                    if(dist <= p_->LPSRSVoxelDistancePropagation && p_->useLPS == 1) {
+                    if(dist <= p_->LPSRSVoxelDistancePropagation && p_->useLPS) {
                         ADJPSList[v_idx].push_back(neighbor_v_idx);
                     }
 
@@ -376,7 +376,7 @@ void fillNeighborAndAdjacentLists_SBPA(std::vector<keyType>& filledVoxels, std::
                         IDEV_List[v_idx].push_back(neighbor_v_idx);
                     }
 
-                    if(dist <= p_->LPSRSVoxelDistancePropagation && p_->useLPS == 1) {
+                    if(dist <= p_->LPSRSVoxelDistancePropagation && p_->useLPS) {
                         ADJPSList[v_idx].push_back(neighbor_v_idx);
                     }
 
