@@ -1045,8 +1045,8 @@ template void PatchGeneration::patchSegmentation<uint16_t>(
 ////////////////////////////////////////////////////////////////// NEW PATCH SEGMENTATION ////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-template <typename keyType, bool isFastPreset>
-inline void PatchGeneration::createConnectedComponents_NewPS(const std::vector<size_t>& voxelsPPIs,
+template <typename keyType, bool isFastPresetSBPA>
+inline void PatchGeneration::createConnectedComponents_LPS(const std::vector<size_t>& voxelsPPIs,
                                       std::vector<ConnectedComponent>& connectedComponents,
                                       std::vector<size_t>& vox2CC,
                                       std::vector<size_t>& sharedFifo,
@@ -1074,7 +1074,7 @@ inline void PatchGeneration::createConnectedComponents_NewPS(const std::vector<s
             // Find a voxel inside that is not in a patch
             bool voxFound = false;
             for(size_t vox_idx : voxListInRSVoxels_[seedRSVoxIndex]) {
-                if constexpr (isFastPreset) {vox_idx = parentPointIndexInPG[vox_idx];}
+                if constexpr (isFastPresetSBPA) {vox_idx = parentPointIndexInPG[vox_idx];}
                 // If such a voxel is found, its PPI defines the CCppi
                 if(voxelIsInAPatch[vox_idx] == false && voxFound == false) {
                     ppiCC = voxelsPPIs[vox_idx];
@@ -1103,7 +1103,7 @@ inline void PatchGeneration::createConnectedComponents_NewPS(const std::vector<s
             ppiCC = RSvoxAttributeList_[seedRSVoxIndex].voxPPI_;
             // For the voxels inside the RS voxel
             for(auto vox_idx : voxListInRSVoxels_[seedRSVoxIndex]) {
-                if constexpr (isFastPreset) {vox_idx = parentPointIndexInPG[vox_idx];}
+                if constexpr (isFastPresetSBPA) {vox_idx = parentPointIndexInPG[vox_idx];}
                 // the voxel is in a patch
                 voxelIsInAPatch[vox_idx] = true;
                 // Attribution to the CC
@@ -1128,7 +1128,7 @@ inline void PatchGeneration::createConnectedComponents_NewPS(const std::vector<s
                     bool hasAVoxPPI = false;
                     // For all voxels in the RS voxel
                     for(auto vox_idx : voxListInRSVoxels_[adjRSVoxidx]) {
-                        if constexpr (isFastPreset) {vox_idx = parentPointIndexInPG[vox_idx];}
+                        if constexpr (isFastPresetSBPA) {vox_idx = parentPointIndexInPG[vox_idx];}
                         // If the voxel's PPI is the same as the CCppi
                         if(voxelsPPIs[vox_idx] == ppiCC && voxelIsInAPatch[vox_idx] == false) {
                             // We put the voxel in the CC
@@ -1149,7 +1149,7 @@ inline void PatchGeneration::createConnectedComponents_NewPS(const std::vector<s
                         voxRSIsInAPatch[adjRSVoxidx] = true;
                         // We put all of its voxel in the patch
                         for(auto vox_idx : voxListInRSVoxels_[adjRSVoxidx]) {
-                            if constexpr (isFastPreset) {vox_idx = parentPointIndexInPG[vox_idx];}
+                            if constexpr (isFastPresetSBPA) {vox_idx = parentPointIndexInPG[vox_idx];}
                             voxelIsInAPatch[vox_idx] = true;
                             vox2CC[vox_idx] = CCidx;
                             numberOfVoxInCC++;
@@ -1167,7 +1167,7 @@ inline void PatchGeneration::createConnectedComponents_NewPS(const std::vector<s
 }
 
 template<typename keyType>
-void PatchGeneration::patchSegmentation_NewPS(const std::vector<size_t>& pointsPPIs, const std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& pointsIdToVoxelId) {
+void PatchGeneration::patchSegmentation_LPS(const std::vector<size_t>& pointsPPIs, const std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& pointsIdToVoxelId) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",
                                                      "Patch segmentation of frame " + std::to_string(frame_->frameId) + "\n");
 
@@ -1192,22 +1192,57 @@ void PatchGeneration::patchSegmentation_NewPS(const std::vector<size_t>& pointsP
     const size_t voxelCount = voxelsPPIs.size();
     std::vector<size_t> vox2CC(voxelCount,0);
 
-    if(p_->presetName == "fast") {
-        createConnectedComponents_NewPS<keyType,true>(voxelsPPIs, connectedComponents, vox2CC, sharedFifo, parentPointsIndexInPG_);
-        for(size_t i = 0 ; i < pointsIdToVoxelId.size() ; i++) {
-            if(voxChildIdToVoxParentId_[pointsIdToVoxelId[i]] != std::numeric_limits<size_t>::max()) { // If point has value, it is a child
-                connectedComponents[vox2CC[voxChildIdToVoxParentId_[pointsIdToVoxelId[i]]]].points.push_back(i);
+    // Fast SBPA 
+        // Voxelization ON
+        // Voxelization OFF
+    
+    // Others (normal-based, slow SBPA)
+        // Voxelization ON
+        // Voxelization OFF
+
+    // Fast SBPA   # OK 
+    if(p_->presetName == "fast" && p_->useSBPA == 1) {
+        createConnectedComponents_LPS<keyType,true>(voxelsPPIs, connectedComponents, vox2CC, sharedFifo, parentPointsIndexInPG_);
+        // --- Voxelization ON ---
+        if(p_->geoBitDepthShiftVoxel != 0U) {
+            for(size_t i = 0 ; i < pointsIdToVoxelId.size() ; i++) {
+                if(voxChildIdToVoxParentId_[pointsIdToVoxelId[i]] != std::numeric_limits<size_t>::max()) { // If point has value, it is a child
+                    connectedComponents[vox2CC[voxChildIdToVoxParentId_[pointsIdToVoxelId[i]]]].points.push_back(i);
+                }
+                else {
+                    connectedComponents[vox2CC[pointsIdToVoxelId[i]]].points.push_back(i);
+                }
             }
-            else {
+        }
+        // --- Voxelization OFF ---
+        else {
+            for(size_t i = 0 ; i < voxelsPPIs.size() ; i++) {
+                if(voxChildIdToVoxParentId_[i] != std::numeric_limits<size_t>::max()) { // If point has value, it is a child
+                    connectedComponents[vox2CC[voxChildIdToVoxParentId_[i]]].points.push_back(i);
+                }
+                else {
+                    connectedComponents[vox2CC[i]].points.push_back(i);
+                }
+            }
+        }
+
+    // Not Fast SBPA 
+    // If normal-based, of slow SBPA, parentPointsIndexInPG_ is an empty and unused list.
+    } else {
+        createConnectedComponents_LPS<keyType,false>(voxelsPPIs, connectedComponents, vox2CC, sharedFifo, parentPointsIndexInPG_);
+        // --- Voxelization ON ---
+        if(p_->geoBitDepthShiftVoxel != 0U) {
+            for(size_t i = 0 ; i < pointsIdToVoxelId.size() ; i++) {
                 connectedComponents[vox2CC[pointsIdToVoxelId[i]]].points.push_back(i);
             }
-        }
-    } else { // Preset is slow
-        createConnectedComponents_NewPS<keyType,false>(voxelsPPIs, connectedComponents, vox2CC, sharedFifo, parentPointsIndexInPG_);
-        for(size_t i = 0 ; i < voxelsPPIs.size() ; i++) {
-            connectedComponents[vox2CC[i]].points.push_back(i);
+        // --- Voxelization OFF ---
+        } else { // Preset is Normal-based fast, or slow.
+            for(size_t i = 0 ; i < voxelsPPIs.size() ; i++) {
+                connectedComponents[vox2CC[i]].points.push_back(i);
+            }
         }
     }
+
     
     auto& patchList = *frame_->patchList;
     patchList.reserve(256);
@@ -1250,17 +1285,17 @@ void PatchGeneration::patchSegmentation_NewPS(const std::vector<size_t>& pointsP
     }
 }
 
-template void PatchGeneration::patchSegmentation_NewPS<uint64_t>(
+template void PatchGeneration::patchSegmentation_LPS<uint64_t>(
     const std::vector<size_t>&,
     const std::vector<size_t>&,
     const std::vector<size_t>& 
 );
-template void PatchGeneration::patchSegmentation_NewPS<uint32_t>(
+template void PatchGeneration::patchSegmentation_LPS<uint32_t>(
     const std::vector<size_t>&,
     const std::vector<size_t>&,
     const std::vector<size_t>&
 );
-template void PatchGeneration::patchSegmentation_NewPS<uint16_t>(
+template void PatchGeneration::patchSegmentation_LPS<uint16_t>(
     const std::vector<size_t>&,
     const std::vector<size_t>&,
     const std::vector<size_t>&

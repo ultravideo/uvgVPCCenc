@@ -217,15 +217,17 @@ inline void refinePointsPPIs(std::vector<size_t>& pointsPPIs, const std::vector<
     }
 }
 
+// Fill Neighbor for Normal-Based with LPS
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)
 template<typename keyType>
 void fillNeighborAndAdjacentLists(std::vector<keyType>& filledVoxels, std::vector<bool>& occFlagArray,
-                                    robin_hood::unordered_map<keyType, size_t>& voxelIdxMap,
-                                    std::vector<std::vector<size_t>>& ADJ_List, std::vector<std::vector<size_t>>& IDEV_List,
-                                    std::vector<std::vector<size_t>>& pointListInVoxels, std::vector<double>& voxWeightList) {
+                                                robin_hood::unordered_map<keyType, size_t>& voxelIdxMap,
+                                                std::vector<std::vector<size_t>>& ADJ_List, std::vector<std::vector<size_t>>& IDEV_List, std::vector<std::vector<size_t>>& ADJPSList,
+                                                std::vector<std::vector<size_t>>& pointListInVoxels, std::vector<double>& voxWeightList) { //  Spécifique au slicing
     const typeGeometryInput gridMaxAxisValue = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) - 1;
     // TODO(lf): verify this above minus 1 is correct and that it is done everywhere it is needed
     for (size_t v_idx = 0; v_idx < filledVoxels.size(); ++v_idx) {
+
         const size_t cur_pos_1D = filledVoxels[v_idx];
         // find valid 3D search range centered on cur_pos_1D //
         size_t num_nn_points = 0;  // The number of points within neighboring voxels
@@ -254,11 +256,13 @@ void fillNeighborAndAdjacentLists(std::vector<keyType>& filledVoxels, std::vecto
                 pointAdj[0] = currentPoint[0] + shift[0];
                 pointAdj[1] = currentPoint[1] + shift[1];
                 pointAdj[2] = currentPoint[2] + shift[2];
+
                 // check if valid 3D coordinate (not outside the grid) //
                 if (pointAdj[0] > gridMaxAxisValue || pointAdj[1] > gridMaxAxisValue || pointAdj[2] > gridMaxAxisValue) {
                     continue;
                 }
-                const keyType pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) +
+
+                const size_t pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) +
                                                   (pointAdj[2] << ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2));
 
                 if (occFlagArray[pointAdjLocation1D]) {
@@ -266,75 +270,21 @@ void fillNeighborAndAdjacentLists(std::vector<keyType>& filledVoxels, std::vecto
                     ADJ_List[v_idx].push_back(
                         neighbor_v_idx);  // TODO(lf): do a big check everywhere because here adjacent and neighbor are inverted
 
-                    const size_t IDEV_range = 3;  // TODO(lf)justifiy thise value, and make it dependent on the geobitdepth
+                    const size_t IDEV_range = p_->SBPARSIDEVDist;  // TODO(lf)justifiy thise value, and make it dependent on the geobitdepth
                     if (dist <= IDEV_range) {
                         IDEV_List[v_idx].push_back(neighbor_v_idx);
                     }
+
+                    // If Lightweight Patch Segmentation is used (LPS)
+                    if(dist <= p_->LPSRSVoxelDistancePropagation && p_->useLPS == 1) {
+                        ADJPSList[v_idx].push_back(neighbor_v_idx);
+                    }
+
                     num_nn_points += pointListInVoxels[neighbor_v_idx].size();
                 }
             }
         }
         voxWeightList[v_idx] = p_->SBPARSLambda / static_cast<double>(num_nn_points);  // NOLINT(clang-analyzer-core.DivideZero)
-    }
-}
-
-template<typename keyType>
-void computeExtendedScoreOnTheGo(std::vector<uint8_t>& hasBeenComputed, const size_t voxelIndex, std::array<size_t,6>& voxExtendedScore, const std::vector<VoxelAttribute>& voxAttributeList,
-                                                           std::vector<std::vector<size_t>>& ADJ_List, const std::vector<keyType>& filledVoxels, const std::vector<bool>& occFlagArray, std::vector<std::vector<size_t>>& IDEV_List,
-                                                           const size_t bitMask, const size_t gridMaxAxisValue, const robin_hood::unordered_map<keyType,size_t>& voxelIdxMap, const std::vector<std::vector<size_t>>& pointListInVoxels, 
-                                                           std::vector<double>& voxWeightList) {
-    if(hasBeenComputed[voxelIndex] == 1){
-        computeExtendedScore(voxExtendedScore, ADJ_List[voxelIndex], voxAttributeList);
-    } else {
-        hasBeenComputed[voxelIndex] = 1;
-    
-        size_t num_nn_points = 0;
-        size_t cur_pos_1D = filledVoxels[voxelIndex];
-        const typeGeometryInput z = cur_pos_1D >> ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2);
-        const typeGeometryInput y = (cur_pos_1D >> (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) & bitMask;
-        const typeGeometryInput x = cur_pos_1D & bitMask;
-    
-        const uvgutils::VectorN<typeGeometryInput, 3> currentPoint = {x, y, z};
-    
-        for (size_t dist = 0; dist <= p_->SBPARSMaxNNVoxelDistanceLUT ; ++dist) {  // dist is squared distance
-            for (const auto& shift : adjacentPointsSearch[dist]) {
-                uvgutils::VectorN<typeGeometryInput, 3> pointAdj;
-                // TODO(lf): to discuss and verify : pointAdj need to be in signed type as the shift can generate negative values.
-                // However, such negative values, in usigned type, will be higher than the max treshold (the max boundary of the
-                // grid). By using this bit overflow, we divide by two the number of check (we don't check if the shifted point is
-                // higher than 0)
-                pointAdj[0] = currentPoint[0] + shift[0];
-                pointAdj[1] = currentPoint[1] + shift[1];
-                pointAdj[2] = currentPoint[2] + shift[2];
-    
-                // check if valid 3D coordinate (not outside the grid) //
-                if (pointAdj[0] > gridMaxAxisValue || pointAdj[1] > gridMaxAxisValue || pointAdj[2] > gridMaxAxisValue) {
-                    continue;
-                }
-    
-                const size_t pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) +
-                                                    (pointAdj[2] << ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2));
-    
-                if (occFlagArray[pointAdjLocation1D]) {
-                    const size_t neighbor_v_idx = voxelIdxMap.at(pointAdjLocation1D);
-                    // TODO(lf): do a big check everywhere because here adjacent and neighbor are inverted
-                    ADJ_List[voxelIndex].push_back(neighbor_v_idx);
-    
-                    // Extended score computation
-                    for (size_t k = 0; k < p_->projectionPlaneCount; ++k) {
-                        voxExtendedScore[k] += voxAttributeList[neighbor_v_idx].voxScore_[k];
-                    }
-    
-                    const size_t IDEV_range = p_->SBPARSIDEVDist; //old:3 // TODO(lf)justifiy this value, and make it dependent on the geobitdepth
-                    if (dist <= IDEV_range) {
-                        IDEV_List[voxelIndex].push_back(neighbor_v_idx);
-                    }
-    
-                    num_nn_points += pointListInVoxels[neighbor_v_idx].size();
-                }
-            }
-        }
-        voxWeightList[voxelIndex] = p_->SBPARSLambda / static_cast<double>(num_nn_points);
     }
 }
 ///// End of Normal-based functions
@@ -343,7 +293,7 @@ void computeExtendedScoreOnTheGo(std::vector<uint8_t>& hasBeenComputed, const si
  ///////////////////////////////////////////////////// FUNCTIONS FOR SLICE-BASED //////////////////////////////////////////////////////
 //////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-inline void refinePointsPPIs_NewRS(std::vector<size_t>& pointsPPIs, const std::vector<size_t>& pointsPPIs_origin, const std::vector<size_t>& pointsIndices,
+inline void refinePointsPPIs_SBPA(std::vector<size_t>& pointsPPIs, const std::vector<size_t>& pointsPPIs_origin, const std::vector<size_t>& pointsIndices,
                                          const std::vector<bool>& normalExists,
                                          const std::array<size_t,6>& voxExtendedScore, const size_t nnPointCount){ // Spécifique au Slicing
     std::array<double,6> weightedScoreSmooth{0};
@@ -369,71 +319,9 @@ inline void refinePointsPPIs_NewRS(std::vector<size_t>& pointsPPIs, const std::v
     }
 }
 
-template<typename keyType, bool idevIsAdj>
-void computeExtendedScoreOnTheGo_NewRS(std::vector<uint8_t>& hasBeenComputed, const size_t voxelIndex, std::array<size_t,6>& voxExtendedScore, const std::vector<VoxelAttribute>& voxAttributeList,
-                                                           std::vector<std::vector<size_t>>& ADJ_List, const std::vector<keyType>& filledVoxels, const std::vector<bool>& occFlagArray, std::vector<std::vector<size_t>>& IDEV_List,
-                                                           const size_t bitMask, const size_t gridMaxAxisValue, const robin_hood::unordered_map<keyType,size_t>& voxelIdxMap, const std::vector<std::vector<size_t>>& pointListInVoxels, 
-                                                           std::vector<size_t>& nnPointCountList) {
-    if(hasBeenComputed[voxelIndex] == 1){
-        computeExtendedScore(voxExtendedScore, ADJ_List[voxelIndex], voxAttributeList);
-    } else {
-        hasBeenComputed[voxelIndex] = 1;
-    
-        size_t num_nn_points = 0;
-        size_t cur_pos_1D = filledVoxels[voxelIndex];
-        const typeGeometryInput z = cur_pos_1D >> ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2);
-        const typeGeometryInput y = (cur_pos_1D >> (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) & bitMask;
-        const typeGeometryInput x = cur_pos_1D & bitMask;
-    
-        const uvgutils::VectorN<typeGeometryInput, 3> currentPoint = {x, y, z};
-    
-        for (size_t dist = 0; dist <= p_->SBPARSMaxNNVoxelDistanceLUT ; ++dist) {  // dist is squared distance
-            for (const auto& shift : adjacentPointsSearch[dist]) {
-                uvgutils::VectorN<typeGeometryInput, 3> pointAdj;
-                // TODO(lf): to discuss and verify : pointAdj need to be in signed type as the shift can generate negative values.
-                // However, such negative values, in usigned type, will be higher than the max treshold (the max boundary of the
-                // grid). By using this bit overflow, we divide by two the number of check (we don't check if the shifted point is
-                // higher than 0)
-                pointAdj[0] = currentPoint[0] + shift[0];
-                pointAdj[1] = currentPoint[1] + shift[1];
-                pointAdj[2] = currentPoint[2] + shift[2];
-    
-                // check if valid 3D coordinate (not outside the grid) //
-                if (pointAdj[0] > gridMaxAxisValue || pointAdj[1] > gridMaxAxisValue || pointAdj[2] > gridMaxAxisValue) {
-                    continue;
-                }
-    
-                const size_t pointAdjLocation1D = pointAdj[0] + (pointAdj[1] << (p_->geoBitDepthInput - p_->geoBitDepthShiftRS)) +
-                                                    (pointAdj[2] << ((p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2));
-    
-                if (occFlagArray[pointAdjLocation1D]) {
-                    const size_t neighbor_v_idx = voxelIdxMap.at(pointAdjLocation1D);
-                    // TODO(lf): do a big check everywhere because here adjacent and neighbor are inverted
-                    ADJ_List[voxelIndex].push_back(neighbor_v_idx);
-    
-                    // Extended score computation
-                    for (size_t k = 0; k < p_->projectionPlaneCount; ++k) {
-                        voxExtendedScore[k] += voxAttributeList[neighbor_v_idx].voxScore_[k];
-                    }
-    
-                    // const size_t IDEV_range = p_->SBPARSIDEVDist; //old:3 // TODO(lf)justifiy this value, and make it dependent on the geobitdepth
-                    if constexpr (!idevIsAdj){
-                        const size_t IDEV_range = p_->SBPARSIDEVDist; //old:3 // TODO(lf)justifiy this value, and make it dependent on the geobitdepth
-                        if (dist <= IDEV_range) {
-                            IDEV_List[voxelIndex].push_back(neighbor_v_idx);
-                        }
-                    }
-                    num_nn_points += pointListInVoxels[neighbor_v_idx].size();
-                }
-            }
-        }
-        nnPointCountList[voxelIndex] = num_nn_points;
-    }
-}
-
 // NOLINTNEXTLINE(readability-function-cognitive-complexity)
 template<typename keyType>
-void fillNeighborAndAdjacentLists_NewRS_NewPS(std::vector<keyType>& filledVoxels, std::vector<bool>& occFlagArray,
+void fillNeighborAndAdjacentLists_SBPA(std::vector<keyType>& filledVoxels, std::vector<bool>& occFlagArray,
                                                 robin_hood::unordered_map<keyType, size_t>& voxelIdxMap,
                                                 std::vector<std::vector<size_t>>& ADJ_List, std::vector<std::vector<size_t>>& IDEV_List, std::vector<std::vector<size_t>>& ADJPSList,
                                                 std::vector<std::vector<size_t>>& pointListInVoxels, std::vector<size_t>& nnPointCountList) { //  Spécifique au slicing
@@ -488,7 +376,7 @@ void fillNeighborAndAdjacentLists_NewRS_NewPS(std::vector<keyType>& filledVoxels
                         IDEV_List[v_idx].push_back(neighbor_v_idx);
                     }
 
-                    if(dist == 0) {
+                    if(dist <= p_->LPSRSVoxelDistancePropagation && p_->useLPS == 1) {
                         ADJPSList[v_idx].push_back(neighbor_v_idx);
                     }
 
@@ -559,7 +447,11 @@ IDE-V voxels are located near patch border.
 DE-V (Direct Edge Voxel) are voxels with PPI variations amoung their points. They can be either a single-point (S-DE) or multi-points (M-DE)
 in a voxel. The former is usually isolated points, and the latter indicates the presence of a point cloud surface.
 
- */
+
+The refineSegmentation is compatible with the Lightweight Patch Segmentation algorithm.
+It performs exactly the same as the reference Refine Segmentation but now produce data for LPS.
+
+*/
 
 // TODO(lf): in the whole refine segmentation, be consistent between talking about grid cell or voxel
 // TODO(lf): use two flags, compute one time the flag for S or M instead of checking it like the other classification
@@ -581,9 +473,9 @@ void PatchGeneration::refineSegmentation(std::vector<size_t>& pointsPPIs,
     robin_hood::unordered_map<keyType, size_t> voxelIdxMap;  // location1D -> index in voxel list (filledVoxels)
 
     std::vector<keyType> filledVoxels;                    // list of location1D
-    std::vector<std::vector<size_t>> pointListInVoxels;  // for each voxel, the list of the index of the points inside
+    // std::vector<std::vector<size_t>> pointListInVoxels;  // for each voxel, the list of the index of the points inside
 
-    voxelizationRSWithBitArray<keyType>(pointsGeometry, occFlagArray, voxelIdxMap, filledVoxels, pointListInVoxels);
+    voxelizationRSWithBitArray<keyType>(pointsGeometry, occFlagArray, voxelIdxMap, filledVoxels, voxListInRSVoxels_);
 
     const size_t voxelCount = filledVoxels.size();
 
@@ -592,19 +484,20 @@ void PatchGeneration::refineSegmentation(std::vector<size_t>& pointsPPIs,
     }
 
     // The 1st classification is made here (+ score computation)
-    std::vector<VoxelAttribute> voxAttributeList(voxelCount, VoxelAttribute());
+    RSvoxAttributeList_.resize(voxelCount, VoxelAttribute());
     for (size_t v_idx = 0; v_idx < filledVoxels.size(); ++v_idx) {
         // Iterate through all voxels to set score, classification and voxel PPI //
         // First classification : NE-V or DE-V (SDE-V or MDE-V) //
-        VoxelAttribute& voxAttribute = voxAttributeList[v_idx];
-        if (pointListInVoxels[v_idx].size() == 1) {
+        VoxelAttribute& voxAttribute = RSvoxAttributeList_[v_idx];
+        if (voxListInRSVoxels_[v_idx].size() == 1) {
             // Single Direct Edge Voxel : One point in the voxel //
             voxAttribute.voxClass_ = VoxClass::S_DIRECT_EDGE;
         }
-        updateVoxelAttribute(voxAttribute, pointListInVoxels[v_idx], pointsPPIs);
+        updateVoxelAttribute(voxAttribute, voxListInRSVoxels_[v_idx], pointsPPIs);
     }
 
     std::vector<std::vector<size_t>> ADJ_List(voxelCount);   // large    // This is voxNeighborsList // 
+    ADJList4PS_.resize(voxelCount);
     std::vector<std::vector<size_t>> IDEV_List(voxelCount);  // small    // This is voxAdjacentsList //
 
     std::vector<double> voxWeightList(voxelCount);
@@ -621,10 +514,12 @@ void PatchGeneration::refineSegmentation(std::vector<size_t>& pointsPPIs,
     const size_t bitMask = (1U << gbdrs) - 1;
     const size_t distanceSearch = p_->SBPARSMaxNNVoxelDistanceLUT;
 
+    fillNeighborAndAdjacentLists<keyType>(filledVoxels, occFlagArray, voxelIdxMap, ADJ_List, IDEV_List, ADJList4PS_, voxListInRSVoxels_, voxWeightList);
+
     for (size_t iter = 0; iter < p_->SBPARSIterationCount; ++iter) {
         for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
             // TODO(lf): should we use a stack of voxel index instead of a for loop with a lot of if(true) ?
-            const VoxClass& voxClass = voxAttributeList[voxelIndex].voxClass_;
+            const VoxClass& voxClass = RSvoxAttributeList_[voxelIndex].voxClass_;
             if (voxClass == VoxClass::NO_EDGE) {
                 if(p_->exportStatistics){
                     stats.collectData(frame_->frameId, DataId::SkippedVoxels, iter);
@@ -633,19 +528,17 @@ void PatchGeneration::refineSegmentation(std::vector<size_t>& pointsPPIs,
             }
             
             voxExtendedScore.fill(0);
-            computeExtendedScoreOnTheGo<keyType>(hasBeenComputed, voxelIndex, voxExtendedScore, voxAttributeList,
-                                              ADJ_List, filledVoxels, occFlagArray, IDEV_List, bitMask, gridSize,
-                                              voxelIdxMap, pointListInVoxels, voxWeightList);
-            updateAdjacentVoxelsClass(voxAttributeList, voxExtendedScore, IDEV_List[voxelIndex]);
-            if (checkNEV(voxClass, voxAttributeList[voxelIndex].voxPPI_, voxExtendedScore)) {
+            computeExtendedScore(voxExtendedScore, ADJ_List[voxelIndex], RSvoxAttributeList_);
+            updateAdjacentVoxelsClass(RSvoxAttributeList_, voxExtendedScore, IDEV_List[voxelIndex]);
+            if (checkNEV(voxClass, RSvoxAttributeList_[voxelIndex].voxPPI_, voxExtendedScore)) {
                 continue;  // The current iteration found that this voxel is NE-V //
             }
 
             // The voxel is not NE-V, so it is D-EV or IDE-V and its points PPI can be refined //
             if(p_->exportStatistics){
                 std::vector<size_t> previousPointsPPI = pointsPPIs;
-                refinePointsPPIs(pointsPPIs,  pointsNormals, pointListInVoxels[voxelIndex], voxWeightList[voxelIndex], voxExtendedScore);
-                voxAttributeList[voxelIndex].updateFlag_ = true;
+                refinePointsPPIs(pointsPPIs,  pointsNormals, voxListInRSVoxels_[voxelIndex], voxWeightList[voxelIndex], voxExtendedScore);
+                RSvoxAttributeList_[voxelIndex].updateFlag_ = true;
                 for(size_t i = 0 ; i < pointsPPIs.size() ; ++i){
                     if(previousPointsPPI[i] != pointsPPIs[i]){
                         stats.collectData(frame_->frameId, DataId::PpiChange, iter);
@@ -653,15 +546,15 @@ void PatchGeneration::refineSegmentation(std::vector<size_t>& pointsPPIs,
                 }
             }
             else{
-                refinePointsPPIs(pointsPPIs, pointsNormals, pointListInVoxels[voxelIndex], voxWeightList[voxelIndex], voxExtendedScore);
-                voxAttributeList[voxelIndex].updateFlag_ = true;
+                refinePointsPPIs(pointsPPIs, pointsNormals, voxListInRSVoxels_[voxelIndex], voxWeightList[voxelIndex], voxExtendedScore);
+                RSvoxAttributeList_[voxelIndex].updateFlag_ = true;
             }
             
             if(p_->exportStatistics){
-                for(size_t i = 0 ; i < pointListInVoxels[voxelIndex].size() ; ++i){
+                for(size_t i = 0 ; i < voxListInRSVoxels_[voxelIndex].size() ; ++i){
                     stats.collectData(frame_->frameId, DataId::ScoreComputations, iter);
                 }
-                switch (voxAttributeList[voxelIndex].voxClass_){
+                switch (RSvoxAttributeList_[voxelIndex].voxClass_){
                     case VoxClass::NO_EDGE:       stats.collectData(frame_->frameId, DataId::NoEdge_R,       iter); break;
                     case VoxClass::INDIRECT_EDGE: stats.collectData(frame_->frameId, DataId::IndirectEdge_R, iter); break;
                     case VoxClass::S_DIRECT_EDGE: stats.collectData(frame_->frameId, DataId::SingleEdge_R,   iter); break;
@@ -673,17 +566,17 @@ void PatchGeneration::refineSegmentation(std::vector<size_t>& pointsPPIs,
         // Update voxel classification and scores if points PPI inside have changed during the iteration //
         for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
             // TODO(lf): it might be faster to use a stack of index instead of using a flag
-            if (!voxAttributeList[voxelIndex].updateFlag_) {
+            if (!RSvoxAttributeList_[voxelIndex].updateFlag_) {
                 continue;
             }
-            voxAttributeList[voxelIndex].updateFlag_ = false;
-            std::fill(voxAttributeList[voxelIndex].voxScore_.begin(), voxAttributeList[voxelIndex].voxScore_.end(), 0);
-            updateVoxelAttribute(voxAttributeList[voxelIndex], pointListInVoxels[voxelIndex], pointsPPIs);
+            RSvoxAttributeList_[voxelIndex].updateFlag_ = false;
+            std::fill(RSvoxAttributeList_[voxelIndex].voxScore_.begin(), RSvoxAttributeList_[voxelIndex].voxScore_.end(), 0);
+            updateVoxelAttribute(RSvoxAttributeList_[voxelIndex], voxListInRSVoxels_[voxelIndex], pointsPPIs);
         }
 
         // Compute de number of changes of classification
         if(p_->exportStatistics){
-            for(auto& voxel : voxAttributeList){
+            for(auto& voxel : RSvoxAttributeList_){
                 VoxClass VC = voxel.voxClass_;
                 switch (VC) {
                     case VoxClass::NO_EDGE:       stats.collectData(frame_->frameId, DataId::NoEdge,       iter); break;
@@ -694,12 +587,10 @@ void PatchGeneration::refineSegmentation(std::vector<size_t>& pointsPPIs,
             }
         }
     }
-
     if (p_->exportIntermediateFiles) {
         FileExport::exportPointCloudRefineSegmentation(frame_, pointsGeometry, pointsPPIs);
     }
 }
-
 
 template void PatchGeneration::refineSegmentation<uint16_t>(std::vector<size_t>& pointsPPIs,
                                       const std::vector<uvgutils::VectorN<double, 3>>& pointsNormals,
@@ -714,185 +605,19 @@ template void PatchGeneration::refineSegmentation<uint32_t>(std::vector<size_t>&
 template void PatchGeneration::refineSegmentation<uint64_t>(std::vector<size_t>& pointsPPIs,
                                       const std::vector<uvgutils::VectorN<double, 3>>& pointsNormals,
                                       const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                                      const size_t& frameId); 
-
+                                      const size_t& frameId);                                      
 
 ///////////////////////////////////////////
 ///// REFINE SEGMENTATION FOR SLICING /////
 ///////////////////////////////////////////
 
 template<typename keyType>
-void PatchGeneration::refineSegmentation_NewRS(std::vector<size_t>& pointsPPIs,
+void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs,
                                       const std::vector<bool>& normalExists,
                                       const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
                                       const size_t& frameId) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Refine segmentation of frame " + std::to_string(frameId) + "\n");
-    const size_t gbdrs = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
-    const size_t gbdrs2 = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2;
-    const size_t gridSize = 1U << gbdrs;
-    const int maxVal = gridSize - 1;
-    
-    // One boolean for each voxel of the grid, indicating if a voxel is filled or not //
-    std::vector<bool> occFlagArray(gridSize * gridSize * gridSize, false);
 
-    robin_hood::unordered_map<keyType, size_t> voxelIdxMap;  // location1D -> index in voxel list (filledVoxels)
-
-    std::vector<keyType> filledVoxels;                    // list of location1D
-    std::vector<std::vector<size_t>> pointListInVoxels;  // for each voxel, the list of the index of the points inside
-
-    voxelizationRSWithBitArray<keyType>(pointsGeometry, occFlagArray, voxelIdxMap, filledVoxels, pointListInVoxels);
-
-    const size_t voxelCount = filledVoxels.size();
-
-    if(p_->exportStatistics){
-        stats.collectData(frame_->frameId, DataId::NumberOfVoxelsRS, voxelCount);
-    }
-
-    // The 1st classification is made here (+ score computation)
-    std::vector<VoxelAttribute> voxAttributeList(voxelCount, VoxelAttribute()); 
-    for (size_t v_idx = 0; v_idx < voxelCount; ++v_idx) {
-        // Iterate through all voxels to set score, classification and voxel PPI
-        // First classification : NE-V or DE-V (SDE-V or MDE-V)
-        VoxelAttribute& voxAttribute = voxAttributeList[v_idx];
-        if (pointListInVoxels[v_idx].size() == 1) {
-            // Single Direct Edge Voxel : One point in the voxel
-            voxAttribute.voxClass_ = VoxClass::S_DIRECT_EDGE;
-        }
-        updateVoxelAttribute(voxAttribute, pointListInVoxels[v_idx], pointsPPIs);
-    }
-
-    const std::vector<size_t> pointsPPIs_O = pointsPPIs;
-    std::vector<std::vector<size_t>> ADJ_List(voxelCount);   // large    // This is voxNeighborsList
-    std::vector<std::vector<size_t>> IDEV_List;  // small    // This is voxAdjacentsList
-    if(p_->SBPARSIDEVDist < p_->SBPARSMaxNNVoxelDistanceLUT - 1){
-        //std::cout << "Reserved" << std::endl;
-        IDEV_List.resize(voxelCount);
-    }
-
-    std::vector<size_t> nnPointCountList(voxelCount);
-
-    // TODO(lf): find a way to break the refine segmentation iteration before reaching the number of iteration parameter (if number of updated
-    // voxel lower than something for example)
-
-    // TODO(lf): in the for loop over all voxel, we access a lot of list to get the related voxel element. Why not TODO(lf)a structure voxel
-    // with everything at the same memory location and so reduce memory call ?
-
-    std::array<size_t, 6> voxExtendedScore{0};
-    std::vector<uint8_t> hasBeenComputed(voxelCount, 0);
-
-    const size_t bitMask = (1U << gbdrs) - 1;
-    const size_t distanceSearch = p_->SBPARSMaxNNVoxelDistanceLUT;
-
-    for (size_t iter = 0; iter < p_->SBPARSIterationCount; ++iter) {
-        for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
-            // TODO(lf): should we use a stack of voxel index instead of a for loop with a lot of if(true) ?
-            const VoxClass& voxClass = voxAttributeList[voxelIndex].voxClass_;
-            if (voxClass == VoxClass::NO_EDGE) {
-                if(p_->exportStatistics){
-                    stats.collectData(frame_->frameId, DataId::SkippedVoxels, iter);
-                }
-                continue;  // This voxel has been marked as NE-V before the current iteration //
-            }
-            
-            voxExtendedScore.fill(0);
-            if(p_->SBPARSIDEVDist >= p_->SBPARSMaxNNVoxelDistanceLUT - 1) {
-                computeExtendedScoreOnTheGo_NewRS<keyType, true>(hasBeenComputed, voxelIndex, voxExtendedScore, voxAttributeList,
-                                              ADJ_List, filledVoxels, occFlagArray, IDEV_List, bitMask, gridSize,
-                                              voxelIdxMap, pointListInVoxels, nnPointCountList);
-
-                updateAdjacentVoxelsClass(voxAttributeList, voxExtendedScore, ADJ_List[voxelIndex]);
-            } else {
-                computeExtendedScoreOnTheGo_NewRS<keyType, false>(hasBeenComputed, voxelIndex, voxExtendedScore, voxAttributeList,
-                                                  ADJ_List, filledVoxels, occFlagArray, IDEV_List, bitMask, gridSize,
-                                                  voxelIdxMap, pointListInVoxels, nnPointCountList);
-    
-                updateAdjacentVoxelsClass(voxAttributeList, voxExtendedScore, IDEV_List[voxelIndex]);
-            }
-            if (checkNEV(voxClass, voxAttributeList[voxelIndex].voxPPI_, voxExtendedScore)) {
-                continue;  // The current iteration found that this voxel is NE-V //
-            }
-
-            // The voxel is not NE-V, so it is D-EV or IDE-V and its points PPI can be refined //
-            if(p_->exportStatistics){
-                std::vector<size_t> previousPointsPPI = pointsPPIs;
-                refinePointsPPIs_NewRS(pointsPPIs, pointsPPIs_O, pointListInVoxels[voxelIndex], normalExists, voxExtendedScore, nnPointCountList[voxelIndex]);
-                voxAttributeList[voxelIndex].updateFlag_ = true;
-                for(size_t i = 0 ; i < pointsPPIs.size() ; ++i){
-                    if(previousPointsPPI[i] != pointsPPIs[i]){
-                        stats.collectData(frame_->frameId, DataId::PpiChange, iter);
-                    }
-                }
-            }
-            else{
-                refinePointsPPIs_NewRS(pointsPPIs, pointsPPIs_O, pointListInVoxels[voxelIndex], normalExists, voxExtendedScore, nnPointCountList[voxelIndex]);
-                voxAttributeList[voxelIndex].updateFlag_ = true;
-            }
-            
-            if(p_->exportStatistics){
-                for(size_t i = 0 ; i < pointListInVoxels[voxelIndex].size() ; ++i){
-                    stats.collectData(frame_->frameId, DataId::ScoreComputations, iter);
-                }
-                switch (voxAttributeList[voxelIndex].voxClass_){
-                    case VoxClass::NO_EDGE:       stats.collectData(frame_->frameId, DataId::NoEdge_R,       iter); break;
-                    case VoxClass::INDIRECT_EDGE: stats.collectData(frame_->frameId, DataId::IndirectEdge_R, iter); break;
-                    case VoxClass::S_DIRECT_EDGE: stats.collectData(frame_->frameId, DataId::SingleEdge_R,   iter); break;
-                    case VoxClass::M_DIRECT_EDGE: stats.collectData(frame_->frameId, DataId::MultiEdge_R,    iter); break;
-                }
-            }
-        }
-
-        // Update voxel classification and scores if points PPI inside have changed during the iteration //
-        for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
-            // TODO(lf): it might be faster to use a stack of index instead of using a flag
-            if (!voxAttributeList[voxelIndex].updateFlag_) {
-                continue;
-            }
-            voxAttributeList[voxelIndex].updateFlag_ = false;
-            std::fill(voxAttributeList[voxelIndex].voxScore_.begin(), voxAttributeList[voxelIndex].voxScore_.end(), 0);
-            updateVoxelAttribute(voxAttributeList[voxelIndex], pointListInVoxels[voxelIndex], pointsPPIs);
-        }
-
-        // Compute de number of changes of classification
-        if(p_->exportStatistics){
-            for(auto& voxel : voxAttributeList){
-                VoxClass VC = voxel.voxClass_;
-                switch (VC) {
-                    case VoxClass::NO_EDGE:       stats.collectData(frame_->frameId, DataId::NoEdge,       iter); break;
-                    case VoxClass::INDIRECT_EDGE: stats.collectData(frame_->frameId, DataId::IndirectEdge, iter); break;
-                    case VoxClass::S_DIRECT_EDGE: stats.collectData(frame_->frameId, DataId::SingleEdge,   iter); break;
-                    case VoxClass::M_DIRECT_EDGE: stats.collectData(frame_->frameId, DataId::MultiEdge,    iter); break;
-                }
-            }
-        }
-    }
-
-    if (p_->exportIntermediateFiles) {
-        FileExport::exportPointCloudRefineSegmentation(frame_, pointsGeometry, pointsPPIs);
-    }
-}
-
-template void PatchGeneration::refineSegmentation_NewRS<uint16_t>(std::vector<size_t>& pointsPPIs,
-                                      const std::vector<bool>& normalExists,
-                                      const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                                      const size_t& frameId);
-
-template void PatchGeneration::refineSegmentation_NewRS<uint32_t>(std::vector<size_t>& pointsPPIs,
-                                      const std::vector<bool>& normalExists,
-                                      const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                                      const size_t& frameId);
-
-template void PatchGeneration::refineSegmentation_NewRS<uint64_t>(std::vector<size_t>& pointsPPIs,
-                                      const std::vector<bool>& normalExists,
-                                      const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                                      const size_t& frameId);
-
-template<typename keyType>
-void PatchGeneration::refineSegmentation_NewRS_NewPS(std::vector<size_t>& pointsPPIs,
-                                      const std::vector<bool>& normalExists,
-                                      const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                                      const size_t& frameId) {
-    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Refine segmentation of frame " + std::to_string(frameId) + "\n");
-    //std::cout << "REFINE NEW PS" << std::endl;
     const size_t gbdrs = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
     const size_t gbdrs2 = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2;
     const size_t gridSize = 1U << gbdrs;
@@ -947,7 +672,7 @@ void PatchGeneration::refineSegmentation_NewRS_NewPS(std::vector<size_t>& points
     const size_t bitMask = (1U << gbdrs) - 1;
     const size_t distanceSearch = p_->SBPARSMaxNNVoxelDistanceLUT;
 
-    fillNeighborAndAdjacentLists_NewRS_NewPS<keyType>(filledVoxels, occFlagArray, voxelIdxMap, ADJ_List, IDEV_List, ADJList4PS_, voxListInRSVoxels_, nnPointCountList);
+    fillNeighborAndAdjacentLists_SBPA<keyType>(filledVoxels, occFlagArray, voxelIdxMap, ADJ_List, IDEV_List, ADJList4PS_, voxListInRSVoxels_, nnPointCountList);
 
     for (size_t iter = 0; iter < p_->SBPARSIterationCount; ++iter) {
         for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
@@ -970,7 +695,7 @@ void PatchGeneration::refineSegmentation_NewRS_NewPS(std::vector<size_t>& points
             // The voxel is not NE-V, so it is D-EV or IDE-V and its points PPI can be refined //
             if(p_->exportStatistics){
                 std::vector<size_t> previousPointsPPI = pointsPPIs;
-                refinePointsPPIs_NewRS(pointsPPIs, pointsPPIs_O, voxListInRSVoxels_[voxelIndex], normalExists, voxExtendedScore, nnPointCountList[voxelIndex]);
+                refinePointsPPIs_SBPA(pointsPPIs, pointsPPIs_O, voxListInRSVoxels_[voxelIndex], normalExists, voxExtendedScore, nnPointCountList[voxelIndex]);
                 RSvoxAttributeList_[voxelIndex].updateFlag_ = true;
                 for(size_t i = 0 ; i < pointsPPIs.size() ; ++i){
                     if(previousPointsPPI[i] != pointsPPIs[i]){
@@ -979,7 +704,7 @@ void PatchGeneration::refineSegmentation_NewRS_NewPS(std::vector<size_t>& points
                 }
             }
             else{
-                refinePointsPPIs_NewRS(pointsPPIs, pointsPPIs_O, voxListInRSVoxels_[voxelIndex], normalExists, voxExtendedScore, nnPointCountList[voxelIndex]);
+                refinePointsPPIs_SBPA(pointsPPIs, pointsPPIs_O, voxListInRSVoxels_[voxelIndex], normalExists, voxExtendedScore, nnPointCountList[voxelIndex]);
                 RSvoxAttributeList_[voxelIndex].updateFlag_ = true;
             }
             
@@ -1026,17 +751,17 @@ void PatchGeneration::refineSegmentation_NewRS_NewPS(std::vector<size_t>& points
     }
 }
 
-template void PatchGeneration::refineSegmentation_NewRS_NewPS<uint16_t>(std::vector<size_t>& pointsPPIs,
+template void PatchGeneration::refineSegmentation_SBPA<uint16_t>(std::vector<size_t>& pointsPPIs,
                                       const std::vector<bool>& normalExists,
                                       const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
                                       const size_t& frameId);
 
-template void PatchGeneration::refineSegmentation_NewRS_NewPS<uint32_t>(std::vector<size_t>& pointsPPIs,
+template void PatchGeneration::refineSegmentation_SBPA<uint32_t>(std::vector<size_t>& pointsPPIs,
                                       const std::vector<bool>& normalExists,
                                       const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
                                       const size_t& frameId);
 
-template void PatchGeneration::refineSegmentation_NewRS_NewPS<uint64_t>(std::vector<size_t>& pointsPPIs,
+template void PatchGeneration::refineSegmentation_SBPA<uint64_t>(std::vector<size_t>& pointsPPIs,
                                       const std::vector<bool>& normalExists,
                                       const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
                                       const size_t& frameId);

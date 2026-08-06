@@ -277,6 +277,20 @@ void verifyConfig() {
                                  std::to_string(adjacentPointsSearch.size()) + ").");
     }
 
+    if (p_->SBPARSIDEVDist > p_->SBPARSMaxNNVoxelDistanceLUT) {
+        throw std::runtime_error("The SBPARSIDEVDist (" +
+                                 std::to_string(p_->SBPARSIDEVDist) +
+                                 ") needs to be smaller or equal to the SBPARSMaxNNVoxelDistanceLUT (" +
+                                 std::to_string(p_->SBPARSMaxNNVoxelDistanceLUT) + ").");
+    }
+
+    if (p_->LPSRSVoxelDistancePropagation > p_->SBPARSMaxNNVoxelDistanceLUT) {
+        throw std::runtime_error("The LPSRSVoxelDistancePropagation (" +
+                                 std::to_string(p_->LPSRSVoxelDistancePropagation) +
+                                 ") needs to be smaller or equal to the SBPARSMaxNNVoxelDistanceLUT (" +
+                                 std::to_string(p_->SBPARSMaxNNVoxelDistanceLUT) + ").");
+    }
+
     if (p_->lowDelayBitstream && !p_->encoderInfoSEI) {
         throw std::runtime_error(
             "Low delay bitstream (lowDelayBitstream=true) is an experimental feature. It needs the library parameter 'encoderInfoSEI=true' "
@@ -326,28 +340,39 @@ void verifyConfig() {
     }
 
     if (p_->geoBitDepthShiftVoxel == p_->geoBitDepthShiftRS) {
-        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
-                                                           "The geoBitDepthShiftVoxel (" +
-            std::to_string(p_->geoBitDepthShiftVoxel) +
-            ") is equal to the geoBitDepthShiftRS (" +
-            std::to_string(p_->geoBitDepthShiftRS) + "). Refine segmentation voxels are the core of the refine segmentation. Currently, the algorithm works on the point level (or the grid-based voxel level) not on RS voxels. Expect lower coding efficiency.\n");            
+        if(p_->useLPS == 1 && p_->LPSRSVoxelDistancePropagation == 0) {
+            uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
+                                                               "The geoBitDepthShiftVoxel (" +
+                std::to_string(p_->geoBitDepthShiftVoxel) +
+                ") is equal to the geoBitDepthShiftRS (" +
+                std::to_string(p_->geoBitDepthShiftRS) + "). Refine segmentation voxels are the core of the refine segmentation. Currently, the algorithm works on the point level (or the grid-based voxel level) not on RS voxels. Expect lower coding efficiency.\n" +
+                "In this situation with active LPS, LPSRSVoxelDistancePropagation (0) might be higher than 0 for better performances.\n");          
+        }
+        else {
+            uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
+                                                               "The geoBitDepthShiftVoxel (" +
+                std::to_string(p_->geoBitDepthShiftVoxel) +
+                ") is equal to the geoBitDepthShiftRS (" +
+                std::to_string(p_->geoBitDepthShiftRS) + "). Refine segmentation voxels are the core of the refine segmentation. Currently, the algorithm works on the point level (or the grid-based voxel level) not on RS voxels. Expect lower coding efficiency.\n");
+        }  
     }
 
-    if(p_->presetName == "fast" && (0U == p_->geoBitDepthShiftVoxel)) {
-        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("New Patch Segmentation: VERIFY CONFIG",
-                                                           "The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is equal to the the voxel geometry bit depth (geoBitDepthShiftVoxel is " 
-                                                            + std::to_string(p_->geoBitDepthShiftVoxel) + ") for fast preset."
-                                                           " The useLPS is disabled.\n");
-        setParameterValue("useLPS", "0", false);
-    }
 
-    if(p_->presetName == "slow" && (0U > p_->geoBitDepthShiftVoxel)) {
-        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("New Patch Segmentation: VERIFY CONFIG",
-                                                           "The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is not equal to the the voxel geometry bit depth (geoBitDepthShiftVoxel is " 
-                                                            + std::to_string(p_->geoBitDepthShiftVoxel) + ") for slow preset."
-                                                           " The useLPS is disabled.\n");
-        setParameterValue("useLPS", "0", false);
-    }
+    // if(p_->presetName == "fast" && (0U == p_->geoBitDepthShiftVoxel)) {
+    //     uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("New Patch Segmentation: VERIFY CONFIG",
+    //                                                        "The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is equal to the the voxel geometry bit depth (geoBitDepthShiftVoxel is " 
+    //                                                         + std::to_string(p_->geoBitDepthShiftVoxel) + ") for fast preset."
+    //                                                        " The useLPS is disabled.\n");
+    //     setParameterValue("useLPS", "0", false);
+    // }
+
+    // if(p_->presetName == "slow" && (0U > p_->geoBitDepthShiftVoxel)) {
+    //     uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("New Patch Segmentation: VERIFY CONFIG",
+    //                                                        "The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is not equal to the the voxel geometry bit depth (geoBitDepthShiftVoxel is " 
+    //                                                         + std::to_string(p_->geoBitDepthShiftVoxel) + ") for slow preset."
+    //                                                        " The useLPS is disabled.\n");
+    //     setParameterValue("useLPS", "0", false);
+    // }
 
 
 

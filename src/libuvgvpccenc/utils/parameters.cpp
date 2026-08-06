@@ -118,6 +118,7 @@ void initializeParameterMap(Parameters& param) {
         {"PSminPointCountPerCC", {UINT, "", &param.PSminPointCountPerCC}},
         {"LPSminNAPValuePerCC", {UINT, "", &param.LPSminNAPValuePerCC}},
         {"LPSMaxPropagationDistance", {UINT, "", &param.LPSMaxPropagationDistance}},
+        {"LPSRSVoxelDistancePropagation", {UINT, "", &param.LPSRSVoxelDistancePropagation}},
         {"PSMaxPropagationDistance", {UINT, "", &param.PSMaxPropagationDistance}},
         {"minLevel", {UINT, "", &param.minLevel}},
         {"log2QuantizerSizeX", {UINT, "", &param.log2QuantizerSizeX}},

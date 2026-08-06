@@ -1016,98 +1016,7 @@ void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
 }  // anonymous namespace
 
 template<typename indexType>
-void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs) {
-    // Create the 2D slices for each axis.
-    const size_t nbMaxSlices = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel));
-    std::vector<std::optional<std::vector<size_t>>> levelToSliceX(nbMaxSlices);
-    std::vector<std::optional<std::vector<size_t>>> levelToSliceY(nbMaxSlices);
-    std::vector<std::optional<std::vector<size_t>>> levelToSliceZ(nbMaxSlices);
-    createSlices(pointsGeometry, levelToSliceX, levelToSliceY, levelToSliceZ);
-
-    const size_t frameId = frame_->frameId;
-    // Slice weaving : for each axis, set the PPI of the parent point and associate child points with parent points.
-    if (p_->exportIntermediateFiles) intermediateFileSlicingFrameInit(frameId);
-
-    const size_t nbPoints = pointsGeometry.size();
-    std::vector<PPI> pointPPIsX(nbPoints, PPI::notAssigned);
-    std::vector<PPI> pointPPIsY(nbPoints, PPI::notAssigned);
-    std::vector<PPI> pointPPIsZ(nbPoints, PPI::notAssigned);
-    robin_hood::unordered_map<indexType, size_t> childToParentX;
-    robin_hood::unordered_map<indexType, size_t> childToParentY;
-    robin_hood::unordered_map<indexType, size_t> childToParentZ;
-    axisSlicesWeaving<indexType,axisX>(levelToSliceX, pointsGeometry, childToParentX, pointPPIsX, frameId);
-    axisSlicesWeaving<indexType,axisY>(levelToSliceY, pointsGeometry, childToParentY, pointPPIsY, frameId);
-    axisSlicesWeaving<indexType,axisZ>(levelToSliceZ, pointsGeometry, childToParentZ, pointPPIsZ, frameId);
-    if (p_->exportIntermediateFiles) {
-        createTempPointCloudForSlicingExportation<axisX>(frame_, pointsGeometry);
-        createTempPointCloudForSlicingExportation<axisY>(frame_, pointsGeometry);
-        createTempPointCloudForSlicingExportation<axisZ>(frame_, pointsGeometry);
-        exportIntermediateSubslices.erase(frameId);
-    }
-
-    // Final PPI attribution
-    // TODO(lf): use an enum for presetName
-    if (p_->presetName == "fast") {
-        std::vector<size_t> parentPointsPPIs(nbPoints);
-        std::vector<uvgutils::VectorN<typeGeometryInput, 3>> parentPointsGeometry(nbPoints);
-        std::vector<bool> normalBool(nbPoints, false);
-        std::vector<size_t> parentPointsIndexInPG(nbPoints);
-        finalPPIAttributionFastPreset<indexType>(frame_, pointsGeometry, pointPPIsX, pointPPIsY, pointPPIsZ, childToParentX, childToParentY,
-                                      childToParentZ, pointPPIs, parentPointsPPIs, parentPointsGeometry, normalBool, parentPointsIndexInPG);
-        const size_t gbdrs = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
-        if(3*gbdrs <= 16) {
-            PatchGeneration::refineSegmentation_NewRS<uint16_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
-        } else if (3*gbdrs <= 32) {
-            PatchGeneration::refineSegmentation_NewRS<uint32_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
-        } else if (3*gbdrs <= 64) {
-            PatchGeneration::refineSegmentation_NewRS<uint64_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
-        } else {
-            assert(false);
-        }
-        // Copy refined PPI values back to the full list of points.
-        for (size_t ptIndexSublist = 0; ptIndexSublist < normalBool.size() ; ++ptIndexSublist) { // sizeParentSublist = parentPointsGeometry.size for example
-            const size_t parentPointIndexPG = parentPointsIndexInPG[ptIndexSublist];
-            pointPPIs[parentPointIndexPG] = parentPointsPPIs[ptIndexSublist];
-        }
-
-        if (p_->exportIntermediateFiles) {
-            FileExport::exportPointCloudRefineSegmentation(frame_, parentPointsGeometry, parentPointsPPIs); // Parent Geom + Parent PPI
-        }
-
-        // Finally, propagate PPI from refined parents to their children.
-        childPPIAttribution<indexType>(childToParentX, childToParentY, childToParentZ, pointPPIs); // OK
-        
-    } else if (p_->presetName == "slow" || p_->presetName == "nearLossless") {
-        std::vector<bool> normalBool(nbPoints, false);
-        finalPPIAttributionSlowPreset<indexType>(frame_, pointsGeometry, pointPPIsX, pointPPIsY, pointPPIsZ, childToParentX, childToParentY,
-                                      childToParentZ, pointPPIs, normalBool);
-        // keyType is for location1D, which concatenate X, Y and Z coordinates in one number.
-        const size_t gbdrs3 = 3*(p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
-        if(gbdrs3 <= 16) {
-            PatchGeneration::refineSegmentation_NewRS<uint16_t>(pointPPIs, normalBool, pointsGeometry, frameId);
-        } else if (gbdrs3 <= 32) {
-            PatchGeneration::refineSegmentation_NewRS<uint32_t>(pointPPIs, normalBool, pointsGeometry, frameId);
-        } else if (gbdrs3 <= 64) {
-            PatchGeneration::refineSegmentation_NewRS<uint64_t>(pointPPIs, normalBool, pointsGeometry, frameId);
-        } else {
-            assert(false);
-        }
-
-        if (p_->exportIntermediateFiles) {
-            FileExport::exportPointCloudRefineSegmentation(frame_, pointsGeometry, pointPPIs);
-        }
-        
-    } else {
-        assert(false);
-    }
-}
-
-template void PatchGeneration::ppiAssignationSlicing<uint16_t>(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
-template void PatchGeneration::ppiAssignationSlicing<uint32_t>(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
-template void PatchGeneration::ppiAssignationSlicing<uint64_t>(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
-
-template<typename indexType>
-void PatchGeneration::childPPIAttribution_NewPS(const robin_hood::unordered_map<indexType, size_t>& childToParentX,
+void PatchGeneration::childPPIAttribution(const robin_hood::unordered_map<indexType, size_t>& childToParentX,
                          const robin_hood::unordered_map<indexType, size_t>& childToParentY,
                          const robin_hood::unordered_map<indexType, size_t>& childToParentZ, 
                          std::vector<size_t>& pointPPIs) {
@@ -1128,16 +1037,16 @@ void PatchGeneration::childPPIAttribution_NewPS(const robin_hood::unordered_map<
 
         if(x == y || x == z) {
             ppi = x;
-            voxChildIdToVoxParentId_[i] = childToParentX.at(i);
+            if(p_->useLPS) voxChildIdToVoxParentId_[i] = childToParentX.at(i);
         } else {
             ppi = y;
-            voxChildIdToVoxParentId_[i] = childToParentY.at(i);
+            if(p_->useLPS) voxChildIdToVoxParentId_[i] = childToParentY.at(i);
         }
     }
 }
 
 template<typename indexType>
-void PatchGeneration::ppiAssignationSlicing_NewPS(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs) {
+void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs) {
     // Create the 2D slices for each axis.
     const size_t nbMaxSlices = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel));
     std::vector<std::optional<std::vector<size_t>>> levelToSliceX(nbMaxSlices);
@@ -1178,11 +1087,11 @@ void PatchGeneration::ppiAssignationSlicing_NewPS(const std::vector<uvgutils::Ve
                                       childToParentZ, pointPPIs, parentPointsPPIs, parentPointsGeometry, normalBool, parentPointsIndexInPG_);
         const size_t gbdrs = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
         if(3*gbdrs <= 16) {
-            PatchGeneration::refineSegmentation_NewRS_NewPS<uint16_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint16_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
         } else if (3*gbdrs <= 32) {
-            PatchGeneration::refineSegmentation_NewRS_NewPS<uint32_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint32_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
         } else if (3*gbdrs <= 64) {
-            PatchGeneration::refineSegmentation_NewRS_NewPS<uint64_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint64_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
         } else {
             assert(false);
         }
@@ -1199,8 +1108,10 @@ void PatchGeneration::ppiAssignationSlicing_NewPS(const std::vector<uvgutils::Ve
         }
 
         // Finally, propagate PPI from refined parents to their children.
-        voxChildIdToVoxParentId_.resize(nbPoints, std::numeric_limits<size_t>::max()); 
-        PatchGeneration::childPPIAttribution_NewPS<indexType>(childToParentX, childToParentY, childToParentZ, pointPPIs); // OK
+        if(p_->useLPS == 1) {
+            voxChildIdToVoxParentId_.resize(nbPoints, std::numeric_limits<size_t>::max()); 
+        }
+        PatchGeneration::childPPIAttribution<indexType>(childToParentX, childToParentY, childToParentZ, pointPPIs); // OK
         
     } else if (p_->presetName == "slow") {
         std::vector<bool> normalBool(nbPoints, false);
@@ -1209,11 +1120,11 @@ void PatchGeneration::ppiAssignationSlicing_NewPS(const std::vector<uvgutils::Ve
         // keyType is for location1D, which concatenate X, Y and Z coordinates in one number.
          const size_t gbdrs3 = 3*(p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
         if(gbdrs3 <= 16) {
-            PatchGeneration::refineSegmentation_NewRS_NewPS<uint16_t>(pointPPIs, normalBool, pointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint16_t>(pointPPIs, normalBool, pointsGeometry, frameId);
         } else if (gbdrs3 <= 32) {
-            PatchGeneration::refineSegmentation_NewRS_NewPS<uint32_t>(pointPPIs, normalBool, pointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint32_t>(pointPPIs, normalBool, pointsGeometry, frameId);
         } else if (gbdrs3 <= 64) {
-            PatchGeneration::refineSegmentation_NewRS_NewPS<uint64_t>(pointPPIs, normalBool, pointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint64_t>(pointPPIs, normalBool, pointsGeometry, frameId);
         } else {
             assert(false);
         }
@@ -1227,6 +1138,6 @@ void PatchGeneration::ppiAssignationSlicing_NewPS(const std::vector<uvgutils::Ve
     }
 }
 
-template void PatchGeneration::ppiAssignationSlicing_NewPS<uint16_t>(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
-template void PatchGeneration::ppiAssignationSlicing_NewPS<uint32_t>(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
-template void PatchGeneration::ppiAssignationSlicing_NewPS<uint64_t>(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
+template void PatchGeneration::ppiAssignationSlicing<uint16_t>(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
+template void PatchGeneration::ppiAssignationSlicing<uint32_t>(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
+template void PatchGeneration::ppiAssignationSlicing<uint64_t>(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);

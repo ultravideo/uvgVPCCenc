@@ -63,6 +63,8 @@ class PatchGeneration {
    void initialSegmentation(std::vector<size_t>& pointsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& pointsNormals, 
                              const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry,const size_t& frameId);
     
+
+   // For Normal-based with and without LPS
    template<typename keyType>
    void refineSegmentation(std::vector<size_t>& pointsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& pointsNormals, 
                             const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry, const size_t& frameId);
@@ -70,26 +72,19 @@ class PatchGeneration {
 
       // Slice-Based
    template<typename indexType>
-   void ppiAssignationSlicing(const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
-
-   template<typename indexType>
-   void childPPIAttribution_NewPS(const robin_hood::unordered_map<indexType, size_t>& childToParentX,
+   void childPPIAttribution(const robin_hood::unordered_map<indexType, size_t>& childToParentX,
                                   const robin_hood::unordered_map<indexType, size_t>& childToParentY,
                                   const robin_hood::unordered_map<indexType, size_t>& childToParentZ, 
                                   std::vector<size_t>& pointPPIs);
 
+   // Will be called ppiAssignationSlicing
    template<typename indexType>
-   void ppiAssignationSlicing_NewPS(const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
+   void ppiAssignationSlicing(const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
 
-   
-   template<typename keyType>
-   void refineSegmentation_NewRS(std::vector<size_t>& pointsPPIs,
-                                      const std::vector<bool>& normalExists,
-                                      const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry,
-                                      const size_t& frameId);
 
+   // For SBPA with LPS
    template<typename keyType>
-   void refineSegmentation_NewRS_NewPS(std::vector<size_t>& pointsPPIs,
+   void refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs,
                                        const std::vector<bool>& normalExists,
                                        const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
                                        const size_t& frameId);
@@ -99,14 +94,14 @@ class PatchGeneration {
    void patchSegmentation(const std::vector<size_t>& pointsPPIs);
 
    template <typename keyType, bool isFastPreset>
-   inline void createConnectedComponents_NewPS(const std::vector<size_t>& voxelsPPIs,
+   inline void createConnectedComponents_LPS(const std::vector<size_t>& voxelsPPIs,
                                       std::vector<ConnectedComponent>& connectedComponents,
                                       std::vector<size_t>& vox2CC,
                                       std::vector<size_t>& sharedFifo,
                                       const std::vector<size_t>& parentPointIndexInPG);
 
    template<typename keyType>
-   void patchSegmentation_NewPS(const std::vector<size_t>& pointsPPIs, const std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& pointsIdToVoxelId);
+   void patchSegmentation_LPS(const std::vector<size_t>& pointsPPIs, const std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& pointsIdToVoxelId);
    
 
    const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame_;

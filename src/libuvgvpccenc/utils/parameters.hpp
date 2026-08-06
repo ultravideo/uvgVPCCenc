@@ -112,6 +112,7 @@ struct Parameters {
     size_t useLPS = true;
     size_t LPSminNAPValuePerCC;
     size_t LPSMaxPropagationDistance;
+    size_t LPSRSVoxelDistancePropagation = 0; // 6 adjacent faces of the RS-voxel
 
     // TODO(lf)there is a mix with patchPackingBlockSize // TODO(lf)rename it as blocSizeOccupancyMap or something like this
     // TODO(lf): must be a power of 2 ? So give the power of two and do only shifting, no division // might be
