@@ -270,10 +270,10 @@ void verifyConfig() {
             "(statisticsDir parameter is empty).");
     }
 
-    if (p_->SBPARSMaxNNVoxelDistanceLUT > adjacentPointsSearch.size()) {
+    if (p_->SBPARSMaxNNVoxelDistanceLUT >= adjacentPointsSearch.size()) {
         throw std::runtime_error("The SBPARSMaxNNVoxelDistanceLUT (" +
                                  std::to_string(p_->SBPARSMaxNNVoxelDistanceLUT) +
-                                 ") needs to be smaller or equal to the size of the adjacentPointsSearch array (" +
+                                 ") needs to be smaller than the size of the adjacentPointsSearch array (" +
                                  std::to_string(adjacentPointsSearch.size()) + ").");
     }
 
