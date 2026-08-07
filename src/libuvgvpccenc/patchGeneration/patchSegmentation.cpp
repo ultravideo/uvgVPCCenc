@@ -1201,7 +1201,7 @@ void PatchGeneration::patchSegmentation_LPS(const std::vector<size_t>& pointsPPI
         // Voxelization OFF
 
     // Fast SBPA = external PPI Attribution
-    if(p_->presetName == "fast" && p_->useSBPA == 1) {
+    if(p_->useSBPA == true && p_->SBPARSOnInternalPPIs == false) {
         createConnectedComponents_LPS<keyType,true>(voxelsPPIs, connectedComponents, vox2CC, sharedFifo, parentPointsIndexInPG_);
         // --- Voxelization ON ---
         if(p_->geoBitDepthShiftVoxel != 0U) {

@@ -67,6 +67,7 @@ Preset preset_vox9_fast = {
     // {"SBPARSIterationCount", "3"},         // old : 3
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
+    {"SBPARSOnInternalPPIs","false"},
     {"SBPARSIDEVDist", "1"},
     {"SBPARSMaxNNVoxelDistanceLUT", "1"},
     {"SBPARSLambda", "3.5"},
@@ -106,6 +107,7 @@ Preset preset_vox9_slow = {
     // {"SBPARSIterationCount", "15"},         // old : 15 // TODO(lf)-PRESET : should be tested with lambda
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
+    {"SBPARSOnInternalPPIs","true"},
     {"SBPARSIDEVDist", "3"},
     {"SBPARSMaxNNVoxelDistanceLUT", "3"},
     {"SBPARSLambda", "5"},
@@ -146,6 +148,7 @@ Preset preset_vox9_lossless = {
     // {"SBPARSIterationCount", "15"},         // old : 15 // TODO(lf)-PRESET : should be tested with lambda
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
+    {"SBPARSOnInternalPPIs","true"},
     {"SBPARSIDEVDist", "3"},
     {"SBPARSMaxNNVoxelDistanceLUT", "3"},
     {"SBPARSLambda", "5"},
@@ -191,6 +194,7 @@ Preset preset_vox10_fast = {
     // {"SBPARSIterationCount", "3"},  // old : 3
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
+    {"SBPARSOnInternalPPIs","false"},
     {"SBPARSIDEVDist", "1"},
     {"SBPARSMaxNNVoxelDistanceLUT", "1"},
     {"SBPARSLambda", "3.5"},
@@ -230,6 +234,7 @@ Preset preset_vox10_slow = {
     // {"SBPARSIterationCount", "15"},  // old : 15
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
+    {"SBPARSOnInternalPPIs","true"},
     {"SBPARSIDEVDist", "3"},
     {"SBPARSMaxNNVoxelDistanceLUT", "5"},
     {"SBPARSLambda", "5"},
@@ -270,6 +275,7 @@ Preset preset_vox10_lossless = {
     // {"SBPARSIterationCount", "15"},  // old : 15
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
+    {"SBPARSOnInternalPPIs","true"},
     {"SBPARSIDEVDist", "3"},
     {"SBPARSMaxNNVoxelDistanceLUT", "5"},
     {"SBPARSLambda", "5"},
@@ -315,6 +321,7 @@ Preset preset_vox11_fast = {
     // {"SBPARSIterationCount", "9"},
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
+    {"SBPARSOnInternalPPIs","false"},
     {"SBPARSIDEVDist", "3"},
     {"SBPARSMaxNNVoxelDistanceLUT", "4"},
     {"SBPARSLambda", "3.5"},
@@ -354,6 +361,7 @@ Preset preset_vox11_slow = {
     // {"SBPARSIterationCount", "19"},
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
+    {"SBPARSOnInternalPPIs","true"},
     {"SBPARSIDEVDist", "3"},
     {"SBPARSMaxNNVoxelDistanceLUT", "8"},
     {"SBPARSLambda", "3.5"},
@@ -395,6 +403,7 @@ Preset preset_vox11_lossless = {
     // {"SBPARSIterationCount", "19"},
 
     // ___ PPI smoothing for Slicing Algorithm ___ //
+    {"SBPARSOnInternalPPIs","true"},
     {"SBPARSIDEVDist", "3"},
     {"SBPARSMaxNNVoxelDistanceLUT", "8"},
     {"SBPARSLambda", "3.5"},

@@ -397,6 +397,11 @@ void verifyConfig() {
         p_->presetName + ") is nearLossless. The input ply and the decoded ply should have the exact same geometry. However, the attributes will differ due to the map conversion process in the decoder.\n");      
     }
 
+    if (p_->SBPARSOnInternalPPIs == true && p_->useSBPA == false) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
+    "SBPA is disabled (useSBPA=false), but 'SBPARSOnInternalPPIs' is set to true. "
+            "This parameter is ignored when SBPA is disabled, so whether it is true or false has no effect on the encoding.\n");
+        }
 }
 
 void setInputGeoPrecision() {

@@ -1076,8 +1076,7 @@ void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<
     }
 
     // Final PPI attribution
-    // TODO(lf): use an enum for presetName
-    if (p_->presetName == "fast") {
+    if (p_->SBPARSOnInternalPPIs == false) {
         std::vector<size_t> parentPointsPPIs(nbPoints);
         std::vector<uvgutils::VectorN<typeGeometryInput, 3>> parentPointsGeometry(nbPoints);
         std::vector<bool> normalBool(nbPoints, false);
@@ -1113,7 +1112,7 @@ void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<
         }
         PatchGeneration::childPPIAttribution<indexType>(childToParentX, childToParentY, childToParentZ, pointPPIs); // OK
         
-    } else if (p_->presetName == "slow") {
+    } else {
         std::vector<bool> normalBool(nbPoints, false);
         finalPPIAttributionSlowPreset<indexType>(frame_, pointsGeometry, pointPPIsX, pointPPIsY, pointPPIsZ, childToParentX, childToParentY,
                                       childToParentZ, pointPPIs, normalBool);
@@ -1133,8 +1132,6 @@ void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<
             FileExport::exportPointCloudRefineSegmentation(frame_, pointsGeometry, pointPPIs);
         }
 
-    } else {
-        assert(false);
     }
 }
 

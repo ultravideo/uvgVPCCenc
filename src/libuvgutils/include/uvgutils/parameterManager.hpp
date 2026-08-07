@@ -59,7 +59,7 @@ struct ParameterInfo {
                 std::to_string(type) +
                 "' while the type of the parameter variable is BOOL (0). The corresponding variable name is not known, but here are its "
                 "possible values :'" +
-                possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong.");
+                possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong. The type of the parameter in parameters.hpp might be different from the given type of the parameter in the parameter map in parameters.cpp.");
         }
     }
     ParameterInfo(const ParameterType& type, const std::string& possibleValues, int* parameterPtr)
@@ -71,7 +71,7 @@ struct ParameterInfo {
                 std::to_string(type) +
                 "' while the type of the parameter variable is INT (1). The corresponding variable name is not known, but here are its "
                 "possible values :'" +
-                possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong.");
+                possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong. The type of the parameter in parameters.hpp might be different from the given type of the parameter in the parameter map in parameters.cpp.");
         }
     }
     ParameterInfo(const ParameterType& type, const std::string& possibleValues, size_t* parameterPtr)
@@ -83,7 +83,7 @@ struct ParameterInfo {
                 std::to_string(type) +
                 "' while the type of the parameter variable is UINT (2). The corresponding variable name is not known, but here are its "
                 "possible values :'" +
-                possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong.");
+                possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong. The type of the parameter in parameters.hpp might be different from the given type of the parameter in the parameter map in parameters.cpp.");
         }
     }
     ParameterInfo(const ParameterType& type, const std::string& possibleValues, std::string* parameterPtr)
@@ -95,7 +95,7 @@ struct ParameterInfo {
                 std::to_string(type) +
                 "' while the type of the parameter variable is STRING (3). The corresponding variable name is not known, but here are its "
                 "possible values :'" +
-                possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong.");
+                possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong. The type of the parameter in 'parameters.hpp' might be different from the given type of the parameter in the parameter map in 'parameters.cpp'.");
         }
     }
     ParameterInfo(const ParameterType& type, const std::string& possibleValues, float* parameterPtr)
@@ -107,7 +107,7 @@ struct ParameterInfo {
                 std::to_string(type) +
                 "' while the type of the parameter variable is FLOAT (4). The corresponding variable name is not known, but here are its "
                 "possible values :'" +
-                possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong.");
+                possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong. The type of the parameter in parameters.hpp might be different from the given type of the parameter in the parameter map in parameters.cpp.");
         }
     }
     ParameterInfo(const ParameterType& type, const std::string& possibleValues, double* parameterPtr)
@@ -119,7 +119,7 @@ struct ParameterInfo {
                 std::to_string(type) +
                 "' while the type of the parameter variable is DOUBLE (5). The corresponding variable name is not known, but here are its "
                 "possible values :'" +
-                possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong.");
+                possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong. The type of the parameter in parameters.hpp might be different from the given type of the parameter in the parameter map in parameters.cpp.");
         }
     }
 };
