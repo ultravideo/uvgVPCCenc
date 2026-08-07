@@ -401,7 +401,11 @@ void verifyConfig() {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
     "SBPA is disabled (useSBPA=false), but 'SBPARSOnInternalPPIs' is set to true. "
             "This parameter is ignored when SBPA is disabled, so whether it is true or false has no effect on the encoding.\n");
-        }
+    }
+
+    if (p_->LPSMaxPropagationDistance == 0) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG","'LPSMaxPropagationDistance' is set to 0, disabling propagation during the iterative LPS patch creation stage (after the first iteration, which depends on 'LPSRSVoxelDistancePropagation'). This is likely unintended, as every connected component generated during the iterative stage will contain only a single point and will therefore be discarded.\n");
+    }    
 }
 
 void setInputGeoPrecision() {
