@@ -108,11 +108,10 @@ struct Parameters {
 
     size_t PSmaxAllowedDist2RawPointsDetection = 5; 
     size_t PSminPointCountPerCC;
-    size_t PSMaxPropagationDistance = 3;
+    size_t PSMaxPropagationDistance;
      
     bool useLPS = true;
     size_t LPSminNAPValuePerCC;
-    size_t LPSMaxPropagationDistance;
     size_t LPSRSVoxelDistancePropagation = 0; // 6 adjacent faces of the RS-voxel
 
     // TODO(lf)there is a mix with patchPackingBlockSize // TODO(lf)rename it as blocSizeOccupancyMap or something like this

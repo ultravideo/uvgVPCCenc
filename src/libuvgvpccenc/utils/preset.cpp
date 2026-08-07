@@ -76,7 +76,7 @@ Preset preset_vox9_fast = {
     // ___ Patch generation ___ //   (patch segmentation)
     {"PSminPointCountPerCC", "16"},  // TODO(lf)-PRESET: subjective quality and performance only
     {"LPSminNAPValuePerCC", "75"},
-    {"LPSMaxPropagationDistance", "2"},
+    {"PSMaxPropagationDistance", "2"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "608"},
@@ -116,7 +116,7 @@ Preset preset_vox9_slow = {
     // ___ Patch generation ___ //   (patch segmentation)
     {"PSminPointCountPerCC", "5"},  // TODO(lf)-PRESET: fixed
     {"LPSminNAPValuePerCC", "50"},
-    {"LPSMaxPropagationDistance", "2"},
+    {"PSMaxPropagationDistance", "2"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "608"},
@@ -157,7 +157,7 @@ Preset preset_vox9_lossless = {
     // ___ Patch generation ___ //   (patch segmentation)
     {"PSminPointCountPerCC", "5"},  // TODO(lf)-PRESET: fixed
     {"LPSminNAPValuePerCC", "10"},
-    {"LPSMaxPropagationDistance", "3"},
+    {"PSMaxPropagationDistance", "3"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "608"},
@@ -203,7 +203,7 @@ Preset preset_vox10_fast = {
     // ___ Patch generation ___ //   (patch segmentation)
     {"PSminPointCountPerCC", "16"},
     {"LPSminNAPValuePerCC", "150"},
-    {"LPSMaxPropagationDistance", "1"},
+    {"PSMaxPropagationDistance", "1"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "1024"},
@@ -243,7 +243,7 @@ Preset preset_vox10_slow = {
     // ___ Patch generation ___ //   (patch segmentation)
     {"PSminPointCountPerCC", "5"},
     {"LPSminNAPValuePerCC", "75"},
-    {"LPSMaxPropagationDistance", "3"},
+    {"PSMaxPropagationDistance", "3"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "1024"},
@@ -284,7 +284,7 @@ Preset preset_vox10_lossless = {
     // ___ Patch generation ___ //   (patch segmentation)
     {"PSminPointCountPerCC", "5"},
     {"LPSminNAPValuePerCC", "25"},
-    {"LPSMaxPropagationDistance", "3"},
+    {"PSMaxPropagationDistance", "3"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "1024"},
@@ -330,7 +330,7 @@ Preset preset_vox11_fast = {
     // ___ Patch generation ___ //   (patch segmentation)
     {"PSminPointCountPerCC", "16"},
     {"LPSminNAPValuePerCC", "25"},
-    {"LPSMaxPropagationDistance", "3"},
+    {"PSMaxPropagationDistance", "3"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "2048"},
@@ -370,7 +370,7 @@ Preset preset_vox11_slow = {
     // ___ Patch generation ___ //   (patch segmentation)
     {"PSminPointCountPerCC", "16"},
     {"LPSminNAPValuePerCC", "25"},
-    {"LPSMaxPropagationDistance", "3"},
+    {"PSMaxPropagationDistance", "3"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "2048"},
@@ -412,7 +412,7 @@ Preset preset_vox11_lossless = {
     // ___ Patch generation ___ //   (patch segmentation)
     {"PSminPointCountPerCC", "16"},
     {"LPSminNAPValuePerCC", "25"},
-    {"LPSMaxPropagationDistance", "3"},
+    {"PSMaxPropagationDistance", "3"},
 
     // ___ Patch packing ___ //
     {"mapWidth", "2048"},

@@ -163,7 +163,7 @@ inline void createConnectedComponent_NPS(const std::shared_ptr<uvgvpcc_enc::Fram
     fifo.clear();
     fifo.emplace_back(seedIndex);
 
-    const size_t adjacentRange = adjacentPointsSearchFlatOffsets[p_->LPSMaxPropagationDistance];
+    const size_t adjacentRange = adjacentPointsSearchFlatOffsets[p_->PSMaxPropagationDistance];
     const int maxVal = (1U << gbd) - 1;
     size_t fifoReadIndex = 0;
     while (fifoReadIndex < fifo.size()) {
