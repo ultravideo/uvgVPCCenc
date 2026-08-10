@@ -151,14 +151,14 @@ inline void createConnectedComponent(const std::shared_ptr<uvgvpcc_enc::FrameCon
 template <typename keyType>
 inline void pointBasedConnectedComponentCreation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const size_t& seedIndex,
                                      robin_hood::unordered_map<size_t, bool>& pointIsInAPatch, ConnectedComponent& cc,
-                                     robin_hood::unordered_map<keyType, size_t>& mapLocation1D,
+                                     robin_hood::unordered_map<keyType, size_t>& recycledPoints,
                                      const uvgutils::VectorN<typeGeometryInput, 3>& ptSeed,
                                      std::vector<size_t>& fifo) {
     cc.points.push_back(seedIndex);
     pointIsInAPatch[seedIndex] = true;
     const size_t gbd = p_->geoBitDepthInput;
     const size_t gbd2 = p_->geoBitDepthInput * 2;    
-    mapLocation1D.erase(location1DFromPoint<keyType>(ptSeed,gbd,gbd2));
+    recycledPoints.erase(location1DFromPoint<keyType>(ptSeed,gbd,gbd2));
     
     fifo.clear();
     fifo.emplace_back(seedIndex);
@@ -179,10 +179,10 @@ inline void pointBasedConnectedComponentCreation(const std::shared_ptr<uvgvpcc_e
             if (x < 0 || x > maxVal || y < 0 || y > maxVal || z < 0 || z > maxVal) continue;
 
             const keyType adjLoc1D = location1DFromCoordinates<keyType>(x,y,z,gbd,gbd2);
-            auto it = mapLocation1D.find(adjLoc1D);
-            if (it != mapLocation1D.end()) {
+            auto it = recycledPoints.find(adjLoc1D);
+            if (it != recycledPoints.end()) {
                 const size_t adjPtIndex = it->second;
-                mapLocation1D.erase(it);
+                recycledPoints.erase(it);
                 cc.points.push_back(adjPtIndex);
                 pointIsInAPatch[adjPtIndex] = true;
                 fifo.emplace_back(adjPtIndex);
@@ -485,7 +485,7 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
 
 template <typename keyType, size_t Ppi, bool DoubleLayer>
 inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, Patch& patch,
-                          robin_hood::unordered_map<keyType, size_t>& binCC,
+                          robin_hood::unordered_map<keyType, size_t>& recycledPoints,
                           const typeGeometryInput& extremum_D) {
     constexpr size_t normalAxis = getPatchNormalAxis<Ppi>();
     constexpr size_t tangentAxis = getPatchTangentAxis<Ppi>();
@@ -512,7 +512,7 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
         const keyType loc1D = location1DFromPoint<keyType>(point,gbd,gbd2);
 
         if (patchDL1 == g_infiniteDepth) {
-            binCC.emplace(loc1D, pointIndex);
+            recycledPoints.emplace(loc1D, pointIndex);
             // lf: this point has been filtered (tmp_a>32). It will be processed during next iteration. There is no point in L1 here as the
             // filtering process is done on block of pixels.
             continue;
@@ -580,14 +580,14 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
 
                 continue;
             }
-            binCC.emplace(loc1D, pointIndex);
+            recycledPoints.emplace(loc1D, pointIndex);
         } else {
             assert(d < patchDL1);
             const typeGeometryInput deltaD = patchDL1 - d;
             if (deltaD < p_->surfaceThickness) {
                 continue;
             }
-            binCC.emplace(loc1D, pointIndex);
+            recycledPoints.emplace(loc1D, pointIndex);
         }
     }
 }
@@ -725,15 +725,15 @@ inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::v
 
 template <typename keyType>
 inline void pointBasedConnectedComponentsCreation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-                                      const size_t Ppi,
-                                      robin_hood::unordered_map<keyType, size_t>& binMap,
+                                      const size_t ppi,
+                                      robin_hood::unordered_map<keyType, size_t>& recycledPoints,
                                       std::vector<ConnectedComponent>& connectedComponents) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",
                                                      "Create connected components for frame " + std::to_string(frame->frameId) + "\n");
 
     std::vector<size_t> sharedFifo;
     robin_hood::unordered_map<size_t, bool> pointIsInAPatch;
-    for(const auto& pt : binMap) {
+    for(const auto& pt : recycledPoints) {
         pointIsInAPatch[pt.second] = false; // Tous les indexes sont initialisés à false, ils ne sont pas dans un CC
     }
 
@@ -744,8 +744,8 @@ inline void pointBasedConnectedComponentsCreation(const std::shared_ptr<uvgvpcc_
         const uvgutils::VectorN<typeGeometryInput, 3>& ptSeed = frame->pointsGeometry[seedIndex]; // /!\ ça ne fonctionne plus dans le sous-ensemble
 
         // There is no neighboring point of this seed that is in the resample. It is then a correct seed.
-        connectedComponents.emplace_back(Ppi);
-        pointBasedConnectedComponentCreation<keyType>(frame, seedIndex, pointIsInAPatch, connectedComponents.back(), binMap, ptSeed, sharedFifo);
+        connectedComponents.emplace_back(ConnectedComponent(ppi));
+        pointBasedConnectedComponentCreation<keyType>(frame, seedIndex, pointIsInAPatch, connectedComponents.back(), recycledPoints, ptSeed, sharedFifo);
     }
 }
 
@@ -775,7 +775,7 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     }
 
 
-    robin_hood::unordered_map<keyType, size_t> binCC;
+    robin_hood::unordered_map<keyType, size_t> recycledPoints;
 
     patchList.emplace_back();
     auto& patch = patchList.back();
@@ -849,14 +849,18 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     setPatchL1<projectionMode>(patch, extremum_D, sharedPeakPerBlock);
 
     if (p_->doubleLayer) {
-        finalizePatchLPS<keyType, Ppi, true>(cc, frame, patch, binCC, extremum_D);
+        finalizePatchLPS<keyType, Ppi, true>(cc, frame, patch, recycledPoints, extremum_D);
     } else {
-        finalizePatchLPS<keyType, Ppi, false>(cc, frame, patch, binCC, extremum_D);
+        finalizePatchLPS<keyType, Ppi, false>(cc, frame, patch, recycledPoints, extremum_D);
     }
+
+    // if(recycledPoints.size() < p_->PSminPointCountPerCC) { // create new parameter
+    //     return;
+    // }
 
     // Create the CC of the remaining points
     std::vector<ConnectedComponent> newCCs;
-    pointBasedConnectedComponentsCreation<keyType>(frame, Ppi, binCC, newCCs);
+    pointBasedConnectedComponentsCreation<keyType>(frame, Ppi, recycledPoints, newCCs);
 
     // Recursive part
     for(ConnectedComponent& cc_rec : newCCs) { // for CC recursive

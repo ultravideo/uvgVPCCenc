@@ -43,6 +43,7 @@
 
 #include <robin_hood.h>
 #include "utils/constants.hpp"
+#include "utils/parameters.hpp"
 #include "uvgutils/utils.hpp"
 #include "uvgutils/log.hpp"
 
@@ -267,7 +268,7 @@ struct ConnectedComponent {
                 assert(false);
                 break;
         }
-        points.reserve(65536);  // TODO(lf): depends on heuristic for input geometry size
+        points.reserve(p_->reserveCountCC);
     }
 };
 

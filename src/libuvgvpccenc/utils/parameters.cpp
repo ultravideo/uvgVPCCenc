@@ -120,6 +120,7 @@ void initializeParameterMap(Parameters& param) {
         {"LPSminNAPValuePerCC", {UINT, "", &param.LPSminNAPValuePerCC}},
         {"PSMaxPropagationDistance", {UINT, "", &param.PSMaxPropagationDistance}},
         {"LPSRSVoxelDistancePropagation", {UINT, "", &param.LPSRSVoxelDistancePropagation}},
+        {"reserveCountCC", {UINT, "", &param.reserveCountCC}},
         {"minLevel", {UINT, "", &param.minLevel}},
         {"log2QuantizerSizeX", {UINT, "", &param.log2QuantizerSizeX}},
         {"log2QuantizerSizeY", {UINT, "", &param.log2QuantizerSizeY}},
@@ -127,6 +128,8 @@ void initializeParameterMap(Parameters& param) {
         {"quantizerSizeY", {UINT, "", &param.quantizerSizeY}},
         {"surfaceThickness", {UINT, "", &param.surfaceThickness}},
         {"peakPerBlockBlockSize", {UINT, "", &param.peakPerBlockBlockSize}},
+
+
 
         // ___ Patch packing ___ //
         {"mapWidth", {UINT, "", &param.mapWidth}},
