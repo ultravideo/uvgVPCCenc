@@ -166,11 +166,11 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     if(p_->useLPS) {
         const size_t gbd3 = 3*p_->geoBitDepthInput;
         if(gbd3 <= 16) {
-            patchGenerator.patchSegmentation_LPS<uint16_t>(pointsPPIs, voxelsPPIs, pointsIdToVoxelId);
+            patchGenerator.patchSegmentationLPS<uint16_t>(pointsPPIs, voxelsPPIs, pointsIdToVoxelId);
         } else if (gbd3 <= 32) {
-            patchGenerator.patchSegmentation_LPS<uint32_t>(pointsPPIs, voxelsPPIs, pointsIdToVoxelId);
+            patchGenerator.patchSegmentationLPS<uint32_t>(pointsPPIs, voxelsPPIs, pointsIdToVoxelId);
         } else if (gbd3 <= 64) {
-            patchGenerator.patchSegmentation_LPS<uint64_t>(pointsPPIs, voxelsPPIs, pointsIdToVoxelId);
+            patchGenerator.patchSegmentationLPS<uint64_t>(pointsPPIs, voxelsPPIs, pointsIdToVoxelId);
         } else {
             assert(false);
         }

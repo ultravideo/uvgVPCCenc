@@ -37,6 +37,7 @@
 
 #include <sys/types.h>
 
+#include <cassert>
 #include <cstdint>
 #include <vector>
 
