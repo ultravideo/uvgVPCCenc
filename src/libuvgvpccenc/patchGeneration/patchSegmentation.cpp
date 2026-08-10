@@ -854,9 +854,9 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
         finalizePatchLPS<keyType, Ppi, false>(cc, frame, patch, recycledPoints, extremum_D);
     }
 
-    // if(recycledPoints.size() < p_->PSminPointCountPerCC) { // create new parameter
-    //     return;
-    // }
+    if(recycledPoints.size() < p_->PSminPointCountPerCC) {
+        return;
+    }
 
     // Create the CC of the remaining points
     std::vector<ConnectedComponent> newCCs;
