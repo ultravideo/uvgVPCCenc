@@ -1183,7 +1183,7 @@ void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& pointsPPIs
     const size_t pointCount = frame_->pointsGeometry.size();
     
     auto gofPtr = frame_->gof.lock();
-    assert(gofPtr);
+    assert(gofPtr); // TODO(gg,mf): can gofPtr be deleted ?
     const size_t framePos = frame_->frameId % p_->sizeGOF;
     
     // std::vector<bool> pointIsInAPatch(pointCount, true); // Will be local 
