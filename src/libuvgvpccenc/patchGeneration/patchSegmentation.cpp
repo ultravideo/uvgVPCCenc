@@ -568,6 +568,7 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
                 continue;
             }
             if (deltaD <= p_->PSmaxAllowedDist2RawPointsDetection) {
+                // lf: this condition should not exist for LPS
                 // Out of range: 5
                 // If we are here: 
                     // deltaD > p_->surfaceThickness = 4
@@ -1064,7 +1065,7 @@ template void PatchGeneration::patchSegmentation<uint16_t>(
 
 template <typename keyType, bool isFastPresetSBPA>
 inline void PatchGeneration::voxelBasedConnectedComponentsCreation(const std::vector<size_t>& voxelsPPIs,
-                                      std::vector<ConnectedComponent>& connectedComponents,
+                                      size_t& CCidx, // serve as CCCount at the end of this function
                                       std::vector<size_t>& vox2CC,
                                       std::vector<size_t>& sharedFifo,
                                       const std::vector<size_t>& parentPointIndexInPG
@@ -1075,17 +1076,15 @@ inline void PatchGeneration::voxelBasedConnectedComponentsCreation(const std::ve
     std::vector<bool> voxelIsInAPatch(voxelsPPIs.size(), false);
     std::vector<bool> voxRSIsInAPatch(RSvoxAttributeList_.size(), false);
 
-    size_t CCidx = 0;
-    size_t ppiCC = 69; // for undefined
+    size_t ppiCC = PPI_NON_ASSIGNED;
 
     // For loop on the big voxels of Refine Segmentation
     for(size_t seedRSVoxIndex = 0 ; seedRSVoxIndex < RSvoxAttributeList_.size() ; seedRSVoxIndex++){
         bool hasBeenMDEV = false;
-        size_t numberOfVoxInCC = 0;
         // If the big RS voxel is in a patch, we continue
         if(voxRSIsInAPatch[seedRSVoxIndex] == true) continue;
         // Defaut value for patch detection
-        ppiCC = 69; // for undefined
+        ppiCC = PPI_NON_ASSIGNED;
         // If the RS voxel is not uniform
         if(RSvoxAttributeList_[seedRSVoxIndex].voxClass_ == VoxClass::M_DIRECT_EDGE) {
             // Find a voxel inside that is not in a patch
@@ -1098,14 +1097,12 @@ inline void PatchGeneration::voxelBasedConnectedComponentsCreation(const std::ve
                     voxelIsInAPatch[vox_idx] = true;
                     vox2CC[vox_idx] = CCidx;
                     voxFound = true;
-                    numberOfVoxInCC++;
                     hasBeenMDEV = true;
                 }
                 if(voxFound == true) {
                     if(voxelIsInAPatch[vox_idx] == false && voxelsPPIs[vox_idx] == ppiCC){
                         voxelIsInAPatch[vox_idx] = true;
                         vox2CC[vox_idx] = CCidx;
-                        numberOfVoxInCC++;
                     }
                 }
             }
@@ -1125,11 +1122,9 @@ inline void PatchGeneration::voxelBasedConnectedComponentsCreation(const std::ve
                 voxelIsInAPatch[vox_idx] = true;
                 // Attribution to the CC
                 vox2CC[vox_idx] = CCidx;
-                numberOfVoxInCC++;
             }
             voxRSIsInAPatch[seedRSVoxIndex] = true;
         }
-        connectedComponents.emplace_back(ppiCC);
         sharedFifo.clear();
         sharedFifo.emplace_back(seedRSVoxIndex);
         size_t fifo_idx = 0;
@@ -1152,7 +1147,6 @@ inline void PatchGeneration::voxelBasedConnectedComponentsCreation(const std::ve
                             voxelIsInAPatch[vox_idx] = true;
                             vox2CC[vox_idx] = CCidx;
                             hasAVoxPPI = true;
-                            numberOfVoxInCC++;
                         }
                     }
                     if(hasAVoxPPI == true) {
@@ -1169,14 +1163,13 @@ inline void PatchGeneration::voxelBasedConnectedComponentsCreation(const std::ve
                             if constexpr (isFastPresetSBPA) {vox_idx = parentPointIndexInPG[vox_idx];}
                             voxelIsInAPatch[vox_idx] = true;
                             vox2CC[vox_idx] = CCidx;
-                            numberOfVoxInCC++;
                         }
                         sharedFifo.emplace_back(adjRSVoxidx);
                     }
                 }
             }
         }
-        CCidx++;
+        ++CCidx;
         if(hasBeenMDEV == true) {
             seedRSVoxIndex--;
         }
@@ -1196,10 +1189,7 @@ void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& pointsPPIs
     assert(gofPtr); // TODO(gg,mf): can gofPtr be deleted ?
     const size_t framePos = frame_->frameId % p_->sizeGOF;
     
-    // std::vector<bool> pointIsInAPatch(pointCount, true); // Will be local 
-    
     std::vector<ConnectedComponent> connectedComponents;
-    connectedComponents.reserve(256);
 
     std::vector<size_t> sharedFifo;
     sharedFifo.reserve(65536);
@@ -1210,6 +1200,7 @@ void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& pointsPPIs
     // Connected components creation (first iteration)
     const size_t voxelCount = voxelsPPIs.size();
     std::vector<size_t> vox2CC(voxelCount,0);
+    size_t ccCount = 0;
 
     // Fast SBPA = external PPI Attribution
         // Voxelization ON
@@ -1221,7 +1212,8 @@ void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& pointsPPIs
 
     // Fast SBPA = external PPI Attribution
     if(p_->useSBPA == true && p_->SBPARSOnInternalPPIs == false) {
-        voxelBasedConnectedComponentsCreation<keyType,true>(voxelsPPIs, connectedComponents, vox2CC, sharedFifo, parentPointsIndexInPG_);
+        voxelBasedConnectedComponentsCreation<keyType,true>(voxelsPPIs, ccCount, vox2CC, sharedFifo, parentPointsIndexInPG_);
+        connectedComponents.resize(ccCount);
         // --- Voxelization ON ---
         if(p_->geoBitDepthShiftVoxel != 0U) {
             for(size_t i = 0 ; i < pointsIdToVoxelId.size() ; i++) {
@@ -1248,7 +1240,8 @@ void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& pointsPPIs
     // Not Fast SBPA = External + Internal PPI Attribution
     // If normal-based, of slow SBPA, parentPointsIndexInPG_ is an empty and unused list.
     } else {
-        voxelBasedConnectedComponentsCreation<keyType,false>(voxelsPPIs, connectedComponents, vox2CC, sharedFifo, parentPointsIndexInPG_);
+        voxelBasedConnectedComponentsCreation<keyType,false>(voxelsPPIs, ccCount, vox2CC, sharedFifo, parentPointsIndexInPG_);
+        connectedComponents.resize(ccCount);
         // --- Voxelization ON ---
         if(p_->geoBitDepthShiftVoxel != 0U) {
             for(size_t i = 0 ; i < pointsIdToVoxelId.size() ; i++) {
@@ -1261,10 +1254,9 @@ void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& pointsPPIs
             }
         }
     }
-
     
     auto& patchList = *frame_->patchList;
-    patchList.reserve(256);
+    patchList.reserve(ccCount);
 
     // Main for loop
     const size_t ppbRes = p_->peakPerBlockBlockSize; // peak per block filter block size in pixel (resolution)
@@ -1272,7 +1264,10 @@ void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& pointsPPIs
     const size_t quantizerPatchSize = std::max(dsRes, std::max(ppbRes,p_->patchPackingBlockSize));
 
     for(ConnectedComponent& cc : connectedComponents) {
-        switch (cc.ppi) {
+        
+        const size_t ppiCC =  pointsPPIs[cc.points[0]];
+        cc.setPPI(ppiCC);
+        switch (ppiCC) {
             case 0:
                 patchCreationLPS<keyType,0>(patchList, cc, frame_, sharedPeakPerBlock,quantizerPatchSize);
                 break;
@@ -1296,7 +1291,6 @@ void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& pointsPPIs
                 break;
         }
     }
-
 
     if(p_->exportStatistics){ // Only temporary
         collectLostPoints(frame_, patchList);

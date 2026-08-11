@@ -106,7 +106,8 @@ struct Parameters {
     // lf : for reworked function only. If the value is 4, the euclidian distance is 16.  // TODO(lf): the default value should be 2 I
     // guess // Nop, it should be 1 // TODO(lf): make sure to use <= instead of < in the for loop so to avoid this confusion.
 
-    size_t PSmaxAllowedDist2RawPointsDetection = 5; 
+    bool useLosslessPS = false;
+    size_t PSmaxAllowedDist2RawPointsDetection = 5;
     size_t PSminPointCountPerCC;
     size_t PSminRecycledPointCount = 16;
     size_t PSMaxPropagationDistance;
@@ -119,7 +120,7 @@ struct Parameters {
     // TODO(lf)there is a mix with patchPackingBlockSize // TODO(lf)rename it as blocSizeOccupancyMap or something like this
     // TODO(lf): must be a power of 2 ? So give the power of two and do only shifting, no division // might be
     // related to the different avaliable position of the projection plan of each path
-    size_t minLevel = 64;  
+    size_t minLevel = 64;   
     size_t log2QuantizerSizeX = 4;
     size_t log2QuantizerSizeY = 4;
     size_t quantizerSizeX = static_cast<size_t>(1) << log2QuantizerSizeX;  // TODO(lf): investigate

@@ -95,7 +95,7 @@ class PatchGeneration {
 
    template <typename keyType, bool isFastPreset>
    inline void voxelBasedConnectedComponentsCreation(const std::vector<size_t>& voxelsPPIs,
-                                      std::vector<ConnectedComponent>& connectedComponents,
+                                      size_t& CCidx,
                                       std::vector<size_t>& vox2CC,
                                       std::vector<size_t>& sharedFifo,
                                       const std::vector<size_t>& parentPointIndexInPG);

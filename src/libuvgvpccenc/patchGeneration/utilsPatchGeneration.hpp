@@ -238,7 +238,19 @@ struct ConnectedComponent {
     size_t ppi;
     size_t tangentAxis;
     size_t bitangentAxis;
-    explicit ConnectedComponent(const size_t& ppi) : ppi(ppi) {
+
+
+    explicit ConnectedComponent() {
+        points.reserve(p_->reserveCountCC);
+    }
+
+    explicit ConnectedComponent(const size_t& ppi) {
+        setPPI(ppi);
+        points.reserve(p_->reserveCountCC);
+    }
+
+    void setPPI(const size_t& ppi) {
+        this->ppi = ppi;
         switch (ppi) {
             case 0:
                 tangentAxis = 2;
@@ -268,7 +280,6 @@ struct ConnectedComponent {
                 assert(false);
                 break;
         }
-        points.reserve(p_->reserveCountCC);
     }
 };
 
