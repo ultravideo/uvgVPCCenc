@@ -699,6 +699,16 @@ inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::v
                                       std::vector<size_t>& sharedFifo) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",
                                                      "Create connected components for frame " + std::to_string(frame->frameId) + "\n");
+    
+    for(size_t ppiCC=0; ppiCC<6; ++ppiCC) {
+        if(mapList[ppiCC].size() < p_->PSminRecycledPointCount) {
+            for(auto ptPoint: mapList[ppiCC]) {
+                pointIsInAPatch[ptPoint.second] = true;
+            }
+            continue;
+        }       
+    }
+    
     for (size_t seedIndex = 0; seedIndex < pointIsInAPatch.size(); ++seedIndex) {
         if (pointIsInAPatch[seedIndex]) continue;
         if constexpr (!FirstIteration) {
@@ -854,7 +864,7 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
         finalizePatchLPS<keyType, Ppi, false>(cc, frame, patch, recycledPoints, extremum_D);
     }
 
-    if(recycledPoints.size() < p_->PSminPointCountPerCC) {
+    if(recycledPoints.size() < p_->PSminRecycledPointCount) {
         return;
     }
 

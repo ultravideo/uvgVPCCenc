@@ -118,6 +118,7 @@ void initializeParameterMap(Parameters& param) {
         {"PSmaxAllowedDist2RawPointsDetection", {UINT, "", &param.PSmaxAllowedDist2RawPointsDetection}},
         {"PSminPointCountPerCC", {UINT, "", &param.PSminPointCountPerCC}},
         {"LPSminNAPValuePerCC", {UINT, "", &param.LPSminNAPValuePerCC}},
+        {"PSminRecycledPointCount", {UINT, "", &param.PSminRecycledPointCount}},
         {"PSMaxPropagationDistance", {UINT, "", &param.PSMaxPropagationDistance}},
         {"LPSRSVoxelDistancePropagation", {UINT, "", &param.LPSRSVoxelDistancePropagation}},
         {"reserveCountCC", {UINT, "", &param.reserveCountCC}},

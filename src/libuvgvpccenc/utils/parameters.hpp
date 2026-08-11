@@ -108,11 +108,11 @@ struct Parameters {
 
     size_t PSmaxAllowedDist2RawPointsDetection = 5; 
     size_t PSminPointCountPerCC;
+    size_t PSminRecycledPointCount = 16;
     size_t PSMaxPropagationDistance;
      
     bool useLPS = true;
     size_t LPSminNAPValuePerCC;
-    size_t LPSminRecycledPointCount = 16;
     size_t LPSRSVoxelDistancePropagation = 0; // 6 adjacent faces of the RS-voxel
     size_t reserveCountCC = 64;
 
