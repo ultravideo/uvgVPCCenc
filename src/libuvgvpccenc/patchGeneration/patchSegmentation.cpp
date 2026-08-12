@@ -397,89 +397,82 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
             continue;
         }
 
-        if constexpr (DoubleLayer) {
-            assert(d < patchDL1);
-            assert(d != patch.depthL2_[p]);
-            const typeGeometryInput deltaD = patchDL1 - d;      
-            if (d > patch.depthL2_[p]) {
-                // This point is between the two layers, it is discarded.
-                //          ------------------> axis
-                //                        L2  L1
-                //                        v   v
-                // If 0:   |   XX-X-------XX--X 
-                //                         ^
-                //  d_L1 = a / d_L2 = a-2 
-                //  d = a-1 --> d > d_L2  
-                //         
-                //             L1 L2
-                //             v  v
-                // If 1:       XX-X-------XX--X  | 
-                //              ^
-                //  d_L1 = a / d_L2 = a-2 
-                //  d = a-1 --> d > d_L2  
-                //  
-                
-                if (p_->presetName == "nearLossless") {
-                    pointIsInAPatch[pointIndex] = false;
-                    mapLocation1D.emplace(loc1D, pointIndex);
-                }
-
-                continue;
+        assert(d < patchDL1);
+        const typeGeometryInput deltaD = patchDL1 - d;   
+        if constexpr (!DoubleLayer) { // Single layer
+            if (deltaD >= p_->surfaceThickness || p_->useLosslessPS) {
+                pointIsInAPatch[pointIndex] = false;
+                mapLocation1D.emplace(loc1D, pointIndex);
             }
-            // [1]
-            if (deltaD <= p_->surfaceThickness) { // If the point is inside the surface thickness
-                if (patch.depthL2_[p] != g_infiniteDepth && patch.depthL2_[p] != patchDL1) { // if the point is not part of the L1 [2]
-                    const auto overwrittenIdx = patch.depthPCidxL2_[p];
-                    const auto& overwrittenPt = frame->pointsGeometry[overwrittenIdx];
-                    const keyType overwrittenLoc1D = location1DFromPoint<keyType>(overwrittenPt,gbd,gbd2);
-                    resamplePointSetLocation1D.erase(overwrittenLoc1D);
-                    // The overwritten point is between the two layers, it is discarded.
-                    //        L1  L2   |       L1  L2    |       L1    L2
-                    //  [1]:  v   v    |  [2]: v - v *   |  [3]: v     v
-                    //        X - X    |       X - X X   |       X - - X
-                    if (p_->presetName == "nearLossless") {
-                        pointIsInAPatch[overwrittenIdx] = false;
-                        mapLocation1D.emplace(overwrittenLoc1D, overwrittenIdx);
-                    }
-                }
-                patch.depthL2_[p] = d; // [3]
-                patch.depthPCidxL2_[p] = pointIndex; // [3]
-                resamplePointSetLocation1D.emplace(loc1D);
-                patch.sizeD_ = std::max<size_t>(patch.sizeD_, static_cast<size_t>(patch.depthL2_[p]));
-                
-                continue;
-            }
-            if (deltaD <= p_->PSmaxAllowedDist2RawPointsDetection) {
-                // If we are here: 
-                    // deltaD > p_->surfaceThickness = 4
-                    // deltaD <= p_->PSmaxAllowedDist2RawPointsDetection = 5 ==> deltaD = 5
-                    // So, if the point if too close to the surface thickness border, the point is discarded... 
-                    //      X - - X - X - - - - - - X 
-                    //      ^     ^   ^
-                    //      L1    L2| C 
-                    //      0 1 2 3 4 5 
-                if (p_->presetName == "nearLossless") {
-                    pointIsInAPatch[pointIndex] = false;
-                    mapLocation1D.emplace(loc1D, pointIndex);
-                }
-                continue;
-            }
-
-            pointIsInAPatch[pointIndex] = false;
-            mapLocation1D.emplace(loc1D, pointIndex);
-        } else {
-            assert(d < patchDL1);
-            const typeGeometryInput deltaD = patchDL1 - d;
-            if (deltaD < p_->surfaceThickness) {
-                if (p_->presetName == "nearLossless") {
-                    pointIsInAPatch[pointIndex] = false;
-                    mapLocation1D.emplace(loc1D, pointIndex);
-                }
-                continue;
-            }
-            pointIsInAPatch[pointIndex] = false;
-            mapLocation1D.emplace(loc1D, pointIndex);
+            continue;
         }
+                
+        // Double layer
+        assert(d != patch.depthL2_[p]);
+        if (d > patch.depthL2_[p]) {
+            // This point is between the two layers, it is discarded.
+            //          ------------------> axis
+            //                        L2  L1
+            //                        v   v
+            // If 0:   |   XX-X-------XX--X 
+            //                         ^
+            //  d_L1 = a / d_L2 = a-2 
+            //  d = a-1 --> d > d_L2  
+            //         
+            //             L1 L2
+            //             v  v
+            // If 1:       XX-X-------XX--X  | 
+            //              ^
+            //  d_L1 = a / d_L2 = a-2 
+            //  d = a-1 --> d > d_L2  
+            //  
+            if (p_->useLosslessPS) {
+                pointIsInAPatch[pointIndex] = false;
+                mapLocation1D.emplace(loc1D, pointIndex);
+            }
+            continue;
+        }
+        // [1]
+        if (deltaD <= p_->surfaceThickness) { // If the point is inside the surface thickness
+            assert(patch.depthL2_[p] != g_infiniteDepth);
+            if (patch.depthL2_[p] != patchDL1) { // if the point is not part of the L1 [2]
+                const auto overwrittenIdx = patch.depthPCidxL2_[p];
+                const auto& overwrittenPt = frame->pointsGeometry[overwrittenIdx];
+                const keyType overwrittenLoc1D = location1DFromPoint<keyType>(overwrittenPt,gbd,gbd2);
+                resamplePointSetLocation1D.erase(overwrittenLoc1D);
+                // The overwritten point is between the two layers, it is discarded.
+                //        L1  L2   |       L1  L2    |       L1    L2
+                //  [1]:  v   v    |  [2]: v - v *   |  [3]: v     v
+                //        X - X    |       X - X X   |       X - - X
+                if (p_->useLosslessPS) {
+                    pointIsInAPatch[overwrittenIdx] = false;
+                    mapLocation1D.emplace(overwrittenLoc1D, overwrittenIdx);
+                }
+            }
+            patch.depthL2_[p] = d; // [3]
+            patch.depthPCidxL2_[p] = pointIndex; // [3]
+            resamplePointSetLocation1D.emplace(loc1D);
+            patch.sizeD_ = std::max<size_t>(patch.sizeD_, static_cast<size_t>(patch.depthL2_[p]));
+            continue;
+        }
+        if (deltaD <= p_->PSmaxAllowedDist2RawPointsDetection) {
+            // If we are here: 
+                // deltaD > p_->surfaceThickness = 4
+                // deltaD <= p_->PSmaxAllowedDist2RawPointsDetection = 5 ==> deltaD = 5
+                // So, if the point if too close to the surface thickness border, the point is discarded... 
+                //      X - - X - X - - - - - - X 
+                //      ^     ^   ^
+                //      L1    L2| C 
+                //      0 1 2 3 4 5 
+            if (p_->useLosslessPS) {
+                pointIsInAPatch[pointIndex] = false;
+                mapLocation1D.emplace(loc1D, pointIndex);
+            }
+            continue;
+        }
+
+        pointIsInAPatch[pointIndex] = false;
+        mapLocation1D.emplace(loc1D, pointIndex);
     }
 }
 
@@ -512,9 +505,9 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
         const keyType loc1D = location1DFromPoint<keyType>(point,gbd,gbd2);
 
         if (patchDL1 == g_infiniteDepth) {
-            recycledPoints.emplace(loc1D, pointIndex);
             // lf: this point has been filtered (tmp_a>32). It will be processed during next iteration. There is no point in L1 here as the
             // filtering process is done on block of pixels.
+            recycledPoints.emplace(loc1D, pointIndex);
             continue;
         }
         patch.sizeD_ = std::max<size_t>(patch.sizeD_, static_cast<size_t>(patchDL1));
@@ -532,64 +525,72 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
             continue;
         }
 
-        if constexpr (DoubleLayer) {
-            assert(d < patchDL1);
-            assert(d != patch.depthL2_[p]);
-            const typeGeometryInput deltaD = patchDL1 - d;      
-                if (d > patch.depthL2_[p]) {
-                // This point is between the two layers, it is discarded.
-                //          ------------------> axis
-                //                        L2  L1
-                //                        v   v
-                // If 0:   |   XX-X-------XX--X 
-                //                         ^
-                //  d_L1 = a / d_L2 = a-2 
-                //  d = a-1 --> d > d_L2  
-                //         
-                //             L1 L2
-                //             v  v
-                // If 1:       XX-X-------XX--X  | 
-                //              ^
-                //  d_L1 = a / d_L2 = a-2 
-                //  d = a-1 --> d > d_L2  
-                //
-                continue;
+        assert(d < patchDL1);
+        const typeGeometryInput deltaD = patchDL1 - d;      
+        if constexpr (!DoubleLayer) { // Single layer
+            if (deltaD >= p_->surfaceThickness || p_->useLosslessPS) {
+                recycledPoints.emplace(loc1D, pointIndex);
             }
-            // [1]
-            if (deltaD <= p_->surfaceThickness) { // If the point is inside the surface thickness AND not between the two layers
-                    // The overwritten point is between the two layers, it is discarded.  * is the new point
-                    //        L1  L2   |       L1  L2    |       L1    L2
-                    //  [1]:  v   v    |  [2]: v - v *   |  [3]: v     v
-                    //        X - X    |       X - X X   |       X - - X
-
-                patch.depthL2_[p] = d; // [3]
-                patch.depthPCidxL2_[p] = pointIndex; // [3]
-                patch.sizeD_ = std::max<size_t>(patch.sizeD_, static_cast<size_t>(patch.depthL2_[p]));
-                continue;
-            }
-            if (deltaD <= p_->PSmaxAllowedDist2RawPointsDetection) {
-                // lf: this condition should not exist for LPS
-                // Out of range: 5
-                // If we are here: 
-                    // deltaD > p_->surfaceThickness = 4
-                    // deltaD <= p_->PSmaxAllowedDist2RawPointsDetection = 5 ==> deltaD = 5
-                    // So, if the point if too close to the surface thickness border, the point is discarded... 
-                    //      X - - X - X - - - - - - X 
-                    //      ^     ^   ^
-                    //      L1    L2| C 
-                    //      0 1 2 3 4 5 
-
-                continue;
-            }
-            recycledPoints.emplace(loc1D, pointIndex);
-        } else {
-            assert(d < patchDL1);
-            const typeGeometryInput deltaD = patchDL1 - d;
-            if (deltaD < p_->surfaceThickness) {
-                continue;
-            }
-            recycledPoints.emplace(loc1D, pointIndex);
+            continue;
         }
+        
+        // Double layer
+        assert(d != patch.depthL2_[p]);
+        if (d > patch.depthL2_[p]) {
+            // This point is between the two layers, it is discarded.
+            //          ------------------> axis
+            //                        L2  L1
+            //                        v   v
+            // If 0:   |   XX-X-------XX--X 
+            //                         ^
+            //  d_L1 = a / d_L2 = a-2 
+            //  d = a-1 --> d > d_L2  
+            //         
+            //             L1 L2
+            //             v  v
+            // If 1:       XX-X-------XX--X  | 
+            //              ^
+            //  d_L1 = a / d_L2 = a-2 
+            //  d = a-1 --> d > d_L2  
+            //
+            if(p_->useLosslessPS) recycledPoints.emplace(loc1D, pointIndex);
+
+            continue;
+        }
+        // [1]
+        if (deltaD <= p_->surfaceThickness) { // If the point is inside the surface thickness AND not between the two layers
+            // The overwritten point is between the two layers, it is discarded.  * is the new point
+            //        L1  L2   |       L1  L2    |       L1    L2
+            //  [1]:  v   v    |  [2]: v - v *   |  [3]: v     v
+            //        X - X    |       X - X X   |       X - - X
+            assert(patch.depthL2_[p] != g_infiniteDepth);
+            if (patch.depthL2_[p] != patchDL1 && p_->useLosslessPS) { // if the point is not part of the L1 [2]
+                // there are two different points at this location in L1 and L2.
+                const size_t overwrittendPointIndex = patch.depthPCidxL2_[p];
+                const size_t overwrittendPointLoc1D = location1DFromPoint<keyType>(frame->pointsGeometry[overwrittendPointIndex],gbd,gbd2);
+                recycledPoints.emplace(overwrittendPointLoc1D, overwrittendPointIndex);
+            }
+            patch.depthL2_[p] = d; // [3]
+            patch.depthPCidxL2_[p] = pointIndex; // [3]
+            patch.sizeD_ = std::max<size_t>(patch.sizeD_, static_cast<size_t>(patch.depthL2_[p]));
+            continue;
+        }
+        if (deltaD <= p_->PSmaxAllowedDist2RawPointsDetection) {
+            // lf: this condition should not exist for LPS
+            // Out of range: 5
+            // If we are here: 
+                // deltaD > p_->surfaceThickness = 4
+                // deltaD <= p_->PSmaxAllowedDist2RawPointsDetection = 5 ==> deltaD = 5
+                // So, if the point if too close to the surface thickness border, the point is discarded... 
+                //      X - - X - X - - - - - - X 
+                //      ^     ^   ^
+                //      L1    L2| C 
+                //      0 1 2 3 4 5 
+            if(p_->useLosslessPS) recycledPoints.emplace(loc1D, pointIndex);
+            continue;
+        }
+        recycledPoints.emplace(loc1D, pointIndex);
+
     }
 }
 
@@ -702,12 +703,10 @@ inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::v
                                                      "Create connected components for frame " + std::to_string(frame->frameId) + "\n");
     
     for(size_t ppiCC=0; ppiCC<6; ++ppiCC) {
-        if(mapList[ppiCC].size() < p_->PSminRecycledPointCount) {
-            for(auto ptPoint: mapList[ppiCC]) {
-                pointIsInAPatch[ptPoint.second] = true;
-            }
-            continue;
-        }       
+        if(mapList[ppiCC].size() >= p_->PSminRecycledPointCount) continue;
+        for(auto ptPoint: mapList[ppiCC]) {
+            pointIsInAPatch[ptPoint.second] = true;
+        }
     }
     
     for (size_t seedIndex = 0; seedIndex < pointIsInAPatch.size(); ++seedIndex) {
@@ -719,11 +718,9 @@ inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::v
         const uvgutils::VectorN<typeGeometryInput, 3>& ptSeed = frame->pointsGeometry[seedIndex];
         if constexpr (!FirstIteration) {
             // Find a correct seed point to start a connected component
-            if(p_->presetName != "nearLossless") {
-                if (findNeighborSeed(ptSeed, resamplePointSetLocation1D)) {
-                    pointCanBeASeed[seedIndex] = false;
-                    continue;
-                }
+            if(!p_->useLosslessPS && findNeighborSeed(ptSeed, resamplePointSetLocation1D)) {
+                pointCanBeASeed[seedIndex] = false;
+                continue;
             }
         }
 
@@ -775,18 +772,15 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
         // Patch point
         // Long patch of thickness 1
     const double ccArea = (cc.maxU-cc.minU)*(cc.maxV-cc.minV);
-    if(ccArea == 0) { // also criterion for checking if maxU = minU or maxV = minV
+    if(ccArea == 0 && !p_->useLosslessPS) { // also criterion for checking if maxU = minU or maxV = minV
         return;       // <=> height = 0 or width = 0 
     }
     
-        // Simplified compactness condition
+    // Simplified compactness condition
     const double ccPeri = 2.0 * (cc.maxU-cc.minU + cc.maxV-cc.minV);
     if(ccArea * cc.points.size() < ccPeri * p_->LPSminNAPValuePerCC) {  // equivalent: (ccArea / ccPeri) * cc.points.size() < p_->LPSminNAPValuePerCC
         return;
     }
-
-
-    robin_hood::unordered_map<keyType, size_t> recycledPoints;
 
     patchList.emplace_back();
     auto& patch = patchList.back();
@@ -858,7 +852,8 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     patch.posD_ = static_cast<size_t>(extremum_D);
 
     setPatchL1<projectionMode>(patch, extremum_D, sharedPeakPerBlock);
-
+    
+    robin_hood::unordered_map<keyType, size_t> recycledPoints;
     if (p_->doubleLayer) {
         finalizePatchLPS<keyType, Ppi, true>(cc, frame, patch, recycledPoints, extremum_D);
     } else {
@@ -965,7 +960,7 @@ void PatchGeneration::patchSegmentation(const std::vector<size_t>& pointsPPIs) {
         // Patches creation
         for (const ConnectedComponent& cc : connectedComponents) {
             
-            if (p_->presetName != "nearLossless" && cc.points.size() < p_->PSminPointCountPerCC) continue;
+            if (cc.points.size() < p_->PSminPointCountPerCC) continue;
             patchList.emplace_back();
             auto& patch = patchList.back();
             patch.patchIndex_ = patchList.size();
@@ -1063,7 +1058,7 @@ template void PatchGeneration::patchSegmentation<uint16_t>(
 ////////////////////////////////////////////////////////////////// NEW PATCH SEGMENTATION ////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-template <typename keyType, bool isFastPresetSBPA>
+template <typename keyType, bool isFastPresetSBPA> // TODO(lf) rename to use SBPARSOnInternalPPIs instead
 inline void PatchGeneration::voxelBasedConnectedComponentsCreation(const std::vector<size_t>& voxelsPPIs,
                                       size_t& CCidx, // serve as CCCount at the end of this function
                                       std::vector<size_t>& vox2CC,
@@ -1211,7 +1206,7 @@ void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& pointsPPIs
         // Voxelization OFF
 
     // Fast SBPA = external PPI Attribution
-    if(p_->useSBPA == true && p_->SBPARSOnInternalPPIs == false) {
+    if(p_->useSBPA == true && p_->SBPARSOnInternalPPIs == false) { 
         voxelBasedConnectedComponentsCreation<keyType,true>(voxelsPPIs, ccCount, vox2CC, sharedFifo, parentPointsIndexInPG_);
         connectedComponents.resize(ccCount);
         // --- Voxelization ON ---

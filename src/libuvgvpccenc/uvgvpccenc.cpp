@@ -406,6 +406,18 @@ void verifyConfig() {
     if (p_->PSMaxPropagationDistance == 0) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG","'PSMaxPropagationDistance' is set to 0, disabling propagation during the iterative LPS patch creation stage (after the first iteration, which depends on 'LPSRSVoxelDistancePropagation'). This is likely unintended, as every connected component generated during the iterative stage will contain only a single point and will therefore be discarded.\n");
     }    
+
+    if (p_->useLosslessPS) {
+        if(p_->PSminRecycledPointCount > 0) {
+            uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG","'useLosslessPS' is set to true, but 'PSminRecycledPointCount' is set to a value greater than 0 (" + std::to_string(p_->PSminRecycledPointCount) + "). This configuration is contradictory and may result in loss patch segmentation.");
+        }
+        if(!p_->useLPS && p_->PSminPointCountPerCC > 0) {
+            uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG","While not using LPS ('p_->useLPS' is set to false), 'useLosslessPS' is set to true, but 'PSminPointCountPerCC' is set to a value greater than 0 (" + std::to_string(p_->PSminPointCountPerCC) + "). This configuration is contradictory and may result in loss patch segmentation.");
+        }
+        if(p_->useLPS && p_->LPSminNAPValuePerCC > 0) {
+            uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG","While using LPS ('p_->useLPS' is set to true), 'useLosslessPS' is set to true, but 'LPSminNAPValuePerCC' is set to a value greater than 0 (" + std::to_string(p_->LPSminNAPValuePerCC) + "). This configuration is contradictory and may result in loss patch segmentation.");
+        }        
+    }
 }
 
 void setInputGeoPrecision() {

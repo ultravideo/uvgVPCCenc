@@ -282,7 +282,7 @@ Preset preset_vox10_lossless = {
     {"SBPARSIterationCount", "10"},
 
     // ___ Patch generation ___ //   (patch segmentation)
-    {"PSminPointCountPerCC", "5"},
+    {"PSminPointCountPerCC", "5"}, //-> lf false
     {"LPSminNAPValuePerCC", "25"},
     {"PSMaxPropagationDistance", "3"},
 
