@@ -109,7 +109,6 @@ struct Parameters {
     bool useLosslessPS = false;
     size_t PSmaxAllowedDist2RawPointsDetection = 5;
     size_t PSminPointCountPerCC;
-    size_t PSminRecycledPointCount = 16;
     size_t PSMaxPropagationDistance;
      
     bool useLPS = true;

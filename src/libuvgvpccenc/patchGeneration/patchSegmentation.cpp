@@ -703,7 +703,7 @@ inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::v
                                                      "Create connected components for frame " + std::to_string(frame->frameId) + "\n");
     
     for(size_t ppiCC=0; ppiCC<6; ++ppiCC) {
-        if(mapList[ppiCC].size() >= p_->PSminRecycledPointCount) continue;
+        if(mapList[ppiCC].size() >= p_->PSminPointCountPerCC) continue;
         for(auto ptPoint: mapList[ppiCC]) {
             pointIsInAPatch[ptPoint.second] = true;
         }
@@ -860,8 +860,20 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
         finalizePatchLPS<keyType, Ppi, false>(cc, frame, patch, recycledPoints, extremum_D);
     }
 
-    if(recycledPoints.size() < p_->PSminRecycledPointCount) {
-        return;
+    // Theoritical maximun NAP value according to the number of recycled points
+    // In the best case scenario in which the N recycled point produce the maximum NAP value,
+    //    it can remain smaller than the LPSminNAPValuePerCC, and those points can be early discarded
+    if(p_->PSMaxPropagationDistance == 1) {
+        if(recycledPoints.size() * recycledPoints.size() <= 8 * p_->LPSminNAPValuePerCC ) {
+            return;
+        }
+    }
+    else { // distance propagation > 1
+        // This formula is acurate for d = 2 and d = 3
+        // However, it is an approoximation for d > 3
+        if(recycledPoints.size() * (recycledPoints.size() - 1) <= 4 * p_->LPSminNAPValuePerCC ) {
+            return;
+        }
     }
 
     // Create the CC of the remaining points
