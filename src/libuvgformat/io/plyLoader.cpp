@@ -97,6 +97,9 @@ std::shared_ptr<uvgFrame> API::loadPly(const std::string& filePath, const size_t
     const bool hasColor = reader.find_color(indicesCol.data());
 
     const size_t vertexCount = reader.element()->count;
+    if (vertexCount == 0) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("APPLICATION", "The input frame " + std::to_string(frameNumber) + " is empty (the .ply file vertex count is 0).\n");
+    }    
 
     auto result = std::make_shared<uvgFrame>();
     result->frameNumber = frameNumber;
