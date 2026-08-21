@@ -775,13 +775,19 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     if(ccArea == 0 && !p_->useLosslessPS) { // also criterion for checking if maxU = minU or maxV = minV
         return;       // <=> height = 0 or width = 0 
     }
+
+    
+    
+    
+    // adjust the parameter to the input resolution (LPSminNAPValuePerCC is tuned for Voxel 10 sequences)
+    const size_t adjustedMinNAP = p_->geoBitDepthInput > 10U ? p_->LPSminNAPValuePerCC << (p_->geoBitDepthInput - 10U) : (p_->geoBitDepthInput < 10U ? p_->LPSminNAPValuePerCC >> (10U - p_->geoBitDepthInput) : p_->LPSminNAPValuePerCC);
     
     // Simplified compactness condition
     const double ccPeri = 2.0 * (cc.maxU-cc.minU + cc.maxV-cc.minV);
-    if(ccArea * cc.points.size() < ccPeri * p_->LPSminNAPValuePerCC) {  // equivalent: (ccArea / ccPeri) * cc.points.size() < p_->LPSminNAPValuePerCC
+    if(ccArea * cc.points.size() < ccPeri * adjustedMinNAP) {  // equivalent: (ccArea / ccPeri) * cc.points.size() < p_->LPSminNAPValuePerCC
         return;
     }
-
+    
     patchList.emplace_back();
     auto& patch = patchList.back();
     patch.patchIndex_ = patchList.size();
@@ -864,14 +870,14 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     // In the best case scenario in which the N recycled point produce the maximum NAP value,
     //    it can remain smaller than the LPSminNAPValuePerCC, and those points can be early discarded
     if(p_->PSMaxPropagationDistance == 1) {
-        if(recycledPoints.size() * recycledPoints.size() <= 8 * p_->LPSminNAPValuePerCC ) {
+        if(recycledPoints.size() * recycledPoints.size() <= 8 * adjustedMinNAP ) {
             return;
         }
     }
     else { // distance propagation > 1
         // This formula is acurate for d = 2 and d = 3
         // However, it is an approoximation for d > 3
-        if(recycledPoints.size() * (recycledPoints.size() - 1) <= 4 * p_->LPSminNAPValuePerCC ) {
+        if(recycledPoints.size() * (recycledPoints.size() - 1) <= 4 * adjustedMinNAP ) {
             return;
         }
     }

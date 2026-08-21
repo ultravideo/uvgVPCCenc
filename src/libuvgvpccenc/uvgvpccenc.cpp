@@ -659,7 +659,7 @@ void parseUvgvpccParameters() {
             else {
                 setParameterValue("blockSizeBBPE", "8", false);
                 uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
-                    "API", "'attributeBgFill' is set to 'bbpe' and 'blockSizeBBPE' is set to 0 (default value). The 'blockSizeBBPE' therefore depends on the selected rate. However, the selected rate is unknown. 'blockSizeBBPE' therefore use the value 8, which can be suboptimal for low bitrate configuration. Here are the chosen qps which do not match one of the five V-PCC rate: [" + std::to_string(gqp) + "," + std::to_string(aqp) + "," + std::to_string(oqp) + "]\n");
+                    "API", "'attributeBgFill' is set to 'bbpe' and 'blockSizeBBPE' is set to 0 (default value). The 'blockSizeBBPE' therefore depends on the selected rate. However, the selected rate is not one of the 5 rates from the CTC for V-PCC (R1--R5). 'blockSizeBBPE' therefore use the value 8, which can be suboptimal for low bitrate configuration. Here are the chosen qps which do not match one of the five V-PCC rate: [" + std::to_string(gqp) + "," + std::to_string(aqp) + "," + std::to_string(oqp) + "]\n");
             }
         }
     }
@@ -809,6 +809,8 @@ void API::emptyFrameQueue() {
         uvgutils::JobManager::threadQueue->waitForJob(
             uvgutils::JobManager::getJob(g_threadHandler.currentGOF->gofId, TO_STRING(BitstreamGeneration::createV3CGOFBitstream)));
     }
+
+    
 }
 
 /// @brief Insure a proper end of the encoder execution.

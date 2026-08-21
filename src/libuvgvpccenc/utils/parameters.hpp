@@ -106,15 +106,15 @@ struct Parameters {
     // lf : for reworked function only. If the value is 4, the euclidian distance is 16.  // TODO(lf): the default value should be 2 I
     // guess // Nop, it should be 1 // TODO(lf): make sure to use <= instead of < in the for loop so to avoid this confusion.
 
-    bool useLosslessPS = false;
-    size_t PSmaxAllowedDist2RawPointsDetection = 5;
-    size_t PSminPointCountPerCC;
-    size_t PSMaxPropagationDistance;
+    bool useLosslessPS = false;      // used in both PS and LPS
+    size_t PSmaxAllowedDist2RawPointsDetection = 5; // used only in PS
+    size_t PSminPointCountPerCC;     // used only in PS
+    size_t PSMaxPropagationDistance; // used in  both PS and LPS
      
     bool useLPS = true;
-    size_t LPSminNAPValuePerCC;
-    size_t LPSRSVoxelDistancePropagation = 0; // 6 adjacent faces of the RS-voxel
-    size_t reserveCountCC = 64;
+    size_t LPSminNAPValuePerCC;      // used only in LPS
+    size_t LPSRSVoxelDistancePropagation = 0; // used only in LPS   // if 0, it means 6 adjacent faces of the RS-voxel
+    size_t reserveCountCC = 64;      // used in both PS and LPS
 
     // TODO(lf)there is a mix with patchPackingBlockSize // TODO(lf)rename it as blocSizeOccupancyMap or something like this
     // TODO(lf): must be a power of 2 ? So give the power of two and do only shifting, no division // might be
