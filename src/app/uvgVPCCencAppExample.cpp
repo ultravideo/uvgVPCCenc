@@ -36,7 +36,6 @@
 #include <atomic>
 #include <cassert>
 #include <chrono>
-#include <functional>
 #include <csignal>
 #include <cstddef>
 #include <cstdint>
@@ -45,6 +44,7 @@
 #include <exception>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <iterator>
 #include <memory>
@@ -59,8 +59,8 @@
 #include <vector>
 
 #include "cli.hpp"
-#include "uvgformat/uvgformat.hpp"
 #include "uvgformat/uvgFrame.hpp"
+#include "uvgformat/uvgformat.hpp"
 #include "uvgutils/log.hpp"
 #include "uvgutils/utils.hpp"
 #include "uvgvpccenc/uvgvpccenc.hpp"
@@ -155,10 +155,10 @@ void inputReadThread(const std::shared_ptr<input_handler_args>& args) {
         std::shared_ptr<uvgformat::uvgFrame> frame;
         try {
             frame = uvgformat::API::loadPly(std::string(pointCloudPath.begin(), pointCloudPath.end()),
-                                       appParameters.startFrame + (frameId % appParameters.nbFrames));
+                                            appParameters.startFrame + (frameId % appParameters.nbFrames));
         } catch (const std::runtime_error& e) {
-            uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("APPLICATION", "Caught exception while loading frame " +
-                                                                                std::to_string(frameId) + ": " + std::string(e.what()) + "\n");
+            uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
+                "APPLICATION", "Caught exception while loading frame " + std::to_string(frameId) + ": " + std::string(e.what()) + "\n");
             returnValue = Retval::Failure;
         }
 
@@ -464,8 +464,7 @@ void v3c_sender(uvgvpcc_enc::API::v3c_unit_stream* batches, const std::string& d
 /// @brief Parse a comma-separated "key=value" string and call setter for each pair.
 /// @param parametersCommand  Comma-separated list of "key=value" pairs.
 /// @param setter             Called with (name, value) for each pair.
-void setParameters(const std::string& parametersCommand,
-                          const std::function<void(const std::string&, const std::string&)>& setter) {
+void setParameters(const std::string& parametersCommand, const std::function<void(const std::string&, const std::string&)>& setter) {
     std::string segment;
     std::stringstream ss(parametersCommand);
     while (std::getline(ss, segment, ',')) {
@@ -476,9 +475,9 @@ void setParameters(const std::string& parametersCommand,
         if (std::regex_match(segment, match, std::regex(R"((\w+)=([^,]*))"))) {
             setter(match[1], match[2]);
         } else {
-            throw std::runtime_error("Invalid format detected here: '" + segment +
-                                     "'. Here is the expected format: 'parameterName=parameterValue'.\nThe full parameters command: " +
-                                     parametersCommand + "\n");
+            throw std::runtime_error(
+                "Invalid format detected here: '" + segment +
+                "'. Here is the expected format: 'parameterName=parameterValue'.\nThe full parameters command: " + parametersCommand + "\n");
         }
     }
 }
@@ -516,6 +515,12 @@ int main(const int argc, const char* const argv[]) {
             "APPLICATION",
             "The application parameters 'outputPath' and 'dstAddress' are both non empty.\nIt seems you are trying to write the output V-PCC "
             "bistream in a file as well as sending it with uvgRTP. Currently, uvgVPCCenc does not support both feature at the same time.\n");
+        return EXIT_FAILURE;
+    }
+
+    if (appParameters.nbFrames > 1 && appParameters.inputPath.find("%0") == std::string::npos) {
+        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
+            "APPLICATION", "The inputPath path must contain '%04d' (or a similar pattern) when encoding multiple frames.\n");
         return EXIT_FAILURE;
     }
 
