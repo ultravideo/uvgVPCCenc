@@ -128,8 +128,8 @@ void initializeParameterMap(Parameters& param) {
         {"quantizerSizeX", {UINT, "", &param.quantizerSizeX}},
         {"quantizerSizeY", {UINT, "", &param.quantizerSizeY}},
         {"surfaceThickness", {UINT, "", &param.surfaceThickness}},
+        {"distanceFiltering", {UINT, "", &param.distanceFiltering}},
         {"peakPerBlockBlockSize", {UINT, "", &param.peakPerBlockBlockSize}},
-
 
 
         // ___ Patch packing ___ //
