@@ -415,6 +415,11 @@ void verifyConfig() {
             uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG","While using LPS ('p_->useLPS' is set to true), 'useLosslessPS' is set to true, but 'LPSminNAPValuePerCC' is set to a value greater than 0 (" + std::to_string(p_->LPSminNAPValuePerCC) + "). This configuration is contradictory and may result in loss patch segmentation.");
         }        
     }
+
+    if(p_->minLevel == 0) {
+       throw std::runtime_error("The minLevel is set to 0. This is intended to disable minLevel processing, but this is not supported by uvgVPCCenc yet. Setting minLevel to 1 would very likely result in the same decoded point with only negligeable difference in bitrate and bitstream structure.");            
+    }
+
 }
 
 void setInputGeoPrecision() {
