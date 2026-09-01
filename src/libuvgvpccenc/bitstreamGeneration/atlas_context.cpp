@@ -11,16 +11,23 @@
 #include <cstdint>
 #include <memory>
 #include <vector>
+#include "const_defs.h"
+#include "utils/types.hpp"
 
 using namespace uvgv3cbitstream;
 
-atlas_tile_header atlas_context::create_atlas_tile_header(size_t frameIndex, size_t tileIndex) const {
+atlas_tile_header atlas_context::create_atlas_tile_header(size_t frameIndex, size_t tileIndex, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frameUVG) const {
     atlas_tile_header ath;
     ath.ath_no_output_of_prior_atlas_frames_flag = false;
     ath.ath_atlas_frame_parameter_set_id = 0;
     ath.ath_atlas_adaptation_parameter_set_id = 0;
     ath.ath_id = tileIndex;
-    ath.ath_type = ATH::I_TILE;
+    assert(ath.ath_type == ATH::I_TILE || ath.ath_type == ATH::P_TILE);
+    if(frameUVG->frameType == uvgvpcc_enc::FrameType::I) {
+        ath.ath_type = ATH::I_TILE;
+    } else if(frameUVG->frameType == uvgvpcc_enc::FrameType::P) {
+        ath.ath_type = ATH::P_TILE;
+    }
     if (afps_.afps_output_flag_present_flag) {
         ath.ath_atlas_output_flag = false;
     }
@@ -62,48 +69,122 @@ atlas_tile_header atlas_context::create_atlas_tile_header(size_t frameIndex, siz
     return ath;
 }
 
-atlas_tile_data_unit atlas_context::create_atlas_tile_data_unit(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frameUVG,
-                                                                atlas_tile_header& ath) const {
-    atlas_tile_data_unit atdu;
-    const size_t level_of_detail_x = 1;
+patch_data_unit atlas_context::create_patch_data_unit(const uvgvpcc_enc::Patch& patchUVG, const size_t& min_level) const {
+    const size_t level_of_detail_x = 1; // TODO why is it constant ?
     const size_t level_of_detail_y = 1;
+    
+    patch_data_unit pdu;
+    pdu.pdu_2d_pos_x = patchUVG.omPPPosX_;
+    pdu.pdu_2d_pos_y = patchUVG.omPPPosY_;
 
+    pdu.pdu_2d_size_x_minus1 = patchUVG.widthInPPBlk_ - 1;
+    pdu.pdu_2d_size_y_minus1 = patchUVG.heightInPPBlk_ - 1;
+
+    pdu.pdu_3d_offset_u = patchUVG.posU_;
+    pdu.pdu_3d_offset_v = patchUVG.posV_;
+    pdu.pdu_3d_offset_d = (patchUVG.posD_ / min_level);
+    pdu.pdu_3d_range_d = patchUVG.sizeD_ == 0 ? 0 : ((patchUVG.sizeD_ + 1) / min_level);
+    pdu.pdu_projection_id = patchUVG.patchPpi_;
+    pdu.pdu_orientation_index = static_cast<size_t>(patchUVG.axisSwap_);
+
+    if (afps_.afps_lod_mode_enabled_flag) {
+        pdu.pdu_lod_enabled_flag = (level_of_detail_x > 1 || level_of_detail_y > 1);
+        if (pdu.pdu_lod_enabled_flag) {
+            pdu.pdu_lod_scale_x_minus1 = 0;
+            pdu.pdu_lod_scale_y_idc = 0;
+        }
+    }
+    return pdu;
+}
+
+inter_patch_data_unit atlas_context::create_inter_patch_data_unit(const uvgvpcc_enc::Patch& patchUVG, const uvgvpcc_enc::Patch& refPatchUVG, const size_t& min_level,atlas_tile_header& ath, const size_t& actualRefIdx, const size_t& predictorIdx) const {
+    inter_patch_data_unit ipdu;
+
+    if (ath.ath_num_ref_idx_active_override_flag) {
+        ipdu.ipdu_ref_index = 0; 
+    }
+    ipdu.ipdu_patch_index = actualRefIdx - predictorIdx;
+
+    ipdu.ipdu_2d_pos_x = static_cast<int64_t>(patchUVG.omPPPosX_) - static_cast<int64_t>(refPatchUVG.omPPPosX_);
+    ipdu.ipdu_2d_pos_y = static_cast<int64_t>(patchUVG.omPPPosY_) - static_cast<int64_t>(refPatchUVG.omPPPosY_);
+    ipdu.ipdu_2d_delta_size_x = static_cast<int64_t>(patchUVG.widthInPPBlk_) - static_cast<int64_t>(refPatchUVG.widthInPPBlk_);
+    ipdu.ipdu_2d_delta_size_y = static_cast<int64_t>(patchUVG.heightInPPBlk_) - static_cast<int64_t>(refPatchUVG.heightInPPBlk_);
+
+    ipdu.ipdu_3d_offset_u = static_cast<int64_t>(patchUVG.posU_) - static_cast<int64_t>(refPatchUVG.posU_);
+    ipdu.ipdu_3d_offset_v = static_cast<int64_t>(patchUVG.posV_) - static_cast<int64_t>(refPatchUVG.posV_);
+    
+    int64_t currentPosD = patchUVG.posD_ / min_level;
+    int64_t refPosD = refPatchUVG.posD_ / min_level;
+    ipdu.ipdu_3d_offset_d = currentPosD - refPosD;
+
+    if (asps_.asps_normal_axis_max_delta_value_enabled_flag) {
+        int64_t currentSizeD = patchUVG.sizeD_ == 0 ? 0 : ((patchUVG.sizeD_ + 1) / min_level);
+        int64_t refSizeD = refPatchUVG.sizeD_ == 0 ? 0 : ((refPatchUVG.sizeD_ + 1) / min_level);
+        ipdu.ipdu_3d_range_d = currentSizeD - refSizeD;
+    }
+
+    return ipdu;
+}
+
+atlas_tile_data_unit atlas_context::create_atlas_tile_data_unit(
+    const std::shared_ptr<uvgvpcc_enc::FrameContext>& frameUVG,
+    atlas_tile_header& ath) const {
+    
+    assert(ath.ath_type == ATH::I_TILE || ath.ath_type == ATH::P_TILE);
+    atlas_tile_data_unit atdu;
+    const size_t level_of_detail_x = 1; // TODO why is it constant ?
+    const size_t level_of_detail_y = 1;
+    const size_t min_level = static_cast<size_t>(std::pow(2., ath.ath_pos_min_d_quantizer));
+
+    const auto& gof = frameUVG->gof.lock();
+    size_t currentFrameIndex = frameUVG->frameId % gof->nbFrames;
+    const std::shared_ptr<uvgvpcc_enc::FrameContext>& refFrameUVG = 
+        (currentFrameIndex > 0) ? gof->frames[currentFrameIndex - 1] : gof->frames[0];
+    
+    int64_t predictorIdx = 0; 
     for (size_t patch_index = 0; patch_index < (*frameUVG->patchList).size(); ++patch_index) {
         const uvgvpcc_enc::Patch& patchUVG = (*frameUVG->patchList)[patch_index];
         patch_information_data pid;
-        pid.patchMode = static_cast<uint8_t>(APM::I_INTRA);
-        patch_data_unit& pdu = pid.patch_data_unit_;
-        pdu.pdu_2d_pos_x = patchUVG.omPPPosX_;
-        pdu.pdu_2d_pos_y = patchUVG.omPPPosY_;
-        pdu.pdu_2d_size_x_minus1 = patchUVG.widthInPPBlk_ - 1;
-        pdu.pdu_2d_size_y_minus1 = patchUVG.heightInPPBlk_ - 1;
-        pdu.pdu_3d_offset_u = patchUVG.posU_;
-        pdu.pdu_3d_offset_v = patchUVG.posV_;
-        const size_t min_level = static_cast<size_t>(pow(2., ath.ath_pos_min_d_quantizer));
-        pdu.pdu_3d_offset_d = (patchUVG.posD_ / min_level);
-        pdu.pdu_3d_range_d = patchUVG.sizeD_ == 0 ? 0 : ((patchUVG.sizeD_ + 1) / min_level);
-        pdu.pdu_projection_id = patchUVG.patchPpi_;
-        pdu.pdu_orientation_index = static_cast<size_t>(patchUVG.axisSwap_);
-        if (afps_.afps_lod_mode_enabled_flag) {
-            pdu.pdu_lod_enabled_flag = (level_of_detail_x > 1 || level_of_detail_y > 1);
-            if (pdu.pdu_lod_enabled_flag) {
-                pdu.pdu_lod_scale_x_minus1 = 0;
-                pdu.pdu_lod_scale_y_idc = 0;
-            }
+        if (patchUVG.patchType == uvgvpcc_enc::PatchType::I_INTRA) {
+            pid.patchMode = static_cast<uint8_t>(APM::I_INTRA);
+        } else if(patchUVG.patchType == uvgvpcc_enc::PatchType::P_INTRA) {
+            pid.patchMode = static_cast<uint8_t>(APM::P_INTRA);
+        } else if(patchUVG.patchType == uvgvpcc_enc::PatchType::P_INTER) {
+            pid.patchMode = static_cast<uint8_t>(APM::P_INTER);
+        } else {
+            assert(false);
+        }
+        if (pid.patchMode == static_cast<uint8_t>(APM::I_INTRA) || 
+            pid.patchMode == static_cast<uint8_t>(APM::P_INTRA)) {
+            pid.patch_data_unit_ = create_patch_data_unit(patchUVG,min_level);
+        } else if (pid.patchMode == static_cast<uint8_t>(APM::P_INTER)) {
+            // FIXED: Because patchPacking reorders the patches, bestMatchIdx is stale. TODO(lf): remove bestMatchIdx and improve coherence in inter patch packing
+            // The reference patch is actually sitting at the exact same index as the current patch.
+            size_t actualRefIdx = patch_index;
+            const uvgvpcc_enc::Patch& refPatchUVG = (*refFrameUVG->patchList)[actualRefIdx];
+            pid.inter_patch_data_unit_ = create_inter_patch_data_unit(patchUVG,refPatchUVG,min_level,ath,actualRefIdx,predictorIdx);
+            predictorIdx = actualRefIdx + 1; 
         }
         atdu.patch_information_data_.push_back(pid);
     }
 
     patch_information_data end_patch;
-    end_patch.patchMode = APM::I_END;
+    if (ath.ath_type == ATH::I_TILE) {
+        end_patch.patchMode = APM::I_END;
+    } else if(ath.ath_type == ATH::P_TILE) {
+        end_patch.patchMode = APM::P_END;
+    } else {
+        assert(false);
+    }
     atdu.patch_information_data_.push_back(end_patch);
     return atdu;
 }
 
+
 atlas_tile_layer_rbsp atlas_context::create_atlas_tile_layer_rbsp(size_t frameIndex, size_t tileIndex,
                                                                   const std::shared_ptr<uvgvpcc_enc::FrameContext>& frameUVG) {
     atlas_tile_layer_rbsp rbsp;
-    rbsp.ath_ = create_atlas_tile_header(frameIndex, tileIndex);
+    rbsp.ath_ = create_atlas_tile_header(frameIndex, tileIndex, frameUVG);
     rbsp.atdu_ = create_atlas_tile_data_unit(frameUVG, rbsp.ath_);
     return rbsp;
 }

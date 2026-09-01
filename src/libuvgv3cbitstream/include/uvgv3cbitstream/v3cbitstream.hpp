@@ -121,6 +121,7 @@ void uvg_bitstream_finalize(bitstream_t* stream);
 void uvg_bitstream_clear(bitstream_t* stream);
 uint64_t uvg_bitstream_tell(const bitstream_t* stream);
 void uvg_bitstream_put_ue(bitstream_t* stream, uint32_t code_num);
+void uvg_bitstream_put_se(uvgv3cbitstream::bitstream_t* stream, int64_t val);
 size_t uvg_calculate_ue_len(uint32_t number);
 void uvg_bitstream_add_rbsp_trailing_bits(bitstream_t* stream);
 void uvg_bitstream_align(bitstream_t* stream);

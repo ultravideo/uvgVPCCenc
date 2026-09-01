@@ -63,7 +63,18 @@ struct patch_data_unit {
     uint8_t pdu_lod_scale_y_idc = 1;
     plr_data plr_data_;
 };
-struct inter_patch_data_unit {};
+struct inter_patch_data_unit {
+    size_t ipdu_ref_index = 0;
+    int64_t ipdu_patch_index = 0;
+    int64_t ipdu_2d_pos_x = 0;
+    int64_t ipdu_2d_pos_y = 0;
+    int64_t ipdu_2d_delta_size_x = 0;
+    int64_t ipdu_2d_delta_size_y = 0;
+    int64_t ipdu_3d_offset_u = 0;
+    int64_t ipdu_3d_offset_v = 0;
+    int64_t ipdu_3d_offset_d = 0;
+    int64_t ipdu_3d_range_d = 0;
+};
 struct merge_patch_data_unit {};
 struct skip_patch_data_unit {};
 struct raw_patch_data_unit {};

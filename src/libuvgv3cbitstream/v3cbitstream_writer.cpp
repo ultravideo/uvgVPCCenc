@@ -5,6 +5,8 @@
  * All rights reserved.
  ****************************************************************************/
 
+#include "atlas.hpp"
+#include "const_defs.h"
 #include "v3cbitstream.hpp"
 
 #include <algorithm>
@@ -196,6 +198,38 @@ void write_patch_data_unit(bitstream_t* stream, const AtlasContext& atlas, const
     }
 }
 
+void write_inter_patch_data_unit(bitstream_t* stream, const AtlasContext& atlas, const inter_patch_data_unit& ipdu, const atlas_tile_header& ath) {
+    const auto& asps = atlas.asps_;
+    const auto& afps = atlas.afps_;
+    // Calculate active reference indices[cite: 1]
+    uint8_t num_ref_idx_active = 0;
+    if (ath.ath_type == uvgv3cbitstream::ATH::P_TILE) {
+        if (ath.ath_num_ref_idx_active_override_flag) {
+            num_ref_idx_active = ath.ath_num_ref_idx_active_minus1 + 1;
+        } else if (!asps.ref_lists.empty()) {
+            // Simplified: assuming list 0 is the active RAFL
+            num_ref_idx_active = asps.ref_lists[0].num_ref_entries;
+        }
+    }
+
+    if (num_ref_idx_active > 1) {
+        uvgv3cbitstream::uvg_bitstream_put_ue(stream, ipdu.ipdu_ref_index);
+    }
+
+    uvg_bitstream_put_se(stream, ipdu.ipdu_patch_index);
+    uvg_bitstream_put_se(stream, ipdu.ipdu_2d_pos_x);
+    uvg_bitstream_put_se(stream, ipdu.ipdu_2d_pos_y);
+    uvg_bitstream_put_se(stream, ipdu.ipdu_2d_delta_size_x);
+    uvg_bitstream_put_se(stream, ipdu.ipdu_2d_delta_size_y);
+    uvg_bitstream_put_se(stream, ipdu.ipdu_3d_offset_u);
+    uvg_bitstream_put_se(stream, ipdu.ipdu_3d_offset_v);
+    uvg_bitstream_put_se(stream, ipdu.ipdu_3d_offset_d);
+
+    if (asps.asps_normal_axis_max_delta_value_enabled_flag) {
+        uvg_bitstream_put_se(stream, ipdu.ipdu_3d_range_d);
+    }
+}
+
 void write_atlas_tile_data_unit(bitstream_t* stream, const AtlasContext& atlas, const atlas_tile_data_unit& atdu, const atlas_tile_header& ath) {
     if (ath.ath_type == SKIP_TILE) {
         return;
@@ -206,9 +240,13 @@ void write_atlas_tile_data_unit(bitstream_t* stream, const AtlasContext& atlas, 
             break;
         }
         const patch_information_data& pid = atdu.patch_information_data_.at(pu_count);
-        assert(ath.ath_type == I_TILE);
-        assert(pid.patchMode == I_INTRA);
-        write_patch_data_unit(stream, atlas, pid.patch_data_unit_, ath);
+        if(pid.patchMode == I_INTRA || pid.patchMode == P_INTRA) {
+            write_patch_data_unit(stream, atlas, pid.patch_data_unit_, ath);
+        } else if (pid.patchMode == P_INTER) {
+            write_inter_patch_data_unit(stream, atlas, pid.inter_patch_data_unit_, ath);
+        } else {
+            assert(false);
+        }
     }
 }
 

@@ -53,6 +53,17 @@
 
 namespace uvgvpcc_enc {
 
+enum class PatchType {
+    I_INTRA,
+    P_INTRA,
+    P_INTER
+};
+
+enum class FrameType {
+    I,
+    P
+};
+
 // Forward declaration to break the FrameContext <-> GOF circular dependency.
 struct GOF;
 
@@ -95,6 +106,7 @@ struct Patch {
     std::vector<size_t> depthPCidxL2_;
 
     // inter packing //
+    PatchType patchType = PatchType::I_INTRA;
     size_t area_ = 0;
 
     size_t referencePatchId_ = g_infinitenumber;
@@ -169,6 +181,8 @@ struct Patch {
     }
 };
 
+
+
 /// @brief Encoder-internal per-frame state.
 ///
 /// Holds a shared_ptr to the user's uvgFrame (zero-copy ownership) plus all
@@ -190,6 +204,7 @@ struct FrameContext {
     size_t frameId;
     size_t gofId;
     size_t frameNumber;  // copied from uvgframe->frameNumber
+    FrameType frameType;
 
     // ---- Encoder lifecycle ----
     std::weak_ptr<GOF> gof;
@@ -216,6 +231,7 @@ struct FrameContext {
         , frameId(frameId)
         , gofId(0)
         , frameNumber(uvgframe->frameNumber)
+        , frameType( p_->interPatchPacking ? (frameId%p_->sizeGOF == 0 ? FrameType::I : FrameType::P) : FrameType::I)
         , mapHeight(p_->minimumMapHeight)
         , mapHeightDS(p_->minimumMapHeight / p_->occupancyMapDSResolution)
         , patchList(nullptr)

@@ -115,6 +115,13 @@ void uvg_bitstream_put_ue(bitstream_t* stream, uint32_t code_num) {
     uvg_bitstream_put(stream, value, num_bits);
 }
 
+// lf addition for inter patch packing
+void uvg_bitstream_put_se(uvgv3cbitstream::bitstream_t* stream, int64_t val) {
+    // ISO Spec 14.2.2: Mapping process for signed Exp-Golomb codes
+    uint32_t code_num = (val <= 0) ? static_cast<uint32_t>(-2 * val) : static_cast<uint32_t>(2 * val - 1);
+    uvgv3cbitstream::uvg_bitstream_put_ue(stream, code_num);
+}
+
 size_t uvg_calculate_ue_len(uint32_t number) {
     const unsigned code_num_log2 = uvg_math_floor_log2(number + 1);
     return code_num_log2 * 2 + 1;

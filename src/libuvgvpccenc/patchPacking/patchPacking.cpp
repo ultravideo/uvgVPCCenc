@@ -217,6 +217,8 @@ void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::Fra
     
     size_t mapHeightTemp = frame->mapHeight;
     size_t maxPatchHeight = 0;  // Maximum height occupied by a patch
+    assert(frame->frameType == FrameType::I || frame->frameType == FrameType::P);
+    const PatchType patchType = frame->frameType == FrameType::I ? PatchType::I_INTRA : PatchType::P_INTRA;
 
     // Iterate over all patches of the frame //
     bool locationFound = false;
@@ -241,7 +243,8 @@ void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::Fra
             patch.isDiscarded = true;
                 continue;
         }
-
+      
+        patch.patchType = patchType;
 
         // Update the occupancy map by adding the current patch at its found location //
         if (!patch.axisSwap_) {
@@ -297,6 +300,12 @@ void PatchPacking::frameInterPatchPacking(const std::vector<uvgvpcc_enc::Patch>&
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>(
         "GLOBAL PATCH PACKING", "Inter patch packing of the matched patches of frame " + std::to_string(frame->frameId) + ".\n");
 
+
+    assert(frame->frameType == FrameType::I || frame->frameType == FrameType::P);
+    assert((frame->frameType == FrameType::I) == (frame->frameId % p_->sizeGOF == 0));
+    // Intra patches if first frame of the GOF
+    const PatchType patchType = frame->frameType == FrameType::I ? PatchType::I_INTRA : PatchType::P_INTER;
+
     // Iterate over all patches of the frame that are matched with a union match //
     for (auto& patch : *matchedPatchList) {
         if(!p_->dynamicMapHeight) {
@@ -304,7 +313,6 @@ void PatchPacking::frameInterPatchPacking(const std::vector<uvgvpcc_enc::Patch>&
         }
         const auto& linkedMegaPatch = unionPatches[patch.unionPatchReferenceIdx];
         
-
         assert(patch.widthInPixel_ <= linkedMegaPatch.widthInPixel_);
         assert(patch.heightInPixel_ <= linkedMegaPatch.heightInPixel_);
 
@@ -312,9 +320,9 @@ void PatchPacking::frameInterPatchPacking(const std::vector<uvgvpcc_enc::Patch>&
         patch.omPPPosX_ = linkedMegaPatch.omPPPosX_;
         patch.omPPPosY_ = linkedMegaPatch.omPPPosY_;
         patch.axisSwap_ = linkedMegaPatch.axisSwap_;
-
+        patch.patchType = patchType;
+        
         // TODO(ls) : code repetition with intra function (create a new function for writing patch?)
-
         // Update the occupancy map by adding the current patch at its found location //
         if (!patch.axisSwap_) {
             // Line by line, copy the patch occupancy into the occupancy map at the previously found location //
@@ -406,9 +414,7 @@ void PatchPacking::patchMatchingBetweenTwoFrames(const std::shared_ptr<uvgvpcc_e
         int bestIdx = -1;
         int cId = 0;
         for (auto& cpatch : *currentFrame->patchList) {  // my comment : current patch
-            if ((patch.patchPpi_ % 3 == cpatch.patchPpi_ % 3) && cpatch.bestMatchIdx == uvgvpcc_enc::INVALID_PATCH_INDEX) {
-                // TODO(lf)flip normal of a patch to make them point toward the nearest projection plan (amoung the
-                // two that are aligned on the projection axis) during the normal orientation process
+            if (patch.patchPpi_ == cpatch.patchPpi_ && cpatch.bestMatchIdx == uvgvpcc_enc::INVALID_PATCH_INDEX) {
                 const float iou = computeIoU(patch, cpatch);
                 if (iou > maxIou) {
                     maxIou = iou;
@@ -596,7 +602,6 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
             frame->occupancyMapColored->resize(p_->mapWidth * frame->mapHeight, 0);
         }
 
-            
         // Separate in two the frame patch list to distinguish the matched and non-matched patches. This symbolic or superficial, no impact on
         // memory.
         std::span<uvgvpcc_enc::Patch> matchedPatches((*frame->patchList).begin(),
