@@ -106,6 +106,14 @@ struct Parameters {
     // lf : for reworked function only. If the value is 4, the euclidian distance is 16.  // TODO(lf): the default value should be 2 I
     // guess // Nop, it should be 1 // TODO(lf): make sure to use <= instead of < in the for loop so to avoid this confusion.
 
+    bool swapPPI = true; // swapPPI allows the Patch segmentation to create the 1st layer as the external hull of the point cloud
+                         // When enabled, the projection mode is reversed :
+                            // swapPPI = false : PPI(0,1,2) -> ProjectionMode = 0
+                            //                   PPI(3,4,5) -> ProjectionMode = 1
+                            // swapPPI = true  : PPI(0,1,2) -> ProjectionMode = 1
+                            //                   PPI(3,4,5) -> ProjectionMode = 0
+                         // The PPI value is modulated (+3 % 6) in the bistsream to have the correct Projection Mode in the decoder
+
     bool useLosslessPS = false;      // used in both PS and LPS
     size_t PSmaxAllowedDist2RawPointsDetection = 5; // used only in PS
     size_t PSminPointCountPerCC;     // used only in PS

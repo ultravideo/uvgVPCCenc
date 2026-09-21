@@ -216,8 +216,8 @@ constexpr size_t getPatchBitangentAxis() {
 template <size_t Ppi>
 constexpr bool getPatchProjectionMode() {
     assert(Ppi < 6);
-    if constexpr (Ppi == 0 || Ppi == 1 || Ppi == 2) return 0;
-    return 1;
+    if constexpr (Ppi == 0 || Ppi == 1 || Ppi == 2) return 1 ; // old: 0 todo(mf): use p_->swapPPI 
+    return 0; // old 1 todo(mf): use p_->swapPPI (problem for now because it is constexpr)
 }
 
 template <size_t NormalAxis, size_t TangentAxis, size_t BitangentAxis, bool ProjectionMode>
