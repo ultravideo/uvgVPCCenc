@@ -244,15 +244,15 @@ inline void setInitialPatchL1(Patch& patch, const ConnectedComponent& cc, std::v
         assert(p < patch.depthL1_.size());
         const typeGeometryInput patchD = patch.depthL1_[p];
 
-        if constexpr (!ProjectionMode) { // if 0: positive axis --> max search | if 1: negative axis --> min search
+        if constexpr (ProjectionMode) { // if 0: positive axis --> max search | if 1: negative axis --> min search
             assert(pPpBlk < peakPerBlock.size());
             peakPerBlock[pPpBlk] = std::max(peakPerBlock[pPpBlk], d);
-            extremum_D = std::min(static_cast<int>(d), extremum_D); // Minimum value because decoder --> d - extremum_D
+            extremum_D = std::max(static_cast<int>(peakPerBlock[pPpBlk]), extremum_D); // Minimum value because decoder --> d - extremum_D
             if (patchD >= d && patchD != g_infiniteDepth) continue;
         } else {
             assert(pPpBlk < peakPerBlock.size());
             peakPerBlock[pPpBlk] = std::min(peakPerBlock[pPpBlk], d);
-            extremum_D = std::max(static_cast<int>(d), extremum_D); // Maximum value because decoder --> extremum_D - d
+            extremum_D = std::min(static_cast<int>(peakPerBlock[pPpBlk]), extremum_D); // Maximum value because decoder --> extremum_D - d
             if (patchD <= d) continue;
         }
 
@@ -397,8 +397,8 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
             continue;
         }
 
-        assert(d < patchDL1);
-        const typeGeometryInput deltaD = patchDL1 - d;   
+        assert(d > patchDL1);
+        const typeGeometryInput deltaD = d - patchDL1;   
         if constexpr (!DoubleLayer) { // Single layer
             if (deltaD >= p_->surfaceThickness || p_->useLosslessPS) {
                 pointIsInAPatch[pointIndex] = false;
@@ -409,7 +409,7 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
                 
         // Double layer
         assert(d != patch.depthL2_[p]);
-        if (d > patch.depthL2_[p]) {
+        if (d < patch.depthL2_[p]) {
             // This point is between the two layers, it is discarded.
             //          ------------------> axis
             //                        L2  L1
@@ -525,8 +525,8 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
             continue;
         }
 
-        assert(d < patchDL1);
-        const typeGeometryInput deltaD = patchDL1 - d;      
+        assert(d > patchDL1);
+        const typeGeometryInput deltaD = d - patchDL1;      
         if constexpr (!DoubleLayer) { // Single layer
             if (deltaD >= p_->surfaceThickness || p_->useLosslessPS) {
                 recycledPoints.emplace(loc1D, pointIndex);
@@ -536,7 +536,7 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
         
         // Double layer
         assert(d != patch.depthL2_[p]);
-        if (d > patch.depthL2_[p]) {
+        if (d < patch.depthL2_[p]) {
             // This point is between the two layers, it is discarded.
             //          ------------------> axis
             //                        L2  L1
@@ -642,7 +642,7 @@ inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::s
     patch.area_ = patchSize;    
     patch.depthL1_.assign(patchSize, g_infiniteDepth);
     patch.depthPCidxL1_.assign(patchSize, g_infinitenumber);
-    sharedPeakPerBlock.assign(widthPeakPerBlockBlk * heightPeakPerBlockBlk, projectionMode ? g_infiniteDepth : 0);
+    sharedPeakPerBlock.assign(widthPeakPerBlockBlk * heightPeakPerBlockBlk, !projectionMode ? g_infiniteDepth : 0);
         // If projectionMode 0: positive axis --> find max --> init to 0
         //                       ------------------> axis
         //                    min               
@@ -658,6 +658,7 @@ inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::s
     setInitialPatchL1<normalAxis, tangentAxis, bitangentAxis, projectionMode>(patch, cc, sharedPeakPerBlock, frame, extremum_D);
 
     extremum_D = projectionMode ? static_cast<int>(uvgutils::roundUp(extremum_D, p_->minLevel)) :  static_cast<int>((extremum_D/p_->minLevel)*p_->minLevel);
+    // extremum_D = getMinD<projectionMode>(sharedPeakPerBlock);
     patch.posD_ = static_cast<size_t>(extremum_D);
 
     setPatchL1<projectionMode>(patch, extremum_D, sharedPeakPerBlock);
@@ -837,7 +838,7 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     patch.depthPCidxL1_.assign(patchSize, g_infinitenumber);
 
     // sharedPeakPerBlock.assign(patch.widthInPPBlk_ * patch.heightInPPBlk_, projectionMode ? g_infiniteDepth : 0);
-    sharedPeakPerBlock.assign(widthPeakPerBlockBlk * heightPeakPerBlockBlk, projectionMode ? g_infiniteDepth : 0);
+    sharedPeakPerBlock.assign(widthPeakPerBlockBlk * heightPeakPerBlockBlk, !projectionMode ? g_infiniteDepth : 0);
 
         // If projectionMode 0: positive axis --> find max --> init to 0
         //                       ------------------> axis
