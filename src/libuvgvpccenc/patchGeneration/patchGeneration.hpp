@@ -72,7 +72,7 @@ class PatchGeneration {
 
       // Slice-Based
    template<typename indexType>
-   void childPPIAttribution(const robin_hood::unordered_map<indexType, size_t>& childToParentX,
+   void internalPPIAttribution(const robin_hood::unordered_map<indexType, size_t>& childToParentX,
                                   const robin_hood::unordered_map<indexType, size_t>& childToParentY,
                                   const robin_hood::unordered_map<indexType, size_t>& childToParentZ, 
                                   std::vector<size_t>& pointPPIs);
@@ -105,7 +105,7 @@ class PatchGeneration {
    
 
    const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame_;
-   std::vector<size_t> voxChildIdToVoxParentId_;        // Slicing --> PS       // Fast only
+   std::vector<size_t> voxInternalIdToVoxExternalId_;        // Slicing --> PS       // Fast only
    std::vector<size_t> parentPointsIndexInPG_;          // Slicing --> PS       // Fast only
    std::vector<std::vector<size_t>> ADJList4PS_;        // RS --> PS            // Fast & Slow
    std::vector<VoxelAttribute> RSvoxAttributeList_;     // RS --> PS            // Fast & Slow

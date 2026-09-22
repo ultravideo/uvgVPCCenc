@@ -1118,6 +1118,7 @@ inline void PatchGeneration::voxelBasedConnectedComponentsCreation(const std::ve
                 // If such a voxel is found, its PPI defines the CCppi
                 if(voxelIsInAPatch[vox_idx] == false && voxFound == false) {
                     ppiCC = voxelsPPIs[vox_idx];
+                    // std::cout << "LF LOG " << ppiCC << std::endl;
                     voxelIsInAPatch[vox_idx] = true;
                     vox2CC[vox_idx] = CCidx;
                     voxFound = true;
@@ -1233,25 +1234,50 @@ void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& voxelsPPIs
         // Voxelization OFF
 
     // Fast SBPA = external PPI Attribution
+    // lf: internal points are put in the same patch are their parent
+    
     if(p_->useSBPA == true && p_->SBPARSOnInternalPPIs == false) { 
         voxelBasedConnectedComponentsCreation<keyType,true>(voxelsPPIs, ccCount, vox2CC, sharedFifo, parentPointsIndexInPG_);
         connectedComponents.resize(ccCount);
         // --- Voxelization ON ---
-        if(p_->geoBitDepthShiftVoxel != 0U) {
-            for(size_t i = 0 ; i < pointsIdToVoxelId.size() ; i++) {
-                if(voxChildIdToVoxParentId_[pointsIdToVoxelId[i]] != std::numeric_limits<size_t>::max()) { // If point has value, it is a child
-                    connectedComponents[vox2CC[voxChildIdToVoxParentId_[pointsIdToVoxelId[i]]]].points.push_back(i);
+        // TODO(lf): rename voxInternalIdToVoxExternalId_ because it is internal external
+
+        // voxInternalIdToVoxExternalId_[i] == UNDEFINED_PARENT_VOXEL_ID signifie que ce voxel n'a pas de parent et donc c'est un parent
+        if(useVoxelization) { // TODO(lf): useVoxelization à la place
+            for(size_t pointId = 0; pointId < pointCount; pointId++) {
+                const size_t voxelId = pointsIdToVoxelId[pointId];
+                const size_t externalVoxelId = voxInternalIdToVoxExternalId_[voxelId];
+                
+                // if(p_->discardInternalVoxels && externalVoxelId == UNDEFINED_PARENT_VOXEL_ID) {
+                //     continue;
+                // }
+
+                if(externalVoxelId == UNDEFINED_PARENT_VOXEL_ID) {
+                    // External voxels //
+                } else {
+                    // Internal voxels //
+
+                }
+                
+                if(voxInternalIdToVoxExternalId_[voxelId] != UNDEFINED_PARENT_VOXEL_ID) { // If a voxel has a parent, it is an internal voxel
+                    if(!p_->discardInternalVoxels) {
+                        connectedComponents[vox2CC[voxInternalIdToVoxExternalId_[voxelId]]].points.push_back(pointId);
+                    }
+                    // std::cout << "LF LOG " << voxelsPPIs[voxelId] << std::endl;
                 }
                 else {
-                    connectedComponents[vox2CC[pointsIdToVoxelId[i]]].points.push_back(i);
+                    // it is the external points: 
+                    connectedComponents[vox2CC[voxelId]].points.push_back(pointId);
                 }
             }
         }
         // --- Voxelization OFF ---
         else {
             for(size_t i = 0 ; i < voxelsPPIs.size() ; i++) {
-                if(voxChildIdToVoxParentId_[i] != std::numeric_limits<size_t>::max()) { // If point has value, it is a child
-                    connectedComponents[vox2CC[voxChildIdToVoxParentId_[i]]].points.push_back(i);
+                if(voxInternalIdToVoxExternalId_[i] != UNDEFINED_PARENT_VOXEL_ID) {  // If a voxel has a parent, it is an internal voxel
+                    if(!p_->discardInternalVoxels) {
+                        connectedComponents[vox2CC[voxInternalIdToVoxExternalId_[i]]].points.push_back(i);
+                    }
                 }
                 else {
                     connectedComponents[vox2CC[i]].points.push_back(i);
@@ -1261,6 +1287,7 @@ void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& voxelsPPIs
 
     // Not Fast SBPA = External + Internal PPI Attribution
     // If normal-based, of slow SBPA, parentPointsIndexInPG_ is an empty and unused list.
+    // lf: Internal points or parents points do not matter, they all have the same CC creation based on their own PPI.
     } else {
         voxelBasedConnectedComponentsCreation<keyType,false>(voxelsPPIs, ccCount, vox2CC, sharedFifo, parentPointsIndexInPG_);
         connectedComponents.resize(ccCount);

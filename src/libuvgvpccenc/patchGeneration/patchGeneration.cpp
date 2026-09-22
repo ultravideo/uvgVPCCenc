@@ -107,7 +107,6 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelizedPointsGeometry =
         useVoxelization ? voxelizedGeometryBuffer : frame->pointsGeometry;
     std::vector<size_t> pointsIdToVoxelId;
-
     if (useVoxelization) {
         voxelization(frame->pointsGeometry, voxelizedGeometryBuffer, pointsIdToVoxelId, p_->geoBitDepthInput, p_->geoBitDepthInput-p_->geoBitDepthShiftVoxel);
     }
@@ -116,7 +115,7 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
         stats.collectData(frame->frameId, DataId::NumberOfVoxels, voxelizedPointsGeometry.size());
     }
 
-    std::vector<size_t> voxelsPPIs(voxelizedPointsGeometry.size(),PPI_NON_ASSIGNED);
+    std::vector<size_t> voxelsPPIs(voxelizedPointsGeometry.size(),PPI_NON_ASSIGNED); // lf: It is either the PPI of the points, either the PPI of the voxel
 
     if (p_->useSBPA) {
         const size_t pointCount = voxelizedPointsGeometry.size();
@@ -170,21 +169,15 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
             assert(false);
         }
     } else {
-        
+
         // "De-voxelization"
         std::vector<size_t> pointsPPIsBuffer;
         const std::vector<size_t>& pointsPPIs = useVoxelization ? pointsPPIsBuffer : voxelsPPIs;
         if (useVoxelization) {
             pointsPPIsBuffer.resize(frame->pointsGeometry.size());
             applyVoxelsDataToPoints(voxelsPPIs, pointsPPIsBuffer, pointsIdToVoxelId);
-            // TODO(lf) : Pourquoi assigner un PPI à tous les points, alors que LPS a juste besoin du voxel PPI la plupart du temps ?
-            // TODO(lf) : Juste appliquer une devoxelization lorsqu'on en a besoin (probablement les RS voxel à la frontière des patchs ?)
-        
-            // TODO(lf) : en résumé: en fait, LPS n'a pas besoin de pointsPPI (change pas le sha)
-
             // TODO(lf) : ET, autre truc, discard les internal points (ou du moins, ne pas traiter leur pPI et conserver un fake ppi dans la liste des voxels ppi)
-
-            // TODO(lf) : ET, ne pas créer les CC au niveau points mais rester au niveau voxwel le plus longtemps possibles (une économie de mémoire)
+            // TODO(lf,mf) : ET, ne pas créer les CC au niveau points mais rester au niveau voxwel le plus longtemps possibles (une économie de mémoire)
         }
 
         const size_t gbd3 = 3*p_->geoBitDepthInput;

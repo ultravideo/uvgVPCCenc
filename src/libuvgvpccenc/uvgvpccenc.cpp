@@ -420,6 +420,10 @@ void verifyConfig() {
        throw std::runtime_error("The minLevel is set to 0. This is intended to disable minLevel processing, but this is not supported by uvgVPCCenc yet. Setting minLevel to 1 would very likely result in the same decoded point with only negligeable difference in bitrate and bitstream structure.");            
     }
 
+    if(p_->discardInternalVoxels && p_->SBPARSOnInternalPPIs) {
+       throw std::runtime_error("discardInternalVoxels and SBPARSOnInternalPPIs are both set to true, which is not a valid configuration. If you discard the internal points, you should not compute their PPIs.");            
+    }
+
 }
 
 void setInputGeoPrecision() {

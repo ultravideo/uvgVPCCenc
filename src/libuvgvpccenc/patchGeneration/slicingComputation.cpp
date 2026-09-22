@@ -642,7 +642,7 @@ void sliceWeaving(const std::vector<size_t>& slice, const std::vector<uvgutils::
 }
 
 template<typename indexType>
-void childPPIAttribution(const robin_hood::unordered_map<indexType, size_t>& childToParentX,
+void internalPPIAttribution(const robin_hood::unordered_map<indexType, size_t>& childToParentX,
                          const robin_hood::unordered_map<indexType, size_t>& childToParentY,
                          const robin_hood::unordered_map<indexType, size_t>& childToParentZ, std::vector<size_t>& pointPPIs) {
     const size_t n = pointPPIs.size();
@@ -1009,18 +1009,21 @@ void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
     // Slow preset pipeline:
     // 1) First propagate PPI from parents to children
     // 2) Then refine segmentation on all points
-    childPPIAttribution<indexType>(childToParentX, childToParentY, childToParentZ, pointPPIs);
+    internalPPIAttribution<indexType>(childToParentX, childToParentY, childToParentZ, pointPPIs);
 }
 
 
 }  // anonymous namespace
 
+// Two things are done in this function:
+// - Determine if a voxel is internal or external
+// - Give a PPI to the internal voxel (based on their parents)
 template<typename indexType>
-void PatchGeneration::childPPIAttribution(const robin_hood::unordered_map<indexType, size_t>& childToParentX,
+void PatchGeneration::internalPPIAttribution(const robin_hood::unordered_map<indexType, size_t>& childToParentX,
                          const robin_hood::unordered_map<indexType, size_t>& childToParentY,
                          const robin_hood::unordered_map<indexType, size_t>& childToParentZ, 
                          std::vector<size_t>& pointPPIs) {
-    const size_t n = pointPPIs.size();
+    const size_t n = pointPPIs.size(); //TODO(lf): rename in voxelPPIs ?
 
     for (indexType i = 0; i < n; ++i) {
         // i est l'indice de l'enfant
@@ -1029,18 +1032,28 @@ void PatchGeneration::childPPIAttribution(const robin_hood::unordered_map<indexT
 
         if (ppi < 6) continue;
 
-        const size_t y = pointPPIs[childToParentY.at(i)];
-        const size_t x = pointPPIs[childToParentX.at(i)];
-        const size_t z = pointPPIs[childToParentZ.at(i)];
+        const size_t yPPI = pointPPIs[childToParentY.at(i)];
+        const size_t xPPI = pointPPIs[childToParentX.at(i)];
+        const size_t zPPI = pointPPIs[childToParentZ.at(i)];
 
-        assert(x < 6 && y < 6 && z < 6);
+        assert(xPPI < 6 && yPPI < 6 && zPPI < 6);
 
-        if(x == y || x == z) {
-            ppi = x;
-            if(p_->useLPS) voxChildIdToVoxParentId_[i] = childToParentX.at(i);
+        if(xPPI == yPPI || xPPI == zPPI) {
+            ppi = xPPI;
+            if(p_->useLPS) {
+                if(p_->discardInternalVoxels) {
+                    voxInternalIdToVoxExternalId_[i] = BLANK_PARENT_VOXEL_ID;
+                } else {
+                    voxInternalIdToVoxExternalId_[i] = childToParentX.at(i);
+                }
+            }
         } else {
-            ppi = y;
-            if(p_->useLPS) voxChildIdToVoxParentId_[i] = childToParentY.at(i);
+            ppi = yPPI;
+            if(p_->discardInternalVoxels) {
+                voxInternalIdToVoxExternalId_[i] = BLANK_PARENT_VOXEL_ID;
+            } else {
+                voxInternalIdToVoxExternalId_[i] = childToParentY.at(i);
+            }
         }
     }
 }
@@ -1053,7 +1066,7 @@ void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<
     std::vector<std::optional<std::vector<size_t>>> levelToSliceY(nbMaxSlices);
     std::vector<std::optional<std::vector<size_t>>> levelToSliceZ(nbMaxSlices);
     createSlices(pointsGeometry, levelToSliceX, levelToSliceY, levelToSliceZ);
-
+    //TODO(lf): pointsGeometry renommer
     const size_t frameId = frame_->frameId;
     // Slice weaving : for each axis, set the PPI of the parent point and associate child points with parent points.
     if (p_->exportIntermediateFiles) intermediateFileSlicingFrameInit(frameId);
@@ -1108,9 +1121,16 @@ void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<
 
         // Finally, propagate PPI from refined parents to their children.
         if(p_->useLPS) {
-            voxChildIdToVoxParentId_.resize(nbPoints, std::numeric_limits<size_t>::max()); 
+            voxInternalIdToVoxExternalId_.resize(nbPoints, UNDEFINED_PARENT_VOXEL_ID);
         }
-        PatchGeneration::childPPIAttribution<indexType>(childToParentX, childToParentY, childToParentZ, pointPPIs); // OK
+
+        // TODO(lf) could be done before the resize ?
+        // if(p_->discardInternalVoxels) {
+
+        // } else {
+            PatchGeneration::internalPPIAttribution<indexType>(childToParentX, childToParentY, childToParentZ, pointPPIs); // OK
+        // }
+
         
     } else {
         std::vector<bool> normalBool(nbPoints, false);
