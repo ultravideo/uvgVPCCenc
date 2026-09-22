@@ -216,11 +216,11 @@ constexpr size_t getPatchBitangentAxis() {
 template <size_t Ppi>
 constexpr bool getPatchProjectionMode() {
     assert(Ppi < 6);
-    if constexpr (Ppi == 0 || Ppi == 1 || Ppi == 2) return 1 ; // old: 0 todo(mf): use p_->swapPPI 
-    return 0; // old 1 todo(mf): use p_->swapPPI (problem for now because it is constexpr)
+    if constexpr (Ppi == 0 || Ppi == 1 || Ppi == 2) return 0 ;
+    return 1;
 }
 
-template <size_t NormalAxis, size_t TangentAxis, size_t BitangentAxis, bool ProjectionMode>
+template <bool ProjectionMode>
 inline void setInitialPatchL1(Patch& patch, const ConnectedComponent& cc, std::vector<typeGeometryInput>& peakPerBlock,
                               const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, int& extremum_D) {
     const size_t widthInPixel = patch.widthInPixel_;
@@ -230,10 +230,10 @@ inline void setInitialPatchL1(Patch& patch, const ConnectedComponent& cc, std::v
 
     for (const size_t pointIndex : cc.points) {
         const auto& point = frame->pointsGeometry[pointIndex];
-        const typeGeometryInput d = static_cast<typeGeometryInput>(point[NormalAxis]);
+        const typeGeometryInput d = static_cast<typeGeometryInput>(point[patch.normalAxis_]);
 
-        const size_t u = static_cast<size_t>(point[TangentAxis] - patch.posU_);
-        const size_t v = static_cast<size_t>(point[BitangentAxis] - patch.posV_);
+        const size_t u = static_cast<size_t>(point[patch.tangentAxis_] - patch.posU_);
+        const size_t v = static_cast<size_t>(point[patch.bitangentAxis_] - patch.posV_);
         const size_t p = v * widthInPixel + u;
         
         const size_t uPpBlk = u / ppbRes;
@@ -383,7 +383,7 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
 
         patch.sizeD_ = std::max<size_t>(patch.sizeD_, static_cast<size_t>(patchDL1));
 
-        const typeGeometryInput d = projectionMode ? (extremum_D - point[normalAxis]) : (point[normalAxis] - extremum_D);
+        const typeGeometryInput d = patch.projectionMode_ ? (extremum_D - point[normalAxis]) : (point[normalAxis] - extremum_D);
         //        ---------------------> axis
         // If 0:   |   XX-X-------XX           " | " is extremum_D
         //     d = ^~~~~~~~~~~~~~~~^    = pt - extremum_D
@@ -512,7 +512,7 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
         }
         patch.sizeD_ = std::max<size_t>(patch.sizeD_, static_cast<size_t>(patchDL1));
 
-        const typeGeometryInput d = projectionMode ? (extremum_D - point[normalAxis]) : (point[normalAxis] - extremum_D);
+        const typeGeometryInput d = patch.projectionMode_ ? (extremum_D - point[normalAxis]) : (point[normalAxis] - extremum_D);
         //        ---------------------> axis
         // If 0:   |   XX-X-------XX           " | " is extremum_D
         //     d = ^~~~~~~~~~~~~~~~^    = pt - extremum_D
@@ -615,12 +615,11 @@ inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::s
     patch.normalAxis_ = normalAxis;
     patch.tangentAxis_ = tangentAxis;
     patch.bitangentAxis_ = bitangentAxis;
-    patch.projectionMode_ = projectionMode;
+    patch.projectionMode_ = (projectionMode + p_->swapPPI) % 2; // swap the projection mode value if swapPPI is true
     patch.patchPpi_ = Ppi;
     patch.posU_ = cc.minU;
     patch.posV_ = cc.minV;
     
-
     const size_t quantizerPatchSize = std::max(dsRes, std::max(ppbRes,p_->patchPackingBlockSize));
 
     patch.widthInPixel_ = uvgutils::roundUp(width + 1, quantizerPatchSize); // TODO(lf) do we need the plus 1 ?
@@ -642,7 +641,7 @@ inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::s
     patch.area_ = patchSize;    
     patch.depthL1_.assign(patchSize, g_infiniteDepth);
     patch.depthPCidxL1_.assign(patchSize, g_infinitenumber);
-    sharedPeakPerBlock.assign(widthPeakPerBlockBlk * heightPeakPerBlockBlk, !projectionMode ? g_infiniteDepth : 0);
+    sharedPeakPerBlock.assign(widthPeakPerBlockBlk * heightPeakPerBlockBlk, !patch.projectionMode_ ? g_infiniteDepth : 0);
         // If projectionMode 0: positive axis --> find max --> init to 0
         //                       ------------------> axis
         //                    min               
@@ -654,14 +653,21 @@ inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::s
         //                          XX-X-------XX     |
         //                          ^<-----------------
 
-    int extremum_D = projectionMode ? 0 : g_infiniteDepth; // Was minD but can be a max. So name is now "extremum_D"
-    setInitialPatchL1<normalAxis, tangentAxis, bitangentAxis, projectionMode>(patch, cc, sharedPeakPerBlock, frame, extremum_D);
+    int extremum_D = patch.projectionMode_ ? 0 : g_infiniteDepth; // Was minD but can be a max. So name is now "extremum_D"
+    if(patch.projectionMode_){
+        setInitialPatchL1<true>(patch, cc, sharedPeakPerBlock, frame, extremum_D);
+    } else {
+        setInitialPatchL1<false>(patch, cc, sharedPeakPerBlock, frame, extremum_D);
+    }
 
-    extremum_D = projectionMode ? static_cast<int>(uvgutils::roundUp(extremum_D, p_->minLevel)) :  static_cast<int>((extremum_D/p_->minLevel)*p_->minLevel);
-    // extremum_D = getMinD<projectionMode>(sharedPeakPerBlock);
+    extremum_D = patch.projectionMode_ ? static_cast<int>(uvgutils::roundUp(extremum_D, p_->minLevel)) :  static_cast<int>((extremum_D/p_->minLevel)*p_->minLevel);
     patch.posD_ = static_cast<size_t>(extremum_D);
 
-    setPatchL1<projectionMode>(patch, extremum_D, sharedPeakPerBlock);
+    if(patch.projectionMode_) {
+        setPatchL1<true>(patch, extremum_D, sharedPeakPerBlock);
+    } else {
+        setPatchL1<false>(patch, extremum_D, sharedPeakPerBlock);
+    }
 
     if (p_->doubleLayer) {
         finalizePatch<keyType, Ppi, true>(cc, frame, patch, mapLocation1D, pointIsInAPatch, extremum_D, resamplePointSetLocation1D);
@@ -777,9 +783,6 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
         return;       // <=> height = 0 or width = 0 
     }
 
-    
-    
-    
     // adjust the parameter to the input resolution (LPSminNAPValuePerCC is tuned for Voxel 10 sequences)
     const size_t adjustedMinNAP = p_->geoBitDepthInput > 10U ? p_->LPSminNAPValuePerCC << (p_->geoBitDepthInput - 10U) : (p_->geoBitDepthInput < 10U ? p_->LPSminNAPValuePerCC >> (10U - p_->geoBitDepthInput) : p_->LPSminNAPValuePerCC);
     
@@ -806,7 +809,7 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     patch.normalAxis_ = normalAxis;
     patch.tangentAxis_ = tangentAxis;
     patch.bitangentAxis_ = bitangentAxis;
-    patch.projectionMode_ = projectionMode;
+    patch.projectionMode_ = (projectionMode + p_->swapPPI) % 2; // swap the projection mode value if swapPPI is true
     patch.patchPpi_ = Ppi;
     patch.posU_ = cc.minU;
     patch.posV_ = cc.minV;
@@ -837,8 +840,7 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     patch.depthL1_.assign(patchSize, g_infiniteDepth);
     patch.depthPCidxL1_.assign(patchSize, g_infinitenumber);
 
-    // sharedPeakPerBlock.assign(patch.widthInPPBlk_ * patch.heightInPPBlk_, projectionMode ? g_infiniteDepth : 0);
-    sharedPeakPerBlock.assign(widthPeakPerBlockBlk * heightPeakPerBlockBlk, !projectionMode ? g_infiniteDepth : 0);
+    sharedPeakPerBlock.assign(widthPeakPerBlockBlk * heightPeakPerBlockBlk, !patch.projectionMode_ ? g_infiniteDepth : 0);
 
         // If projectionMode 0: positive axis --> find max --> init to 0
         //                       ------------------> axis
@@ -851,14 +853,22 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
         //                          XX-X-------XX     |
         //                          ^<-----------------
 
-    int extremum_D = projectionMode ? 0 : g_infiniteDepth; // Was minD but can be a max. So name is now "extremum_D"
+    int extremum_D = patch.projectionMode_ ? 0 : g_infiniteDepth; // Was minD but can be a max. So name is now "extremum_D"
 
-    setInitialPatchL1<normalAxis, tangentAxis, bitangentAxis, projectionMode>(patch, cc, sharedPeakPerBlock, frame, extremum_D);
+    if(patch.projectionMode_){
+        setInitialPatchL1<true>(patch, cc, sharedPeakPerBlock, frame, extremum_D);
+    } else {
+        setInitialPatchL1<false>(patch, cc, sharedPeakPerBlock, frame, extremum_D);
+    }
 
-    extremum_D = projectionMode ? static_cast<int>(uvgutils::roundUp(extremum_D, p_->minLevel)) :  static_cast<int>((extremum_D/p_->minLevel)*p_->minLevel);
+    extremum_D = patch.projectionMode_ ? static_cast<int>(uvgutils::roundUp(extremum_D, p_->minLevel)) :  static_cast<int>((extremum_D/p_->minLevel)*p_->minLevel);
     patch.posD_ = static_cast<size_t>(extremum_D);
 
-    setPatchL1<projectionMode>(patch, extremum_D, sharedPeakPerBlock);
+    if(patch.projectionMode_) {
+        setPatchL1<true>(patch, extremum_D, sharedPeakPerBlock);
+    } else {
+        setPatchL1<false>(patch, extremum_D, sharedPeakPerBlock);
+    }
     
     robin_hood::unordered_map<keyType, size_t> recycledPoints;
     if (p_->doubleLayer) {
