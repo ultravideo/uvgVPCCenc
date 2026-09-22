@@ -1201,11 +1201,9 @@ inline void PatchGeneration::voxelBasedConnectedComponentsCreation(const std::ve
 }
 
 template<typename keyType>
-void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& pointsPPIs, const std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& pointsIdToVoxelId) {
+void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& pointsIdToVoxelId, const bool& useVoxelization) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",
                                                      "Patch segmentation of frame " + std::to_string(frame_->frameId) + "\n");
-
-
 
     const size_t pointCount = frame_->pointsGeometry.size();
     
@@ -1289,7 +1287,11 @@ void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& pointsPPIs
 
     for(ConnectedComponent& cc : connectedComponents) {
         
-        const size_t ppiCC =  pointsPPIs[cc.points[0]];
+        //TODO(lf): on récupère le voxel du point et ensuite le ppi du voxel et voilà
+        const size_t ppiCC = useVoxelization
+            ? voxelsPPIs[pointsIdToVoxelId[cc.points[0]]]
+            : voxelsPPIs[cc.points[0]];
+
         cc.setPPI(ppiCC);
         switch (ppiCC) {
             case 0:
@@ -1330,15 +1332,15 @@ void PatchGeneration::patchSegmentationLPS(const std::vector<size_t>& pointsPPIs
 template void PatchGeneration::patchSegmentationLPS<uint64_t>(
     const std::vector<size_t>&,
     const std::vector<size_t>&,
-    const std::vector<size_t>& 
+    const bool& useVoxelization
 );
 template void PatchGeneration::patchSegmentationLPS<uint32_t>(
     const std::vector<size_t>&,
     const std::vector<size_t>&,
-    const std::vector<size_t>&
+    const bool& useVoxelization
 );
 template void PatchGeneration::patchSegmentationLPS<uint16_t>(
     const std::vector<size_t>&,
     const std::vector<size_t>&,
-    const std::vector<size_t>&
+    const bool& useVoxelization
 );

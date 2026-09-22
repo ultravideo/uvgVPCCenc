@@ -126,6 +126,7 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
             patchGenerator.ppiAssignationSlicing<uint32_t>(voxelizedPointsGeometry, voxelsPPIs);
         } else if (pointCount <= std::numeric_limits<std::uint64_t>::max()) {
             patchGenerator.ppiAssignationSlicing<uint64_t>(voxelizedPointsGeometry, voxelsPPIs);
+            //TODO(lf) : renommer en : sliceBasedPPIAttribution
         } else {
             assert(false);
         }
@@ -153,28 +154,39 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
         }
     }
 
-    // "De-voxelization"
-    std::vector<size_t> pointsPPIsBuffer;
-    const std::vector<size_t>& pointsPPIs = useVoxelization ? pointsPPIsBuffer : voxelsPPIs;
-    if (useVoxelization) {
-        pointsPPIsBuffer.resize(frame->pointsGeometry.size());
-        applyVoxelsDataToPoints(voxelsPPIs, pointsPPIsBuffer, pointsIdToVoxelId);
-    }
+    // TODO(lf): Discard les points enfants ('asurer que rien n'itère à partir de voxelsPPIs size)
 
     // Patch segmentation //
     // keyType is for location1D, which concatenate X, Y and Z coordinates in one number.
     if(p_->useLPS) {
         const size_t gbd3 = 3*p_->geoBitDepthInput;
         if(gbd3 <= 16) {
-            patchGenerator.patchSegmentationLPS<uint16_t>(pointsPPIs, voxelsPPIs, pointsIdToVoxelId);
+            patchGenerator.patchSegmentationLPS<uint16_t>(voxelsPPIs, pointsIdToVoxelId, useVoxelization);
         } else if (gbd3 <= 32) {
-            patchGenerator.patchSegmentationLPS<uint32_t>(pointsPPIs, voxelsPPIs, pointsIdToVoxelId);
+            patchGenerator.patchSegmentationLPS<uint32_t>(voxelsPPIs, pointsIdToVoxelId, useVoxelization);
         } else if (gbd3 <= 64) {
-            patchGenerator.patchSegmentationLPS<uint64_t>(pointsPPIs, voxelsPPIs, pointsIdToVoxelId);
+            patchGenerator.patchSegmentationLPS<uint64_t>(voxelsPPIs, pointsIdToVoxelId, useVoxelization);
         } else {
             assert(false);
         }
     } else {
+        
+        // "De-voxelization"
+        std::vector<size_t> pointsPPIsBuffer;
+        const std::vector<size_t>& pointsPPIs = useVoxelization ? pointsPPIsBuffer : voxelsPPIs;
+        if (useVoxelization) {
+            pointsPPIsBuffer.resize(frame->pointsGeometry.size());
+            applyVoxelsDataToPoints(voxelsPPIs, pointsPPIsBuffer, pointsIdToVoxelId);
+            // TODO(lf) : Pourquoi assigner un PPI à tous les points, alors que LPS a juste besoin du voxel PPI la plupart du temps ?
+            // TODO(lf) : Juste appliquer une devoxelization lorsqu'on en a besoin (probablement les RS voxel à la frontière des patchs ?)
+        
+            // TODO(lf) : en résumé: en fait, LPS n'a pas besoin de pointsPPI (change pas le sha)
+
+            // TODO(lf) : ET, autre truc, discard les internal points (ou du moins, ne pas traiter leur pPI et conserver un fake ppi dans la liste des voxels ppi)
+
+            // TODO(lf) : ET, ne pas créer les CC au niveau points mais rester au niveau voxwel le plus longtemps possibles (une économie de mémoire)
+        }
+
         const size_t gbd3 = 3*p_->geoBitDepthInput;
         if(gbd3 <= 16) {
             patchGenerator.patchSegmentation<uint16_t>(pointsPPIs);

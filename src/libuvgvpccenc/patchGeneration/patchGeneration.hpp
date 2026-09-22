@@ -101,7 +101,7 @@ class PatchGeneration {
                                       const std::vector<size_t>& parentPointIndexInPG);
 
    template<typename keyType>
-   void patchSegmentationLPS(const std::vector<size_t>& pointsPPIs, const std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& pointsIdToVoxelId);
+   void patchSegmentationLPS(const std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& pointsIdToVoxelId, const bool& useVoxelization);
    
 
    const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame_;
