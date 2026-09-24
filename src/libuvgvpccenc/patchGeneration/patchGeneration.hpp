@@ -94,14 +94,16 @@ class PatchGeneration {
    void patchSegmentation(const std::vector<size_t>& pointsPPIs);
 
    template <typename keyType, bool isFastPreset>
-   inline void voxelBasedConnectedComponentsCreation(const std::vector<size_t>& voxelsPPIs,
+   inline void rsVoxelBasedConnectedComponentsCreation(const std::vector<size_t>& voxelsPPIs,
                                       size_t& CCidx,
-                                      std::vector<size_t>& vox2CC,
+                                      std::vector<size_t>& voxelIdToCCId,
                                       std::vector<size_t>& sharedFifo,
                                       const std::vector<size_t>& parentPointIndexInPG);
 
+   void connectedComponentsFilling(std::vector<ConnectedComponent>& connectedComponents, const std::vector<size_t>& pointsIdToVoxelId, const std::vector<size_t>& voxelIdToCCId, const size_t pointCount, const bool useFastSBPA, const bool useVoxelization, const bool discardInternalVoxels);
+
    template<typename keyType>
-   void patchSegmentationLPS(const std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& pointsIdToVoxelId, const bool& useVoxelization);
+   void patchSegmentationLPS(const std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& pointsIdToVoxelId, const bool useVoxelization);
    
 
    const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame_;

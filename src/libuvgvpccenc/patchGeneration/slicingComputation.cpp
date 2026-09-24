@@ -1089,7 +1089,7 @@ void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<
     }
 
     // Final PPI attribution
-    if (p_->SBPARSOnInternalPPIs == false) {
+    if (p_->applyRSOnInternalVoxels == false) {
         std::vector<size_t> parentPointsPPIs(nbPoints);
         std::vector<uvgutils::VectorN<typeGeometryInput, 3>> parentPointsGeometry(nbPoints);
         std::vector<bool> normalBool(nbPoints, false);

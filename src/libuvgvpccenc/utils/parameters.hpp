@@ -95,7 +95,7 @@ struct Parameters {
     // size_t SBPARSIterationCount;
     
     bool useSBPA = true;
-    bool SBPARSOnInternalPPIs = false;
+    bool applyRSOnInternalVoxels = false;
     bool discardInternalVoxels = false;
     size_t SBPARSMaxNNVoxelDistanceLUT;
     double SBPARSLambda;

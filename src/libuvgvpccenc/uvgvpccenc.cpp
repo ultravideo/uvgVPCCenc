@@ -397,9 +397,9 @@ void verifyConfig() {
         p_->presetName + ") is nearLossless. The input ply and the decoded ply should have the exact same geometry. However, the attributes will differ due to the map conversion process in the decoder.\n");      
     }
 
-    if (p_->SBPARSOnInternalPPIs == true && p_->useSBPA == false) {
+    if (p_->applyRSOnInternalVoxels == true && p_->useSBPA == false) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
-    "SBPA is disabled (useSBPA=false), but 'SBPARSOnInternalPPIs' is set to true. "
+    "SBPA is disabled (useSBPA=false), but 'applyRSOnInternalVoxels' is set to true. "
             "This parameter is ignored when SBPA is disabled, so whether it is true or false has no effect on the encoding.\n");
     }
 
@@ -420,8 +420,8 @@ void verifyConfig() {
        throw std::runtime_error("The minLevel is set to 0. This is intended to disable minLevel processing, but this is not supported by uvgVPCCenc yet. Setting minLevel to 1 would very likely result in the same decoded point with only negligeable difference in bitrate and bitstream structure.");            
     }
 
-    if(p_->discardInternalVoxels && p_->SBPARSOnInternalPPIs) {
-       throw std::runtime_error("discardInternalVoxels and SBPARSOnInternalPPIs are both set to true, which is not a valid configuration. If you discard the internal points, you should not compute their PPIs.");            
+    if(p_->discardInternalVoxels && p_->applyRSOnInternalVoxels) {
+       throw std::runtime_error("discardInternalVoxels and applyRSOnInternalVoxels are both set to true, which is not a valid configuration. If you discard the internal points, you should not compute their PPIs.");            
     }
 
 }

@@ -103,7 +103,7 @@ void initializeParameterMap(Parameters& param) {
 
         // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
         {"geoBitDepthShiftRS", {UINT, "", &param.geoBitDepthShiftRS}},
-        {"SBPARSOnInternalPPIs", {BOOL, "", &param.SBPARSOnInternalPPIs}},
+        {"applyRSOnInternalVoxels", {BOOL, "", &param.applyRSOnInternalVoxels}},
         {"discardInternalVoxels", {BOOL, "", &param.discardInternalVoxels}},        
         {"SBPARSMaxNNVoxelDistanceLUT", {UINT, "", &param.SBPARSMaxNNVoxelDistanceLUT}},
         {"SBPARSLambda", {DOUBLE, "", &param.SBPARSLambda}},
