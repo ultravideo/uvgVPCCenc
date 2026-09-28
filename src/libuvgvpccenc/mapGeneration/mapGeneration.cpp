@@ -140,9 +140,13 @@ void writePatchT(const uvgvpcc_enc::Patch& patch, const size_t& imageSize, const
     auto* geomL2 = frame->geometryMapL2->data();
     auto* attrL2 = frame->attributeMapL2->data();
 
+    const size_t extW = axisSwap ? patchHeight : patchWidth;
+    const size_t extH = axisSwap ? patchWidth  : patchHeight;
+    assert(omX + extW <= mapWidth);
+    assert(omY + extH <= imageSize / mapWidth);
+
     for (size_t v = 0; v < patchHeight; ++v) {
         const size_t vOffset = v * patchWidth;
-
         for (size_t u = 0; u < patchWidth; ++u) {
             const size_t patchPos = u + vOffset;
             const auto depth = depthL1[patchPos];

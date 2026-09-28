@@ -287,11 +287,15 @@ void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::Fra
     
     if (p_->dynamicMapHeight) {
         frame->mapHeight = std::max(frame->mapHeight, maxPatchHeight);
-        frame->mapHeightDS = frame->mapHeight / p_->occupancyMapDSResolution;
+        // Round up to ensure integer division doesn't truncate active map area
+        frame->mapHeightDS = (frame->mapHeight + p_->occupancyMapDSResolution - 1) / p_->occupancyMapDSResolution;
+        // Update mapHeight to match the rounded downscaled map
+        frame->mapHeight = frame->mapHeightDS * p_->occupancyMapDSResolution;
     } else {
         assert(frame->mapHeight == p_->minimumMapHeight);
         assert(maxPatchHeight <= p_->minimumMapHeight);
     }
+
 }
 
 // Patch placement and indirect occupancy map generation using union patch information for the matched patch //
@@ -324,12 +328,21 @@ void PatchPacking::frameInterPatchPacking(const std::vector<uvgvpcc_enc::Patch>&
         
         // TODO(ls) : code repetition with intra function (create a new function for writing patch?)
         // Update the occupancy map by adding the current patch at its found location //
+
+        const size_t extW = patch.axisSwap_ ? patch.heightInPixel_ : patch.widthInPixel_;
+        const size_t extH = patch.axisSwap_ ? patch.widthInPixel_  : patch.heightInPixel_;
+        assert(patch.omPPPosX_ * p_->patchPackingBlockSize + extW <= p_->mapWidth);
+        assert(patch.omPPPosY_ * p_->patchPackingBlockSize + extH <= frame->mapHeight);
+
         if (!patch.axisSwap_) {
             // Line by line, copy the patch occupancy into the occupancy map at the previously found location //
             for (size_t patchY = 0; patchY < patch.heightInPixel_; ++patchY) {
                 for (size_t patchX = 0; patchX < patch.widthInPixel_; ++patchX) {
                     assert(patch.omPPPosX_ * p_->patchPackingBlockSize + patchX < p_->mapWidth);
                     assert(patchY + patch.omPPPosY_ * p_->patchPackingBlockSize < frame->mapHeight);
+
+
+
                     (*frame->occupancyMap)[patch.omPPPosX_ * p_->patchPackingBlockSize + patchX +
                                         (patchY + patch.omPPPosY_ * p_->patchPackingBlockSize) * p_->mapWidth] =
                         patch.patchOccupancyMap_[patchX + patchY * patch.widthInPixel_];
@@ -497,6 +510,10 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
         if(p_->exportIntermediateFiles) {
             unionPatch.patchOccupancyMapColor_.resize(unionPatch.widthInPixel_ * unionPatch.heightInPixel_, 1);
         }
+
+
+
+
     }
 
     size_t nbUnionPatch = unionPatches.size();
@@ -514,6 +531,8 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING",
                                                      "Intra pack patches of the union patches of GOF " + std::to_string(gof->gofId) + ".\n");
     frameIntraPatchPacking(firstFrame, &unionPatchList);
+
+    assert(firstFrame->mapHeight >= 1);
 
     // TODO(lf): limitHeightOccupancyMap should be in occBlk not in pixels and should be GOF param
 
@@ -592,11 +611,12 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
 
         if(p_->dynamicMapHeight) {
             frame->mapHeight = firstFrame->mapHeight; 
-            frame->mapHeightDS = firstFrame->mapHeight / p_->occupancyMapDSResolution; 
+            frame->mapHeightDS = firstFrame->mapHeightDS; // Use the properly rounded DS value
         } else {
             assert(frame->mapHeight == p_->minimumMapHeight);
             assert(frame->mapHeightDS == p_->minimumMapHeight / p_->occupancyMapDSResolution);
         }
+
         frame->occupancyMap->resize(p_->mapWidth * frame->mapHeight, 0);
         if(p_->exportIntermediateFiles){
             frame->occupancyMapColored->resize(p_->mapWidth * frame->mapHeight, 0);
@@ -614,6 +634,7 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
         uvgutils::Logger::log<uvgutils::LogLevel::TRACE>(
             "PATCH PACKING", "Intra pack patches of the non-matched patches of frame " + std::to_string(frame->frameId) + ".\n");
         frameIntraPatchPacking(frame, &nonMatchedPatches);
+
     }
 
     // Debug color //
