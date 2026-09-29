@@ -1049,12 +1049,15 @@ void PatchGeneration::internalPPIAttribution(const robin_hood::unordered_map<ind
             }
         } else {
             ppi = yPPI;
-            if(p_->discardInternalVoxels) {
-                voxInternalIdToVoxExternalId_[i] = BLANK_PARENT_VOXEL_ID;
-            } else {
-                voxInternalIdToVoxExternalId_[i] = childToParentY.at(i);
+            if(p_->useLPS) {
+                if(p_->discardInternalVoxels) {
+                    voxInternalIdToVoxExternalId_[i] = BLANK_PARENT_VOXEL_ID;
+                } else {
+                    voxInternalIdToVoxExternalId_[i] = childToParentY.at(i);
+                }
             }
         }
+
     }
 }
 
