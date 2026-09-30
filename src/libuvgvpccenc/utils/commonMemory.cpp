@@ -54,6 +54,18 @@ void CommonMemory::clearGofMaps(const size_t& gofId) {
         map.erase(it);
     };
 
+    eraseFromMap(mapFrameVoxChildIdToVoxParentIds, "mapFrameVoxChildIdToVoxParentIds");
+    eraseFromMap(mapFrameParentPointsIndexInPGs,   "mapFrameParentPointsIndexInPGs");
+    eraseFromMap(mapFrameADJList4PSs,              "mapFrameADJList4PSs");
+    eraseFromMap(mapFrameRSvoxAttributeLists,      "mapFrameRSvoxAttributeLists");
+    eraseFromMap(mapFrameVoxListInRSVoxelss,       "mapFrameVoxListInRSVoxelss");
+
+    eraseFromMap(mapFrameVoxelizedPointsGeometry,"mapFrameVoxelizedPointsGeometry");
+    eraseFromMap(mapFramePointsIdToVoxelId,      "mapFramePointsIdToVoxelId");
+    eraseFromMap(mapFrameVoxelsPPIs,             "mapFrameVoxelsPPIs");
+    eraseFromMap(mapFramePointsPPIs,             "mapFramePointsPPIs");
+
+
     eraseFromMap(mapFramePatches,           "mapFramePatches");
     eraseFromMap(mapFrameOccupancyMaps,     "mapFrameOccupancyMaps");
     eraseFromMap(mapFrameOccupancyMapsDS,   "mapFrameOccupancyMapsDS");

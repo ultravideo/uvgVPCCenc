@@ -45,7 +45,7 @@ class PatchGeneration {
    PatchGeneration(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frameInput);
 
    // Main function called by the job
-   static void generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameContext> frameInput);
+   static void generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameContext> frameInput); //TODO(lf): can it be const ?
    
    private:
    // Normal-based 
@@ -66,20 +66,19 @@ class PatchGeneration {
 
    // For Normal-based with and without LPS
    template<typename keyType>
-   void refineSegmentation(std::vector<size_t>& pointsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& pointsNormals, 
+   void refineSegmentation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,std::vector<size_t>& pointsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& pointsNormals, 
                             const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry, const size_t& frameId);
 
 
       // Slice-Based
    template<typename indexType>
-   void internalPPIAttribution(const robin_hood::unordered_map<indexType, size_t>& childToParentX,
+   void childPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const robin_hood::unordered_map<indexType, size_t>& childToParentX,
                                   const robin_hood::unordered_map<indexType, size_t>& childToParentY,
                                   const robin_hood::unordered_map<indexType, size_t>& childToParentZ, 
                                   std::vector<size_t>& pointPPIs);
 
-   // Will be called ppiAssignationSlicing
    template<typename indexType>
-   void ppiAssignationSlicing(const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
+   void sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
 
 
    // For SBPA with LPS
@@ -103,13 +102,9 @@ class PatchGeneration {
    void connectedComponentsFilling(std::vector<ConnectedComponent>& connectedComponents, const std::vector<size_t>& pointsIdToVoxelId, const std::vector<size_t>& voxelIdToCCId, const size_t pointCount, const bool useFastSBPA, const bool useVoxelization, const bool discardInternalVoxels);
 
    template<typename keyType>
-   void patchSegmentationLPS(const std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& pointsIdToVoxelId, const bool useVoxelization);
+   void patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& pointsIdToVoxelId, const bool useVoxelization);
    
 
    const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame_;
-   std::vector<size_t> voxInternalIdToVoxExternalId_;        // Slicing --> PS       // Fast only
-   std::vector<size_t> parentPointsIndexInPG_;          // Slicing --> PS       // Fast only
-   std::vector<std::vector<size_t>> ADJList4PS_;        // RS --> PS            // Fast & Slow
-   std::vector<VoxelAttribute> RSvoxAttributeList_;     // RS --> PS            // Fast & Slow
-   std::vector<std::vector<size_t>> voxListInRSVoxels_; // RS --> PS            // Fast & Slow
+
 };

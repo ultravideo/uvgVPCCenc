@@ -103,29 +103,29 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     // Voxelization //
     assert(p_->geoBitDepthInput >= p_->geoBitDepthInput-p_->geoBitDepthShiftVoxel);
     const bool useVoxelization = 0U != p_->geoBitDepthShiftVoxel;
-    std::vector<uvgutils::VectorN<typeGeometryInput, 3>> voxelizedGeometryBuffer;
-    const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelizedPointsGeometry =
-        useVoxelization ? voxelizedGeometryBuffer : frame->pointsGeometry;
-    std::vector<size_t> pointsIdToVoxelId;
+    auto& voxelizedPointsGeometry = *frame->voxelizedPointsGeometry;
+    auto& pointsIdToVoxelId = *frame->pointsIdToVoxelId;
+
     if (useVoxelization) {
-        voxelization(frame->pointsGeometry, voxelizedGeometryBuffer, pointsIdToVoxelId, p_->geoBitDepthInput, p_->geoBitDepthInput-p_->geoBitDepthShiftVoxel);
+        voxelization(frame->pointsGeometry, voxelizedPointsGeometry, pointsIdToVoxelId, p_->geoBitDepthInput, p_->geoBitDepthInput-p_->geoBitDepthShiftVoxel);
+    } else {
+        voxelizedPointsGeometry = frame->pointsGeometry;
     }
 
     if(p_->exportStatistics){
         stats.collectData(frame->frameId, DataId::NumberOfVoxels, voxelizedPointsGeometry.size());
     }
 
-    std::vector<size_t> voxelsPPIs(voxelizedPointsGeometry.size(),PPI_NON_ASSIGNED); // lf: It is either the PPI of the points, either the PPI of the voxel
-
+    auto& voxelsPPIs = *frame->voxelsPPIs;
+    voxelsPPIs.resize(voxelizedPointsGeometry.size(),PPI_NON_ASSIGNED);
     if (p_->useSBPA) {
         const size_t pointCount = voxelizedPointsGeometry.size();
         if(pointCount <= std::numeric_limits<std::uint16_t>::max()) {
-            patchGenerator.ppiAssignationSlicing<uint16_t>(voxelizedPointsGeometry, voxelsPPIs);
+            patchGenerator.sliceBasedPPIAttribution<uint16_t>(frame, voxelizedPointsGeometry, voxelsPPIs);
         } else if (pointCount <= std::numeric_limits<std::uint32_t>::max()) {
-            patchGenerator.ppiAssignationSlicing<uint32_t>(voxelizedPointsGeometry, voxelsPPIs);
+            patchGenerator.sliceBasedPPIAttribution<uint32_t>(frame, voxelizedPointsGeometry, voxelsPPIs);
         } else if (pointCount <= std::numeric_limits<std::uint64_t>::max()) {
-            patchGenerator.ppiAssignationSlicing<uint64_t>(voxelizedPointsGeometry, voxelsPPIs);
-            //TODO(lf) : renommer en : sliceBasedPPIAttribution
+            patchGenerator.sliceBasedPPIAttribution<uint64_t>(frame, voxelizedPointsGeometry, voxelsPPIs);
         } else {
             assert(false);
         }
@@ -143,11 +143,11 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
         patchGenerator.initialSegmentation(voxelsPPIs, pointsNormal, voxelizedPointsGeometry, frame->frameId);
         const size_t gbdrs = p_->geoBitDepthInput - p_->geoBitDepthShiftRS;
         if(3*gbdrs <= 16) {
-            patchGenerator.refineSegmentation<uint16_t>(voxelsPPIs, pointsNormal, voxelizedPointsGeometry, frame->frameId);
+            patchGenerator.refineSegmentation<uint16_t>(frame, voxelsPPIs, pointsNormal, voxelizedPointsGeometry, frame->frameId);
         } else if (3*gbdrs <= 32) {
-            patchGenerator.refineSegmentation<uint32_t>(voxelsPPIs, pointsNormal, voxelizedPointsGeometry, frame->frameId);
+            patchGenerator.refineSegmentation<uint32_t>(frame, voxelsPPIs, pointsNormal, voxelizedPointsGeometry, frame->frameId);
         } else if (3*gbdrs <= 64) {
-            patchGenerator.refineSegmentation<uint64_t>(voxelsPPIs, pointsNormal, voxelizedPointsGeometry, frame->frameId);
+            patchGenerator.refineSegmentation<uint64_t>(frame, voxelsPPIs, pointsNormal, voxelizedPointsGeometry, frame->frameId);
         } else {
             assert(false);
         }
@@ -160,24 +160,25 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     if(p_->useLPS) {
         const size_t gbd3 = 3*p_->geoBitDepthInput;
         if(gbd3 <= 16) {
-            patchGenerator.patchSegmentationLPS<uint16_t>(voxelsPPIs, pointsIdToVoxelId, useVoxelization);
+            patchGenerator.patchSegmentationLPS<uint16_t>(frame, voxelsPPIs, pointsIdToVoxelId, useVoxelization);
         } else if (gbd3 <= 32) {
-            patchGenerator.patchSegmentationLPS<uint32_t>(voxelsPPIs, pointsIdToVoxelId, useVoxelization);
+            patchGenerator.patchSegmentationLPS<uint32_t>(frame, voxelsPPIs, pointsIdToVoxelId, useVoxelization);
         } else if (gbd3 <= 64) {
-            patchGenerator.patchSegmentationLPS<uint64_t>(voxelsPPIs, pointsIdToVoxelId, useVoxelization);
+            patchGenerator.patchSegmentationLPS<uint64_t>(frame, voxelsPPIs, pointsIdToVoxelId, useVoxelization);
         } else {
             assert(false);
         }
     } else {
 
         // "De-voxelization"
-        std::vector<size_t> pointsPPIsBuffer;
-        const std::vector<size_t>& pointsPPIs = useVoxelization ? pointsPPIsBuffer : voxelsPPIs;
+        auto& pointsPPIs = *frame->pointsPPIs;
         if (useVoxelization) {
-            pointsPPIsBuffer.resize(frame->pointsGeometry.size());
-            applyVoxelsDataToPoints(voxelsPPIs, pointsPPIsBuffer, pointsIdToVoxelId);
+            pointsPPIs.resize(frame->pointsGeometry.size());
+            applyVoxelsDataToPoints(voxelsPPIs, pointsPPIs, pointsIdToVoxelId);
             // TODO(lf) : ET, autre truc, discard les internal points (ou du moins, ne pas traiter leur pPI et conserver un fake ppi dans la liste des voxels ppi)
             // TODO(lf,mf) : ET, ne pas créer les CC au niveau points mais rester au niveau voxwel le plus longtemps possibles (une économie de mémoire)
+        } else {
+            pointsPPIs = voxelsPPIs;
         }
 
         const size_t gbd3 = 3*p_->geoBitDepthInput;

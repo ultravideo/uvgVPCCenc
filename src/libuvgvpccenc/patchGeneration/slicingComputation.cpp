@@ -642,7 +642,8 @@ void sliceWeaving(const std::vector<size_t>& slice, const std::vector<uvgutils::
 }
 
 template<typename indexType>
-void internalPPIAttribution(const robin_hood::unordered_map<indexType, size_t>& childToParentX,
+void internalPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
+const robin_hood::unordered_map<indexType, size_t>& childToParentX,
                          const robin_hood::unordered_map<indexType, size_t>& childToParentY,
                          const robin_hood::unordered_map<indexType, size_t>& childToParentZ, std::vector<size_t>& pointPPIs) {
     const size_t n = pointPPIs.size();
@@ -1009,7 +1010,7 @@ void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
     // Slow preset pipeline:
     // 1) First propagate PPI from parents to children
     // 2) Then refine segmentation on all points
-    internalPPIAttribution<indexType>(childToParentX, childToParentY, childToParentZ, pointPPIs);
+    internalPPIAttribution<indexType>(frame,childToParentX, childToParentY, childToParentZ, pointPPIs);
 }
 
 
@@ -1019,11 +1020,13 @@ void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
 // - Determine if a voxel is internal or external
 // - Give a PPI to the internal voxel (based on their parents)
 template<typename indexType>
-void PatchGeneration::internalPPIAttribution(const robin_hood::unordered_map<indexType, size_t>& childToParentX,
+void PatchGeneration::childPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
+const robin_hood::unordered_map<indexType, size_t>& childToParentX,
                          const robin_hood::unordered_map<indexType, size_t>& childToParentY,
                          const robin_hood::unordered_map<indexType, size_t>& childToParentZ, 
                          std::vector<size_t>& pointPPIs) {
     const size_t n = pointPPIs.size(); //TODO(lf): rename in voxelPPIs ?
+    auto& voxChildIdToVoxParentId = *frame->voxChildIdToVoxParentId; //TODO(lf): check if all those ref can be const
 
     for (indexType i = 0; i < n; ++i) {
         // i est l'indice de l'enfant
@@ -1042,18 +1045,18 @@ void PatchGeneration::internalPPIAttribution(const robin_hood::unordered_map<ind
             ppi = xPPI;
             if(p_->useLPS) {
                 if(p_->discardInternalVoxels) {
-                    voxInternalIdToVoxExternalId_[i] = BLANK_PARENT_VOXEL_ID;
+                    voxChildIdToVoxParentId[i] = BLANK_PARENT_VOXEL_ID;
                 } else {
-                    voxInternalIdToVoxExternalId_[i] = childToParentX.at(i);
+                    voxChildIdToVoxParentId[i] = childToParentX.at(i);
                 }
             }
         } else {
             ppi = yPPI;
             if(p_->useLPS) {
                 if(p_->discardInternalVoxels) {
-                    voxInternalIdToVoxExternalId_[i] = BLANK_PARENT_VOXEL_ID;
+                    voxChildIdToVoxParentId[i] = BLANK_PARENT_VOXEL_ID;
                 } else {
-                    voxInternalIdToVoxExternalId_[i] = childToParentY.at(i);
+                    voxChildIdToVoxParentId[i] = childToParentY.at(i);
                 }
             }
         }
@@ -1062,7 +1065,7 @@ void PatchGeneration::internalPPIAttribution(const robin_hood::unordered_map<ind
 }
 
 template<typename indexType>
-void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs) {
+void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs) {
     // Create the 2D slices for each axis.
     const size_t nbMaxSlices = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel));
     std::vector<std::optional<std::vector<size_t>>> levelToSliceX(nbMaxSlices);
@@ -1097,9 +1100,11 @@ void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<
         std::vector<uvgutils::VectorN<typeGeometryInput, 3>> parentPointsGeometry(nbPoints);
         std::vector<bool> normalBool(nbPoints, false);
         // std::vector<size_t> parentPointsIndexInPG(nbPoints);
-        parentPointsIndexInPG_.resize(nbPoints);
+        auto& parentPointsIndexInPG = *frame->parentPointsIndexInPG;
+        parentPointsIndexInPG.resize(nbPoints);
+
         finalPPIAttributionFastPreset<indexType>(frame_, pointsGeometry, pointPPIsX, pointPPIsY, pointPPIsZ, childToParentX, childToParentY,
-                                      childToParentZ, pointPPIs, parentPointsPPIs, parentPointsGeometry, normalBool, parentPointsIndexInPG_);
+                                      childToParentZ, pointPPIs, parentPointsPPIs, parentPointsGeometry, normalBool, parentPointsIndexInPG);
         const size_t gbdrs = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
         if(3*gbdrs <= 16) {
             PatchGeneration::refineSegmentation_SBPA<uint16_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
@@ -1114,7 +1119,7 @@ void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<
         // Copy refined PPI values back to the full list of points.
         const size_t nbParentPoints = normalBool.size();
         for (size_t ptIndexSublist = 0; ptIndexSublist < nbParentPoints ; ++ptIndexSublist) { // sizeParentSublist = parentPointsGeometry.size for example
-            const size_t parentPointIndexPG = parentPointsIndexInPG_[ptIndexSublist];
+            const size_t parentPointIndexPG = parentPointsIndexInPG[ptIndexSublist];
             pointPPIs[parentPointIndexPG] = parentPointsPPIs[ptIndexSublist];
         }
 
@@ -1124,14 +1129,14 @@ void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<
 
         // Finally, propagate PPI from refined parents to their children.
         if(p_->useLPS) {
-            voxInternalIdToVoxExternalId_.resize(nbPoints, UNDEFINED_PARENT_VOXEL_ID);
+            (*frame->voxChildIdToVoxParentId).resize(nbPoints, UNDEFINED_PARENT_VOXEL_ID);
         }
 
         // TODO(lf) could be done before the resize ?
         // if(p_->discardInternalVoxels) {
 
         // } else {
-            PatchGeneration::internalPPIAttribution<indexType>(childToParentX, childToParentY, childToParentZ, pointPPIs); // OK
+            PatchGeneration::childPPIAttribution<indexType>(frame,childToParentX, childToParentY, childToParentZ, pointPPIs); // OK
         // }
 
         
@@ -1158,6 +1163,6 @@ void PatchGeneration::ppiAssignationSlicing(const std::vector<uvgutils::VectorN<
     }
 }
 
-template void PatchGeneration::ppiAssignationSlicing<uint16_t>(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
-template void PatchGeneration::ppiAssignationSlicing<uint32_t>(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
-template void PatchGeneration::ppiAssignationSlicing<uint64_t>(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
+template void PatchGeneration::sliceBasedPPIAttribution<uint16_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
+template void PatchGeneration::sliceBasedPPIAttribution<uint32_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
+template void PatchGeneration::sliceBasedPPIAttribution<uint64_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);

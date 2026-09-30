@@ -64,6 +64,27 @@ enum class FrameType {
     P
 };
 
+
+// Refine segmentation structures needed for centralized memory
+enum class VoxClass : uint8_t {
+    NO_EDGE = 0x00,        // one ppi-vaue in a voxel
+    INDIRECT_EDGE = 0x01,  // adjcent voxels of M_DIRECT_EDGE, S_DIRECT_EDGE
+    M_DIRECT_EDGE = 0x10,  // multiple points && more than two ppi-values in a voxel TODO(lf)verify if typo -> (more than one instead no ?)
+    S_DIRECT_EDGE = 0x11   // single-point in a voxel, considered as a direct edge-voxel
+};
+
+struct VoxelAttribute {
+    bool updateFlag_;
+    VoxClass voxClass_;
+    size_t voxPPI_;
+    std::array<size_t, 6> voxScore_; 
+    // Voxel score is a PPI histogram : how many points inside the voxel is associated with each projection planes //
+
+    VoxelAttribute():
+        updateFlag_(false), voxClass_(VoxClass::NO_EDGE), voxPPI_(0), voxScore_{0} {}
+};
+
+
 // Forward declaration to break the FrameContext <-> GOF circular dependency.
 struct GOF;
 
@@ -215,6 +236,17 @@ struct FrameContext {
     size_t mapHeightDS;
 
     // ---- Centralized memory pointers (set by GOF::setFrameMemoryPtrs) ----
+    std::vector<size_t>* voxChildIdToVoxParentId;        // Slicing --> PS       // Fast only
+    std::vector<size_t>* parentPointsIndexInPG;          // Slicing --> PS       // Fast only
+    std::vector<std::vector<size_t>>* ADJList4PS;        // RS --> PS            // Fast & Slow
+    std::vector<VoxelAttribute>* RSvoxAttributeList;     // RS --> PS            // Fast & Slow
+    std::vector<std::vector<size_t>>* voxListInRSVoxels; // RS --> PS            // Fast & Slow
+
+    std::vector<uvgutils::VectorN<typeGeometryInput, 3>>* voxelizedPointsGeometry;
+    std::vector<size_t>* pointsIdToVoxelId;
+    std::vector<size_t>* voxelsPPIs;
+    std::vector<size_t>* pointsPPIs;
+
     std::vector<Patch>* patchList;
     std::vector<uint8_t>* occupancyMap;
     std::vector<uint8_t>* occupancyMapColored;
@@ -252,6 +284,7 @@ struct FrameContext {
     void printInfo() const;
 };
 
+
 struct GOF {
     std::vector<std::shared_ptr<FrameContext>> frames;
     size_t nbFrames;
@@ -264,7 +297,18 @@ struct GOF {
     std::vector<uint8_t> bitstreamGeometry;
     std::vector<uint8_t> bitstreamAttribute;
 
-    // lf: centralized memory handling //
+    // Centralized memory handling //
+    std::array<std::vector<size_t>, MAX_GOF_SIZE>* frameVoxChildIdToVoxParentIds;
+    std::array<std::vector<size_t>, MAX_GOF_SIZE>* frameParentPointsIndexInPGs;
+    std::array<std::vector<std::vector<size_t>>, MAX_GOF_SIZE>* frameADJList4PSs;
+    std::array<std::vector<VoxelAttribute>, MAX_GOF_SIZE>* frameRSvoxAttributeLists;
+    std::array<std::vector<std::vector<size_t>>, MAX_GOF_SIZE>* frameVoxListInRSVoxelss;
+
+    std::array<std::vector<uvgutils::VectorN<typeGeometryInput, 3>>, MAX_GOF_SIZE>* frameVoxelizedPointsGeometry;
+    std::array<std::vector<size_t>, MAX_GOF_SIZE>* framePointsIdToVoxelId;
+    std::array<std::vector<size_t>, MAX_GOF_SIZE>* frameVoxelsPPIs;
+    std::array<std::vector<size_t>, MAX_GOF_SIZE>* framePointsPPIs;   
+
     std::array<std::vector<Patch>, MAX_GOF_SIZE>* framePatches;
     std::array<std::vector<uint8_t>, MAX_GOF_SIZE>* frameOccupancyMaps;
     std::array<std::vector<uint8_t>, MAX_GOF_SIZE>* frameOccupancyMapsColor;

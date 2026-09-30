@@ -48,6 +48,19 @@ void FrameContext::printInfo() const {
 
 GOF::GOF(const size_t& id) : gofId(id) {
     auto& cm = CommonMemory::get();
+
+    frameVoxChildIdToVoxParentIds = cm.getOrCreateFrameVoxChildIdToVoxParentIds(gofId);
+    frameParentPointsIndexInPGs   = cm.getOrCreateFrameParentPointsIndexInPGs  (gofId);
+    frameADJList4PSs              = cm.getOrCreateFrameADJList4PSs             (gofId);
+    frameRSvoxAttributeLists      = cm.getOrCreateFrameRSvoxAttributeLists     (gofId);
+    frameVoxListInRSVoxelss       = cm.getOrCreateFrameVoxListInRSVoxelss      (gofId);
+
+    frameVoxelizedPointsGeometry  = cm.getOrCreateFrameVoxelizedPointsGeometry(gofId);
+    framePointsIdToVoxelId        = cm.getOrCreateFramePointsIdToVoxelId      (gofId);
+    frameVoxelsPPIs               = cm.getOrCreateFrameVoxelsPPIs             (gofId);
+    framePointsPPIs               = cm.getOrCreateFramePointsPPIs             (gofId);
+
+
     framePatches            = cm.getOrCreateFramePatches           (gofId);
     frameOccupancyMaps      = cm.getOrCreateFrameOccupancyMaps     (gofId);
     frameOccupancyMapsColor = cm.getOrCreateFrameOccupancyMapsColor(gofId);
@@ -60,7 +73,19 @@ GOF::GOF(const size_t& id) : gofId(id) {
 
 void GOF::setFrameMemoryPtrs(std::shared_ptr<FrameContext>& frame) {
     const size_t framePos = frame->frameId % p_->sizeGOF;
+    frame->voxChildIdToVoxParentId = &(*frameVoxChildIdToVoxParentIds)[framePos];
+    frame->parentPointsIndexInPG = &(*frameParentPointsIndexInPGs)[framePos];
+    frame->ADJList4PS = &(*frameADJList4PSs)[framePos];
+    frame->RSvoxAttributeList = &(*frameRSvoxAttributeLists)[framePos];
+    frame->voxListInRSVoxels = &(*frameVoxListInRSVoxelss)[framePos];
+
+    frame->voxelizedPointsGeometry = &(*frameVoxelizedPointsGeometry)[framePos];
+    frame->pointsIdToVoxelId = &(*framePointsIdToVoxelId)[framePos];
+    frame->voxelsPPIs = &(*frameVoxelsPPIs)[framePos];
+    frame->pointsPPIs = &(*framePointsPPIs)[framePos];
+
     frame->patchList = &(*framePatches)[framePos];
+
 
     frame->occupancyMap = &(*frameOccupancyMaps)[framePos];
     if(p_->exportIntermediateFiles){
