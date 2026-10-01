@@ -187,6 +187,22 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
         }
     }
 
+    // Early memory release //
+    std::vector<uvgutils::VectorN<typeGeometryInput, 3>>().swap(frame->pointsGeometry);
+    std::vector<size_t>().swap(*frame->voxChildIdToVoxParentId);
+
+    std::vector<size_t>().swap(*frame->parentPointsIndexInPG);     
+    std::vector<std::vector<size_t>>().swap(*frame->ADJList4PS);    
+    std::vector<VoxelAttribute>().swap(*frame->RSvoxAttributeList);    
+    std::vector<std::vector<size_t>>().swap(*frame->voxListInRSVoxels);
+
+    std::vector<uvgutils::VectorN<typeGeometryInput, 3>>().swap(*frame->voxelizedPointsGeometry);
+    std::vector<size_t>().swap(*frame->pointsIdToVoxelId);
+    std::vector<size_t>().swap(*frame->voxelsPPIs);
+    std::vector<size_t>().swap(*frame->pointsPPIs);
+
+
+
     if(p_->exportStatistics){
         stats.collectData(frame->frameId, DataId::NumberOfPatches, (*frame->patchList).size());
     }
@@ -198,6 +214,6 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
         return std::max(patchA.widthInPixel_, patchA.heightInPixel_) > std::max(patchB.widthInPixel_, patchB.heightInPixel_);
     });
 
-    std::vector<uvgutils::VectorN<typeGeometryInput, 3>>().swap(frame->pointsGeometry);  // Release memory
+
     // TODO(lf): try using noexcept to improve performance
 }

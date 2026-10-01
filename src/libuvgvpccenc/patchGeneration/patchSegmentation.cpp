@@ -1301,7 +1301,6 @@ void PatchGeneration::patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::Fr
     std::vector<size_t> voxelIdToCCId(voxelCount,0);
     size_t ccCount = 0;
 
-    // auto& voxChildIdToVoxParentId = *frame->voxChildIdToVoxParentId;
     auto& parentPointsIndexInPG = *frame->parentPointsIndexInPG;
 
 
