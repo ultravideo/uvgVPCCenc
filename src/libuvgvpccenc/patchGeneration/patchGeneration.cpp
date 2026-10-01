@@ -103,14 +103,12 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     // Voxelization //
     assert(p_->geoBitDepthInput >= p_->geoBitDepthInput-p_->geoBitDepthShiftVoxel);
     const bool useVoxelization = 0U != p_->geoBitDepthShiftVoxel;
-    auto& voxelizedPointsGeometry = *frame->voxelizedPointsGeometry;
-    auto& pointsIdToVoxelId = *frame->pointsIdToVoxelId;
 
+    auto& pointsIdToVoxelId = *frame->pointsIdToVoxelId;
     if (useVoxelization) {
-        voxelization(frame->pointsGeometry, voxelizedPointsGeometry, pointsIdToVoxelId, p_->geoBitDepthInput, p_->geoBitDepthInput-p_->geoBitDepthShiftVoxel);
-    } else {
-        voxelizedPointsGeometry = frame->pointsGeometry;
+        voxelization(frame->pointsGeometry, *frame->voxelizedPointsGeometry, pointsIdToVoxelId, p_->geoBitDepthInput, p_->geoBitDepthInput-p_->geoBitDepthShiftVoxel);
     }
+    const auto& voxelizedPointsGeometry = useVoxelization ? *frame->voxelizedPointsGeometry : frame->pointsGeometry;
 
     if(p_->exportStatistics){
         stats.collectData(frame->frameId, DataId::NumberOfVoxels, voxelizedPointsGeometry.size());
@@ -171,15 +169,11 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     } else {
 
         // "De-voxelization"
-        auto& pointsPPIs = *frame->pointsPPIs;
         if (useVoxelization) {
-            pointsPPIs.resize(frame->pointsGeometry.size());
-            applyVoxelsDataToPoints(voxelsPPIs, pointsPPIs, pointsIdToVoxelId);
-            // TODO(lf) : ET, autre truc, discard les internal points (ou du moins, ne pas traiter leur pPI et conserver un fake ppi dans la liste des voxels ppi)
-            // TODO(lf,mf) : ET, ne pas créer les CC au niveau points mais rester au niveau voxwel le plus longtemps possibles (une économie de mémoire)
-        } else {
-            pointsPPIs = voxelsPPIs;
+            frame->pointsPPIs->resize(frame->pointsGeometry.size());
+            applyVoxelsDataToPoints(voxelsPPIs, *frame->pointsPPIs, pointsIdToVoxelId);
         }
+        const auto& pointsPPIs = useVoxelization ? *frame->pointsPPIs : voxelsPPIs;
 
         const size_t gbd3 = 3*p_->geoBitDepthInput;
         if(gbd3 <= 16) {
