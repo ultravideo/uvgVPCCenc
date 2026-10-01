@@ -1024,48 +1024,39 @@ void PatchGeneration::childPPIAttribution(const std::shared_ptr<uvgvpcc_enc::Fra
 const robin_hood::unordered_map<indexType, size_t>& childToParentX,
                          const robin_hood::unordered_map<indexType, size_t>& childToParentY,
                          const robin_hood::unordered_map<indexType, size_t>& childToParentZ, 
-                         std::vector<size_t>& pointPPIs) {
-    const size_t n = pointPPIs.size(); //TODO(lf): rename in voxelPPIs ?
+                         std::vector<size_t>& voxelPPIs) {
+    const size_t n = voxelPPIs.size();
     auto& voxChildIdToVoxParentId = *frame->voxChildIdToVoxParentId; //TODO(lf): check if all those ref can be const
 
     for (indexType i = 0; i < n; ++i) {
         // i est l'indice de l'enfant
         // childToParentY.at(i) est l'indice du parent dans X
-        size_t& ppi = pointPPIs[i];
+        size_t& ppi = voxelPPIs[i];
 
         if (ppi < 6) continue;
 
-        const size_t yPPI = pointPPIs[childToParentY.at(i)];
-        const size_t xPPI = pointPPIs[childToParentX.at(i)];
-        const size_t zPPI = pointPPIs[childToParentZ.at(i)];
+        const size_t yPPI = voxelPPIs[childToParentY.at(i)];
+        const size_t xPPI = voxelPPIs[childToParentX.at(i)];
+        const size_t zPPI = voxelPPIs[childToParentZ.at(i)];
 
         assert(xPPI < 6 && yPPI < 6 && zPPI < 6);
 
         if(xPPI == yPPI || xPPI == zPPI) {
             ppi = xPPI;
             if(p_->useLPS) {
-                if(p_->discardInternalVoxels) {
-                    voxChildIdToVoxParentId[i] = BLANK_PARENT_VOXEL_ID;
-                } else {
-                    voxChildIdToVoxParentId[i] = childToParentX.at(i);
-                }
+                voxChildIdToVoxParentId[i] = childToParentX.at(i);
             }
         } else {
             ppi = yPPI;
             if(p_->useLPS) {
-                if(p_->discardInternalVoxels) {
-                    voxChildIdToVoxParentId[i] = BLANK_PARENT_VOXEL_ID;
-                } else {
-                    voxChildIdToVoxParentId[i] = childToParentY.at(i);
-                }
+                voxChildIdToVoxParentId[i] = childToParentY.at(i);
             }
         }
-
     }
 }
 
 template<typename indexType>
-void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs) {
+void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& voxelPPIs) {
     // Create the 2D slices for each axis.
     const size_t nbMaxSlices = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel));
     std::vector<std::optional<std::vector<size_t>>> levelToSliceX(nbMaxSlices);
@@ -1099,12 +1090,11 @@ void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc
         std::vector<size_t> parentPointsPPIs(nbPoints);
         std::vector<uvgutils::VectorN<typeGeometryInput, 3>> parentPointsGeometry(nbPoints);
         std::vector<bool> normalBool(nbPoints, false);
-        // std::vector<size_t> parentPointsIndexInPG(nbPoints);
         auto& parentPointsIndexInPG = *frame->parentPointsIndexInPG;
         parentPointsIndexInPG.resize(nbPoints);
 
         finalPPIAttributionFastPreset<indexType>(frame_, pointsGeometry, pointPPIsX, pointPPIsY, pointPPIsZ, childToParentX, childToParentY,
-                                      childToParentZ, pointPPIs, parentPointsPPIs, parentPointsGeometry, normalBool, parentPointsIndexInPG);
+                                      childToParentZ, voxelPPIs, parentPointsPPIs, parentPointsGeometry, normalBool, parentPointsIndexInPG);
         const size_t gbdrs = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
         if(3*gbdrs <= 16) {
             PatchGeneration::refineSegmentation_SBPA<uint16_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
@@ -1120,44 +1110,41 @@ void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc
         const size_t nbParentPoints = normalBool.size();
         for (size_t ptIndexSublist = 0; ptIndexSublist < nbParentPoints ; ++ptIndexSublist) { // sizeParentSublist = parentPointsGeometry.size for example
             const size_t parentPointIndexPG = parentPointsIndexInPG[ptIndexSublist];
-            pointPPIs[parentPointIndexPG] = parentPointsPPIs[ptIndexSublist];
+            voxelPPIs[parentPointIndexPG] = parentPointsPPIs[ptIndexSublist];
         }
 
+        
         if (p_->exportIntermediateFiles) {
             FileExport::exportPointCloudRefineSegmentation(frame_, parentPointsGeometry, parentPointsPPIs); // Parent Geom + Parent PPI
         }
 
-        // Finally, propagate PPI from refined parents to their children.
-        if(p_->useLPS) {
-            (*frame->voxChildIdToVoxParentId).resize(nbPoints, UNDEFINED_PARENT_VOXEL_ID);
+        if(!p_->discardInternalVoxels) {
+            // Finally, propagate PPI from refined parents to their children.
+            if(p_->useLPS) {
+                (*frame->voxChildIdToVoxParentId).resize(nbPoints, UNDEFINED_PARENT_VOXEL_ID);
+            }
+            PatchGeneration::childPPIAttribution<indexType>(frame,childToParentX, childToParentY, childToParentZ, voxelPPIs); // OK
         }
-
-        // TODO(lf) could be done before the resize ?
-        // if(p_->discardInternalVoxels) {
-
-        // } else {
-            PatchGeneration::childPPIAttribution<indexType>(frame,childToParentX, childToParentY, childToParentZ, pointPPIs); // OK
-        // }
 
         
     } else {
         std::vector<bool> normalBool(nbPoints, false);
         finalPPIAttributionSlowPreset<indexType>(frame_, pointsGeometry, pointPPIsX, pointPPIsY, pointPPIsZ, childToParentX, childToParentY,
-                                      childToParentZ, pointPPIs, normalBool);
+                                      childToParentZ, voxelPPIs, normalBool);
         // keyType is for location1D, which concatenate X, Y and Z coordinates in one number.
          const size_t gbdrs3 = 3*(p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
         if(gbdrs3 <= 16) {
-            PatchGeneration::refineSegmentation_SBPA<uint16_t>(pointPPIs, normalBool, pointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint16_t>(voxelPPIs, normalBool, pointsGeometry, frameId);
         } else if (gbdrs3 <= 32) {
-            PatchGeneration::refineSegmentation_SBPA<uint32_t>(pointPPIs, normalBool, pointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint32_t>(voxelPPIs, normalBool, pointsGeometry, frameId);
         } else if (gbdrs3 <= 64) {
-            PatchGeneration::refineSegmentation_SBPA<uint64_t>(pointPPIs, normalBool, pointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint64_t>(voxelPPIs, normalBool, pointsGeometry, frameId);
         } else {
             assert(false);
         }
 
         if (p_->exportIntermediateFiles) {
-            FileExport::exportPointCloudRefineSegmentation(frame_, pointsGeometry, pointPPIs);
+            FileExport::exportPointCloudRefineSegmentation(frame_, pointsGeometry, voxelPPIs);
         }
 
     }

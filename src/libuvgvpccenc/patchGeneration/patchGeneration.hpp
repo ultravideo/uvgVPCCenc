@@ -78,7 +78,7 @@ class PatchGeneration {
                                   std::vector<size_t>& pointPPIs);
 
    template<typename indexType>
-   void sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
+   void sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& voxelPPIs);
 
 
    // For SBPA with LPS
@@ -99,7 +99,7 @@ class PatchGeneration {
                                       std::vector<size_t>& sharedFifo,
                                       const std::vector<size_t>& parentPointIndexInPG);
 
-   void connectedComponentsFilling(std::vector<ConnectedComponent>& connectedComponents, const std::vector<size_t>& pointsIdToVoxelId, const std::vector<size_t>& voxelIdToCCId, const size_t pointCount, const bool useFastSBPA, const bool useVoxelization, const bool discardInternalVoxels);
+   void connectedComponentsFilling(std::vector<ConnectedComponent>& connectedComponents, const std::vector<size_t>& pointsIdToVoxelId, const std::vector<size_t>& voxelIdToCCId, const std::vector<size_t>& voxelPPIs, const size_t pointCount, const bool useFastSBPA, const bool useVoxelization, const bool discardInternalVoxels);
 
    template<typename keyType>
    void patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& pointsIdToVoxelId, const bool useVoxelization);

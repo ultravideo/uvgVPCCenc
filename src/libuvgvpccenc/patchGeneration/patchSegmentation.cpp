@@ -1096,7 +1096,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
                                       size_t& CCidx, // serve as CCCount at the end of this function
                                       std::vector<size_t>& voxelIdToCCId,
                                       std::vector<size_t>& sharedFifo,
-                                      const std::vector<size_t>& parentPointIndexInPG
+                                      const std::vector<size_t>& parentVoxelIndexInPG
                                       ) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",
                                                      "Create connected components for frame " + std::to_string(frame_->frameId) + "\n");
@@ -1121,7 +1121,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
             // Find a voxel inside that is not in a patch
             bool voxFound = false;
             for(size_t vox_idx : voxListInRSVoxels[seedRSVoxIndex]) {
-                if constexpr (isFastPresetSBPA) {vox_idx = parentPointIndexInPG[vox_idx];}
+                if constexpr (isFastPresetSBPA) {vox_idx = parentVoxelIndexInPG[vox_idx];}
                 // If such a voxel is found, its PPI defines the CCppi
                 if(voxelIsInAPatch[vox_idx] == false && voxFound == false) {
                     ppiCC = voxelsPPIs[vox_idx];
@@ -1149,7 +1149,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
             ppiCC = RSvoxAttributeList[seedRSVoxIndex].voxPPI_;
             // For the voxels inside the RS voxel
             for(auto vox_idx : voxListInRSVoxels[seedRSVoxIndex]) {
-                if constexpr (isFastPresetSBPA) {vox_idx = parentPointIndexInPG[vox_idx];}
+                if constexpr (isFastPresetSBPA) {vox_idx = parentVoxelIndexInPG[vox_idx];}
                 // the voxel is in a patch
                 voxelIsInAPatch[vox_idx] = true;
                 // Attribution to the CC
@@ -1172,7 +1172,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
                     bool hasAVoxPPI = false;
                     // For all voxels in the RS voxel
                     for(auto vox_idx : voxListInRSVoxels[adjRSVoxidx]) {
-                        if constexpr (isFastPresetSBPA) {vox_idx = parentPointIndexInPG[vox_idx];}
+                        if constexpr (isFastPresetSBPA) {vox_idx = parentVoxelIndexInPG[vox_idx];}
                         // If the voxel's PPI is the same as the CCppi
                         if(voxelsPPIs[vox_idx] == ppiCC && voxelIsInAPatch[vox_idx] == false) {
                             // We put the voxel in the CC
@@ -1192,7 +1192,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
                         voxRSIsInAPatch[adjRSVoxidx] = true;
                         // We put all of its voxel in the patch
                         for(auto vox_idx : voxListInRSVoxels[adjRSVoxidx]) {
-                            if constexpr (isFastPresetSBPA) {vox_idx = parentPointIndexInPG[vox_idx];}
+                            if constexpr (isFastPresetSBPA) {vox_idx = parentVoxelIndexInPG[vox_idx];}
                             voxelIsInAPatch[vox_idx] = true;
                             voxelIdToCCId[vox_idx] = CCidx;
                         }
@@ -1208,8 +1208,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
     }
 }
 
-
-void PatchGeneration::connectedComponentsFilling(std::vector<ConnectedComponent>& connectedComponents, const std::vector<size_t>& pointsIdToVoxelId, const std::vector<size_t>& voxelIdToCCId, const size_t pointCount, const bool useFastSBPA, const bool useVoxelization, const bool discardInternalVoxels) {
+void PatchGeneration::connectedComponentsFilling(std::vector<ConnectedComponent>& connectedComponents, const std::vector<size_t>& pointsIdToVoxelId, const std::vector<size_t>& voxelIdToCCId, const std::vector<size_t>& voxelPPIs, const size_t pointCount, const bool useFastSBPA, const bool useVoxelization, const bool discardInternalVoxels) {
     if(!useFastSBPA) {
         // No distinction between internal and external voxels //
         if(useVoxelization) {
@@ -1229,7 +1228,6 @@ void PatchGeneration::connectedComponentsFilling(std::vector<ConnectedComponent>
     // An internal voxel is put in the same CC as its parent voxel //
     if(!useVoxelization) {
         // Without voxelization //
-
         if(!discardInternalVoxels) {
             // Internal voxels (points) are kept //
             for(size_t pointId = 0 ; pointId < pointCount ; pointId++) {
@@ -1245,8 +1243,8 @@ void PatchGeneration::connectedComponentsFilling(std::vector<ConnectedComponent>
         
         // Internal voxels are discarded (points) //
         for(size_t pointId = 0 ; pointId < pointCount ; pointId++) {
-            const size_t externalVoxelId = voxChildIdToVoxParentId[pointId];                
-            if(externalVoxelId == UNDEFINED_PARENT_VOXEL_ID) {
+            if(voxelPPIs[pointId] != PPI_NON_ASSIGNED) {                       
+                // External voxels only //
                 connectedComponents[voxelIdToCCId[pointId]].points.push_back(pointId);
             }
         }     
@@ -1254,7 +1252,6 @@ void PatchGeneration::connectedComponentsFilling(std::vector<ConnectedComponent>
     }
 
     // With voxelization //
-
     if(!discardInternalVoxels) {
         // Internal voxels are kept //
         for(size_t pointId = 0; pointId < pointCount; pointId++) {
@@ -1274,8 +1271,8 @@ void PatchGeneration::connectedComponentsFilling(std::vector<ConnectedComponent>
     // Internal voxels are discarded //
     for(size_t pointId = 0; pointId < pointCount; pointId++) {
         const size_t voxelId = pointsIdToVoxelId[pointId];
-        if(voxChildIdToVoxParentId[voxelId] == UNDEFINED_PARENT_VOXEL_ID) { // If a voxel has a parent, it is an internal voxel
-            // External voxel //
+        if(voxelPPIs[voxelId] != PPI_NON_ASSIGNED) {
+            // External voxels only //
             connectedComponents[voxelIdToCCId[voxelId]].points.push_back(pointId);
         }
     }
@@ -1322,10 +1319,10 @@ void PatchGeneration::patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::Fr
     } else {
         rsVoxelBasedConnectedComponentsCreation<keyType,false>(voxelsPPIs, ccCount, voxelIdToCCId, sharedFifo, parentPointsIndexInPG);
     }
+    
     std::vector<ConnectedComponent> connectedComponents(ccCount);
-
-    // Fill the connected component with their points //
-    connectedComponentsFilling(connectedComponents, pointsIdToVoxelId, voxelIdToCCId, pointCount, useFastSBPA, useVoxelization, discardInternalVoxels);
+    // Fill the connected components with their points //
+    connectedComponentsFilling(connectedComponents, pointsIdToVoxelId, voxelIdToCCId, voxelsPPIs, pointCount, useFastSBPA, useVoxelization, discardInternalVoxels);
 
     auto& patchList = *frame_->patchList;
     patchList.reserve(ccCount);
@@ -1337,7 +1334,6 @@ void PatchGeneration::patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::Fr
 
     for(ConnectedComponent& cc : connectedComponents) {
         
-        //TODO(lf): on récupère le voxel du point et ensuite le ppi du voxel et voilà
         const size_t ppiCC = useVoxelization
             ? voxelsPPIs[pointsIdToVoxelId[cc.points[0]]]
             : voxelsPPIs[cc.points[0]];
