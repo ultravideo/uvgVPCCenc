@@ -721,6 +721,14 @@ inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::v
         if constexpr (!FirstIteration) {
             if (!pointCanBeASeed[seedIndex]) continue;
         }
+        // There is no neighboring point of this seed that is in the resample. It is then a correct seed.
+        
+        const size_t ppiCC = pointsPPIs[seedIndex]; // TODO(lf): rename into voxelsPPIs ? or voxelsPPI ?
+        if(p_->discardInternalVoxels) {
+            if(ppiCC == PPI_NON_ASSIGNED) {
+                continue;
+            }
+        }
 
         const uvgutils::VectorN<typeGeometryInput, 3>& ptSeed = frame->pointsGeometry[seedIndex];
         if constexpr (!FirstIteration) {
@@ -731,8 +739,7 @@ inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::v
             }
         }
 
-        // There is no neighboring point of this seed that is in the resample. It is then a correct seed.
-        const size_t ppiCC = pointsPPIs[seedIndex];
+
         connectedComponents.emplace_back(ppiCC);
         createConnectedComponent<keyType>(frame, seedIndex, pointIsInAPatch, connectedComponents.back(), mapList[ppiCC], ptSeed, sharedFifo);
     }
@@ -963,7 +970,13 @@ void PatchGeneration::patchSegmentation(const std::vector<size_t>& pointsPPIs) {
     const size_t gbd2 = p_->geoBitDepthInput * 2;    
     for (size_t ptIndex = 0; ptIndex < pointCount; ++ptIndex) {
         const keyType pointLocation1D = location1DFromPoint<keyType>(frame_->pointsGeometry[ptIndex],gbd,gbd2);
-        assert(pointsPPIs[ptIndex] < 6);
+        if(p_->discardInternalVoxels) {
+            if (pointsPPIs[ptIndex] == PPI_NON_ASSIGNED) {
+                continue;
+            }
+        } else {
+            assert(pointsPPIs[ptIndex] < 6);
+        }
         mapList[pointsPPIs[ptIndex]].emplace(pointLocation1D, ptIndex);
     }
     
