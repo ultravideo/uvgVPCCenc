@@ -22,9 +22,11 @@ image: ultravideo/uvgvpccenc-ci-base
 
 stages:
   - build
-  - test-default
-  - test-slicing
+  # - test-default
+  # - test-slicing
   - test-v3crtp
+  - test-nominal
+  - test-compatibility
 
 # Build uvgVPCCenc
 build:
@@ -50,7 +52,7 @@ build-v3crtp:
       - _build/CI/src/app/uvgVPCCenc
     expire_in: 1 week
 
-# Test building uvgVPCCenc with v3c rtp integration
+# Test building uvgVPCCenc with ffmpeg integration
 build-ffmpeg:
   stage: build
   script:
@@ -63,46 +65,58 @@ build-ffmpeg:
       - _build/CI/src/app/uvgVPCCenc
     expire_in: 1 week
 
-# Test long default
-test-long-default:
-  stage: test-default
+# Test building uvgVPCCenc with ffmpeg integration
+build-Debug:
+  stage: build
   script:
     - export PATH="${HOME}/bin:${PATH}"
-    - cmake --preset=CI
-    - cmake --build --preset=CI
-    - ctest --preset=CI-ci-long-default
-  dependencies:
-    - build
-  needs:
-    - build
+    - cmake --preset=Debug
+    - cmake --build --preset=Debug
   artifacts:
     paths:
-      - _build/CI/Testing/Temporary/CTestCostData.txt
-      - _build/CI/Testing/Temporary/LastTest.log
-      - _build/CI/bitstream/long_default_ReadyForWinter_vox9_AI_16-22-2_fast_true_2t_1l_1n.vpcc
-      - _build/CI/bitstream/long_default_ReadyForWinter_vox9_RA_32-42-4_slow_true_2t_1l_1n.vpcc
-    expire_in: 1 week
+      - _build/CI/src/app/uvgVPCCenc
+    expire_in: 1 week    
+
+# Test long default
+# test-long-default:
+#   stage: test-default
+#   script:
+#     - export PATH="${HOME}/bin:${PATH}"
+#     - cmake --preset=CI
+#     - cmake --build --preset=CI
+#     - ctest --preset=CI-ci-long-default
+#   dependencies:
+#     - build
+#   needs:
+#     - build
+#   artifacts:
+#     paths:
+#       - _build/CI/Testing/Temporary/CTestCostData.txt
+#       - _build/CI/Testing/Temporary/LastTest.log
+#       - _build/CI/bitstream/long_default_ReadyForWinter_vox9_AI_16-22-2_fast_true_2t_1l_1n.vpcc
+#       - _build/CI/bitstream/long_default_ReadyForWinter_vox9_RA_32-42-4_slow_true_2t_1l_1n.vpcc
+#     expire_in: 1 week
 
 # Test long slicing
-test-long-slicing:
-  stage: test-slicing
-  script:
-    - export PATH="${HOME}/bin:${PATH}"
-    - cmake --preset=CI
-    - cmake --build --preset=CI
-    - ctest --preset=CI-ci-long-slicing
-  dependencies:
-    - build
-  needs:
-    - build
-    - test-long-default
-  artifacts:
-    paths:
-      - _build/CI/Testing/Temporary/CTestCostData.txt
-      - _build/CI/Testing/Temporary/LastTest.log
-      - _build/CI/bitstream/long_slicing_ReadyForWinter_vox9_AI_16-22-2_fast_true_2t_1l_1n.vpcc
-      - _build/CI/bitstream/long_slicing_ReadyForWinter_vox9_RA_32-42-4_slow_true_2t_1l_1n.vpcc
-    expire_in: 1 week
+# test-long-slicing:
+#   stage: test-slicing
+#   script:
+#     - export PATH="${HOME}/bin:${PATH}"
+#     - cmake --preset=CI
+#     - cmake --build --preset=CI
+#     - ctest --preset=CI-ci-long-slicing
+#   dependencies:
+#     - build
+#   needs:
+#     - build
+#     - test-long-default
+#   artifacts:
+#     paths:
+#       - _build/CI/Testing/Temporary/CTestCostData.txt
+#       - _build/CI/Testing/Temporary/LastTest.log
+#       - _build/CI/bitstream/long_slicing_ReadyForWinter_vox9_AI_16-22-2_fast_true_2t_1l_1n.vpcc
+#       - _build/CI/bitstream/long_slicing_ReadyForWinter_vox9_RA_32-42-4_slow_true_2t_1l_1n.vpcc
+#     expire_in: 1 week
 
 # Test v3c rtp integration
 test-v3crtp-CI:
@@ -124,7 +138,7 @@ test-v3crtp-CI:
       - _build/CI/bitstream/long_slicing_ReadyForWinter_vox9_RA_32-42-4_slow_true_2t_1l_1n.vpcc
     expire_in: 1 week
 
-# Test v3c rtp integration
+# Test v3c rtp integration Debug
 test-v3crtp-Debug:
   stage: test-v3crtp
   script:
@@ -144,4 +158,51 @@ test-v3crtp-Debug:
       - _build/Debug/bitstream/long_slicing_ReadyForWinter_vox9_AI_16-22-2_fast_true_2t_1l_1n.vpcc
       - _build/Debug/bitstream/long_slicing_ReadyForWinter_vox9_RA_32-42-4_slow_true_2t_1l_1n.vpcc
     expire_in: 1 week
-    
+  
+# Test longV2 nominal
+test-long-nominal:
+  stage: test-nominal
+  script:
+    - export PATH="${HOME}/bin:${PATH}"
+    - cmake --preset=CI
+    - cmake --build --preset=CI
+    - ctest --preset=CI-ci-longV2-nominal
+  dependencies:
+    - build
+  needs:
+    - build
+  artifacts:
+    paths:
+      - _build/CI/Testing/Temporary/CTestCostData.txt
+      - _build/CI/Testing/Temporary/LastTest.log
+      - _build/CI/bitstream/longV2_nominal_ReadyForWinter_vox9_RA_32-42-4_medium_4t_1l_20n.vpcc
+      - _build/CI/bitstream/longV2_nominal_FlowerWave_vox10_RA_32-42-4_ultrafast_4t_1l_2n.vpcc
+      - _build/CI/bitstream/longV2_nominal_FlowerWave_vox10_RA_32-42-4_medium_4t_1l_2n.vpcc
+      - _build/CI/bitstream/longV2_nominal_Gymnast_vox10_RA_16-22-2_veryslow_4t_1l_18n.vpcc
+      - _build/CI/bitstream/longV2_nominal_FlowerWave_vox10_RA_32-42-4_nearlossless_4t_1l_2n.vpcc
+      - _build/CI/bitstream/longV2_nominal_BlueBackpack_vox11_RA_32-42-4_medium_4t_1l_2n.vpcc
+    expire_in: 1 week   
+
+# Test longV2 compatibility
+test-long-compatibility:
+  stage: test-compatibility
+  script:
+    - export PATH="${HOME}/bin:${PATH}"
+    - cmake --preset=CI
+    - cmake --build --preset=CI
+    - ctest --preset=CI-ci-longV2-compatibility
+  dependencies:
+    - build
+  needs:
+    - build
+  artifacts:
+    paths:
+      - _build/CI/Testing/Temporary/CTestCostData.txt
+      - _build/CI/Testing/Temporary/LastTest.log
+      - _build/CI/bitstream/longV2_compatibility01_Gymnast_vox10_RA_32-42-4_ultrafast_4t_1l_18n.vpcc
+      - _build/CI/bitstream/longV2_compatibility10_Gymnast_vox10_RA_32-42-4_ultrafast_4t_1l_18n.vpcc
+      - _build/CI/bitstream/longV2_compatibility00_Gymnast_vox10_RA_32-42-4_ultrafast_4t_1l_18n.vpcc      
+      - _build/CI/bitstream/longV2_compatibility01_Gymnast_vox10_RA_32-42-4_veryslow_4t_1l_18n.vpcc
+      - _build/CI/bitstream/longV2_compatibility10_Gymnast_vox10_RA_32-42-4_veryslow_4t_1l_18n.vpcc
+      - _build/CI/bitstream/longV2_compatibility00_Gymnast_vox10_RA_32-42-4_veryslow_4t_1l_18n.vpcc
+    expire_in: 1 week   

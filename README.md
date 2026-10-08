@@ -63,7 +63,7 @@ cmake --build --preset=Release
 ### Test uvgVPCCenc
 To test the encoder, please use following commands (after building Release):
 ```
-ctest --preset=Release-local-quick-default                   
+ctest --preset=Release-local-quickV2-nominal                  
 ```
 
 This runs small tests and checks whether the resulting encoding behaves as expected by verifying the bitstream MD5.

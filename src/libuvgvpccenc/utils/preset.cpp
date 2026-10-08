@@ -49,387 +49,208 @@ namespace {
 using Preset = std::vector<std::pair<const char*, const char*>>;
 
 // NOLINTBEGIN(cert-err58-cpp,bugprone-throwing-static-initialization)
-Preset preset_vox9_fast = {
-    // ___ General parameters __ //
-    {"sizeGOF", "16"},
 
-    // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthShiftVoxel", "1"},
-
-    // ___ Normal computation ___ //
-    {"normalComputationKnnCount", "6"},
-    {"normalComputationMaxDiagonalStep", "4"},
-
-    // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthShiftRS", "2"},
-    // {"SBPARSMaxNNVoxelDistanceLUT", "1"},  // old : 2
-    // {"SBPARSLambda", "3.5"},               // old : 3.5
-    // {"SBPARSIterationCount", "3"},         // old : 3
-
-    // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"applyRSOnInternalVoxels","false"},
-    {"SBPARSIDEVDist", "1"},
-    {"SBPARSMaxNNVoxelDistanceLUT", "1"},
-    {"SBPARSLambda", "3.5"},
-    {"SBPARSIterationCount", "3"},
-
-    // ___ Patch generation ___ //   (patch segmentation)
-    {"PSminPointCountPerCC", "16"},  // TODO(lf)-PRESET: subjective quality and performance only
-    {"LPSminNAPValuePerCC", "75"},
-    {"PSMaxPropagationDistance", "2"},
-
-    // ___ Patch packing ___ //
-    {"mapWidth", "608"},
-    {"minimumMapHeight", "608"},
-
-    // ___ 2D encoding parameters ___ //
-    {"sizeGOP2DEncoding", "16"},
-    {"occupancyEncodingPreset", "ultrafast"},  // (Always lossless) Negligeable impact on both performance and bitrate (Kvazaar)
-    {"geometryEncodingPreset", "fast"},        // TODO(lf)-PRESET: fast or medium ?  // old : fast
-    {"attributeEncodingPreset", "ultrafast"}   // TODO(lf)-PRESET: fixed ?     // old : ultrafast
-};
-
-Preset preset_vox9_slow = {
-    // ___ General parameters __ //
+Preset preset_ultrafast = { 
     {"sizeGOF", "8"},
+    {"doubleLayer", "False"},
+    {"geoBitDepthShiftVoxel", "2"},
+    {"geoBitDepthShiftRS", "3"},
 
-    // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthShiftVoxel", "0"},  // TODO(lf)-PRESET: fixed
-
-    // ___ Normal computation ___ //
-    {"normalComputationKnnCount", "12"},        // TODO(lf)-PRESET: fixed
-    {"normalComputationMaxDiagonalStep", "8"},  // TODO(lf)-PRESET: relaunch on all sequences all frames
-
-    // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthShiftRS", "1"},             // TODO(lf)-PRESET: fixed
-    // {"SBPARSMaxNNVoxelDistanceLUT", "8"},   // TODO(lf)-PRESET: fixed
-    // {"SBPARSLambda", "3"},                  // TODO(lf)-PRESET : should be tested with iterations
-    // {"SBPARSIterationCount", "15"},         // old : 15 // TODO(lf)-PRESET : should be tested with lambda
-
-    // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"applyRSOnInternalVoxels","true"},
-    {"SBPARSIDEVDist", "3"},
-    {"SBPARSMaxNNVoxelDistanceLUT", "3"},
-    {"SBPARSLambda", "5"},
-    {"SBPARSIterationCount", "10"},
-
-    // ___ Patch generation ___ //   (patch segmentation)
-    {"PSminPointCountPerCC", "5"},  // TODO(lf)-PRESET: fixed
-    {"LPSminNAPValuePerCC", "50"},
-    {"PSMaxPropagationDistance", "2"},
-
-    // ___ Patch packing ___ //
-    {"mapWidth", "608"},
-    {"minimumMapHeight", "608"},
-
-    // ___ 2D encoding parameters ___ //
-    {"sizeGOP2DEncoding", "8"},
-    {"occupancyEncodingPreset", "veryslow"},  // (Always lossless) Negligeable impact on both performance and bitrate (Kvazaar)
-    {"geometryEncodingPreset", "veryslow"},   // TODO(lf)-PRESET: Really useful ?
-    {"attributeEncodingPreset", "veryslow"}   // TODO(lf)-PRESET: Really useful ?
-};
-
-
-Preset preset_vox9_lossless = {
-    // ___ General parameters __ //
-    {"sizeGOF", "8"},
-
-    // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthShiftVoxel", "0"},  // TODO(lf)-PRESET: fixed
-
-    // ___ Normal computation ___ //
-    {"normalComputationKnnCount", "12"},        // TODO(lf)-PRESET: fixed
-    {"normalComputationMaxDiagonalStep", "8"},  // TODO(lf)-PRESET: relaunch on all sequences all frames
-
-    // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthShiftRS", "1"},             // TODO(lf)-PRESET: fixed
-    // {"SBPARSMaxNNVoxelDistanceLUT", "8"},   // TODO(lf)-PRESET: fixed
-    // {"SBPARSLambda", "3"},                  // TODO(lf)-PRESET : should be tested with iterations
-    // {"SBPARSIterationCount", "15"},         // old : 15 // TODO(lf)-PRESET : should be tested with lambda
-
-    // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"applyRSOnInternalVoxels","true"},
-    {"SBPARSIDEVDist", "3"},
-    {"SBPARSMaxNNVoxelDistanceLUT", "3"},
-    {"SBPARSLambda", "5"},
-    {"SBPARSIterationCount", "10"},
-
-    // ___ Patch generation ___ //   (patch segmentation)
-    {"PSminPointCountPerCC", "5"},  // TODO(lf)-PRESET: fixed
-    {"LPSminNAPValuePerCC", "10"},
-    {"PSMaxPropagationDistance", "3"},
-
-    // ___ Patch packing ___ //
-    {"mapWidth", "608"},
-    {"minimumMapHeight", "608"},
-
-    // ___ 2D encoding parameters ___ //
-    {"sizeGOP2DEncoding", "8"},
-    {"occupancyEncodingPreset", "veryslow"},  // (Always lossless) Negligeable impact on both performance and bitrate (Kvazaar)
-    {"geometryEncodingPreset", "veryslow"},   // TODO(lf)-PRESET: Really useful ?
-    {"attributeEncodingPreset", "veryslow"},   // TODO(lf)-PRESET: Really useful ?
-    
-    {"geometryEncodingIsLossless", "true"},
-    {"attributeEncodingIsLossless", "true"},
-    {"occupancyMapDSResolution", "1"},
-    {"peakPerBlockBlockSize", "1"},
-};
-
-
-Preset preset_vox10_fast = {
-    // ___ General parameters __ //
-    {"sizeGOF", "16"},
-
-    // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthShiftVoxel", "1"},  // fixed
-
-    // ___ Normal computation ___ //
-    {"normalComputationKnnCount", "6"},
-    {"normalComputationMaxDiagonalStep", "4"},
-
-    // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthShiftRS", "2"},  // fixed
-    // {"SBPARSMaxNNVoxelDistanceLUT", "1"},
-    // {"SBPARSLambda", "3.5"},
-    // {"SBPARSIterationCount", "3"},  // old : 3
-
-    // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"applyRSOnInternalVoxels","false"},
-    {"SBPARSIDEVDist", "1"},
+    {"applyRSOnInternalVoxels", "false"},   
     {"SBPARSMaxNNVoxelDistanceLUT", "1"},
-    {"SBPARSLambda", "3.5"},
-    {"SBPARSIterationCount", "3"},
-
-    // ___ Patch generation ___ //   (patch segmentation)
-    {"PSminPointCountPerCC", "16"},
-    {"LPSminNAPValuePerCC", "150"},
+    {"SBPARSLambda", "4.2"},
+    {"SBPARSIterationCount", "2"},
+    {"LPSminNAPValuePerCC", "200"},
     {"PSMaxPropagationDistance", "1"},
 
-    // ___ Patch packing ___ //
-    {"mapWidth", "1024"},
-    {"minimumMapHeight", "1024"},
+    {"occupancyEncodingPreset", "ultrafast"},
+    {"geometryEncodingPreset", "ultrafast"},
+    {"attributeEncodingPreset", "ultrafast"},
 
-    // ___ 2D encoding parameters ___ //
-    {"sizeGOP2DEncoding", "16"},
-    {"occupancyEncodingPreset", "ultrafast"},   // old ultrafast
-    {"geometryEncodingPreset", "fast"},         // old fast
-    {"attributeEncodingPreset", "ultrafast"}
-    };  // old ultrafast};
+    {"SBPARSIDEVDist", "0"},
+    {"gpaTresholdIoU", "0.3"},
+    {"LPSRSVoxelDistancePropagation", "0"},
 
-Preset preset_vox10_slow = {
-    // ___ General parameters __ //
-    {"sizeGOF", "16"},
-
-    // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthShiftVoxel", "0"},  // fixed
-
-    // ___ Normal computation ___ //
-    {"normalComputationKnnCount", "12"},
-    {"normalComputationMaxDiagonalStep", "8"},
-
-    // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthShiftRS", "1"},  // fixed
-    // {"SBPARSMaxNNVoxelDistanceLUT", "8"},
-    // {"SBPARSLambda", "3.0"},
-    // {"SBPARSIterationCount", "15"},  // old : 15
-
-    // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"applyRSOnInternalVoxels","true"},
-    {"SBPARSIDEVDist", "3"},
-    {"SBPARSMaxNNVoxelDistanceLUT", "5"},
-    {"SBPARSLambda", "5"},
-    {"SBPARSIterationCount", "10"},
-
-    // ___ Patch generation ___ //   (patch segmentation)
-    {"PSminPointCountPerCC", "5"},
-    {"LPSminNAPValuePerCC", "75"},
-    {"PSMaxPropagationDistance", "3"},
-
-    // ___ Patch packing ___ //
-    {"mapWidth", "1024"},
-    {"minimumMapHeight", "1024"},
-
-    // ___ 2D encoding parameters ___ //
-    {"sizeGOP2DEncoding", "8"},
-    {"occupancyEncodingPreset", "veryslow"},
-    {"geometryEncodingPreset", "veryslow"},
-    {"attributeEncodingPreset", "veryslow"}
-    };
-
-
-Preset preset_vox10_lossless = {
-    // ___ General parameters __ //
-    {"sizeGOF", "16"},
-
-    // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthShiftVoxel", "0"},  // fixed
-
-    // ___ Normal computation ___ //
-    {"normalComputationKnnCount", "12"},
-    {"normalComputationMaxDiagonalStep", "8"},
-
-    // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthShiftRS", "1"},  // fixed
-    // {"SBPARSMaxNNVoxelDistanceLUT", "8"},
-    // {"SBPARSLambda", "3.0"},
-    // {"SBPARSIterationCount", "15"},  // old : 15
-
-    // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"applyRSOnInternalVoxels","true"},
-    {"SBPARSIDEVDist", "3"},
-    {"SBPARSMaxNNVoxelDistanceLUT", "5"},
-    {"SBPARSLambda", "5"},
-    {"SBPARSIterationCount", "10"},
-
-    // ___ Patch generation ___ //   (patch segmentation)
-    {"PSminPointCountPerCC", "5"}, //-> lf false
-    {"LPSminNAPValuePerCC", "25"},
-    {"PSMaxPropagationDistance", "3"},
-
-    // ___ Patch packing ___ //
-    {"mapWidth", "1024"},
-    {"minimumMapHeight", "1024"},
-
-    // ___ 2D encoding parameters ___ //
-    {"sizeGOP2DEncoding", "8"},
-    {"occupancyEncodingPreset", "veryslow"},
-    {"geometryEncodingPreset", "veryslow"},
-    {"attributeEncodingPreset", "veryslow"},
-
-    {"geometryEncodingIsLossless", "true"},
-    {"attributeEncodingIsLossless", "true"},
-    {"occupancyMapDSResolution", "1"},
     {"peakPerBlockBlockSize", "1"},
+    {"discardInternalVoxels", "False"},
 };
 
-
-Preset preset_vox11_fast = {
-    // ___ General parameters __ //
-    {"sizeGOF", "16"},
-
-    // ___ Voxelization ___ //       (grid-based segmentation)
+Preset preset_veryfast = {
+    {"sizeGOF", "8"},
+    {"doubleLayer", "True"},
     {"geoBitDepthShiftVoxel", "2"},
+    {"geoBitDepthShiftRS", "3"},
 
-    // ___ Normal computation ___ //
-    {"normalComputationKnnCount", "8"},
-    {"normalComputationMaxDiagonalStep", "8"},
+    {"applyRSOnInternalVoxels", "false"},
+    {"SBPARSMaxNNVoxelDistanceLUT", "1"},
+    {"SBPARSLambda", "4.2"},
+    {"SBPARSIterationCount", "2"},
 
-    // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
-    {"geoBitDepthShiftRS", "5"},
-    // {"SBPARSMaxNNVoxelDistanceLUT", "4"},
-    // {"SBPARSLambda", "3.5"},
-    // {"SBPARSIterationCount", "9"},
+    {"LPSminNAPValuePerCC", "200"},
+    {"PSMaxPropagationDistance", "1"},
+    {"occupancyEncodingPreset", "superfast"},
+    {"geometryEncodingPreset", "superfast"},
+    {"attributeEncodingPreset", "superfast"},
 
-    // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"applyRSOnInternalVoxels","false"},
-    {"SBPARSIDEVDist", "3"},
+    {"SBPARSIDEVDist", "0"},
+    {"gpaTresholdIoU", "0.3"},
+    {"LPSRSVoxelDistancePropagation", "0"},
+
+    {"peakPerBlockBlockSize", "1"},
+    {"discardInternalVoxels", "False"},
+};
+
+Preset preset_fast = {
+    {"sizeGOF", "8"},
+    {"doubleLayer", "True"},
+    {"geoBitDepthShiftVoxel", "1"},
+    {"geoBitDepthShiftRS", "2"},
+
+    {"applyRSOnInternalVoxels", "false"},
+    {"SBPARSMaxNNVoxelDistanceLUT", "4"},
+    {"SBPARSLambda", "3.8"},
+    {"SBPARSIterationCount", "5"},
+
+    {"LPSminNAPValuePerCC", "150"},
+    {"PSMaxPropagationDistance", "1"},
+    {"occupancyEncodingPreset", "fast"},
+    {"geometryEncodingPreset", "fast"},
+    {"attributeEncodingPreset", "fast"},
+
+    {"SBPARSIDEVDist", "0"},
+    {"gpaTresholdIoU", "0.25"},
+    {"LPSRSVoxelDistancePropagation", "1"},
+
+    {"peakPerBlockBlockSize", "1"},
+    {"discardInternalVoxels", "False"},
+};
+
+Preset preset_medium = {
+    {"sizeGOF", "16"},
+    {"doubleLayer", "True"},
+    {"geoBitDepthShiftVoxel", "1"},
+    {"geoBitDepthShiftRS", "2"},
+
+    {"applyRSOnInternalVoxels", "false"},
     {"SBPARSMaxNNVoxelDistanceLUT", "4"},
     {"SBPARSLambda", "3.5"},
-    {"SBPARSIterationCount", "9"},
+    {"SBPARSIterationCount", "8"},
 
-    // ___ Patch generation ___ //   (patch segmentation)
-    {"PSminPointCountPerCC", "16"},
-    {"LPSminNAPValuePerCC", "25"},
-    {"PSMaxPropagationDistance", "3"},
+    {"LPSminNAPValuePerCC", "150"},
+    {"PSMaxPropagationDistance", "1"},
+    {"occupancyEncodingPreset", "medium"},
+    {"geometryEncodingPreset", "medium"},
+    {"attributeEncodingPreset", "medium"},
 
-    // ___ Patch packing ___ //
-    {"mapWidth", "2048"},
-    {"minimumMapHeight", "2048"},
+    {"SBPARSIDEVDist", "0"},
+    {"gpaTresholdIoU", "0.2"},
+    {"LPSRSVoxelDistancePropagation", "0"},
 
-    // ___ 2D encoding parameters ___ //
-    {"sizeGOP2DEncoding", "16"},
-    {"occupancyEncodingPreset", "ultrafast"},
-    {"geometryEncodingPreset", "fast"},
-    {"attributeEncodingPreset", "ultrafast"}
-    };
+    {"peakPerBlockBlockSize", "1"},
+    {"discardInternalVoxels", "False"},
+};
 
-Preset preset_vox11_slow = {
-    // ___ General parameters __ //
+Preset preset_slow = {
     {"sizeGOF", "16"},
-
-    // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthShiftVoxel", "1"},
-
-    // ___ Normal computation ___ //
-    {"normalComputationKnnCount", "9"},
-    {"normalComputationMaxDiagonalStep", "13"},
-
-    // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
+    {"doubleLayer", "True"},
+    {"geoBitDepthShiftVoxel", "0"},
     {"geoBitDepthShiftRS", "1"},
-    // {"SBPARSMaxNNVoxelDistanceLUT", "8"},
-    // {"SBPARSLambda", "3.5"},
-    // {"SBPARSIterationCount", "19"},
 
-    // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"applyRSOnInternalVoxels","true"},
-    {"SBPARSIDEVDist", "3"},
-    {"SBPARSMaxNNVoxelDistanceLUT", "8"},
-    {"SBPARSLambda", "3.5"},
-    {"SBPARSIterationCount", "19"},
+    {"applyRSOnInternalVoxels", "true"},
+    {"SBPARSMaxNNVoxelDistanceLUT", "4"},
+    {"SBPARSLambda", "3.2"},
+    {"SBPARSIterationCount", "11"},
 
-    // ___ Patch generation ___ //   (patch segmentation)
-    {"PSminPointCountPerCC", "16"},
-    {"LPSminNAPValuePerCC", "25"},
-    {"PSMaxPropagationDistance", "3"},
+    {"LPSminNAPValuePerCC", "100"},
+    {"PSMaxPropagationDistance", "1"},
 
-    // ___ Patch packing ___ //
-    {"mapWidth", "2048"},
-    {"minimumMapHeight", "2048"},
+    {"occupancyEncodingPreset", "slow"},
+    {"geometryEncodingPreset", "slow"},
+    {"attributeEncodingPreset", "slow"},
 
-    // ___ 2D encoding parameters ___ //
-    {"sizeGOP2DEncoding", "8"},
-    {"occupancyEncodingPreset", "veryslow"},
-    {"geometryEncodingPreset", "veryslow"},
-    {"attributeEncodingPreset", "veryslow"}
-    };
+    {"SBPARSIDEVDist", "0"},
+    {"gpaTresholdIoU", "0.15"},
+    {"LPSRSVoxelDistancePropagation", "0"},
 
+    {"peakPerBlockBlockSize", "1"},
+    {"discardInternalVoxels", "False"},
+};
 
-
-Preset preset_vox11_lossless = {
-    // ___ General parameters __ //
+Preset preset_veryslow = { 
     {"sizeGOF", "16"},
-
-    // ___ Voxelization ___ //       (grid-based segmentation)
-    {"geoBitDepthShiftVoxel", "1"},
-
-    // ___ Normal computation ___ //
-    {"normalComputationKnnCount", "9"},
-    {"normalComputationMaxDiagonalStep", "13"},
-
-    // ___ PPI smoothing  ___  //    (fast grid-based refine segmentation)
+    {"doubleLayer", "True"},
+    {"geoBitDepthShiftVoxel", "0"},
     {"geoBitDepthShiftRS", "1"},
-    // {"SBPARSMaxNNVoxelDistanceLUT", "8"},
-    // {"SBPARSLambda", "3.5"},
-    // {"SBPARSIterationCount", "19"},
 
-    // ___ PPI smoothing for Slicing Algorithm ___ //
-    {"applyRSOnInternalVoxels","true"},
-    {"SBPARSIDEVDist", "3"},
+    {"applyRSOnInternalVoxels", "true"},
     {"SBPARSMaxNNVoxelDistanceLUT", "8"},
-    {"SBPARSLambda", "3.5"},
-    {"SBPARSIterationCount", "19"},
+    {"SBPARSLambda", "3.6"},
+    {"SBPARSIterationCount", "20"},
 
-    // ___ Patch generation ___ //   (patch segmentation)
-    {"PSminPointCountPerCC", "16"},
-    {"LPSminNAPValuePerCC", "25"},
-    {"PSMaxPropagationDistance", "3"},
+    {"LPSminNAPValuePerCC", "100"},
+    {"PSMaxPropagationDistance", "1"}, // TODO(lf): put it out, just for nearlossless ?
 
-    // ___ Patch packing ___ //
-    {"mapWidth", "2048"},
-    {"minimumMapHeight", "2048"},
-
-    // ___ 2D encoding parameters ___ //
-    {"sizeGOP2DEncoding", "8"},
     {"occupancyEncodingPreset", "veryslow"},
     {"geometryEncodingPreset", "veryslow"},
     {"attributeEncodingPreset", "veryslow"},
 
-    {"geometryEncodingIsLossless", "true"},
-    {"attributeEncodingIsLossless", "true"},
-    {"occupancyMapDSResolution", "1"},
+    {"SBPARSIDEVDist", "5"},
+    {"gpaTresholdIoU", "0.0"},
+    {"LPSRSVoxelDistancePropagation", "4"},
+
     {"peakPerBlockBlockSize", "1"},
+    {"discardInternalVoxels", "False"},
 };
 
+Preset preset_nearlossless = {
+    {"sizeGOF", "16"},
+    {"doubleLayer", "True"},
+    {"geoBitDepthShiftVoxel", "0"},
+    {"geoBitDepthShiftRS", "1"},
+
+    {"applyRSOnInternalVoxels", "true"},
+    {"SBPARSMaxNNVoxelDistanceLUT", "1"},
+    {"SBPARSLambda", "5.0"},
+    {"SBPARSIterationCount", "16"},
+    {"LPSminNAPValuePerCC", "0"},
+    {"PSMaxPropagationDistance", "8"},
+
+    {"SBPARSIDEVDist", "1"},
+    {"gpaTresholdIoU", "0.0"},
+    {"LPSRSVoxelDistancePropagation", "0"},
+
+    {"discardInternalVoxels", "False"},
+
+    {"occupancyEncodingPreset", "veryslow"},
+    {"geometryEncodingPreset", "veryslow"},
+    {"attributeEncodingPreset", "veryslow"},
+
+    // Parameters linked to nearlossless only
+    {"geometryEncodingIsLossless", "True"},
+    {"attributeEncodingIsLossless", "True"},
+    {"useLosslessPS", "True"},
+    {"peakPerBlockBlockSize", "1"},
+    {"occupancyMapDSResolution", "1"},
+};
+
+Preset preset_voxel9 = {
+    {"mapWidth", "608"},
+    {"minimumMapHeight", "608"},
+    {"distanceFiltering", "32"}, 
+    {"peakPerBlockBlockSize", "1"}, // links to holes in input sequence
+};
+Preset preset_voxel10 = {
+    {"mapWidth", "1024"},
+    {"minimumMapHeight", "1024"},
+    {"distanceFiltering", "32"}, 
+    {"peakPerBlockBlockSize", "1"}, // links to holes in input sequence
+};
+Preset preset_voxel11 = {
+    {"mapWidth", "2048"},
+    {"minimumMapHeight", "2048"},
+    {"distanceFiltering", "32"}, 
+    {"peakPerBlockBlockSize", "1"}, // links to holes in input sequence
+};
 // NOLINTEND(cert-err58-cpp,bugprone-throwing-static-initialization)
 
 void setPresetValues(const Preset& preset) {
@@ -440,49 +261,20 @@ void setPresetValues(const Preset& preset) {
 
 // For voxel size 9, 10 and 11
 void applyPresetCommon(const Parameters& param) {
-    Preset selectedPreset;
-
-    switch (param.geoBitDepthInput) {
-        case 9:
-            if (param.presetName == "fast") {
-                selectedPreset = preset_vox9_fast;
-            } else if (param.presetName == "slow") {
-                selectedPreset = preset_vox9_slow;
-            } else if (param.presetName == "nearLossless") {
-                selectedPreset = preset_vox9_lossless;
-            } else {
-                assert(false);
-            }
-            break;
-        case 10:
-            if (param.presetName == "fast") {
-                selectedPreset = preset_vox10_fast;
-            } else if (param.presetName == "slow") {
-                selectedPreset = preset_vox10_slow;
-            } else if (param.presetName == "nearLossless") {
-                selectedPreset = preset_vox10_lossless;
-            } else {
-                assert(false);
-            }
-            break;
-        case 11:
-            if (param.presetName == "fast") {
-                selectedPreset = preset_vox11_fast;
-            } else if (param.presetName == "slow") {
-                selectedPreset = preset_vox11_slow;
-            } else if (param.presetName == "nearLossless") {
-                selectedPreset = preset_vox11_lossless;
-            } else {
-                assert(false);
-            }
-            break;
-        default:
-            uvgutils::Logger::log<uvgutils::LogLevel::ERROR>("LIBRARY INTERFACE", "In applyPresetCommon(), the geoBitDepthInput correspond to no preset: " +
-                                                                    std::to_string(param.geoBitDepthInput) + ".\n");
-            throw std::runtime_error("uvgVPCC log of type ERROR");
-    }
-
-    setPresetValues(selectedPreset);
+    
+    if (param.presetName == "ultrafast") setPresetValues(preset_ultrafast);
+    else if (param.presetName == "veryfast") setPresetValues(preset_veryfast);
+    else if (param.presetName == "fast") setPresetValues(preset_fast);
+    else if (param.presetName == "medium") setPresetValues(preset_medium);
+    else if (param.presetName == "slow") setPresetValues(preset_slow);
+    else if (param.presetName == "veryslow") setPresetValues(preset_veryslow);
+    else if (param.presetName == "nearlossless") setPresetValues(preset_nearlossless);
+    else assert(false);
+    
+    if (param.geoBitDepthInput <= 9) setPresetValues(preset_voxel9);
+    else if (param.geoBitDepthInput == 10) setPresetValues(preset_voxel10);
+    else if (param.geoBitDepthInput >= 11) setPresetValues(preset_voxel11);
+    else assert(false);
 }
 
 }  // anonymous namespace

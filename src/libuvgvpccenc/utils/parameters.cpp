@@ -60,7 +60,7 @@ void initializeParameterMap(Parameters& param) {
     parameterMap = {
         // ___ General parameters __ //
         {"geoBitDepthInput", {UINT, "", &param.geoBitDepthInput}},
-        {"presetName", {STRING, "fast,slow,nearLossless", &param.presetName}},
+        {"presetName", {STRING, "ultrafast,veryfast,fast,medium,slow,veryslow,nearlossless", &param.presetName}},
         {"intermediateFilesDir", {STRING, "", &param.intermediateFilesDir}},
         {"statisticsDir", {STRING, "", &param.statisticsDir}},
         {"sizeGOF", {UINT, "", &param.sizeGOF}},  // TODO(lf)merge both gof size param ?

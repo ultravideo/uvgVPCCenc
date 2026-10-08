@@ -157,8 +157,6 @@ void verifyConfig() {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG", "The parameter 'maxConcurrentFrames' (" + std::to_string(p_->maxConcurrentFrames) + ") is low. The encoder may not exploit all available CPU ressources and achieve low encoding speed.\n");
     } 
 
-
-
     if (p_->gpaTresholdIoU < 0 || p_->gpaTresholdIoU > 1) {
         throw std::runtime_error("The parameter 'gpaTresholdIoU' has been set to " + std::to_string(p_->gpaTresholdIoU) +
                                  ". This is not a valid value. The treshold should be a float between 0 and 1.");

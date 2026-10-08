@@ -1,4 +1,4 @@
-message(STATUS "Generate and include quick tests from generate_quick_tests.cmake")
+message(STATUS "Generate and include quick tests from generate_quickV2_tests.cmake")
 
 # Define the URL and output paths
 set(TEST_FILE_URL "https://ultravideo.fi/UVG-VPC/CI_VPCC.zip")

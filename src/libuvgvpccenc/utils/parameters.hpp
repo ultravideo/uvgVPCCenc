@@ -52,13 +52,12 @@ struct Parameters {
     // ___ General parameters __ //
     size_t geoBitDepthInput; // number of bit used to store the input point cloud geometry coordinates
     std::string presetName;
-    size_t sizeGOF;
     size_t nbThreadPCPart = 0;       // 0 means the actual number of detected threads
     size_t maxConcurrentFrames = 0;  // 0 means the actual value is set to max(4 x sizeGOF, 2 x nbThread)
     bool doubleLayer = true;
     std::string logLevel = "INFO";
     bool errorsAreFatal = true;
-
+    
     // ___ Debug parameters ___ //
     bool exportIntermediateFiles = false;
     bool exportStatistics = false;
@@ -66,19 +65,18 @@ struct Parameters {
     std::string intermediateFilesDir;
     std::string statisticsDir;
     bool timerLog = false;  // TODO(lf): remove and activate it if loglevel is profiling
-
+    
     // ___ Activate or not some features ___ //
     bool lowDelayBitstream = false;
-
+    
+    
+    size_t sizeGOF;
+    
     // ___ Voxelization ___ //       (grid-based segmentation)
     size_t geoBitDepthShiftVoxel;  // number of bit to substract from the geoBitDepthInput to obtain the voxelized geometry bit depth. 
 
     
-    // Normal computation //
-    size_t kdTreeMaxLeafSize = 10;  // TODO(lf)deprecated no ? (as there are other parameterrs for it, for each kdtree case)
-    size_t normalComputationKnnCount;
-    size_t normalComputationMaxDiagonalStep;
-    size_t normalOrientationKnnCount = 4;
+
 
     // PPI segmentation //
     const std::vector<uvgutils::VectorN<double, 3>> projectionPlaneOrientations = {
@@ -116,8 +114,7 @@ struct Parameters {
                          // The PPI value is modulated (+3 % 6) in the bistsream to have the correct Projection Mode in the decoder
 
     bool useLosslessPS = false;      // used in both PS and LPS
-    size_t PSmaxAllowedDist2RawPointsDetection = 5; // used only in PS
-    size_t PSminPointCountPerCC;     // used only in PS
+
     size_t PSMaxPropagationDistance; // used in  both PS and LPS
      
     bool useLPS = true;
@@ -128,12 +125,7 @@ struct Parameters {
     // TODO(lf)there is a mix with patchPackingBlockSize // TODO(lf)rename it as blocSizeOccupancyMap or something like this
     // TODO(lf): must be a power of 2 ? So give the power of two and do only shifting, no division // might be
     // related to the different avaliable position of the projection plan of each path
-    size_t minLevel = 64;   
-    size_t log2QuantizerSizeX = 4;
-    size_t log2QuantizerSizeY = 4;
-    size_t quantizerSizeX = static_cast<size_t>(1) << log2QuantizerSizeX;  // TODO(lf): investigate
-    size_t quantizerSizeY = static_cast<size_t>(1) << log2QuantizerSizeY;
-    size_t surfaceThickness = 4;
+
     size_t distanceFiltering = 32;  // tmp_a in TMC2 // TODO(lf) check impact on quality
     size_t peakPerBlockBlockSize = 2; // peak per block filtering size
 
@@ -141,11 +133,9 @@ struct Parameters {
     size_t mapWidth;  // TODO(lf)check if it is a multipl of occupancy resolution
     size_t minimumMapHeight;
     // TODO(lf): lf : As Joose explain to me, in theory, it would be the height which is constant and equals to 64*nbThreads
-    size_t spacePatchPacking = 1;
     
     bool interPatchPacking;
     float gpaTresholdIoU = 0.3;  // global patch allocation threshold for the intersection over union process
-    size_t patchPackingBlockSize = 4;  // link in the bitsream to asps.asps_log2_patch_packing_block_size
 
     // ___ Map generation ___ //
     size_t mapGenerationBackgroundValueAttribute = 128;
@@ -156,7 +146,6 @@ struct Parameters {
     bool dynamicMapHeight = true;
     
     // ___ 2D encoding parameters ___ //
-    size_t sizeGOP2DEncoding;
     size_t intraFramePeriod = 64;  // TODO(lf): Not useful yet as a new 2D encoder is created for each GOF. (64 is default Kvazaar value. In
                                    // uvgVPCCenc, the value is indirectly set by 8 or 16, depending on the size of the 2D encoding GOP)
     bool encoderInfoSEI = false;
@@ -208,6 +197,31 @@ struct Parameters {
     // ___ Miscellaneous ___ //
     // bool useEncoderCommand = false; // lf : All mention of this parameter has been commented. This might be usefull to support command line
     // 2D encoder in the futur.
+
+    //// Normal computation (TMC2-based algorithm), not used by default ////
+    size_t normalComputationKnnCount = 12; 
+    size_t normalComputationMaxDiagonalStep = 8;
+    size_t normalOrientationKnnCount = 4;
+    size_t kdTreeMaxLeafSize = 10;  // TODO(lf)deprecated no ? (as there are other parameterrs for it, for each kdtree case)
+
+
+    //// Patch segmentation (TMC-based algorithm), not used by default ////
+    size_t PSmaxAllowedDist2RawPointsDetection = 5; // used only in PS
+    size_t PSminPointCountPerCC = 5;                    // used only in PS    
+
+
+    //// Constant accross presets and input voxel sizes ////
+    size_t minLevel = 1;   
+    size_t log2QuantizerSizeX = 4;
+    size_t log2QuantizerSizeY = 4;
+    size_t quantizerSizeX = static_cast<size_t>(1) << log2QuantizerSizeX; //TODO(lf): why is it in parameters?
+    size_t quantizerSizeY = static_cast<size_t>(1) << log2QuantizerSizeY;
+    size_t surfaceThickness = 4;
+    size_t patchPackingBlockSize = 8;  // link in the bitsream to asps.asps_log2_patch_packing_block_size
+    size_t spacePatchPacking = 0;
+    size_t sizeGOP2DEncoding = 8;
+
+
 };
 
 

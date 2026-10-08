@@ -61,11 +61,25 @@ function(get_ref_md5 ref_file test_name md5_bitstream md5_pc)
     set(${md5_bitstream} "" PARENT_SCOPE)
     set(${md5_pc} "" PARENT_SCOPE)
 
-    message(WARNING "Test name '${test_name}' not found in ${ref_file}.")
+    # Create the missing-tests CSV next to the reference CSV
+    get_filename_component(ref_dir ${ref_file} DIRECTORY)
+    get_filename_component(ref_name ${ref_file} NAME)
+    set(missing_file "${ref_dir}/missing_${ref_name}")
+
+    file(APPEND ${missing_file} "${test_name},,\n")
+
+    message(WARNING
+        "Test name '${test_name}' not found in ${ref_file}. "
+        "Added to ${missing_file}."
+    )
+
+
 endfunction()
 
 macro(add_test_macro test_name test_input test_nbframe test_startFrame test_nbthread test_nbloop test_uvgvpccencParam test_timeout ref_md5_file)
     
+    # message(STATUS "${test_name}")
+
     get_ref_md5(${ref_md5_file} ${test_name} md5_bitstream md5_pc)
 
     add_test(NAME ${test_name}_encoding
@@ -155,6 +169,72 @@ if(NOT DEFINED ADD_TEST_WRAPPER_DEFINED)
 endif()
 
 
+if(NOT DEFINED ADD_TEST_WRAPPERV2_DEFINED)
+    # Wrapper for add_test_macro(...) (avoid any inconsistency between the test parameter and the test name)
+    function(add_test_wrapperV2 testSet testConfig testSeqDir seq voxelSize mode rate preset nbThread nbLoop nbFrame timeout ref_md5)
+        # build test name
+        set(testName "${testSet}_${testConfig}_${seq}_${voxelSize}_${mode}_${rate}_${preset}_${nbThread}t_${nbLoop}l_${nbFrame}n")
+        set(startFrame 0)
+        set(inputFile "${testSeqDir}/UVG-VPC/${seq}/ply_${voxelSize}/ply_xyz_rgb/${seq}_UVG_${voxelSize}_25_0_250_%04d.ply")
+        set(uvgVPCCencParam "presetName=${preset},mode=${mode},rate=${rate},logLevel=DEBUG")
+
+        if(testConfig STREQUAL "nominal")
+            add_test_macro(
+                ${testName}
+                ${inputFile}
+                ${nbFrame}
+                ${startFrame}
+                ${nbThread}
+                ${nbLoop}
+                ${uvgVPCCencParam}
+                ${timeout}
+                ${ref_md5}
+            )
+        elseif(testConfig STREQUAL "compatibility01")
+            add_test_macro(
+                ${testName}
+                ${inputFile}
+                ${nbFrame}
+                ${startFrame}
+                ${nbThread}
+                ${nbLoop}
+                ${uvgVPCCencParam},useSBPA=false,useLPS=true
+                ${timeout}
+                ${ref_md5}
+            )
+
+        elseif(testConfig STREQUAL "compatibility10")
+            add_test_macro(
+                ${testName}
+                ${inputFile}
+                ${nbFrame}
+                ${startFrame}
+                ${nbThread}
+                ${nbLoop}
+                ${uvgVPCCencParam},useSBPA=true,useLPS=false
+                ${timeout}
+                ${ref_md5}
+            )
+
+        elseif(testConfig STREQUAL "compatibility00")
+            add_test_macro(
+                ${testName}
+                ${inputFile}
+                ${nbFrame}
+                ${startFrame}
+                ${nbThread}
+                ${nbLoop}
+                ${uvgVPCCencParam},useSBPA=false,useLPS=false
+                ${timeout}
+                ${ref_md5}
+            )
+        endif()
+    endfunction()
+
+    set(ADD_TEST_WRAPPERV2_DEFINED TRUE)
+endif()
+
+
 macro(add_v3crtp_test_macro test_name test_input test_nbframe test_startFrame test_nbthread test_nbloop test_ip test_port test_sdp_dir test_uvgvpccencParam test_timeout)
     
 	# Handle ommitting sdp-outdir if test_sdp_dir == "-"
@@ -226,6 +306,8 @@ if(ENABLE_CI_TESTING)
     add_subdirectory(quick_tests)
     add_subdirectory(long_tests)
 	add_subdirectory(v3crtp_tests)
+    add_subdirectory(quickV2_tests)
+    add_subdirectory(longV2_tests)    
 endif()
 
 if(ENABLE_MY_TESTING)
