@@ -153,10 +153,6 @@ void verifyConfig() {
         throw std::runtime_error("The parameter 'sizeGOF' (" + std::to_string(p_->sizeGOF) + ")  and the parameter 'maxConcurrentFrames' (" + std::to_string(p_->maxConcurrentFrames) + ") are both equal to 1. It will lead to a dealock. This is not a valid configuration. Consider setting 'maxConcurrentFrames' to a greater value.");
     }
 
-    if (p_->sizeGOF != p_->sizeGOP2DEncoding) {
-        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG", "The parameter 'sizeGOF' (" + std::to_string(p_->sizeGOF) + ") has a different value than the parameter 'sizeGOP2DEncoding' (" + std::to_string(p_->sizeGOP2DEncoding) + "). It means that under Random Access condition, the 2D encoder may have more difficulty exploiting the temporal correlations offer by the matched patchs packing.\n");
-    }    
-
     if (p_->maxConcurrentFrames < 10) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG", "The parameter 'maxConcurrentFrames' (" + std::to_string(p_->maxConcurrentFrames) + ") is low. The encoder may not exploit all available CPU ressources and achieve low encoding speed.\n");
     } 
