@@ -158,6 +158,12 @@ void verifyConfig() {
     verifyKvazaarQp(p_->geometryEncoderName, "geometryEncodingQp", p_->geometryEncodingQp);
     verifyKvazaarQp(p_->attributeEncoderName, "attributeEncodingQp", p_->attributeEncodingQp);
 
+    if (p_->occupancyMaskEncoding && (p_->geometryEncoderName != "Kvazaar" || p_->attributeEncoderName != "Kvazaar")) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
+            "VERIFY CONFIG", "The parameter 'occupancyMaskEncoding' is supported only by the Kvazaar encoder. It is ignored for the maps that "
+                             "are not encoded with Kvazaar.\n");
+    }
+
     if (p_->sizeGOF > p_->maxConcurrentFrames) {
         throw std::runtime_error("The parameter 'maxConcurrentFrames' (" + std::to_string(p_->maxConcurrentFrames) +
                                  ") is lower than the parameter 'sizeGOF' (" + std::to_string(p_->sizeGOF) +

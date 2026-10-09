@@ -210,6 +210,7 @@ To reduce the bitrate while keeping quality and speed acceptable:
 - Use high QP values, e.g., `rate=32-42-4`.
 - Reduce the number of encoded points:
   - Disable double layer: `doubleLayer=false`
+- Let Kvazaar ignore the unoccupied parts of the geometry and attribute maps: `occupancyMaskEncoding=true`. The pixels outside the occupied blocks of the occupancy map then do not affect any encoding decision. This requires a Kvazaar version with `kvz_picture::data_mask` support (see `KVAZAAR_REPO_URL` and `KVAZAAR_REPO_TAGS` in `CMakeLists.txt`).
 
 ---
 

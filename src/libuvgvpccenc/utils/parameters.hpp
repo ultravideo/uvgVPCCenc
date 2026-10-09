@@ -354,6 +354,10 @@ struct Parameters {
     std::string attributeFFmpegCodecOptions;
     std::string attributeFFmpegCodecParams;
 
+    // Use the occupancy map as a mask when Kvazaar encodes the geometry and attribute maps, so that the pixels of unoccupied blocks do
+    // not affect any encoding decision (kvz_picture::data_mask). Requires a Kvazaar version with data_mask support.
+    bool occupancyMaskEncoding = false;
+
     // ___ Bitstream generation ___ //
     bool displayBitstreamGenerationFps = false;
 

@@ -8,8 +8,9 @@ set(uvgVPCCenc_VER 1.2.0)
 set(uvgVPCCenc_DESCR "uvgVPCCenc is an open-source real-time V-PCC encoder library written in C++ from scratch.")
 set(uvgVPCCenc_URL "https://github.com/ultravideo/uvgVPCCenc")
 
-set(KVAZAAR_REPO_URL "https://github.com/ultravideo/kvazaar.git")
-set(KVAZAAR_REPO_TAGS "c997f08c805bd7ec82233654e417e06fe7c83cba")
+# Kvazaar with kvz_picture::data_mask support (branch mask_pocs_16bit_master), needed by occupancyMaskEncoding.
+set(KVAZAAR_REPO_URL "git@gitlab.tuni.fi:cs/ultravideo/kvazaar.git" CACHE STRING "Kvazaar git repository")
+set(KVAZAAR_REPO_TAGS "d9da4ad05d3fba021adbf0944887921cdd43609e" CACHE STRING "Kvazaar git commit, tag or branch")
 
 # Third-party header-only / lightweight dependencies
 # miniply has no versioned tags; pin to a specific commit for reproducibility.

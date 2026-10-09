@@ -209,6 +209,8 @@ void initializeParameterMap(Parameters& param) {
         {"attributeFFmpegCodecParams", {STRING, "", &param.attributeFFmpegCodecParams}},
 #endif
 
+        {"occupancyMaskEncoding", {BOOL, "", &param.occupancyMaskEncoding}},
+
         // ___ Bitstream generation ___ //
         {"displayBitstreamGenerationFps", {BOOL, "", &param.displayBitstreamGenerationFps}},
 

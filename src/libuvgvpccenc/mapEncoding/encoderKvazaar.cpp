@@ -91,6 +91,40 @@ void setMapList(const std::shared_ptr<uvgvpcc_enc::GOF>& gof, std::vector<std::r
     }
 }
 
+// One occupancy map per entry of the map list, or nothing when the maps are encoded without a mask.
+void setMaskList(const std::shared_ptr<uvgvpcc_enc::GOF>& gof, std::vector<const std::vector<uint8_t>*>& maskList,
+                 const ENCODER_TYPE& encoderType) {
+    if (encoderType == OCCUPANCY || !p_->occupancyMaskEncoding) {
+        return;
+    }
+    maskList.reserve(gof->nbFrames * (p_->doubleLayer ? 2 : 1));
+    for (const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame : gof->frames) {
+        // Both layers use the same occupancy map.
+        maskList.emplace_back(frame->occupancyMapDS);
+        if (p_->doubleLayer) {
+            maskList.emplace_back(frame->occupancyMapDS);
+        }
+    }
+}
+
+// The decoder upsamples the downscaled occupancy map and reconstructs a point from every pixel of an occupied block, so exactly the
+// pixels covered by occupied blocks matter. Other pixels are marked to be ignored by Kvazaar (0 in kvz_picture::data_mask).
+void setOccupancyMask(const std::vector<uint8_t>& occupancyMapDS, uint8_t* mask, const size_t width, const size_t height,
+                      const size_t stride) {
+    const size_t blockSize = p_->occupancyMapDSResolution;
+    const size_t widthDS = width / blockSize;
+    assert(width % blockSize == 0 && height % blockSize == 0);
+    assert(occupancyMapDS.size() >= widthDS * (height / blockSize));
+
+    for (size_t y = 0; y < height; ++y) {
+        const uint8_t* rowDS = &occupancyMapDS[(y / blockSize) * widthDS];
+        uint8_t* row = &mask[y * stride];
+        for (size_t x = 0; x < width; ++x) {
+            row[x] = rowDS[x / blockSize] != 0U ? 1U : 0U;
+        }
+    }
+}
+
 void setBitstream(const std::shared_ptr<uvgvpcc_enc::GOF>& gof, std::vector<uint8_t>& bitstream, const ENCODER_TYPE& encoderType) {
     switch (encoderType) {
         case OCCUPANCY:
@@ -301,8 +335,9 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
     }
 }
 
-void encodeVideoKvazaar(const std::vector<std::reference_wrapper<std::vector<uint8_t>>>& mapList, kvz_api* api, kvz_config* config,
-                        const size_t width, const size_t height, std::vector<uint8_t>& bitstream, const std::string& encoderName) {
+void encodeVideoKvazaar(const std::vector<std::reference_wrapper<std::vector<uint8_t>>>& mapList,
+                        const std::vector<const std::vector<uint8_t>*>& maskList, kvz_api* api, kvz_config* config, const size_t width,
+                        const size_t height, std::vector<uint8_t>& bitstream, const std::string& encoderName) {
     kvazaarThreadLog().clear();
     kvz_encoder* cpu_enc = api->encoder_open(config);
     if (cpu_enc == nullptr) {
@@ -328,6 +363,12 @@ void encodeVideoKvazaar(const std::vector<std::reference_wrapper<std::vector<uin
             pic->y = pic->data[0] = map.data();
             pic->u = pic->data[1] = &map[sizeMap];
             pic->v = pic->data[2] = &map[sizeMap + (sizeMap >> 2U)];
+            if (!maskList.empty()) {
+                if (pic->data_mask == nullptr) {
+                    throw std::runtime_error(encoderName + ": This Kvazaar version does not allocate kvz_picture::data_mask.");
+                }
+                setOccupancyMask(*maskList[frameCountIn], pic->data_mask, width, height, static_cast<size_t>(pic->stride));
+            }
             ++frameCountIn;
         }
         api->encoder_encode(cpu_enc, pic, &chunks_out, &len_out, nullptr, nullptr, nullptr);  // kvazaar gateway
@@ -381,9 +422,13 @@ void EncoderKvazaar::encodeGOFMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     std::vector<std::reference_wrapper<std::vector<uint8_t>>> mapList;
     setMapList(gof, mapList, encoderType_);
 
+    std::vector<const std::vector<uint8_t>*> maskList;
+    setMaskList(gof, maskList, encoderType_);
+    assert(maskList.empty() || maskList.size() == mapList.size());
+
     std::vector<uint8_t>& bitstream = getBitstream(gof, encoderType_);
 
-    encodeVideoKvazaar(mapList, api, config, width, height, bitstream, encoderName);
+    encodeVideoKvazaar(mapList, maskList, api, config, width, height, bitstream, encoderName);
 
     api->config_destroy(config);
 
