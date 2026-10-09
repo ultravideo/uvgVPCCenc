@@ -364,13 +364,6 @@ void verifyConfig() {
         throw std::runtime_error("The peakPerBlockBlockSize (" + std::to_string(p_->peakPerBlockBlockSize) + ") must be a power of 2.\n");         
     }
 
-    if (p_->peakPerBlockBlockSize == 1 && p_->presetName != "nearLossless") {
-        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
-                                                    "The peakPerBlockBlockSize (" +
-        std::to_string(p_->peakPerBlockBlockSize) +
-        ") is equal to 1. This deactivates the peak per block filtering process.\n");            
-    }
-
     if (p_->peakPerBlockBlockSize > p_->occupancyMapDSResolution) {
         throw std::runtime_error("The peakPerBlockBlockSize (" +
             std::to_string(p_->peakPerBlockBlockSize) +
