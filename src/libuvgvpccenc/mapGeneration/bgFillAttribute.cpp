@@ -42,10 +42,12 @@
 #include <cstdint>
 #include <cstring>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 #include "utils/parameters.hpp"
 #include "utils/types.hpp"
+#include "uvgutils/log.hpp"
 
 using namespace uvgvpcc_enc;
 
@@ -434,7 +436,6 @@ void bgFillAttributePatchExtension(const std::vector<uint8_t>& occupancyMapDS, c
     }
 }
 // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic,google-readability-casting,bugprone-narrowing-conversions,cppcoreguidelines-narrowing-conversions,readability-qualified-auto)
-
 void attributeBgFillBBPE(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>& attributeMap) {
     const size_t BBPEOccupancyWidth = p_->mapWidth / p_->blockSizeBBPE;
     const size_t BBPEOccupancyHeight = frame.mapHeight / p_->blockSizeBBPE;
@@ -446,13 +447,19 @@ void attributeBgFillBBPE(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>&
     const size_t fullBlockPixelCount = blockSize * blockSize;
     const size_t channelOffset = mapWidth * mapHeight;
 
-    std::vector<uint8_t> iterations(fullBlockPixelCount);
-    std::vector<size_t> count(fullBlockPixelCount);
-    std::vector<int32_t> valuesR(fullBlockPixelCount);
-    std::vector<int32_t> valuesG(fullBlockPixelCount);
-    std::vector<int32_t> valuesB(fullBlockPixelCount);
+    std::vector<uint16_t> valuesR(fullBlockPixelCount);
+    std::vector<uint16_t> valuesG(fullBlockPixelCount);
+    std::vector<uint16_t> valuesB(fullBlockPixelCount);
+    std::vector<uint8_t> count(fullBlockPixelCount);
+    std::vector<uint8_t> state(fullBlockPixelCount); // 0: empty, 1: processed, 2: queued
 
-    const std::array<std::array<int64_t, 2>, 4> neighbors = {{{0, -1}, {-1, 0}, {1, 0}, {0, 1}}};
+    struct PixelLoc { uint16_t u, v; };
+    std::vector<PixelLoc> current_frontier;
+    std::vector<PixelLoc> next_frontier;
+    current_frontier.reserve(fullBlockPixelCount);
+    next_frontier.reserve(fullBlockPixelCount);
+
+    const std::array<std::pair<int, int>, 4> neighbors = {{{0, -1}, {-1, 0}, {1, 0}, {0, 1}}};
 
     for (size_t yBBPE = 0; yBBPE < BBPEOccupancyHeight; ++yBBPE) {
         const size_t yBBPE_DS_offset = yBBPE * blockSizeBBPEInDSBlk;
@@ -462,7 +469,7 @@ void attributeBgFillBBPE(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>&
             const size_t xBBPE_DS_offset = xBBPE * blockSizeBBPEInDSBlk;
             const size_t xBBPE_Pixel_offset = xBBPE * blockSize;
 
-            // Phase 1: Check DS occupancy
+            // Check DS occupancy
             bool occupied = false;
             for (size_t j = 0; j < blockSizeBBPEInDSBlk && !occupied; ++j) {
                 const size_t yDS = yBBPE_DS_offset + j;
@@ -474,11 +481,9 @@ void attributeBgFillBBPE(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>&
                     }
                 }
             }
-            if (!occupied) {
-                continue;
-            }
+            if (!occupied) continue;
 
-            // Phase 2: Count full-res occupancy
+            // Count full-res occupancy
             size_t occupiedPixelCount = 0;
             for (size_t j = 0; j < blockSize; ++j) {
                 const size_t rowOffset = (yBBPE_Pixel_offset + j) * mapWidth + xBBPE_Pixel_offset;
@@ -487,90 +492,101 @@ void attributeBgFillBBPE(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>&
                 }
             }
 
-            if (occupiedPixelCount == fullBlockPixelCount) {
-                continue;
-            }
-
-            // Reset buffers
-            // std::fill(iterations.begin(), iterations.end(), 0);
-            std::fill(count.begin(), count.end(), 0);
-            std::fill(valuesR.begin(), valuesR.end(), 0);
-            std::fill(valuesG.begin(), valuesG.end(), 0);
-            std::fill(valuesB.begin(), valuesB.end(), 0);
+            if (occupiedPixelCount == fullBlockPixelCount) continue;
 
             size_t emptyPixelCount = fullBlockPixelCount - occupiedPixelCount;
 
-            // Initialization
-            for (size_t j = 0; j < blockSize; ++j) {
-                const size_t y = yBBPE_Pixel_offset + j;
-                const size_t yStride = y * mapWidth;
-                for (size_t i = 0; i < blockSize; ++i) {
+            std::fill(state.begin(), state.end(), 0);
+            current_frontier.clear();
+
+            // Initialization for BFS
+            for (uint16_t j = 0; j < blockSize; ++j) {
+                const size_t yStride = (yBBPE_Pixel_offset + j) * mapWidth;
+                for (uint16_t i = 0; i < blockSize; ++i) {
                     const size_t x = xBBPE_Pixel_offset + i;
                     const size_t loc = i + j * blockSize;
-                    iterations[loc] = (*frame.occupancyMap)[x + yStride];
+                    if ((*frame.occupancyMap)[x + yStride]) {
+                        state[loc] = 1; // Mark as processed/source
+                        current_frontier.push_back({i, j});
+                    }
                 }
             }
 
-            // Propagation
-            size_t iteration = 1;
-            while (emptyPixelCount > 0 && iteration < fullBlockPixelCount) {
-                for (size_t v = 0; v < blockSize; ++v) {
-                    const size_t y0 = yBBPE_Pixel_offset + v;
-                    const size_t y0Stride = y0 * mapWidth;
-                    for (size_t u = 0; u < blockSize; ++u) {
-                        const size_t loc = u + v * blockSize;
-                        if (iterations[loc] != iteration) {
+            // Propagation using Breadth-First Search (BFS)
+            while (!current_frontier.empty() && emptyPixelCount > 0) {
+                next_frontier.clear();
+
+                for (const auto& p : current_frontier) {
+                    const size_t loc0 = (xBBPE_Pixel_offset + p.u) + (yBBPE_Pixel_offset + p.v) * mapWidth;
+
+                    for (const auto& [dx, dy] : neighbors) {
+                        const int u3 = p.u + dx;
+                        const int v3 = p.v + dy;
+
+                        if (u3 < 0 || v3 < 0 || u3 >= static_cast<int>(blockSize) || v3 >= static_cast<int>(blockSize)) {
                             continue;
                         }
 
-                        const size_t x0 = xBBPE_Pixel_offset + u;
-                        const size_t loc0 = x0 + y0Stride;
+                        const size_t loc3 = static_cast<size_t>(u3) + static_cast<size_t>(v3) * blockSize;
 
-                        for (const auto& [dx, dy] : neighbors) {
-                            const int64_t u3 = static_cast<int64_t>(u) + dx;
-                            const int64_t v3 = static_cast<int64_t>(v) + dy;
-                            if (u3 < 0 || v3 < 0 || u3 >= static_cast<int64_t>(blockSize) || v3 >= static_cast<int64_t>(blockSize)) {
-                                continue;
-                            }
+                        if (state[loc3] == 1) continue; // Already processed
 
-                            const size_t loc3 = static_cast<size_t>(u3) + static_cast<size_t>(v3) * blockSize;
-                            if (iterations[loc3] > 0U) {
-                                continue;
-                            }
-
-                            valuesR[loc3] += attributeMap[loc0];
-                            valuesG[loc3] += attributeMap[loc0 + channelOffset];
-                            valuesB[loc3] += attributeMap[loc0 + 2 * channelOffset];
-                            ++count[loc3];
+                        if (state[loc3] == 0) {
+                            state[loc3] = 2; // Mark as queued to prevent re-adding
+                            next_frontier.push_back({static_cast<uint16_t>(u3), static_cast<uint16_t>(v3)});
+                            valuesR[loc3] = 0;
+                            valuesG[loc3] = 0;
+                            valuesB[loc3] = 0;
+                            count[loc3] = 0;
                         }
+
+                        valuesR[loc3] += attributeMap[loc0];
+                        valuesG[loc3] += attributeMap[loc0 + channelOffset];
+                        valuesB[loc3] += attributeMap[loc0 + 2 * channelOffset];
+                        ++count[loc3];
                     }
                 }
 
-                ++iteration;
-                for (size_t loc = 0; loc < fullBlockPixelCount; ++loc) {
-                    const size_t locCount = count[loc];
-                    if (locCount > 0U) {
-                        const size_t u = loc % blockSize;
-                        const size_t v = loc / blockSize;
-                        const size_t x0 = xBBPE_Pixel_offset + u;
-                        const size_t y0 = yBBPE_Pixel_offset + v;
-                        const size_t loc0 = x0 + y0 * mapWidth;
+                // Apply averages for the current wavefront
+                for (const auto& p : next_frontier) {
+                    const size_t loc = p.u + p.v * blockSize;
+                    const uint8_t c = count[loc];
+                    const size_t loc0 = (xBBPE_Pixel_offset + p.u) + (yBBPE_Pixel_offset + p.v) * mapWidth;
 
-                        attributeMap[loc0] = static_cast<uint8_t>((valuesR[loc] + locCount / 2) / locCount);
-                        attributeMap[loc0 + channelOffset] = static_cast<uint8_t>((valuesG[loc] + locCount / 2) / locCount);
-                        attributeMap[loc0 + 2 * channelOffset] = static_cast<uint8_t>((valuesB[loc] + locCount / 2) / locCount);
-
-                        iterations[loc] = iteration;
-                        --emptyPixelCount;
-                        count[loc] = 0;
+                    // Avoid division 
+                    if (c == 1) {
+                        attributeMap[loc0] = static_cast<uint8_t>(valuesR[loc]);
+                        attributeMap[loc0 + channelOffset] = static_cast<uint8_t>(valuesG[loc]);
+                        attributeMap[loc0 + 2 * channelOffset] = static_cast<uint8_t>(valuesB[loc]);
+                    } else if (c == 2) {
+                        attributeMap[loc0] = static_cast<uint8_t>((valuesR[loc] + 1) >> 1);
+                        attributeMap[loc0 + channelOffset] = static_cast<uint8_t>((valuesG[loc] + 1) >> 1);
+                        attributeMap[loc0 + 2 * channelOffset] = static_cast<uint8_t>((valuesB[loc] + 1) >> 1);
+                    } else if (c == 3) {
+                        attributeMap[loc0] = static_cast<uint8_t>((valuesR[loc] + 1) / 3);
+                        attributeMap[loc0 + channelOffset] = static_cast<uint8_t>((valuesG[loc] + 1) / 3);
+                        attributeMap[loc0 + 2 * channelOffset] = static_cast<uint8_t>((valuesB[loc] + 1) / 3);
+                    } else { // c == 4
+                        attributeMap[loc0] = static_cast<uint8_t>((valuesR[loc] + 2) >> 2);
+                        attributeMap[loc0 + channelOffset] = static_cast<uint8_t>((valuesG[loc] + 2) >> 2);
+                        attributeMap[loc0 + 2 * channelOffset] = static_cast<uint8_t>((valuesB[loc] + 2) >> 2);
                     }
+
+                    state[loc] = 1; // Mark as fully processed
+                    --emptyPixelCount;
                 }
+
+                std::swap(current_frontier, next_frontier);
             }
         }
     }
 }
 
 }  // anonymous namespace
+
+
+
+
 
 void bgFillAttribute(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>& attributeMap) {
     // TODO(lf): make an enum and use a switch
