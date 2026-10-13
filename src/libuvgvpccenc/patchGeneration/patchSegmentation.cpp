@@ -791,7 +791,7 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     }
 
     // adjust the parameter to the input resolution (LPSminNAPValuePerCC is tuned for Voxel 10 sequences)
-    const size_t adjustedMinNAP = p_->geoBitDepthInput > 10U ? p_->LPSminNAPValuePerCC << (p_->geoBitDepthInput - 10U) : (p_->geoBitDepthInput < 10U ? p_->LPSminNAPValuePerCC >> (10U - p_->geoBitDepthInput) : p_->LPSminNAPValuePerCC);
+    const size_t adjustedMinNAP = p_->geoBitDepthInput > 10U ? p_->LPSminNAPValuePerCC << (p_->geoBitDepthInput - 10U) : (p_->geoBitDepthInput < 10U ? p_->LPSminNAPValuePerCC >> (10U - p_->geoBitDepthInput) : p_->LPSminNAPValuePerCC); // TODO(lf): mettre un warning ou info si pas voxel 10 juste pour signaler
     
     // Simplified compactness condition
     const double ccPeri = 2.0 * (cc.maxU-cc.minU + cc.maxV-cc.minV);

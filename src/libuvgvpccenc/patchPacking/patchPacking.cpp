@@ -511,9 +511,6 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
             unionPatch.patchOccupancyMapColor_.resize(unionPatch.widthInPixel_ * unionPatch.heightInPixel_, 1);
         }
 
-
-
-
     }
 
     size_t nbUnionPatch = unionPatches.size();
@@ -556,6 +553,7 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     // patches). This is needed as this order is also the packing order, which is used by the decoder. TODO(lf) : verify
     for (auto& frame : gof->frames) {
         std::vector<uvgvpcc_enc::Patch> newOrder;
+        newOrder.reserve(frame->patchList->size());
         for (const auto& unionPatch : unionPatches) {
             if(!p_->dynamicMapHeight && unionPatch.isDiscarded) {
                 for (auto& patch : *frame->patchList) {
@@ -566,9 +564,10 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
                     }
                 }
             } else {
-                for (const auto& patch : *frame->patchList) {
+                for (auto& patch : *frame->patchList) {
                     if (patch.unionPatchReferenceIdx == unionPatch.patchIndex_) {
-                        newOrder.push_back(patch);
+                        // newOrder.push_back(patch);
+                        newOrder.push_back(std::move(patch));
                         break;
                     }
                 }
@@ -578,9 +577,10 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
 
 
         // Now all matched patches has been pushed, push the non-matched patches, that are already sorted by size.
-        for (const auto& patch : *frame->patchList) {
+        for (auto& patch : *frame->patchList) {
             if (!patch.isLinkToAMegaPatch) {
-                newOrder.push_back(patch);
+                // newOrder.push_back(patch);
+                newOrder.push_back(std::move(patch));
             }
         }
 
