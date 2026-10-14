@@ -803,10 +803,10 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     ) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Create patch for frame " + std::to_string(frame->frameId) + "\n");
 
+    const size_t adjustedMinNAP = p_->LPSminNAPValuePerCC * p_->LPSNAPValueFactorGeoBitDepthInput; // adjust the parameter to the input resolution (LPSminNAPValuePerCC is tuned for Voxel 10 sequences)
 
-    // adjust the parameter to the input resolution (LPSminNAPValuePerCC is tuned for Voxel 10 sequences)
-    const size_t adjustedMinNAP = p_->geoBitDepthInput > 10U ? p_->LPSminNAPValuePerCC << (p_->geoBitDepthInput - 10U) : (p_->geoBitDepthInput < 10U ? p_->LPSminNAPValuePerCC >> (10U - p_->geoBitDepthInput) : p_->LPSminNAPValuePerCC); // TODO(lf): mettre un warning ou info si pas voxel 10 juste pour signaler
-    
+
+
     // Early stop for very small ccs
     if (!canReachMinNAP(cc.points.size(), adjustedMinNAP)) {
         return;

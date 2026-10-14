@@ -106,12 +106,10 @@ void initializeParameterMap(Parameters& param) {
         {"applyRSOnInternalVoxels", {BOOL, "", &param.applyRSOnInternalVoxels}},
         {"discardInternalVoxels", {BOOL, "", &param.discardInternalVoxels}},        
         {"SBPARSMaxNNVoxelDistanceLUT", {UINT, "", &param.SBPARSMaxNNVoxelDistanceLUT}},
-        {"SBPARSLambda", {DOUBLE, "", &param.SBPARSLambda}},
+        {"SBPARSLambda", {DOUBLE, "", &param.SBPARSLambda}}, //TODO(lf): remove the SBPA in the name (same below)
         {"SBPARSIterationCount", {UINT, "", &param.SBPARSIterationCount}},
         // __ PPI smoothing with Slicing Algorithm __ //
         {"SBPARSMaxNNVoxelDistanceLUT", {UINT, "", &param.SBPARSMaxNNVoxelDistanceLUT}},
-        {"SBPARSLambda", {DOUBLE, "", &param.SBPARSLambda}},
-        {"SBPARSIterationCount", {UINT, "", &param.SBPARSIterationCount}},
         {"SBPARSIDEVDist", {UINT, "", &param.SBPARSIDEVDist}},
 
         // ___ Patch generation ___ //   (patch segmentation)
@@ -121,6 +119,7 @@ void initializeParameterMap(Parameters& param) {
         {"PSmaxAllowedDist2RawPointsDetection", {UINT, "", &param.PSmaxAllowedDist2RawPointsDetection}},
         {"PSminPointCountPerCC", {UINT, "", &param.PSminPointCountPerCC}},
         {"LPSminNAPValuePerCC", {UINT, "", &param.LPSminNAPValuePerCC}},
+        {"LPSNAPValueFactorGeoBitDepthInput", {FLOAT, "", &param.LPSNAPValueFactorGeoBitDepthInput}}, //TODO(lf): why to have double and float support ?
         {"PSMaxPropagationDistance", {UINT, "", &param.PSMaxPropagationDistance}},
         {"LPSRSVoxelDistancePropagation", {UINT, "", &param.LPSRSVoxelDistancePropagation}},
         {"reserveCountCC", {UINT, "", &param.reserveCountCC}},

@@ -96,7 +96,7 @@ struct Parameters {
     bool applyRSOnInternalVoxels = false;
     bool discardInternalVoxels = false;
     size_t SBPARSMaxNNVoxelDistanceLUT;
-    double SBPARSLambda;
+    double SBPARSLambda; //TODO(lf) : float ?
     size_t SBPARSIterationCount;
     size_t SBPARSIDEVDist;
 
@@ -119,6 +119,7 @@ struct Parameters {
      
     bool useLPS = true;
     size_t LPSminNAPValuePerCC;      // used only in LPS
+    float LPSNAPValueFactorGeoBitDepthInput;      // used only in LPS
     size_t LPSRSVoxelDistancePropagation = 0; // used only in LPS   // if 0, it means 6 adjacent faces of the RS-voxel
     size_t reserveCountCC = 64;      // used in both PS and LPS
 

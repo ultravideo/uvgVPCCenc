@@ -238,18 +238,21 @@ Preset preset_voxel9 = {
     {"minimumMapHeight", "608"},
     {"distanceFiltering", "32"}, 
     {"peakPerBlockBlockSize", "1"}, // links to holes in input sequence
+    {"LPSNAPValueFactorGeoBitDepthInput", "0.5"}, 
 };
 Preset preset_voxel10 = {
     {"mapWidth", "1024"},
     {"minimumMapHeight", "1024"},
     {"distanceFiltering", "32"}, 
     {"peakPerBlockBlockSize", "1"}, // links to holes in input sequence
+    {"LPSNAPValueFactorGeoBitDepthInput", "1"}, 
 };
 Preset preset_voxel11 = {
     {"mapWidth", "2048"},
     {"minimumMapHeight", "2048"},
     {"distanceFiltering", "32"}, 
     {"peakPerBlockBlockSize", "1"}, // links to holes in input sequence
+    {"LPSNAPValueFactorGeoBitDepthInput", "2"}, 
 };
 // NOLINTEND(cert-err58-cpp,bugprone-throwing-static-initialization)
 
