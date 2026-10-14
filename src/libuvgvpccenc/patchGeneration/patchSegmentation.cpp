@@ -771,6 +771,29 @@ inline void pointBasedConnectedComponentsCreation(const std::shared_ptr<uvgvpcc_
     }
 }
 
+// Theoritical maximun NAP value according to the number of recycled points
+// In the best case scenario in which the N recycled point produce the maximum NAP value,
+//    it can remain smaller than the LPSminNAPValuePerCC, and those points can be early discarded
+inline bool canReachMinNAP(const size_t pointCount, const size_t adjustedMinNAP) {
+    if (pointCount == 0) {
+        return false;
+    }
+    if (p_->useLosslessPS) {
+        return true;
+    }
+    if (pointCount == 1) {
+        return false; // 1 point always gives ccArea == 0
+    }
+    if (p_->PSMaxPropagationDistance == 1) {
+        return (pointCount * pointCount) > (8 * adjustedMinNAP);
+    }
+
+    // distance propagation > 1
+    // This formula is acurate for d = 2 and d = 3
+    // However, it is an approoximation for d > 3    
+    return (pointCount * (pointCount - 1)) > (4 * adjustedMinNAP);
+}
+
 template <typename keyType,size_t Ppi>
 inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                         std::vector<typeGeometryInput>& sharedPeakPerBlock,
@@ -779,6 +802,15 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
         
     ) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Create patch for frame " + std::to_string(frame->frameId) + "\n");
+
+
+    // adjust the parameter to the input resolution (LPSminNAPValuePerCC is tuned for Voxel 10 sequences)
+    const size_t adjustedMinNAP = p_->geoBitDepthInput > 10U ? p_->LPSminNAPValuePerCC << (p_->geoBitDepthInput - 10U) : (p_->geoBitDepthInput < 10U ? p_->LPSminNAPValuePerCC >> (10U - p_->geoBitDepthInput) : p_->LPSminNAPValuePerCC); // TODO(lf): mettre un warning ou info si pas voxel 10 juste pour signaler
+    
+    // Early stop for very small ccs
+    if (!canReachMinNAP(cc.points.size(), adjustedMinNAP)) {
+        return;
+    }
 
     computeCCBoundingBox(frame, cc);
 
@@ -790,9 +822,6 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
         return;       // <=> height = 0 or width = 0 
     }
 
-    // adjust the parameter to the input resolution (LPSminNAPValuePerCC is tuned for Voxel 10 sequences)
-    const size_t adjustedMinNAP = p_->geoBitDepthInput > 10U ? p_->LPSminNAPValuePerCC << (p_->geoBitDepthInput - 10U) : (p_->geoBitDepthInput < 10U ? p_->LPSminNAPValuePerCC >> (10U - p_->geoBitDepthInput) : p_->LPSminNAPValuePerCC); // TODO(lf): mettre un warning ou info si pas voxel 10 juste pour signaler
-    
     // Simplified compactness condition
     const double ccPeri = 2.0 * (cc.maxU-cc.minU + cc.maxV-cc.minV);
     if(ccArea * cc.points.size() < ccPeri * adjustedMinNAP) {  // equivalent: (ccArea / ccPeri) * cc.points.size() < p_->LPSminNAPValuePerCC
@@ -884,20 +913,9 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
         finalizePatchLPS<keyType, Ppi, false>(cc, frame, patch, recycledPoints, extremum_D);
     }
 
-    // Theoritical maximun NAP value according to the number of recycled points
-    // In the best case scenario in which the N recycled point produce the maximum NAP value,
-    //    it can remain smaller than the LPSminNAPValuePerCC, and those points can be early discarded
-    if(p_->PSMaxPropagationDistance == 1) {
-        if(recycledPoints.size() * recycledPoints.size() <= 8 * adjustedMinNAP ) {
-            return;
-        }
-    }
-    else { // distance propagation > 1
-        // This formula is acurate for d = 2 and d = 3
-        // However, it is an approoximation for d > 3
-        if(recycledPoints.size() * (recycledPoints.size() - 1) <= 4 * adjustedMinNAP ) {
-            return;
-        }
+    // Early stop to avoid creating for very small ccs
+    if (!canReachMinNAP(recycledPoints.size(), adjustedMinNAP)) {
+        return;
     }
 
     // Create the CC of the remaining points
