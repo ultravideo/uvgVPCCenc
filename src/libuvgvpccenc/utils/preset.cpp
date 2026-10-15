@@ -262,9 +262,10 @@ void setPresetValues(const Preset& preset) {
     }
 }
 
-// For voxel size 9, 10 and 11
-void applyPresetCommon(const Parameters& param) {
-    
+}  // anonymous namespace
+
+void applyPreset(Parameters& param) {
+
     if (param.presetName == "ultrafast") setPresetValues(preset_ultrafast);
     else if (param.presetName == "veryfast") setPresetValues(preset_veryfast);
     else if (param.presetName == "fast") setPresetValues(preset_fast);
@@ -278,77 +279,23 @@ void applyPresetCommon(const Parameters& param) {
     else if (param.geoBitDepthInput == 10) setPresetValues(preset_voxel10);
     else if (param.geoBitDepthInput >= 11) setPresetValues(preset_voxel11);
     else assert(false);
-}
-
-}  // anonymous namespace
-
-void applyPreset(Parameters& param) {
-    if (param.geoBitDepthInput == 9 || param.geoBitDepthInput == 10 || param.geoBitDepthInput == 11) {
-        applyPresetCommon(param);
-        return;
-    }
 
     if (param.geoBitDepthInput < 9) {
-    //     if (param.presetName == "fast") {
-    //         setPresetValues(preset_vox9_fast);
-    //         // Apply voxelization
-    //         setParameterValue("geoBitDepthShiftVoxel", std::to_string(param.geoBitDepthInput - 1), true);
-    //         setParameterValue("geoBitDepthShiftRS", std::to_string(param.geoBitDepthInput - 2), true);
-    //     } else if (param.presetName == "slow") {
-    //         setPresetValues(preset_vox9_slow);
-    //         // Do not apply voxelization
-    //         setParameterValue("geoBitDepthShiftVoxel", std::to_string(param.geoBitDepthInput), true);
-    //         setParameterValue("geoBitDepthShiftRS", std::to_string(param.geoBitDepthInput - 1), true);
-    //     } else if (param.presetName == "nearLossless") {
-    //         setPresetValues(preset_vox9_lossless);
-    //         // Do not apply voxelization
-    //         setParameterValue("geoBitDepthShiftVoxel", std::to_string(param.geoBitDepthInput), true);
-    //         setParameterValue("geoBitDepthShiftRS", std::to_string(param.geoBitDepthInput - 1), true);
-    //     } else {
-    //         assert(false);
-    //     }  
-
-
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
             "LIBRARY INTERFACE",
             "uvgVPCCenc can support most of the point cloud voxel sizes (or input bit depths). However, it is tested only for voxel 9, 10 "
-            "and 11. Strange things may happened. The presets are tuned for those voxel sizes only.\n The current voxel size is: " +
-                std::to_string(param.geoBitDepthInput) + ". The preset used is based on the preset 'vox9" + param.presetName +
-                "'. Parameters link to the input bitdepth are changed accordingly.\n");
+            "and 11. The presets are tuned for those voxel sizes only.\n The current voxel size is: " +
+                std::to_string(param.geoBitDepthInput) + ". The preset used is based on the preset 'preset_voxel9' " + param.presetName +
+                "'.\n");
     }
 
     if (param.geoBitDepthInput > 11) {
-        // if (param.presetName == "fast") {
-        //     setPresetValues(preset_vox11_fast);
-        //     // Adjust the voxelization
-        //     setParameterValue("geoBitDepthShiftVoxel", std::to_string(param.geoBitDepthInput - 1), true);
-        //     setParameterValue("geoBitDepthShiftRS", std::to_string(param.geoBitDepthInput - 2), true);
-        // } else if (param.presetName == "slow") {
-        //     setPresetValues(preset_vox11_slow);
-        //     // Adjust the non-voxelization
-        //     setParameterValue("geoBitDepthShiftVoxel", std::to_string(param.geoBitDepthInput), true);
-        //     setParameterValue("geoBitDepthShiftRS", std::to_string(param.geoBitDepthInput - 1), true);
-        // } else if (param.presetName == "nearLossless") {
-        //     setPresetValues(preset_vox11_lossless);
-        //     // Adjust the non-voxelization
-        //     setParameterValue("geoBitDepthShiftVoxel", std::to_string(param.geoBitDepthInput), true);
-        //     setParameterValue("geoBitDepthShiftRS", std::to_string(param.geoBitDepthInput - 1), true);
-        // } else {
-        //     assert(false);
-        // }  
-
-        // Adjust the size of the max size of the patch and maps dimension
-        const std::string scaledSize = std::to_string((1 + param.geoBitDepthInput - 11) * 2048);
-
-        setParameterValue("mapWidth", scaledSize, true);
-        setParameterValue("minimumMapHeight", scaledSize, true);
-
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
             "LIBRARY INTERFACE",
             "uvgVPCCenc can support most of the point cloud voxel sizes (or input bit depths). However, it is tested only for voxel 9, 10 "
             "and 11. Strange things may happened. The presets are tuned for those voxel sizes only.\n The current voxel size is: " +
-                std::to_string(param.geoBitDepthInput) + ". The preset used is based on the preset 'vox11" + param.presetName +
-                "'. Parameters link to the input bitdepth are changed accordingly.\n");
+                std::to_string(param.geoBitDepthInput) + ". The preset used is based on the preset 'preset_voxel11' " + param.presetName +
+                "'.\n");
     }
 }
 
