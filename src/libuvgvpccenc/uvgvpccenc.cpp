@@ -162,12 +162,6 @@ void verifyConfig() {
                                  ". This is not a valid value. The treshold should be a float between 0 and 1.");
     }
 
-    if (p_->gpaTresholdIoU == 0.F) {
-        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG", "The parameter 'gpaTresholdIoU' has been set to " +
-                                                                                std::to_string(p_->gpaTresholdIoU) +
-                                                                                ". This means that all patches will be matched.");
-    }
-
     if (p_->gpaTresholdIoU == 1.F) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG", "The parameter 'gpaTresholdIoU' has been set to " +
                                                                                 std::to_string(p_->gpaTresholdIoU) +
@@ -446,7 +440,12 @@ void setRate() {
             try {
                 setParameterValue("geometryEncodingQp", matches[1], false);
                 setParameterValue("attributeEncodingQp", matches[2], false);
-                setParameterValue("occupancyMapDSResolution", matches[3], false);
+                if(p_->presetName == "nearlossless" && matches[3] != "1") {
+                    uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("API", "The 'rate' is set by the command line to '" + rateIt->second + "' but the selected preset is 'nearlossless'. The 'occupancyMapDSResolution' is therefore overwritten to '1'\n");
+                    setParameterValue("occupancyMapDSResolution", "1", false);
+                } else {
+                    setParameterValue("occupancyMapDSResolution", matches[3], false);
+                }
             } catch (const std::invalid_argument& e) {
                 uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
                     "LIBRARY", "A problem occured when assigning the values from the 'rate' parameter. Here is the full match: '" +
