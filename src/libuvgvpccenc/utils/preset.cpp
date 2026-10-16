@@ -34,7 +34,6 @@
 #include "preset.hpp"
 
 #include <cassert>
-#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -48,19 +47,19 @@ namespace {
 
 using Preset = std::vector<std::pair<const char*, const char*>>;
 
-// NOLINTBEGIN(cert-err58-cpp,bugprone-throwing-static-initialization)
 
+// NOLINTBEGIN(cert-err58-cpp,bugprone-throwing-static-initialization)
 Preset preset_ultrafast = { 
     {"sizeGOF", "8"},
     {"doubleLayer", "False"},
     {"geoBitDepthShiftVoxel", "2"},
     {"geoBitDepthShiftRS", "3"},
 
-    {"applyRSOnInternalVoxels", "false"},   
+    {"applyRSOnInternalVoxels", "False"},   
     {"SBPARSMaxNNVoxelDistanceLUT", "1"},
     {"SBPARSLambda", "4.2"},
     {"SBPARSIterationCount", "2"},
-    {"LPSminNAPValuePerCC", "200"},
+    {"LPSminNAPValuePerCC", "150"},
     {"PSMaxPropagationDistance", "1"},
 
     {"occupancyEncodingPreset", "ultrafast"},
@@ -70,9 +69,6 @@ Preset preset_ultrafast = {
     {"SBPARSIDEVDist", "0"},
     {"gpaTresholdIoU", "0.3"},
     {"LPSRSVoxelDistancePropagation", "0"},
-
-    {"peakPerBlockBlockSize", "1"},
-    {"discardInternalVoxels", "False"},
 };
 
 Preset preset_veryfast = {
@@ -81,12 +77,12 @@ Preset preset_veryfast = {
     {"geoBitDepthShiftVoxel", "2"},
     {"geoBitDepthShiftRS", "3"},
 
-    {"applyRSOnInternalVoxels", "false"},
+    {"applyRSOnInternalVoxels", "False"},
     {"SBPARSMaxNNVoxelDistanceLUT", "1"},
     {"SBPARSLambda", "4.2"},
     {"SBPARSIterationCount", "2"},
 
-    {"LPSminNAPValuePerCC", "200"},
+    {"LPSminNAPValuePerCC", "150"},
     {"PSMaxPropagationDistance", "1"},
     {"occupancyEncodingPreset", "superfast"},
     {"geometryEncodingPreset", "superfast"},
@@ -95,9 +91,6 @@ Preset preset_veryfast = {
     {"SBPARSIDEVDist", "0"},
     {"gpaTresholdIoU", "0.3"},
     {"LPSRSVoxelDistancePropagation", "0"},
-
-    {"peakPerBlockBlockSize", "1"},
-    {"discardInternalVoxels", "False"},
 };
 
 Preset preset_fast = {
@@ -106,12 +99,12 @@ Preset preset_fast = {
     {"geoBitDepthShiftVoxel", "1"},
     {"geoBitDepthShiftRS", "2"},
 
-    {"applyRSOnInternalVoxels", "false"},
+    {"applyRSOnInternalVoxels", "False"},
     {"SBPARSMaxNNVoxelDistanceLUT", "4"},
     {"SBPARSLambda", "3.8"},
-    {"SBPARSIterationCount", "5"},
+    {"SBPARSIterationCount", "3"},
 
-    {"LPSminNAPValuePerCC", "150"},
+    {"LPSminNAPValuePerCC", "100"},
     {"PSMaxPropagationDistance", "1"},
     {"occupancyEncodingPreset", "fast"},
     {"geometryEncodingPreset", "fast"},
@@ -121,8 +114,6 @@ Preset preset_fast = {
     {"gpaTresholdIoU", "0.25"},
     {"LPSRSVoxelDistancePropagation", "1"},
 
-    {"peakPerBlockBlockSize", "1"},
-    {"discardInternalVoxels", "False"},
 };
 
 Preset preset_medium = {
@@ -131,23 +122,21 @@ Preset preset_medium = {
     {"geoBitDepthShiftVoxel", "1"},
     {"geoBitDepthShiftRS", "2"},
 
-    {"applyRSOnInternalVoxels", "false"},
+    {"applyRSOnInternalVoxels", "False"},
     {"SBPARSMaxNNVoxelDistanceLUT", "4"},
     {"SBPARSLambda", "3.5"},
-    {"SBPARSIterationCount", "8"},
+    {"SBPARSIterationCount", "6"},
 
-    {"LPSminNAPValuePerCC", "150"},
+    {"LPSminNAPValuePerCC", "100"},
     {"PSMaxPropagationDistance", "1"},
     {"occupancyEncodingPreset", "medium"},
     {"geometryEncodingPreset", "medium"},
     {"attributeEncodingPreset", "medium"},
 
     {"SBPARSIDEVDist", "0"},
-    {"gpaTresholdIoU", "0.2"},
-    {"LPSRSVoxelDistancePropagation", "0"},
+    {"gpaTresholdIoU", "0.15"},
+    {"LPSRSVoxelDistancePropagation", "2"},
 
-    {"peakPerBlockBlockSize", "1"},
-    {"discardInternalVoxels", "False"},
 };
 
 Preset preset_slow = {
@@ -156,24 +145,22 @@ Preset preset_slow = {
     {"geoBitDepthShiftVoxel", "0"},
     {"geoBitDepthShiftRS", "1"},
 
-    {"applyRSOnInternalVoxels", "true"},
+    {"applyRSOnInternalVoxels", "True"},
     {"SBPARSMaxNNVoxelDistanceLUT", "4"},
     {"SBPARSLambda", "3.2"},
-    {"SBPARSIterationCount", "11"},
+    {"SBPARSIterationCount", "10"},
 
-    {"LPSminNAPValuePerCC", "100"},
+    {"LPSminNAPValuePerCC", "50"},
     {"PSMaxPropagationDistance", "1"},
 
     {"occupancyEncodingPreset", "slow"},
     {"geometryEncodingPreset", "slow"},
     {"attributeEncodingPreset", "slow"},
 
-    {"SBPARSIDEVDist", "0"},
-    {"gpaTresholdIoU", "0.15"},
-    {"LPSRSVoxelDistancePropagation", "0"},
+    {"SBPARSIDEVDist", "1"},
+    {"gpaTresholdIoU", "0.05"},
+    {"LPSRSVoxelDistancePropagation", "3"},
 
-    {"peakPerBlockBlockSize", "1"},
-    {"discardInternalVoxels", "False"},
 };
 
 Preset preset_veryslow = { 
@@ -182,12 +169,12 @@ Preset preset_veryslow = {
     {"geoBitDepthShiftVoxel", "0"},
     {"geoBitDepthShiftRS", "1"},
 
-    {"applyRSOnInternalVoxels", "true"},
+    {"applyRSOnInternalVoxels", "True"},
     {"SBPARSMaxNNVoxelDistanceLUT", "8"},
-    {"SBPARSLambda", "3.6"},
-    {"SBPARSIterationCount", "20"},
+    {"SBPARSLambda", "2.8"},
+    {"SBPARSIterationCount", "16"},
 
-    {"LPSminNAPValuePerCC", "100"},
+    {"LPSminNAPValuePerCC", "50"},
     {"PSMaxPropagationDistance", "1"}, // TODO(lf): put it out, just for nearlossless ?
 
     {"occupancyEncodingPreset", "veryslow"},
@@ -198,8 +185,6 @@ Preset preset_veryslow = {
     {"gpaTresholdIoU", "0.0"},
     {"LPSRSVoxelDistancePropagation", "4"},
 
-    {"peakPerBlockBlockSize", "1"},
-    {"discardInternalVoxels", "False"},
 };
 
 Preset preset_nearlossless = {
@@ -208,18 +193,17 @@ Preset preset_nearlossless = {
     {"geoBitDepthShiftVoxel", "0"},
     {"geoBitDepthShiftRS", "1"},
 
-    {"applyRSOnInternalVoxels", "true"},
-    {"SBPARSMaxNNVoxelDistanceLUT", "1"},
+    {"applyRSOnInternalVoxels", "True"},
+    {"SBPARSMaxNNVoxelDistanceLUT", "8"},
     {"SBPARSLambda", "5.0"},
     {"SBPARSIterationCount", "16"},
     {"LPSminNAPValuePerCC", "0"},
     {"PSMaxPropagationDistance", "8"},
 
-    {"SBPARSIDEVDist", "1"},
+    {"SBPARSIDEVDist", "5"},
     {"gpaTresholdIoU", "0.0"},
-    {"LPSRSVoxelDistancePropagation", "0"},
+    {"LPSRSVoxelDistancePropagation", "4"},
 
-    {"discardInternalVoxels", "False"},
 
     {"occupancyEncodingPreset", "veryslow"},
     {"geometryEncodingPreset", "veryslow"},
@@ -229,29 +213,29 @@ Preset preset_nearlossless = {
     {"geometryEncodingIsLossless", "True"},
     {"attributeEncodingIsLossless", "True"},
     {"useLosslessPS", "True"},
-    {"peakPerBlockBlockSize", "1"},
+    {"peakPerBlockBlockSize", "1"}, //TODO(lf): need to check that whatever happens it should bypass the peakPerBlockBlockSize defined by the presetVoxel size bellow.
     {"occupancyMapDSResolution", "1"},
 };
 
-Preset preset_voxel9 = {
+Preset preset_voxel9 = { //TODO(lf); voxelSizeAdaption
     {"mapWidth", "608"},
     {"minimumMapHeight", "608"},
-    {"distanceFiltering", "32"}, 
+    {"distanceFiltering", "16"}, 
     {"peakPerBlockBlockSize", "1"}, // links to holes in input sequence
     {"LPSNAPValueFactorGeoBitDepthInput", "0.5"}, 
 };
 Preset preset_voxel10 = {
     {"mapWidth", "1024"},
     {"minimumMapHeight", "1024"},
-    {"distanceFiltering", "32"}, 
-    {"peakPerBlockBlockSize", "1"}, // links to holes in input sequence
+    {"distanceFiltering", "32"},
+    {"peakPerBlockBlockSize", "1"}, // links to holes in input sequence //TODO(lf): implement tthat if 1, remove any check aout it to save on complexity
     {"LPSNAPValueFactorGeoBitDepthInput", "1"}, 
 };
 Preset preset_voxel11 = {
     {"mapWidth", "2048"},
     {"minimumMapHeight", "2048"},
-    {"distanceFiltering", "32"}, 
-    {"peakPerBlockBlockSize", "1"}, // links to holes in input sequence
+    {"distanceFiltering", "64"}, 
+    {"peakPerBlockBlockSize", "2"}, // links to holes in input sequence
     {"LPSNAPValueFactorGeoBitDepthInput", "2"}, 
 };
 // NOLINTEND(cert-err58-cpp,bugprone-throwing-static-initialization)
@@ -273,12 +257,12 @@ void applyPreset(Parameters& param) {
     else if (param.presetName == "slow") setPresetValues(preset_slow);
     else if (param.presetName == "veryslow") setPresetValues(preset_veryslow);
     else if (param.presetName == "nearlossless") setPresetValues(preset_nearlossless);
-    else assert(false);
+    else assert(False);
     
     if (param.geoBitDepthInput <= 9) setPresetValues(preset_voxel9);
     else if (param.geoBitDepthInput == 10) setPresetValues(preset_voxel10);
     else if (param.geoBitDepthInput >= 11) setPresetValues(preset_voxel11);
-    else assert(false);
+    else assert(False);
 
     if (param.geoBitDepthInput < 9) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
