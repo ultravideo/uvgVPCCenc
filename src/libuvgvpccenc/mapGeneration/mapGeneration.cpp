@@ -477,15 +477,13 @@ void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameCo
         FileExport::exportImageOccupancyDS(frame);
     }
 
-    if(!p_->dynamicMapHeight) {
-        (*frame->patchList).erase(
-            std::remove_if((*frame->patchList).begin(),
-                        (*frame->patchList).end(),
-                        [](const Patch& patch) {
-                            return patch.isDiscarded;
-                        }),
-            (*frame->patchList).end());
-    }
+    (*frame->patchList).erase(
+        std::remove_if((*frame->patchList).begin(),
+                    (*frame->patchList).end(),
+                    [](const Patch& patch) {
+                        return patch.isDiscarded;
+                    }),
+        (*frame->patchList).end());
 
     // Geometry and attribute map generation //
     writePatches(frame, frame->mapHeight);

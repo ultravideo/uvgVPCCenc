@@ -223,6 +223,20 @@ void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::Fra
     // Iterate over all patches of the frame //
     bool locationFound = false;
     for (auto& patch : patchList) {
+
+        if (std::min(patch.widthInPixel_, patch.heightInPixel_) > p_->mapWidth) {
+            uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("PATCH PACKING",
+                "Patch " + std::to_string(patch.patchIndex_) +
+                " was discarded because its dimensions (" +
+                std::to_string(patch.widthInPixel_) + "x" +
+                std::to_string(patch.heightInPixel_) +
+                ") exceed mapWidth (" + std::to_string(p_->mapWidth) +
+                "). Consider increasing mapWidth.\n");
+
+            patch.isDiscarded = true;
+            continue;
+        }
+
         for (;;) {
             locationFound = findPatchLocation(mapHeightTemp, maxPatchHeight, patch, *frame->occupancyMap);
             if (locationFound || !p_->dynamicMapHeight) {
@@ -233,13 +247,12 @@ void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::Fra
             if(p_->exportIntermediateFiles){
                 frame->occupancyMapColored->resize(p_->mapWidth * mapHeightTemp);
             }
-
         }
         
         if (!locationFound) {
             assert(!p_->dynamicMapHeight);
             uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("PATCH PACKING",
-                "A patch was not packed and is therefore discared! This is due to dynamicMapHeight being off and the minimumMapHeight being too small. Frame " + std::to_string(frame->frameId) + ", patch " + std::to_string(patch.patchIndex_) + ".\n");            
+                "A patch was not packed and is therefore discarded! This is due to dynamicMapHeight being off and the minimumMapHeight being too small. Frame " + std::to_string(frame->frameId) + ", patch " + std::to_string(patch.patchIndex_) + ".\n");            
             patch.isDiscarded = true;
                 continue;
         }
@@ -555,7 +568,7 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
         std::vector<uvgvpcc_enc::Patch> newOrder;
         newOrder.reserve(frame->patchList->size());
         for (const auto& unionPatch : unionPatches) {
-            if(!p_->dynamicMapHeight && unionPatch.isDiscarded) {
+            if(unionPatch.isDiscarded) {
                 for (auto& patch : *frame->patchList) {
                     if (patch.unionPatchReferenceIdx == unionPatch.patchIndex_) {
                         patch.unionPatchReferenceIdx = INVALID_PATCH_INDEX;
@@ -590,11 +603,9 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     // TODO(lf)the previus sorting can be done in place !!!! by sorting only a section of the vector, the first one, with the matched patch.
 
 
-    if(!p_->dynamicMapHeight) {
-        nbUnionPatch = 0;
-        for(auto& unionPatch : unionPatches ) {
-            if(!unionPatch.isDiscarded) ++nbUnionPatch;
-        }
+    nbUnionPatch = 0;
+    for(auto& unionPatch : unionPatches ) {
+        if(!unionPatch.isDiscarded) ++nbUnionPatch;
     }
 
     // Undo the sorting of the union matches so that their patch id (which is also the unionPatchReferenceIdx for the patch link to it)
