@@ -208,34 +208,29 @@ Preset preset_nearlossless = {
     {"occupancyEncodingPreset", "veryslow"},
     {"geometryEncodingPreset", "veryslow"},
     {"attributeEncodingPreset", "veryslow"},
-
+    
     // Parameters linked to nearlossless only
     {"geometryEncodingIsLossless", "True"},
     {"attributeEncodingIsLossless", "True"},
     {"useLosslessPS", "True"},
     {"peakPerBlockBlockSize", "1"}, //TODO(lf): need to check that whatever happens it should bypass the peakPerBlockBlockSize defined by the presetVoxel size bellow.
     {"occupancyMapDSResolution", "1"},
+    {"blockSizeBBPE","8"}, // Adaptation to the "occupancyMapDSResolution" equal to 1
 };
 
-Preset preset_voxel9 = { //TODO(lf); voxelSizeAdaption
+Preset inputBitDepthAdaptation_voxel9 = { //TODO(lf); voxelSizeAdaption
     {"mapWidth", "608"},
     {"minimumMapHeight", "608"},
-    {"distanceFiltering", "16"}, 
-    {"peakPerBlockBlockSize", "1"}, // links to holes in input sequence
     {"LPSNAPValueFactorGeoBitDepthInput", "0.5"}, 
 };
-Preset preset_voxel10 = {
+Preset inputBitDepthAdaptation_voxel10 = {
     {"mapWidth", "1024"},
     {"minimumMapHeight", "1024"},
-    {"distanceFiltering", "32"},
-    {"peakPerBlockBlockSize", "1"}, // links to holes in input sequence //TODO(lf): implement tthat if 1, remove any check aout it to save on complexity
     {"LPSNAPValueFactorGeoBitDepthInput", "1"}, 
 };
-Preset preset_voxel11 = {
+Preset inputBitDepthAdaptation_voxel11 = {
     {"mapWidth", "2048"},
     {"minimumMapHeight", "2048"},
-    {"distanceFiltering", "64"}, 
-    {"peakPerBlockBlockSize", "2"}, // links to holes in input sequence
     {"LPSNAPValueFactorGeoBitDepthInput", "2"}, 
 };
 // NOLINTEND(cert-err58-cpp,bugprone-throwing-static-initialization)
@@ -257,19 +252,19 @@ void applyPreset(Parameters& param) {
     else if (param.presetName == "slow") setPresetValues(preset_slow);
     else if (param.presetName == "veryslow") setPresetValues(preset_veryslow);
     else if (param.presetName == "nearlossless") setPresetValues(preset_nearlossless);
-    else assert(False);
+    else assert(false);
     
-    if (param.geoBitDepthInput <= 9) setPresetValues(preset_voxel9);
-    else if (param.geoBitDepthInput == 10) setPresetValues(preset_voxel10);
-    else if (param.geoBitDepthInput >= 11) setPresetValues(preset_voxel11);
-    else assert(False);
+    if (param.geoBitDepthInput <= 9) setPresetValues(inputBitDepthAdaptation_voxel9);
+    else if (param.geoBitDepthInput == 10) setPresetValues(inputBitDepthAdaptation_voxel10);
+    else if (param.geoBitDepthInput >= 11) setPresetValues(inputBitDepthAdaptation_voxel11);
+    else assert(false);
 
     if (param.geoBitDepthInput < 9) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
             "LIBRARY INTERFACE",
             "uvgVPCCenc can support most of the point cloud voxel sizes (or input bit depths). However, it is tested only for voxel 9, 10 "
             "and 11. The presets are tuned for those voxel sizes only.\n The current voxel size is: " +
-                std::to_string(param.geoBitDepthInput) + ". The preset used is based on the preset 'preset_voxel9' " + param.presetName +
+                std::to_string(param.geoBitDepthInput) + ". The preset used is based on the preset 'inputBitDepthAdaptation_voxel9' " + param.presetName +
                 "'.\n");
     }
 
@@ -278,7 +273,7 @@ void applyPreset(Parameters& param) {
             "LIBRARY INTERFACE",
             "uvgVPCCenc can support most of the point cloud voxel sizes (or input bit depths). However, it is tested only for voxel 9, 10 "
             "and 11. Strange things may happened. The presets are tuned for those voxel sizes only.\n The current voxel size is: " +
-                std::to_string(param.geoBitDepthInput) + ". The preset used is based on the preset 'preset_voxel11' " + param.presetName +
+                std::to_string(param.geoBitDepthInput) + ". The preset used is based on the preset 'inputBitDepthAdaptation_voxel11' " + param.presetName +
                 "'.\n");
     }
 }

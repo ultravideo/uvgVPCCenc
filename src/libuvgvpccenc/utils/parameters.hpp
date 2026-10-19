@@ -127,8 +127,8 @@ struct Parameters {
     // TODO(lf): must be a power of 2 ? So give the power of two and do only shifting, no division // might be
     // related to the different avaliable position of the projection plan of each path
 
-    size_t distanceFiltering = 32;  // tmp_a in TMC2 // TODO(lf) check impact on quality
-    size_t peakPerBlockBlockSize = 2; // peak per block filtering size (1 means deactivated), usefull if there are holes in the input point cloud sequence
+    size_t distanceFiltering = 32; 
+    size_t peakPerBlockBlockSize = 2; // peak per block filtering size (1 means deactivated) (separate nearby patch)
 
     // ___ Patch packing ___ //
     size_t mapWidth;  // TODO(lf)check if it is a multipl of occupancy resolution
