@@ -195,42 +195,23 @@ void verifyConfig() {
             "The occupancy maps should not be encoded in lossy mode. (At least, this is a very dangerous things to try.)");
     }
 
-    if (uvgutils::roundUp(p_->minimumMapHeight, p_->occupancyMapDSResolution) != p_->minimumMapHeight ||
-        uvgutils::roundUp(p_->minimumMapHeight / p_->occupancyMapDSResolution, 8) != p_->minimumMapHeight / p_->occupancyMapDSResolution) {
-        throw std::runtime_error(
-            "To avoid a padding operation in Kvazaar, all the 2D maps (including the occupancy map) need to have width and height being "
-            "multiple of 8.\nThe parameter "
-            "minimumMapHeight is set to: " +
-            std::to_string(p_->minimumMapHeight) + "\nThe parameter occupancyMapDSResolution (OM block size) is set to: " +
-            std::to_string(p_->occupancyMapDSResolution) + "\nMap height is multiple of OM block size ? " +
-            ((uvgutils::roundUp(p_->minimumMapHeight, p_->occupancyMapDSResolution) == p_->minimumMapHeight) ? "YES" : "NO") +
-            "\nOccupancy map height is multiple of 8 ? " +
-            ((uvgutils::roundUp(p_->minimumMapHeight / p_->occupancyMapDSResolution, 8) ==
-              p_->minimumMapHeight / p_->occupancyMapDSResolution)
-                 ? "YES"
-                 : "NO") +
-            "\n" + "\nNearest possible map height value : " +
-            std::to_string(
-                std::max(uvgutils::roundUp(p_->minimumMapHeight, p_->occupancyMapDSResolution),
-                         p_->occupancyMapDSResolution * uvgutils::roundUp(p_->minimumMapHeight / p_->occupancyMapDSResolution, 8))));
-    }
+    const size_t requiredAlignment = 8 * p_->occupancyMapDSResolution;
+    auto validateMapDimension = [&](const std::string& paramName, size_t value) {
+        if (value % requiredAlignment != 0) {
+            const size_t nextValidValue = uvgutils::roundUp(value, requiredAlignment);
+            throw std::runtime_error(
+                "Invalid " + paramName + " (" + std::to_string(value) + "). "
+                "To avoid padding in Kvazaar, all map dimensions (including the downscaled occupancy map) must be multiples of 8. "
+                "With occupancyMapDSResolution set to " + std::to_string(p_->occupancyMapDSResolution) + ", " +
+                paramName + " must be a multiple of " + std::to_string(requiredAlignment) + 
+                " (next valid value: " + std::to_string(nextValidValue) + ")."
+            );
+        }
+    };
 
-    if (uvgutils::roundUp(p_->mapWidth, p_->occupancyMapDSResolution) != p_->mapWidth ||
-        uvgutils::roundUp(p_->mapWidth / p_->occupancyMapDSResolution, 8) != p_->mapWidth / p_->occupancyMapDSResolution) {
-        throw std::runtime_error(
-            "To avoid a padding operation in Kvazaar, all the 2D maps (including the occupancy map) need to have width and height being "
-            "multiple of 8.\nThe parameter "
-            "mapWidth is set to: " +
-            std::to_string(p_->mapWidth) + "\nThe parameter occupancyMapDSResolution (OM block size) is set to: " +
-            std::to_string(p_->occupancyMapDSResolution) + "\nMap width is multiple of OM block size ? " +
-            ((uvgutils::roundUp(p_->mapWidth, p_->occupancyMapDSResolution) == p_->mapWidth) ? "YES" : "NO") +
-            "\nOccupancy map width is multiple of 8 ? " +
-            ((uvgutils::roundUp(p_->mapWidth / p_->occupancyMapDSResolution, 8) == p_->mapWidth / p_->occupancyMapDSResolution) ? "YES"
-                                                                                                                                : "NO") +
-            "\nMap width recommanded value : " +
-            std::to_string(std::max(uvgutils::roundUp(p_->mapWidth, p_->occupancyMapDSResolution),
-                                    uvgutils::roundUp(p_->mapWidth / p_->occupancyMapDSResolution, 8))));
-    }
+    validateMapDimension("minimumMapHeight", p_->minimumMapHeight);
+    validateMapDimension("mapWidth", p_->mapWidth);
+
 
     if (p_->intraFramePeriod != 64) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
