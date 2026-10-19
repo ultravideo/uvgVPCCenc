@@ -231,10 +231,10 @@ struct vector3Hash {
 
 struct ConnectedComponent {
     std::vector<size_t> points;
-    typeGeometryInput minU{};
-    typeGeometryInput minV{};
-    typeGeometryInput maxU{};
-    typeGeometryInput maxV{};
+    typeGeometryInput minU{g_infiniteDepth};
+    typeGeometryInput minV{g_infiniteDepth};
+    typeGeometryInput maxU{0};
+    typeGeometryInput maxV{0};    
     size_t ppi;
     size_t tangentAxis;
     size_t bitangentAxis;
@@ -281,6 +281,15 @@ struct ConnectedComponent {
                 break;
         }
     }
+
+    inline void updateBoundingBox(const uvgutils::VectorN<typeGeometryInput, 3>& pt) {
+        const typeGeometryInput u = pt[tangentAxis];
+        const typeGeometryInput v = pt[bitangentAxis];
+        minU = std::min(minU, u);
+        minV = std::min(minV, v);
+        maxU = std::max(maxU, u);
+        maxV = std::max(maxV, v);
+    }    
 };
 
 template <typename keyType>

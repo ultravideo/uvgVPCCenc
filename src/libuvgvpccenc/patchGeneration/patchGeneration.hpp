@@ -97,7 +97,7 @@ class PatchGeneration {
                                       size_t& CCidx,
                                       std::vector<size_t>& voxelIdToCCId,
                                       std::vector<size_t>& sharedFifo,
-                                      const std::vector<size_t>& parentPointIndexInPG);
+                                      const std::vector<size_t>& parentPointIndexInPG,std::vector<size_t>& ccToPPI);
 
    void connectedComponentsFilling(std::vector<ConnectedComponent>& connectedComponents, const std::vector<size_t>& pointsIdToVoxelId, const std::vector<size_t>& voxelIdToCCId, const std::vector<size_t>& voxelPPIs, const size_t pointCount, const bool useFastSBPA, const bool useVoxelization, const bool discardInternalVoxels);
 
