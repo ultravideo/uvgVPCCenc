@@ -53,7 +53,7 @@ struct Parameters {
     size_t geoBitDepthInput; // number of bit used to store the input point cloud geometry coordinates
     std::string presetName;
     size_t nbThreadPCPart = 0;       // 0 means the actual number of detected threads
-    size_t maxConcurrentFrames = 0;  // 0 means the actual value is set to max(4 x sizeGOF, 2 x nbThread)
+    size_t maxConcurrentFrames = 0;  // 0 means the actual value is set to the max(nbThreadPCPart,sizeGOF)
     bool doubleLayer = true;
     std::string logLevel = "INFO";
     bool errorsAreFatal = true;

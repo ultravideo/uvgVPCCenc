@@ -149,13 +149,9 @@ void verifyConfig() {
         throw std::runtime_error("The parameter 'sizeGOF' (" + std::to_string(p_->sizeGOF) + ") cannot be equal to 0.");
     }
 
-    if (p_->sizeGOF == 1 && p_->maxConcurrentFrames == 1) {
+    if (p_->sizeGOF == 1 && p_->maxConcurrentFrames == 1) { //TODO(lf): fix it ?
         throw std::runtime_error("The parameter 'sizeGOF' (" + std::to_string(p_->sizeGOF) + ")  and the parameter 'maxConcurrentFrames' (" + std::to_string(p_->maxConcurrentFrames) + ") are both equal to 1. It will lead to a dealock. This is not a valid configuration. Consider setting 'maxConcurrentFrames' to a greater value.");
     }
-
-    if (p_->maxConcurrentFrames < 10) {
-        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG", "The parameter 'maxConcurrentFrames' (" + std::to_string(p_->maxConcurrentFrames) + ") is low. The encoder may not exploit all available CPU ressources and achieve low encoding speed.\n");
-    } 
 
     if (p_->gpaTresholdIoU < 0 || p_->gpaTresholdIoU > 1) {
         throw std::runtime_error("The parameter 'gpaTresholdIoU' has been set to " + std::to_string(p_->gpaTresholdIoU) +
@@ -573,10 +569,9 @@ void parseUvgvpccParameters() {
     }
     if (p_->maxConcurrentFrames == 0) {
         uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API",
-                                                        "'maxConcurrentFrames' is set to 0. The maximum number of frame processed in "
-                                                        "parallel by uvgVPCCenc is then the maximum between four times the GOF size ("+ std::to_string(p_->sizeGOF) +") and two times the thread number ("+ std::to_string(p_->nbThreadPCPart) +"): " +
-                                                            std::to_string(std::max(4 * p_->sizeGOF, 2 * p_->nbThreadPCPart)) + "\n");
-        setParameterValue("maxConcurrentFrames", std::to_string(std::max(4 * p_->sizeGOF, 2 * p_->nbThreadPCPart)), false);
+                                                        "'maxConcurrentFrames' is set to 0 (default value). The maximum number of frames processed in "
+                                                        "parallel by uvgVPCCenc corresponds to the maximum value between the number of threads given by 'nbThreadPCPart' ("+ std::to_string(p_->nbThreadPCPart) + ") and the GOF size ("+ std::to_string(p_->sizeGOF) + ") : " + std::to_string( std::max(p_->nbThreadPCPart,p_->sizeGOF)) + ".\n");
+        setParameterValue("maxConcurrentFrames", std::to_string( std::max(p_->nbThreadPCPart,p_->sizeGOF)), false);
     }
     if (p_->occupancyEncodingNbThread == 0) {
         uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("API",
