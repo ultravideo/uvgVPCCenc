@@ -119,7 +119,6 @@ void occupancyMapDownscaling(const size_t& mapHeight, std::vector<uint8_t>& occu
         assert(false && "Unsupported block size for occupancy map downscaling");
     }
 }
-
 template <bool doubleLayer, bool axisSwap>
 void writePatchT(const uvgvpcc_enc::Patch& patch, const size_t& imageSize, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame) {
     const size_t patchWidth = patch.widthInPixel_;
@@ -135,10 +134,15 @@ void writePatchT(const uvgvpcc_enc::Patch& patch, const size_t& imageSize, const
     const auto* depthPCidxL2 = patch.depthPCidxL2_.data();
     const auto& attributes = frame->pointsAttribute;
 
+    auto* occMap = frame->occupancyMap->data();
     auto* geomL1 = frame->geometryMapL1->data();
     auto* attrL1 = frame->attributeMapL1->data();
     auto* geomL2 = frame->geometryMapL2->data();
     auto* attrL2 = frame->attributeMapL2->data();
+
+    const bool exportFiles = p_->exportIntermediateFiles;
+    auto* occMapColored = exportFiles ? frame->occupancyMapColored->data() : nullptr;
+    const auto patchColorId = static_cast<uint8_t>(patch.patchIndex_ + 1);
 
     const size_t extW = axisSwap ? patchHeight : patchWidth;
     const size_t extH = axisSwap ? patchWidth  : patchHeight;
@@ -155,6 +159,11 @@ void writePatchT(const uvgvpcc_enc::Patch& patch, const size_t& imageSize, const
             const size_t x = axisSwap ? v : u;
             const size_t y = axisSwap ? u : v;
             const size_t mapPos = omX + x + (omY + y) * mapWidth;
+
+            occMap[mapPos] = 1U;
+            if (exportFiles) {
+                occMapColored[mapPos] = patchColorId;
+            }
 
             const auto& attrL1Val = attributes[depthPCidxL1[patchPos]];
             geomL1[mapPos] = depth;
@@ -194,46 +203,28 @@ void writePatches(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const
         }
     }
     if (p_->exportIntermediateFiles) {
+        FileExport::exportImageOccupancy(frame);
         FileExport::exportImageAttribute(frame);
         FileExport::exportImageGeometry(frame);
     }
 }
-
 void allocateMaps(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const size_t& gofMapsHeight) {
-    // Notice that before this operation, the dimension of each frame occupancy map can be different. Thus, this OM resizing operation both
-    // makes all GOF occupancy maps dimension uniform and convert them to YUV420. FYI, U and V images of the occupancy and geometry maps are
-    // empty/not used by the decoder/do not cary any usefull information.
-
     const size_t imageSize = p_->mapWidth * gofMapsHeight;
-    
+
     if (!p_->dynamicMapHeight) {
         assert(gofMapsHeight == p_->minimumMapHeight);
     }
 
-    // The occupancy map already exist and might already have the correct size.
-
-    // TODO(lf): is it necessary ? Yes if resizing due to bigger occupancy map (larger than minimumHeight parameter)
-    // assert(frame->occupancyMap.size() <= imageSize); //TODO(lf) there is a bug here
-    if (frame->occupancyMap->size() != imageSize) {
-        frame->occupancyMap->resize(imageSize, 0);
-    }
-
-    if(p_->exportIntermediateFiles){
-        if (frame->occupancyMapColored->size() != imageSize) {
-            frame->occupancyMapColored->resize(imageSize, 0);
-        }
-    }
-
+    frame->occupancyMap->assign(imageSize, 0U);
     if (p_->exportIntermediateFiles) {
-        FileExport::exportImageOccupancy(frame);
+        frame->occupancyMapColored->assign(imageSize, 0U);
     }
 
     const size_t imageSizeDS = imageSize / (p_->occupancyMapDSResolution * p_->occupancyMapDSResolution);
-    frame->occupancyMapDS->resize(imageSizeDS + (imageSizeDS >> 1U), 0U);  // TODO(lf): should be done at the down scaling function
+    frame->occupancyMapDS->resize(imageSizeDS + (imageSizeDS >> 1U), 0U);
 
     frame->geometryMapL1->resize(imageSize + (imageSize >> 1U), p_->mapGenerationBackgroundValueGeometry);
     frame->attributeMapL1->resize(static_cast<size_t>(imageSize) * 3, p_->mapGenerationBackgroundValueAttribute);
-    // TODO(lf): what is the justification for the max value ?
 
     if (p_->doubleLayer) {
         frame->geometryMapL2->resize(imageSize + (imageSize >> 1U), p_->mapGenerationBackgroundValueGeometry);
@@ -461,22 +452,6 @@ void RGB444toYUV420TMC2(std::vector<uint8_t>& img, const std::size_t& width, con
 void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame) {
     allocateMaps(frame, frame->mapHeight);
 
-    // TODO(lf): occupancy map downscaling can be done after write patches (or in parallel) maybe
-    if (p_->occupancyMapDSResolution == 2) {
-        occupancyMapDownscaling<2>(frame->mapHeight, *frame->occupancyMap, *frame->occupancyMapDS);
-    } else if (p_->occupancyMapDSResolution == 4) {
-        occupancyMapDownscaling<4>(frame->mapHeight, *frame->occupancyMap, *frame->occupancyMapDS);
-    } else if (p_->occupancyMapDSResolution == 1) {
-        // No downscaling 
-        *frame->occupancyMapDS = *frame->occupancyMap; // deep copy
-    } else {
-        assert(false && "Unsupported downscaling factor for occupancy map.");
-    }
-    
-    if (p_->exportIntermediateFiles) {
-        FileExport::exportImageOccupancyDS(frame);
-    }
-
     (*frame->patchList).erase(
         std::remove_if((*frame->patchList).begin(),
                     (*frame->patchList).end(),
@@ -485,8 +460,23 @@ void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameCo
                     }),
         (*frame->patchList).end());
 
-    // Geometry and attribute map generation //
+    // Occupancy, geometry and attribute map generation //
     writePatches(frame, frame->mapHeight);
+
+    if (p_->occupancyMapDSResolution == 2) {
+        occupancyMapDownscaling<2>(frame->mapHeight, *frame->occupancyMap, *frame->occupancyMapDS);
+    } else if (p_->occupancyMapDSResolution == 4) {
+        occupancyMapDownscaling<4>(frame->mapHeight, *frame->occupancyMap, *frame->occupancyMapDS);
+    } else if (p_->occupancyMapDSResolution == 1) {
+        // No downscaling
+        *frame->occupancyMapDS = *frame->occupancyMap;  // deep copy
+    } else {
+        assert(false && "Unsupported downscaling factor for occupancy map.");
+    }
+
+    if (p_->exportIntermediateFiles) {
+        FileExport::exportImageOccupancyDS(frame);
+    }
 
     // Geometry map background filling
     bgFillGeometry(*frame->occupancyMapDS, frame->mapHeight, *frame->geometryMapL1);

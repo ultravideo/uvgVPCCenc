@@ -332,10 +332,8 @@ inline void setPatchL1(Patch& patch, const int& extremum_D, const std::vector<ty
                 continue;
             }
 
-            patch.patchOccupancyMap_[pos] = 1;
-            if(p_->exportIntermediateFiles) {
-                patch.patchOccupancyMapColor_[pos] = patch.patchIndex_;
-            }
+            const size_t ppBlkSize = p_->patchPackingBlockSize;
+            patch.patchOccupancyMap_[(u / ppBlkSize) + (v / ppBlkSize) * patch.widthInPPBlk_] = 1U;
 
             if constexpr (ProjectionMode) {
                 patch.depthL1_[pos] = static_cast<int16_t>((static_cast<int16_t>(extremum_D) - patch.depthL1_[pos])); // Turn into relative position
@@ -638,11 +636,7 @@ inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::s
     const size_t heightPeakPerBlockBlk = patch.heightInPixel_ / ppbRes;
     
     const size_t patchSize = patch.widthInPixel_ * patch.heightInPixel_;
-    patch.patchOccupancyMap_.assign(patchSize, 0);
-    
-    if(p_->exportIntermediateFiles) {
-        patch.patchOccupancyMapColor_.assign(patchSize, 0);
-    }
+    patch.patchOccupancyMap_.resize(patch.widthInPPBlk_ * patch.heightInPPBlk_, 0U);
     
     patch.area_ = patchSize;    
     patch.depthL1_.assign(patchSize, g_infiniteDepth);
@@ -789,8 +783,6 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
 
     const size_t adjustedMinNAP = p_->LPSminNAPValuePerCC * p_->LPSNAPValueFactorGeoBitDepthInput; // adjust the parameter to the input resolution (LPSminNAPValuePerCC is tuned for Voxel 10 sequences)
 
-
-
     // Early stop for very small ccs
     if (!canReachMinNAP(cc.points.size(), adjustedMinNAP)) {
         return;
@@ -845,11 +837,7 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     const size_t heightPeakPerBlockBlk = patch.heightInPixel_ / ppbRes;
     // -----------
     const size_t patchSize = patch.widthInPixel_ * patch.heightInPixel_;
-    patch.patchOccupancyMap_.assign(patchSize, 0);
-
-    if(p_->exportIntermediateFiles) {
-        patch.patchOccupancyMapColor_.assign(patchSize, 0);
-    }
+    patch.patchOccupancyMap_.resize(patch.widthInPPBlk_ * patch.heightInPPBlk_, 0U);    
 
     patch.area_ = patchSize;
 

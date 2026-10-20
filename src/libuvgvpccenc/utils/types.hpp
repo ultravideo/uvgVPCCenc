@@ -105,8 +105,7 @@ struct Patch {
 
     size_t sizeD_;  // while posD_ is the minimum 'depth', sizeD_ store the maximum depth. TODO(lf): check if it is usefull
 
-    std::vector<uint8_t> patchOccupancyMap_;  // patch occupancy map (boolean vector)
-    std::vector<uint8_t> patchOccupancyMapColor_; // Patch occupancy map colored per patch
+    std::vector<uint8_t> patchOccupancyMap_;  // Block-level patch occupancy map (size: widthInPPBlk_ * heightInPPBlk_) //TODO(lf): rename as it is not pixel level?
 
     size_t widthInPixel_ = 0;   // size for U  // width of the patch occupancy map (in pixels)
     size_t heightInPixel_ = 0;  // size for V  // height of the patch occupancy map (in pixels)

@@ -54,89 +54,65 @@
 using namespace uvgvpcc_enc;
 
 PatchPacking::PatchPacking() = default;
+inline bool PatchPacking::checkFitPatch(const size_t& patchPosX, const size_t& patchPosY, const size_t& patchWidthBlk,
+                                        const size_t& patchHeightBlk, const size_t& gridWidth, const size_t& gridHeight,
+                                        const std::vector<uint8_t>& packingGrid) {
+    // Everything in this function is in patchPackingBlockSize units.
+    // p_->spacePatchPacking is already expressed in patchPackingBlockSize blocks.
+    const size_t spaceBlk = p_->spacePatchPacking;
 
-inline bool PatchPacking::checkFitPatch(const size_t& patchPosX, const size_t& patchPosY, const size_t& patchWidth, const size_t& patchHeight,
-                                        const size_t& mapHeight, const std::vector<uint8_t>& frameOccupancyMap) {
-    // TODO(lf): deprecated comments
-
-    // Iterate through the currrent patch occupancy. Weither a block is occupied or not in the patch occupancy map is not considered. The
-    // whole patch bounding box need to fit in the occupancy map. (cf precedence in TMC2)
-
-    // So, we check if a rectangle (the bounding box of the patch) can fit at the current location in the OM (posOMu and posOMv)
-    // To create a space between patches, we increase the size of this rectangle in all directions by a certain amount, depending on
-    // p_->spacePatchPacking. Notice that we don't increase the size of the rectangle in directions for which the patch overlap a border of
-    // the map. Indeed, a space is needed between the patch but not between a patch and the map border.
-
-    // To optimize this checking process, we first check all corners of this rectangle. Then we check the perimeter. Then all remaining OM
-    // block.
-    const size_t spacePatchPacking = p_->spacePatchPacking * p_->patchPackingBlockSize;
-
-    // Everything in this function is accoridng to the downscaled occupancy map. So the unit is the OM block size. (It means that, for
-    // example, in this function, patchWidth corresponds to patch.widthInPPBlk_ and not patch.widthInPixel_) The bounding box of the patch is
-    // characterized by its size (patchWidth, patchHeight) and its current position (patchPosX,patchPosY). This position will be validated or
-    // not by this function. The rectangle is characterized by its size (areaWidth, areaHeight) and its position (areaPosX,areaPosY) To
-    // iterate through the rectangle, we use areaX and areaY The corresponding coordinate on the occupancy map are mapX and mapY
-
-    // TODO(lf): use accumulate function to compute sum of occupancy map block for big area that are likely to be empty, instead of for loop
-    // with if condition TODO(lf): is there a risk for overflow with spacePatchPacking-1 or any other unsigned typed variable like this ?
-    // spacePatchPacking can be 0
-
-    const size_t mapWidth = p_->mapWidth;
-
-    const size_t areaPosX = patchPosX - std::min(spacePatchPacking, patchPosX);  // Check if near left map border
-    const size_t areaPosY = patchPosY - std::min(spacePatchPacking, patchPosY);  // Check if near top map border
+    const size_t areaPosX = patchPosX - std::min(spaceBlk, patchPosX);  // Check if near left map border
+    const size_t areaPosY = patchPosY - std::min(spaceBlk, patchPosY);  // Check if near top map border
 
     // Check top left corner of the area
-    if (static_cast<bool>(frameOccupancyMap[areaPosX + areaPosY * mapWidth])) {
+    if (static_cast<bool>(packingGrid[areaPosX + areaPosY * gridWidth])) {
         return false;
     }
 
     const size_t areaWidth =
-        patchWidth + std::min(spacePatchPacking, patchPosX) + std::min(spacePatchPacking, mapWidth - (patchPosX + patchWidth));
+        patchWidthBlk + std::min(spaceBlk, patchPosX) + std::min(spaceBlk, gridWidth - (patchPosX + patchWidthBlk));
 
     // Check top right corner of the area
-    if (static_cast<bool>(frameOccupancyMap[areaPosX + areaWidth - 1 + areaPosY * mapWidth])) {
+    if (static_cast<bool>(packingGrid[areaPosX + areaWidth - 1 + areaPosY * gridWidth])) {
         return false;
     }
 
     const size_t areaHeight =
-        patchHeight + std::min(spacePatchPacking, patchPosY) + std::min(spacePatchPacking, mapHeight - (patchPosY + patchHeight));
+        patchHeightBlk + std::min(spaceBlk, patchPosY) + std::min(spaceBlk, gridHeight - (patchPosY + patchHeightBlk));
 
     // Check bottom left corner of the area
-    if (static_cast<bool>(frameOccupancyMap[areaPosX + (areaPosY + areaHeight - 1) * mapWidth])) {
+    if (static_cast<bool>(packingGrid[areaPosX + (areaPosY + areaHeight - 1) * gridWidth])) {
         return false;
     }
     // Check bottom right corner of the area
-    if (static_cast<bool>(frameOccupancyMap[areaPosX + areaWidth - 1 + (areaPosY + areaHeight - 1) * mapWidth])) {
+    if (static_cast<bool>(packingGrid[areaPosX + areaWidth - 1 + (areaPosY + areaHeight - 1) * gridWidth])) {
         return false;
     }
 
     // Check the top and bottom perimeter section of the area
-    for (size_t mapPos = areaPosX + 1 + areaPosY * mapWidth; mapPos < areaPosX + areaWidth - 1 + areaPosY * mapWidth; ++mapPos) {
-        if (static_cast<bool>(frameOccupancyMap[mapPos])) {
+    for (size_t gridPos = areaPosX + 1 + areaPosY * gridWidth; gridPos < areaPosX + areaWidth - 1 + areaPosY * gridWidth; ++gridPos) {
+        if (static_cast<bool>(packingGrid[gridPos])) {
             return false;
         }
-        if (static_cast<bool>(frameOccupancyMap[mapPos + (areaHeight - 1) * mapWidth])) {
+        if (static_cast<bool>(packingGrid[gridPos + (areaHeight - 1) * gridWidth])) {
             return false;
         }
     }
 
     // Check the left and right perimeter section of the area
     for (size_t areaY = 1; areaY < areaHeight - 1; ++areaY) {
-        if (static_cast<bool>(frameOccupancyMap[areaPosX + (areaY + areaPosY) * mapWidth])) {
+        if (static_cast<bool>(packingGrid[areaPosX + (areaY + areaPosY) * gridWidth])) {
             return false;
         }
-        if (static_cast<bool>(frameOccupancyMap[areaPosX + areaWidth - 1 + (areaY + areaPosY) * mapWidth])) {
+        if (static_cast<bool>(packingGrid[areaPosX + areaWidth - 1 + (areaY + areaPosY) * gridWidth])) {
             return false;
         }
     }
 
-    // Check remaining pixels of the area // TODO(lf): should do mapY+=p_->resolutionDS and idem for mapX and everywhere else in the function
-    // (consider only DS blocks indirectly) (depends on the minimum size of a patch)
-    for (size_t mapY = areaPosY + 1; mapY < areaPosY + areaHeight - 1; ++mapY) {
-        for (size_t mapX = areaPosX + 1; mapX < areaPosX + areaWidth - 1; ++mapX) {
-            const size_t mapPos = mapX + mapY * mapWidth;
-            if (static_cast<bool>(frameOccupancyMap[mapPos])) {
+    // Check remaining blocks of the area
+    for (size_t gridY = areaPosY + 1; gridY < areaPosY + areaHeight - 1; ++gridY) {
+        for (size_t gridX = areaPosX + 1; gridX < areaPosX + areaWidth - 1; ++gridX) {
+            if (static_cast<bool>(packingGrid[gridX + gridY * gridWidth])) {
                 return false;
             }
         }
@@ -145,37 +121,37 @@ inline bool PatchPacking::checkFitPatch(const size_t& patchPosX, const size_t& p
     return true;
 }
 
-inline bool PatchPacking::checkLocation(const size_t& mapHeight, const size_t& posOMu, const size_t& posOMv, const size_t& patchWidth,
-                                        const size_t& patchHeight, size_t& maxPatchHeight, uvgvpcc_enc::Patch& patch,
-                                        const std::vector<uint8_t>& frameOccupancyMap) {
-    const size_t heightBound = posOMv + patchHeight;
-    const size_t widthBound = posOMu + patchWidth;
+inline bool PatchPacking::checkLocation(const size_t& gridWidth, const size_t& gridHeight, const size_t& posOMu, const size_t& posOMv,
+                                        const size_t& patchWidthBlk, const size_t& patchHeightBlk, size_t& maxPatchHeightBlk,
+                                        uvgvpcc_enc::Patch& patch, const std::vector<uint8_t>& packingGrid) {
+    const size_t heightBound = posOMv + patchHeightBlk;
+    const size_t widthBound = posOMu + patchWidthBlk;
 
-    if (heightBound > mapHeight || widthBound > p_->mapWidth) {
-        // At this location (posOmU,posOmV), the patch bounding box overlap the occupancy map border
+    if (heightBound > gridHeight || widthBound > gridWidth) {
+        // At this location (posOMu, posOMv), the patch bounding box overlaps the occupancy map border
         return false;
     }
 
-    const bool locationFound = checkFitPatch(posOMu, posOMv, patchWidth, patchHeight, mapHeight, frameOccupancyMap);
+    const bool locationFound = checkFitPatch(posOMu, posOMv, patchWidthBlk, patchHeightBlk, gridWidth, gridHeight, packingGrid);
     if (locationFound) {
-        patch.omPPPosX_ = posOMu / p_->patchPackingBlockSize;
-        patch.omPPPosY_ = posOMv / p_->patchPackingBlockSize;
-        maxPatchHeight = std::max(maxPatchHeight, heightBound);
+        patch.omPPPosX_ = posOMu;
+        patch.omPPPosY_ = posOMv;
+        maxPatchHeightBlk = std::max(maxPatchHeightBlk, heightBound);
         return true;
     }
 
     return false;
 }
 
-bool PatchPacking::findPatchLocation(const size_t& mapHeight, size_t& maxPatchHeight, uvgvpcc_enc::Patch& patch,
-                                     const std::vector<uint8_t>& frameOccupancyMap) {
-    // Iterate over the occupancy map. For each position, check if the patch fit with the default orientation and with its axis swaped.
+bool PatchPacking::findPatchLocation(const size_t& gridWidth, const size_t& gridHeight, size_t& maxPatchHeightBlk,
+                                     uvgvpcc_enc::Patch& patch, const std::vector<uint8_t>& packingGrid) {
+    // Iterate over the packing grid in block units.
     bool locationFound = false;
-    const size_t step = (1 + p_->spacePatchPacking) * p_->patchPackingBlockSize;
-    for (size_t posOMv = 0; posOMv < mapHeight && !locationFound; posOMv += step) {
-        for (size_t posOMu = 0; posOMu < p_->mapWidth; posOMu += step) {
+    const size_t step = 1 + p_->spacePatchPacking;
+    for (size_t posOMv = 0; posOMv < gridHeight && !locationFound; posOMv += step) {
+        for (size_t posOMu = 0; posOMu < gridWidth; posOMu += step) {
             locationFound =
-                checkLocation(mapHeight, posOMu, posOMv, patch.widthInPixel_, patch.heightInPixel_, maxPatchHeight, patch, frameOccupancyMap);
+                checkLocation(gridWidth, gridHeight, posOMu, posOMv, patch.widthInPPBlk_, patch.heightInPPBlk_, maxPatchHeightBlk, patch, packingGrid);
             if (locationFound) {
                 patch.axisSwap_ = false;
                 return true;
@@ -183,7 +159,7 @@ bool PatchPacking::findPatchLocation(const size_t& mapHeight, size_t& maxPatchHe
 
             // Swap patch width and height
             locationFound =
-                checkLocation(mapHeight, posOMu, posOMv, patch.heightInPixel_, patch.widthInPixel_, maxPatchHeight, patch, frameOccupancyMap);
+                checkLocation(gridWidth, gridHeight, posOMu, posOMv, patch.heightInPPBlk_, patch.widthInPPBlk_, maxPatchHeightBlk, patch, packingGrid);
             if (locationFound) {
                 patch.axisSwap_ = true;
                 return true;
@@ -194,36 +170,58 @@ bool PatchPacking::findPatchLocation(const size_t& mapHeight, size_t& maxPatchHe
 }
 
 // TODO(lf): First test swap patch rotation mode if this minimize hypothetic resulting map height
+void PatchPacking::writePatchOccupancy(const uvgvpcc_enc::Patch& patch,
+                                       std::vector<uint8_t>& packingGrid,
+                                       const size_t& gridWidth) {
+    const uint8_t* patchOccBlk = patch.patchOccupancyMap_.data();
+    for (size_t blkV = 0; blkV < patch.heightInPPBlk_; ++blkV) {
+        const size_t rowOffset = blkV * patch.widthInPPBlk_;
+        for (size_t blkU = 0; blkU < patch.widthInPPBlk_; ++blkU) {
+            if (patchOccBlk[rowOffset + blkU] != 0U) {
+                const size_t gridX = patch.axisSwap_ ? (patch.omPPPosX_ + blkV) : (patch.omPPPosX_ + blkU);
+                const size_t gridY = patch.axisSwap_ ? (patch.omPPPosY_ + blkU) : (patch.omPPPosY_ + blkV);
+                packingGrid[gridX + gridY * gridWidth] = 1U;
+            }
+        }
+    }
+}
 
 // Patch placement and indirect occupancy map generation //
-void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, std::span<uvgvpcc_enc::Patch>* patchListSpan) {
+void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
+                                          std::span<uvgvpcc_enc::Patch>* patchListSpan,
+                                          std::vector<uint8_t>* externalPackingGrid,
+                                          bool isMockUnionPacking) {
     if (!p_->interPatchPacking) {
         uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING",
                                                          "Intra pack patches of frame " + std::to_string(frame->frameId) + ".\n");
     }
 
-    if(!p_->dynamicMapHeight) {
+    if (!p_->dynamicMapHeight) {
         assert(frame->mapHeight == p_->minimumMapHeight);
     }
-    frame->occupancyMap->resize(p_->mapWidth * frame->mapHeight, 0);
-    if(p_->exportIntermediateFiles){
-        frame->occupancyMapColored->resize(p_->mapWidth * frame->mapHeight, 0);
-    }
-    
-    // If the inter patch packing mode is deactivated, the intra patch packing is done over all frame patches. Thus, the patchListSpan
-    // corresponds to the frame patch list. When the inter patch packing is activated, this intra packing function will be called only for the
-    // remaining non-matched patch. The patchListSpan will then correspond to the a specific section of the frame patch list.
-    const std::span<uvgvpcc_enc::Patch>& patchList = patchListSpan != nullptr ? *patchListSpan : *frame->patchList;
-    
+
+    const size_t ppBlkSize = p_->patchPackingBlockSize;
+    assert(p_->mapWidth % ppBlkSize == 0);
+    const size_t gridWidth = p_->mapWidth / ppBlkSize;
     size_t mapHeightTemp = frame->mapHeight;
-    size_t maxPatchHeight = 0;  // Maximum height occupied by a patch
+    size_t gridHeightTemp = mapHeightTemp / ppBlkSize;
+
+    // Allocate or reuse packingGrid
+    std::vector<uint8_t> localPackingGrid;
+    std::vector<uint8_t>& packingGrid = (externalPackingGrid != nullptr) ? *externalPackingGrid : localPackingGrid;
+    if (externalPackingGrid == nullptr) {
+        packingGrid.resize(gridWidth * gridHeightTemp, 0);
+    }
+
+    const std::span<uvgvpcc_enc::Patch>& patchList = patchListSpan != nullptr ? *patchListSpan : *frame->patchList;
+
+    size_t maxPatchHeightBlk = 0;  // Maximum height occupied by a patch (in PP blocks)
     assert(frame->frameType == FrameType::I || frame->frameType == FrameType::P);
     const PatchType patchType = frame->frameType == FrameType::I ? PatchType::I_INTRA : PatchType::P_INTRA;
 
     // Iterate over all patches of the frame //
     bool locationFound = false;
     for (auto& patch : patchList) {
-
         if (std::min(patch.widthInPixel_, patch.heightInPixel_) > p_->mapWidth) {
             uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("PATCH PACKING",
                 "Patch " + std::to_string(patch.patchIndex_) +
@@ -238,66 +236,41 @@ void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::Fra
         }
 
         for (;;) {
-            locationFound = findPatchLocation(mapHeightTemp, maxPatchHeight, patch, *frame->occupancyMap);
+            locationFound = findPatchLocation(gridWidth, gridHeightTemp, maxPatchHeightBlk, patch, packingGrid);
             if (locationFound || !p_->dynamicMapHeight) {
                 break;
             }
             mapHeightTemp *= 2;
-            frame->occupancyMap->resize(p_->mapWidth * mapHeightTemp);
-            if(p_->exportIntermediateFiles){
-                frame->occupancyMapColored->resize(p_->mapWidth * mapHeightTemp);
-            }
+            gridHeightTemp = mapHeightTemp / ppBlkSize;
+            packingGrid.resize(gridWidth * gridHeightTemp, 0);
         }
-        
+
+
+
         if (!locationFound) {
             assert(!p_->dynamicMapHeight);
             uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("PATCH PACKING",
-                "A patch was not packed and is therefore discarded! This is due to dynamicMapHeight being off and the minimumMapHeight being too small. Frame " + std::to_string(frame->frameId) + ", patch " + std::to_string(patch.patchIndex_) + ".\n");            
+                "A patch was not packed and is therefore discarded! This is due to dynamicMapHeight being off and the minimumMapHeight being too small. Frame " + std::to_string(frame->frameId) + ", patch " + std::to_string(patch.patchIndex_) + ".\n");
             patch.isDiscarded = true;
-                continue;
+            continue;
         }
-      
+
         patch.patchType = patchType;
 
-        // Update the occupancy map by adding the current patch at its found location //
-        if (!patch.axisSwap_) {
-            // Line by line, copy the 'patch DS occupancy map' into the 'frame DS occupancy map' at the previously found patch location //
-            for (size_t patchY = 0; patchY < patch.heightInPixel_; ++patchY) {
-                const size_t srcOffset = patchY * patch.widthInPixel_;
-                const size_t dstOffset =
-                    (patch.omPPPosY_ * p_->patchPackingBlockSize + patchY) * p_->mapWidth + patch.omPPPosX_ * p_->patchPackingBlockSize;
-
-                auto srcIt = patch.patchOccupancyMap_.begin();
-                auto dstIt = frame->occupancyMap->begin();
-                std::copy(srcIt + static_cast<ptrdiff_t>(srcOffset), srcIt + static_cast<ptrdiff_t>(srcOffset + patch.widthInPixel_),
-                          dstIt + static_cast<ptrdiff_t>(dstOffset));
-                if(p_->exportIntermediateFiles){
-                    auto srcItC = patch.patchOccupancyMapColor_.begin();
-                    auto dstItC = frame->occupancyMapColored->begin();
-                    std::copy(srcItC + static_cast<ptrdiff_t>(srcOffset), srcItC + static_cast<ptrdiff_t>(srcOffset + patch.widthInPixel_),
-                              dstItC + static_cast<ptrdiff_t>(dstOffset));
-                }
+        if (isMockUnionPacking) {
+            // Union patches are full rectangles: only mark the packingGrid, do not touch frame->occupancyMap
+            const size_t extWBlk = patch.axisSwap_ ? patch.heightInPPBlk_ : patch.widthInPPBlk_;
+            const size_t extHBlk = patch.axisSwap_ ? patch.widthInPPBlk_ : patch.heightInPPBlk_;
+            for (size_t blkY = 0; blkY < extHBlk; ++blkY) {
+                uint8_t* rowPtr = &packingGrid[(patch.omPPPosY_ + blkY) * gridWidth + patch.omPPPosX_];
+                std::fill_n(rowPtr, extWBlk, uint8_t{1});
             }
-
         } else {
-            // As the patch axis are swaped, bulk copy (line by line) is not possible
-            // The patch occupancy is read in a simple order (line by line)
-            // The area of the occupancy map is written in an swapped way : colomn by colomn
-            for (size_t patchX = 0; patchX < patch.widthInPixel_; ++patchX) {
-                for (size_t patchY = 0; patchY < patch.heightInPixel_; ++patchY) {
-                    (*frame->occupancyMap)[patch.omPPPosX_ * p_->patchPackingBlockSize + patchY +
-                                        (patchX + patch.omPPPosY_ * p_->patchPackingBlockSize) * p_->mapWidth] =
-                        patch.patchOccupancyMap_[patchX + patchY * patch.widthInPixel_];
-                    if(p_->exportIntermediateFiles) {
-                        (*frame->occupancyMapColored)[patch.omPPPosX_ * p_->patchPackingBlockSize + patchY +
-                                        (patchX + patch.omPPPosY_ * p_->patchPackingBlockSize) * p_->mapWidth] =
-                        patch.patchOccupancyMapColor_[patchX + patchY * patch.widthInPixel_];
-                    }
-                }
-            }
+            writePatchOccupancy(patch, packingGrid, gridWidth);
         }
     }
-    
+
+    const size_t maxPatchHeight = maxPatchHeightBlk * ppBlkSize;
     if (p_->dynamicMapHeight) {
         frame->mapHeight = std::max(frame->mapHeight, maxPatchHeight);
         // Round up to ensure integer division doesn't truncate active map area
@@ -308,83 +281,42 @@ void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::Fra
         assert(frame->mapHeight == p_->minimumMapHeight);
         assert(maxPatchHeight <= p_->minimumMapHeight);
     }
-
 }
 
 // Patch placement and indirect occupancy map generation using union patch information for the matched patch //
 void PatchPacking::frameInterPatchPacking(const std::vector<uvgvpcc_enc::Patch>& unionPatches,
-                                          const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, std::span<uvgvpcc_enc::Patch>* matchedPatchList) {
+                                          const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
+                                          std::span<uvgvpcc_enc::Patch>* matchedPatchList,
+                                          std::vector<uint8_t>& packingGrid) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>(
         "GLOBAL PATCH PACKING", "Inter patch packing of the matched patches of frame " + std::to_string(frame->frameId) + ".\n");
 
-
     assert(frame->frameType == FrameType::I || frame->frameType == FrameType::P);
     assert((frame->frameType == FrameType::I) == (frame->frameId % p_->sizeGOF == 0));
-    // Intra patches if first frame of the GOF
     const PatchType patchType = frame->frameType == FrameType::I ? PatchType::I_INTRA : PatchType::P_INTER;
+    const size_t gridWidth = p_->mapWidth / p_->patchPackingBlockSize;
 
-    // Iterate over all patches of the frame that are matched with a union match //
+    // Iterate over all patches of the frame that are matched with a union patch //
     for (auto& patch : *matchedPatchList) {
-        if(!p_->dynamicMapHeight) {
+        if (!p_->dynamicMapHeight) {
             assert(patch.unionPatchReferenceIdx != INVALID_PATCH_INDEX);
         }
         const auto& linkedMegaPatch = unionPatches[patch.unionPatchReferenceIdx];
-        
+
         assert(patch.widthInPixel_ <= linkedMegaPatch.widthInPixel_);
         assert(patch.heightInPixel_ <= linkedMegaPatch.heightInPixel_);
 
-        // TODO(lf): might be nice to center the matched patch within the boundary of the union patch
         patch.omPPPosX_ = linkedMegaPatch.omPPPosX_;
         patch.omPPPosY_ = linkedMegaPatch.omPPPosY_;
         patch.axisSwap_ = linkedMegaPatch.axisSwap_;
         patch.patchType = patchType;
-        
-        // TODO(ls) : code repetition with intra function (create a new function for writing patch?)
-        // Update the occupancy map by adding the current patch at its found location //
 
         const size_t extW = patch.axisSwap_ ? patch.heightInPixel_ : patch.widthInPixel_;
-        const size_t extH = patch.axisSwap_ ? patch.widthInPixel_  : patch.heightInPixel_;
+        const size_t extH = patch.axisSwap_ ? patch.widthInPixel_ : patch.heightInPixel_;
         assert(patch.omPPPosX_ * p_->patchPackingBlockSize + extW <= p_->mapWidth);
         assert(patch.omPPPosY_ * p_->patchPackingBlockSize + extH <= frame->mapHeight);
 
-        if (!patch.axisSwap_) {
-            // Line by line, copy the patch occupancy into the occupancy map at the previously found location //
-            for (size_t patchY = 0; patchY < patch.heightInPixel_; ++patchY) {
-                for (size_t patchX = 0; patchX < patch.widthInPixel_; ++patchX) {
-                    assert(patch.omPPPosX_ * p_->patchPackingBlockSize + patchX < p_->mapWidth);
-                    assert(patchY + patch.omPPPosY_ * p_->patchPackingBlockSize < frame->mapHeight);
-
-
-
-                    (*frame->occupancyMap)[patch.omPPPosX_ * p_->patchPackingBlockSize + patchX +
-                                        (patchY + patch.omPPPosY_ * p_->patchPackingBlockSize) * p_->mapWidth] =
-                        patch.patchOccupancyMap_[patchX + patchY * patch.widthInPixel_];
-                    if(p_->exportIntermediateFiles){
-                        (*frame->occupancyMapColored)[patch.omPPPosX_ * p_->patchPackingBlockSize + patchX +
-                                            (patchY + patch.omPPPosY_ * p_->patchPackingBlockSize) * p_->mapWidth] =
-                            patch.patchOccupancyMapColor_[patchX + patchY * patch.widthInPixel_];
-                    }
-
-                }
-            }
-
-        } else {
-            // As the patch axis are swaped, bulk copy (line by line) is not possible
-            // The patch occupancy is read in a simple order (line by line)
-            // The area of the occupancy map is written in an swapped way : colomn by colomn
-            for (size_t patchX = 0; patchX < patch.widthInPixel_; ++patchX) {
-                for (size_t patchY = 0; patchY < patch.heightInPixel_; ++patchY) {
-                    (*frame->occupancyMap)[patch.omPPPosX_ * p_->patchPackingBlockSize + patchY +
-                                        (patchX + patch.omPPPosY_ * p_->patchPackingBlockSize) * p_->mapWidth] =
-                        patch.patchOccupancyMap_[patchX + patchY * patch.widthInPixel_];
-                    if(p_->exportIntermediateFiles){
-                        (*frame->occupancyMapColored)[patch.omPPPosX_ * p_->patchPackingBlockSize + patchY +
-                                        (patchX + patch.omPPPosY_ * p_->patchPackingBlockSize) * p_->mapWidth] =
-                        patch.patchOccupancyMapColor_[patchX + patchY * patch.widthInPixel_];
-                    }
-                }
-            }
-        }
+        writePatchOccupancy(patch, packingGrid, gridWidth);
     }
 }
 
@@ -518,12 +450,6 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
         unionPatch.widthInPPBlk_ = unionPatch.widthInPixel_ / p_->patchPackingBlockSize; 
         unionPatch.heightInPPBlk_ = unionPatch.heightInPixel_ / p_->patchPackingBlockSize;
 
-        // Fill the patch occupancy map of the union patch //
-        unionPatch.patchOccupancyMap_.resize(unionPatch.widthInPixel_ * unionPatch.heightInPixel_, 1);
-        if(p_->exportIntermediateFiles) {
-            unionPatch.patchOccupancyMapColor_.resize(unionPatch.widthInPixel_ * unionPatch.heightInPixel_, 1);
-        }
-
     }
 
     size_t nbUnionPatch = unionPatches.size();
@@ -540,7 +466,7 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
 
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING",
                                                      "Intra pack patches of the union patches of GOF " + std::to_string(gof->gofId) + ".\n");
-    frameIntraPatchPacking(firstFrame, &unionPatchList);
+    frameIntraPatchPacking(firstFrame, &unionPatchList, nullptr, true);
 
     assert(firstFrame->mapHeight >= 1);
 
@@ -557,10 +483,9 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     // Reset the occupancy map of the first frame //
     // Not done by default in the function frameIntraPatchPacking(...) as the resize operation do not write the '0' in the non
     // resized portion of the vector.
-    std::fill(firstFrame->occupancyMap->begin(), firstFrame->occupancyMap->end(), 0);
-    if(p_->exportIntermediateFiles){
-        std::fill(firstFrame->occupancyMapColored->begin(), firstFrame->occupancyMapColored->end(), 0);
-    }
+
+
+
 
     // Reorder the patches in each frame patch list so that the first ones are the matched ones (and that they respect the order of the union
     // patches). This is needed as this order is also the packing order, which is used by the decoder. TODO(lf) : verify
@@ -613,67 +538,38 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     std::sort(unionPatches.begin(), unionPatches.end(),
               [](const uvgvpcc_enc::Patch& patchA, const uvgvpcc_enc::Patch& patchB) { return patchA.patchIndex_ < patchB.patchIndex_; });
 
+
+    const size_t ppBlkSize = p_->patchPackingBlockSize;
+    const size_t gridWidth = p_->mapWidth / ppBlkSize;
+    std::vector<uint8_t> packingGrid;
+
     // Iterate over each frame and pack first the matched patches (using the union patch position), and then the non-matched patches (using
     // default patch packing method)
     for (auto& frame : gof->frames) {
-        // Notice that gof->mapHeightGOF has been updated during the intra pacth packing of the union patches. It is usefull so that if the
-        // limit map height has been exceeded during the union patches packing, all new occupancy map of the gof will be allocated using the
-        // new map height, not the default minimum limit height.
-
-        if(p_->dynamicMapHeight) {
-            frame->mapHeight = firstFrame->mapHeight; 
-            frame->mapHeightDS = firstFrame->mapHeightDS; // Use the properly rounded DS value
+        if (p_->dynamicMapHeight) {
+            frame->mapHeight = firstFrame->mapHeight;
+            frame->mapHeightDS = firstFrame->mapHeightDS;  // Use the properly rounded DS value
         } else {
             assert(frame->mapHeight == p_->minimumMapHeight);
             assert(frame->mapHeightDS == p_->minimumMapHeight / p_->occupancyMapDSResolution);
         }
 
-        frame->occupancyMap->resize(p_->mapWidth * frame->mapHeight, 0);
-        if(p_->exportIntermediateFiles){
-            frame->occupancyMapColored->resize(p_->mapWidth * frame->mapHeight, 0);
-        }
+        const size_t gridHeight = (frame->mapHeight + ppBlkSize - 1) / ppBlkSize;
+        packingGrid.assign(gridWidth * gridHeight, 0);
 
-        // Separate in two the frame patch list to distinguish the matched and non-matched patches. This symbolic or superficial, no impact on
-        // memory.
         std::span<uvgvpcc_enc::Patch> matchedPatches((*frame->patchList).begin(),
                                                      (*frame->patchList).begin() + static_cast<std::ptrdiff_t>(nbUnionPatch));
         std::span<uvgvpcc_enc::Patch> nonMatchedPatches((*frame->patchList).begin() + static_cast<std::ptrdiff_t>(nbUnionPatch),
                                                         (*frame->patchList).end());
-                                                        
-        frameInterPatchPacking(unionPatches, frame, &matchedPatches);
+
+        frameInterPatchPacking(unionPatches, frame, &matchedPatches, packingGrid);
 
         uvgutils::Logger::log<uvgutils::LogLevel::TRACE>(
             "PATCH PACKING", "Intra pack patches of the non-matched patches of frame " + std::to_string(frame->frameId) + ".\n");
-        frameIntraPatchPacking(frame, &nonMatchedPatches);
+        frameIntraPatchPacking(frame, &nonMatchedPatches, &packingGrid, false);
+    }              
 
-    }
 
-    // Debug color //
-    /*for(auto& frame : gof->frames) {
-        for(auto& patch : frame->patchList) {
-            if(patch.isLinkToAMegaPatch) {
-                for(int posPatch = 0; posPatch < patch.area_; ++posPatch) {
-                    if(patch.depthPCidxL1_[posPatch]!=g_infinitenumber) {
-                        frame->pointsAttribute[patch.depthPCidxL1_[posPatch]] = Utils::patchColors[ patch.unionPatchReferenceIdx %
-                        Utils::patchColors.size()];
-                    }
-                    if(patch.depthPCidxL2_[posPatch]!=g_infinitenumber) {
-                        frame->pointsAttribute[patch.depthPCidxL2_[posPatch]] = Utils::patchColors[ patch.unionPatchReferenceIdx %
-                        Utils::patchColors.size()];
-                    }
-                }
-            } else {
-                for(int posPatch = 0; posPatch < patch.area_; ++posPatch) {
-                    if(patch.depthPCidxL1_[posPatch]!=g_infinitenumber) {
-                        frame->pointsAttribute[patch.depthPCidxL1_[posPatch]] = {0,0,0};
-                    }
-                    if(patch.depthPCidxL2_[posPatch]!=g_infinitenumber) {
-                        frame->pointsAttribute[patch.depthPCidxL2_[posPatch]] = {0,0,0};
-                    }
-                }
-            }
-        }
-    }*/
 }
 
 
