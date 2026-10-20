@@ -147,31 +147,33 @@ inline void createConnectedComponent(const std::shared_ptr<uvgvpcc_enc::FrameCon
         }
     }
 }
-
 template <typename keyType>
-inline void pointBasedConnectedComponentCreation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const size_t& seedIndex,
-                                     robin_hood::unordered_map<size_t, bool>& pointIsInAPatch, ConnectedComponent& cc,
-                                     robin_hood::unordered_map<keyType, size_t>& recycledPoints,
-                                     const uvgutils::VectorN<typeGeometryInput, 3>& ptSeed,
-                                     std::vector<size_t>& fifo) {
+inline void pointBasedConnectedComponentCreation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
+                                                 typename robin_hood::unordered_map<keyType, size_t>::iterator seedIt,
+                                                 ConnectedComponent& cc,
+                                                 robin_hood::unordered_map<keyType, size_t>& recycledPoints,
+                                                 std::vector<size_t>& fifo) {
+    const size_t seedIndex = seedIt->second;
+    const uvgutils::VectorN<typeGeometryInput, 3>& ptSeed = frame->pointsGeometry[seedIndex];
+
     cc.points.push_back(seedIndex);
     cc.updateBoundingBox(ptSeed);
-    pointIsInAPatch[seedIndex] = true;
-    const size_t gbd = p_->geoBitDepthInput;
-    const size_t gbd2 = p_->geoBitDepthInput * 2;    
-    recycledPoints.erase(location1DFromPoint<keyType>(ptSeed,gbd,gbd2));
-    
+    recycledPoints.erase(seedIt);
+
     fifo.clear();
     fifo.emplace_back(seedIndex);
 
+    const size_t gbd = p_->geoBitDepthInput;
+    const size_t gbd2 = p_->geoBitDepthInput * 2;
     const size_t adjacentRange = adjacentPointsSearchFlatOffsets[p_->PSMaxPropagationDistance];
     const int maxVal = (1U << gbd) - 1;
     size_t fifoReadIndex = 0;
+
     while (fifoReadIndex < fifo.size()) {
         const size_t idx = fifo[fifoReadIndex++];
         const auto& pt = frame->pointsGeometry[idx];
 
-        for(size_t i = 0; i < adjacentRange; ++i) {
+        for (size_t i = 0; i < adjacentRange; ++i) {
             const auto& shift = adjacentPointsSearchFlat[i];
             const int x = static_cast<int>(pt[0]) + shift[0];
             const int y = static_cast<int>(pt[1]) + shift[1];
@@ -179,19 +181,18 @@ inline void pointBasedConnectedComponentCreation(const std::shared_ptr<uvgvpcc_e
 
             if (x < 0 || x > maxVal || y < 0 || y > maxVal || z < 0 || z > maxVal) continue;
 
-            const keyType adjLoc1D = location1DFromCoordinates<keyType>(x,y,z,gbd,gbd2);
+            const keyType adjLoc1D = location1DFromCoordinates<keyType>(x, y, z, gbd, gbd2);
             auto it = recycledPoints.find(adjLoc1D);
             if (it != recycledPoints.end()) {
                 const size_t adjPtIndex = it->second;
                 recycledPoints.erase(it);
                 cc.points.push_back(adjPtIndex);
-                pointIsInAPatch[adjPtIndex] = true;
                 fifo.emplace_back(adjPtIndex);
                 cc.updateBoundingBox({
                     static_cast<typeGeometryInput>(x),
                     static_cast<typeGeometryInput>(y),
                     static_cast<typeGeometryInput>(z)
-                });                
+                });
             }
         }
     }
@@ -722,30 +723,19 @@ inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::v
         createConnectedComponent<keyType>(frame, seedIndex, pointIsInAPatch, connectedComponents.back(), mapList[ppiCC], ptSeed, sharedFifo);
     }
 }
-
 template <typename keyType>
 inline void pointBasedConnectedComponentsCreation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-                                      const size_t ppi,
-                                      robin_hood::unordered_map<keyType, size_t>& recycledPoints,
-                                      std::vector<ConnectedComponent>& connectedComponents) {
+                                                  const size_t ppi,
+                                                  robin_hood::unordered_map<keyType, size_t>& recycledPoints,
+                                                  std::vector<ConnectedComponent>& connectedComponents,
+                                                  std::vector<size_t>& sharedFifo) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",
                                                      "Create connected components for frame " + std::to_string(frame->frameId) + "\n");
 
-    std::vector<size_t> sharedFifo;
-    robin_hood::unordered_map<size_t, bool> pointIsInAPatch;
-    for(const auto& pt : recycledPoints) {
-        pointIsInAPatch[pt.second] = false; // Tous les indexes sont initialisés à false, ils ne sont pas dans un CC
-    }
-
-    for (auto& pair : pointIsInAPatch) { // Peut-être itérer sur la map
-        const size_t seedIndex = pair.first;
-        if (pointIsInAPatch[seedIndex]) continue;
-
-        const uvgutils::VectorN<typeGeometryInput, 3>& ptSeed = frame->pointsGeometry[seedIndex]; // /!\ ça ne fonctionne plus dans le sous-ensemble
-
-        // There is no neighboring point of this seed that is in the resample. It is then a correct seed.
-        connectedComponents.emplace_back(ConnectedComponent(ppi));
-        pointBasedConnectedComponentCreation<keyType>(frame, seedIndex, pointIsInAPatch, connectedComponents.back(), recycledPoints, ptSeed, sharedFifo);
+    while (!recycledPoints.empty()) {
+        auto seedIt = recycledPoints.begin();
+        connectedComponents.emplace_back(ppi);
+        pointBasedConnectedComponentCreation<keyType>(frame, seedIt, connectedComponents.back(), recycledPoints, sharedFifo);
     }
 }
 
@@ -774,7 +764,7 @@ inline bool canReachMinNAP(const size_t pointCount, const size_t adjustedMinNAP)
 
 template <typename keyType,size_t Ppi>
 inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-                        std::vector<typeGeometryInput>& sharedPeakPerBlock,
+                        std::vector<typeGeometryInput>& sharedPeakPerBlock,std::vector<size_t>& sharedFifo,
                     const size_t& quantizerPatchSize
         
         
@@ -890,11 +880,11 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
 
     // Create the CC of the remaining points
     std::vector<ConnectedComponent> newCCs;
-    pointBasedConnectedComponentsCreation<keyType>(frame, Ppi, recycledPoints, newCCs);
+    pointBasedConnectedComponentsCreation<keyType>(frame, Ppi, recycledPoints, newCCs, sharedFifo);
 
     // Recursive part
     for(ConnectedComponent& cc_rec : newCCs) { // for CC recursive
-        patchCreationLPS<keyType, Ppi>(patchList, cc_rec, frame, sharedPeakPerBlock,quantizerPatchSize);
+        patchCreationLPS<keyType, Ppi>(patchList, cc_rec, frame, sharedPeakPerBlock,sharedFifo, quantizerPatchSize);
     }
 }
 
@@ -1351,22 +1341,22 @@ void PatchGeneration::patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::Fr
     for(ConnectedComponent& cc : connectedComponents) {
         switch (cc.ppi) {
             case 0:
-                patchCreationLPS<keyType,0>(patchList, cc, frame_, sharedPeakPerBlock,quantizerPatchSize);
+                patchCreationLPS<keyType, 0>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo, quantizerPatchSize);
                 break;
             case 1:
-                patchCreationLPS<keyType,1>(patchList, cc, frame_, sharedPeakPerBlock,quantizerPatchSize);
+                patchCreationLPS<keyType, 1>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo, quantizerPatchSize);
                 break;
             case 2:
-                patchCreationLPS<keyType,2>(patchList, cc, frame_, sharedPeakPerBlock,quantizerPatchSize);
+                patchCreationLPS<keyType, 2>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo, quantizerPatchSize);
                 break;
             case 3:
-                patchCreationLPS<keyType,3>(patchList, cc, frame_, sharedPeakPerBlock,quantizerPatchSize);
+                patchCreationLPS<keyType, 3>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo, quantizerPatchSize);
                 break;
             case 4:
-                patchCreationLPS<keyType,4>(patchList, cc, frame_, sharedPeakPerBlock,quantizerPatchSize);
+                patchCreationLPS<keyType, 4>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo, quantizerPatchSize);
                 break;
             case 5:
-                patchCreationLPS<keyType,5>(patchList, cc, frame_, sharedPeakPerBlock,quantizerPatchSize);
+                patchCreationLPS<keyType, 5>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo, quantizerPatchSize);
                 break;
             default:
                 assert(false);
