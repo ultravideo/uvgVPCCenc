@@ -196,20 +196,6 @@ inline double dotProduct(const std::array<T, 3>& arr1, const std::array<TT, 3>& 
     return arr1[0] * arr2[0] + arr1[1] * arr2[1] + arr1[2] * arr2[2];
 }
 
-// Hash function for vector3
-template <typename T>
-struct vector3Hash {
-    size_t operator()(const uvgutils::VectorN<T, 3>& vector) const {
-        std::hash<T> hasher;
-        size_t hash = 0;
-        for (const auto& elem : vector) {
-            // Use a simple hash combining algorithm
-            hash ^= hasher(elem) + 0x9e3779b9 + (hash << 6U) + (hash >> 2U);
-        }
-        return hash;
-    }
-};
-
 // REFINE SEGMENTATION CLASSES AND STRUCTS
 // enum class VoxClass : uint8_t {
 //     NO_EDGE = 0x00,        // one ppi-vaue in a voxel
@@ -340,6 +326,7 @@ inline keyType location1DFromPoint(const uvgutils::VectorN<typeGeometryInput, 3>
 // Notice that in the refined segmentation, the inputPointsGeometry can be the voxelizedPointsGeometry. Indeed, when the voxelization is
 // activated, the refined segmentation is applying a second voxelization step. The created voxelized point cloud is then the result of two
 // voxelizations.
+template <typename keyType>
 inline void voxelization(
     const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& inputPointsGeometry,
     std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelizedPointsGeometry,
@@ -354,23 +341,28 @@ inline void voxelization(
 
     const size_t voxelizationShift = inputBitResolution - outputBitResolution;
     const typeGeometryInput shift = static_cast<typeGeometryInput>(voxelizationShift);
+    const size_t gbdVox = outputBitResolution;
+    const size_t gbdVox2 = outputBitResolution * 2U;
 
-    const size_t approximateVoxelCount = 1U << (outputBitResolution * 2U);
+    const size_t approximateVoxelCount = 1ULL << (outputBitResolution * 2U);
     voxelizedPointsGeometry.reserve(approximateVoxelCount);
 
-    robin_hood::unordered_map<uvgutils::VectorN<typeGeometryInput, 3>, size_t, vector3Hash<typeGeometryInput>> voxelCoordToVoxelIndex;
+    robin_hood::unordered_flat_map<keyType, size_t> voxelCoordToVoxelIndex;
     voxelCoordToVoxelIndex.reserve(approximateVoxelCount);
     size_t voxelIndex = 0;
+
     for (size_t inputPointIndex = 0; inputPointIndex < inputPointsGeometry.size(); ++inputPointIndex) {
-        const uvgutils::VectorN<typeGeometryInput, 3> & inputPoint = inputPointsGeometry[inputPointIndex];
+        const uvgutils::VectorN<typeGeometryInput, 3>& inputPoint = inputPointsGeometry[inputPointIndex];
 
-        uvgutils::VectorN<typeGeometryInput, 3> voxCoord{static_cast<typeGeometryInput>(static_cast<uint32_t>(inputPoint[0]) >> shift),
-                                            static_cast<typeGeometryInput>(static_cast<uint32_t>(inputPoint[1]) >> shift),
-                                            static_cast<typeGeometryInput>(static_cast<uint32_t>(inputPoint[2]) >> shift)};
+        const typeGeometryInput vx = inputPoint[0] >> shift;
+        const typeGeometryInput vy = inputPoint[1] >> shift;
+        const typeGeometryInput vz = inputPoint[2] >> shift;
 
-        auto [it, inserted] = voxelCoordToVoxelIndex.try_emplace(voxCoord, voxelIndex);
+        const keyType voxLoc1D = location1DFromCoordinates<keyType>(vx, vy, vz, gbdVox, gbdVox2);
+
+        auto [it, inserted] = voxelCoordToVoxelIndex.try_emplace(voxLoc1D, voxelIndex);
         if (inserted) {
-            voxelizedPointsGeometry.emplace_back(voxCoord);
+            voxelizedPointsGeometry.push_back({vx, vy, vz});
             voxelIndex++;
         }
         pointsIdToVoxelId[inputPointIndex] = it->second;
