@@ -299,7 +299,7 @@ inline bool findNSetNextPoint(size_t& bestCandidateIndexSlice, size_t& distanceB
                               robin_hood::unordered_map<indexType, size_t>& childToParentAxis, const size_t& currentPointIndexPG,
                               const std::vector<size_t>& slice, std::vector<bool>& isInASubslice, MapSearch<axis>& mapSearch,
                               const Point2D& currentPoint2D, const Vector2D& previousVector) {
-    const size_t bitDepth = 1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel);
+    const int maxCoord = (1 << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel)) - 1;
 
     // select index of the right adjacent point list --> Need vector V in the function
     // Offset to transform [-3, 3] → [0, 6]
@@ -315,8 +315,8 @@ inline bool findNSetNextPoint(size_t& bestCandidateIndexSlice, size_t& distanceB
     for (; shiftIndex < adjacentPointCount; ++shiftIndex) {
         const auto& shift = shiftList[shiftIndex];
         const Point2D adjPoint2D = currentPoint2D + shift;
-        if (adjPoint2D.x < 0 || adjPoint2D.x > bitDepth || adjPoint2D.y < 0 || adjPoint2D.y > bitDepth) continue;
-
+        if (adjPoint2D.x < 0 || adjPoint2D.x > maxCoord || adjPoint2D.y < 0 || adjPoint2D.y > maxCoord) continue;
+        
         const size_t adjPos1D = getPos1D(adjPoint2D);
 
         const size_t neighborIndexSlice = mapSearch.findNeighborIndexSlice(adjPos1D);
@@ -347,8 +347,7 @@ inline bool findNSetNextPoint(size_t& bestCandidateIndexSlice, size_t& distanceB
         if (distancesLUT[3 - shift.x][shift.y + 3] > distanceBestCandidateExtended) continue;
 
         const Point2D adjPoint2D = currentPoint2D + shift;
-        if (adjPoint2D.x < 0 || adjPoint2D.x > bitDepth || adjPoint2D.y < 0 || adjPoint2D.y > bitDepth) continue;
-
+        if (adjPoint2D.x < 0 || adjPoint2D.x > maxCoord || adjPoint2D.y < 0 || adjPoint2D.y > maxCoord) continue;
         const size_t adjPos1D = getPos1D(adjPoint2D);
         const size_t neighborIndexSlice = mapSearch.findNeighborIndexSlice(adjPos1D);
         if (neighborIndexSlice != INDEX_NA) {
