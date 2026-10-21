@@ -47,6 +47,7 @@
 namespace uvgvpcc_enc {
 
 using typeGeometryInput = uint16_t;
+using typeVoxelId = uint32_t;
 
 const typeGeometryInput g_infiniteDepth = (std::numeric_limits<typeGeometryInput>::max)();  // TODO(lf)be sure it is well sync with type geo
 const size_t g_infinitenumber = (std::numeric_limits<size_t>::max)();

@@ -242,7 +242,7 @@ struct FrameContext {
     std::vector<std::vector<size_t>>* voxListInRSVoxels; // RS --> PS            // Fast & Slow
 
     std::vector<uvgutils::VectorN<typeGeometryInput, 3>>* voxelizedPointsGeometry;
-    std::vector<size_t>* pointsIdToVoxelId;
+    std::vector<typeVoxelId>* pointsIdToVoxelId;
     std::vector<size_t>* voxelsPPIs;
     std::vector<size_t>* pointsPPIs;
 
@@ -304,7 +304,7 @@ struct GOF {
     std::array<std::vector<std::vector<size_t>>, MAX_GOF_SIZE>* frameVoxListInRSVoxelss;
 
     std::array<std::vector<uvgutils::VectorN<typeGeometryInput, 3>>, MAX_GOF_SIZE>* frameVoxelizedPointsGeometry;
-    std::array<std::vector<size_t>, MAX_GOF_SIZE>* framePointsIdToVoxelId;
+    std::array<std::vector<typeVoxelId>, MAX_GOF_SIZE>* framePointsIdToVoxelId;
     std::array<std::vector<size_t>, MAX_GOF_SIZE>* frameVoxelsPPIs;
     std::array<std::vector<size_t>, MAX_GOF_SIZE>* framePointsPPIs;   
 

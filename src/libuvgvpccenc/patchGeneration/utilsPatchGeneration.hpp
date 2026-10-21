@@ -330,13 +330,25 @@ template <typename keyType>
 inline void voxelization(
     const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& inputPointsGeometry,
     std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelizedPointsGeometry,
-    std::vector<size_t>& pointsIdToVoxelId,
+    std::vector<typeVoxelId>& pointsIdToVoxelId,
     const size_t inputBitResolution,
     const size_t outputBitResolution
 ) 
 {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Voxelization from " + std::to_string(inputBitResolution) + " to " +
         std::to_string(outputBitResolution) + " bits of resolution.\n");
+
+    if (inputPointsGeometry.size() > static_cast<size_t>(std::numeric_limits<typeVoxelId>::max())) {
+        const std::string errorMsg =
+            "The number of input points (" + std::to_string(inputPointsGeometry.size()) +
+            ") exceeds the maximum capacity of 'typeVoxelId' (" +
+            std::to_string(std::numeric_limits<typeVoxelId>::max()) +
+            "). Please change 'using typeVoxelId = uint32_t;' to 'uint64_t' (or 'size_t') in "
+            "'src/libuvgvpccenc/utils/constants.hpp' and recompile uvgVPCCenc.\n";
+        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("PATCH GENERATION", errorMsg);
+        throw std::runtime_error(errorMsg);
+    }
+
     pointsIdToVoxelId.resize(inputPointsGeometry.size());
 
     const size_t voxelizationShift = inputBitResolution - outputBitResolution;
@@ -347,9 +359,9 @@ inline void voxelization(
     const size_t approximateVoxelCount = 1ULL << (outputBitResolution * 2U);
     voxelizedPointsGeometry.reserve(approximateVoxelCount);
 
-    robin_hood::unordered_flat_map<keyType, size_t> voxelCoordToVoxelIndex;
-    voxelCoordToVoxelIndex.reserve(approximateVoxelCount);
-    size_t voxelIndex = 0;
+    robin_hood::unordered_flat_map<keyType, typeVoxelId> voxelCoordToVoxelId;
+    voxelCoordToVoxelId.reserve(approximateVoxelCount);
+    typeVoxelId voxelIndex = 0;
 
     for (size_t inputPointIndex = 0; inputPointIndex < inputPointsGeometry.size(); ++inputPointIndex) {
         const uvgutils::VectorN<typeGeometryInput, 3>& inputPoint = inputPointsGeometry[inputPointIndex];
@@ -360,7 +372,7 @@ inline void voxelization(
 
         const keyType voxLoc1D = location1DFromCoordinates<keyType>(vx, vy, vz, gbdVox, gbdVox2);
 
-        auto [it, inserted] = voxelCoordToVoxelIndex.try_emplace(voxLoc1D, voxelIndex);
+        auto [it, inserted] = voxelCoordToVoxelId.try_emplace(voxLoc1D, voxelIndex);
         if (inserted) {
             voxelizedPointsGeometry.push_back({vx, vy, vz});
             voxelIndex++;

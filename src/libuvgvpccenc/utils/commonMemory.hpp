@@ -55,7 +55,7 @@ class CommonMemory {
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<std::vector<size_t>>, MAX_GOF_SIZE>>> mapFrameVoxListInRSVoxelss;
 
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<uvgutils::VectorN<typeGeometryInput, 3>>, MAX_GOF_SIZE>>> mapFrameVoxelizedPointsGeometry;
-    robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<size_t>, MAX_GOF_SIZE>>> mapFramePointsIdToVoxelId;
+    robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<typeVoxelId>, MAX_GOF_SIZE>>> mapFramePointsIdToVoxelId;
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<size_t>, MAX_GOF_SIZE>>> mapFrameVoxelsPPIs;
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<size_t>, MAX_GOF_SIZE>>> mapFramePointsPPIs;
 
@@ -78,7 +78,7 @@ class CommonMemory {
     std::array<std::vector<std::vector<size_t>>, MAX_GOF_SIZE>* getOrCreateFrameVoxListInRSVoxelss       (size_t gofId) {return getOrCreate(mapFrameVoxListInRSVoxelss,      gofId);}
 
     std::array<std::vector<uvgutils::VectorN<typeGeometryInput, 3>>, MAX_GOF_SIZE>* getOrCreateFrameVoxelizedPointsGeometry(size_t gofId) {return getOrCreate(mapFrameVoxelizedPointsGeometry,gofId);}
-    std::array<std::vector<size_t>, MAX_GOF_SIZE>*                                  getOrCreateFramePointsIdToVoxelId      (size_t gofId) {return getOrCreate(mapFramePointsIdToVoxelId,      gofId);}
+    std::array<std::vector<typeVoxelId>, MAX_GOF_SIZE>*                                  getOrCreateFramePointsIdToVoxelId      (size_t gofId) {return getOrCreate(mapFramePointsIdToVoxelId,      gofId);}
     std::array<std::vector<size_t>, MAX_GOF_SIZE>*                                  getOrCreateFrameVoxelsPPIs             (size_t gofId) {return getOrCreate(mapFrameVoxelsPPIs,             gofId);}
     std::array<std::vector<size_t>, MAX_GOF_SIZE>*                                  getOrCreateFramePointsPPIs             (size_t gofId) {return getOrCreate(mapFramePointsPPIs,             gofId);}
 

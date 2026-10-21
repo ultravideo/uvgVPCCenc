@@ -76,7 +76,7 @@ void computePointsNNList(std::vector<std::vector<size_t>>& pointsNNList,
 }
 
 inline void applyVoxelsDataToPoints(const std::vector<size_t>& voxelsPPIs, std::vector<size_t>& pointsPPIs,
-                                    const std::vector<size_t>& pointsIdToVoxelId) {
+                                    const std::vector<typeVoxelId>& pointsIdToVoxelId) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Apply voxel data to points.\n");    
     for (size_t pointIndex = 0; pointIndex < pointsIdToVoxelId.size(); ++pointIndex) {
         pointsPPIs[pointIndex] = voxelsPPIs[pointsIdToVoxelId[pointIndex]];
@@ -107,9 +107,7 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     auto& pointsIdToVoxelId = *frame->pointsIdToVoxelId;
     if (useVoxelization) {
         const size_t gbdVox = p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel;
-        if (3 * gbdVox <= 16) {
-            voxelization<uint16_t>(frame->pointsGeometry, *frame->voxelizedPointsGeometry, pointsIdToVoxelId, p_->geoBitDepthInput, gbdVox);
-        } else if (3 * gbdVox <= 32) {
+        if (3 * gbdVox <= 32) {
             voxelization<uint32_t>(frame->pointsGeometry, *frame->voxelizedPointsGeometry, pointsIdToVoxelId, p_->geoBitDepthInput, gbdVox);
         } else if (3 * gbdVox <= 64) {
             voxelization<uint64_t>(frame->pointsGeometry, *frame->voxelizedPointsGeometry, pointsIdToVoxelId, p_->geoBitDepthInput, gbdVox);
@@ -206,7 +204,7 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     std::vector<std::vector<size_t>>().swap(*frame->voxListInRSVoxels);
 
     std::vector<uvgutils::VectorN<typeGeometryInput, 3>>().swap(*frame->voxelizedPointsGeometry);
-    std::vector<size_t>().swap(*frame->pointsIdToVoxelId);
+    std::vector<typeVoxelId>().swap(*frame->pointsIdToVoxelId);
     std::vector<size_t>().swap(*frame->voxelsPPIs);
     std::vector<size_t>().swap(*frame->pointsPPIs);
 
