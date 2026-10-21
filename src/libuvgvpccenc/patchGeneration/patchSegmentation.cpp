@@ -231,9 +231,9 @@ template <bool ProjectionMode>
 inline void setInitialPatchL1(Patch& patch, const ConnectedComponent& cc, std::vector<typeGeometryInput>& peakPerBlock,
                               const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, int& extremum_D) {
     const size_t widthInPixel = patch.widthInPixel_;
-    const size_t occRes = p_->occupancyMapDSResolution;  // TODO(lf) create an associated log parameter for occupancyMapDSResolution
-    const size_t ppbRes = occRes == 1 ? 2 : occRes; // peak per block filter block size in pixel (resolution)
-    const size_t widthInPpBlk = widthInPixel / ppbRes; // TODO(lf): should be ppblock
+    const size_t ppbRes = p_->peakPerBlockBlockSize;
+    const size_t widthInPpBlk = widthInPixel / ppbRes;
+
 
     for (const size_t pointIndex : cc.points) {
         const auto& point = frame->pointsGeometry[pointIndex];
@@ -295,9 +295,9 @@ inline void setPatchL1(Patch& patch, const int& extremum_D, const std::vector<ty
     const size_t valueOverflowCheck =
         (1U << 8U) - 1 - p_->surfaceThickness;  // lf: In TMC2, 8 corresponds to geometryNominal2dBitdepth, which probably refers to the
                                                 // geometry ouput (geometry maps use uint8)
-    const size_t occRes = p_->occupancyMapDSResolution;
-    const size_t ppbRes = occRes == 1 ? 2 : occRes; // peak per block filter block size in pixel (resolution)
+    const size_t ppbRes = p_->peakPerBlockBlockSize;
     const size_t widthInPpBlk = patch.widthInPixel_ / ppbRes;
+
 
     for (size_t v = 0; v < patch.heightInPixel_; ++v) {
         for (size_t u = 0; u < patch.widthInPixel_; ++u) {
