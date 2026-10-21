@@ -373,6 +373,6 @@ inline void voxelization(
             voxelizedPointsGeometry.emplace_back(voxCoord);
             voxelIndex++;
         }
-        pointsIdToVoxelId[inputPointIndex] = voxelCoordToVoxelIndex[voxCoord];
+        pointsIdToVoxelId[inputPointIndex] = it->second;
     }
 }
