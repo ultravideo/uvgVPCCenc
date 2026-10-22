@@ -379,4 +379,5 @@ inline void voxelization(
         }
         pointsIdToVoxelId[inputPointIndex] = it->second;
     }
+
 }

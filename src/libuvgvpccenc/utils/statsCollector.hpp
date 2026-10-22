@@ -62,12 +62,12 @@ struct uvgVPCCencStats {
     bool hasBeenInitialized = false;
         /*--------- General ---------*/
             // Number of points of the point cloud
-    size_t NumberOfPoints;
+    size_t NumberOfPoints = 0;
             // Number of voxels (1st voxelization)
-    size_t numberOfVoxels;
+    size_t numberOfVoxels = 0;
         /*--- Refine Segmentation ---*/
             // Number of voxel for RS (2nd voxelization)
-    size_t numberOfVoxelsRS;
+    size_t numberOfVoxelsRS = 0;
             // Number of skipped voxel per iteration
     std::vector<size_t> skippedVoxels;
                 // 1 : 15000
@@ -92,28 +92,30 @@ struct uvgVPCCencStats {
                 // ...
         /*--- Patch Segmentation ---*/
             // Number of patches
-    size_t numberOfPatches;
+    size_t numberOfPatches = 0;
             // Number of lost points
-    size_t numberOfLostPoints; // due to oclusion
+    size_t numberOfLostPoints = 0; // due to oclusion
 };
 
 class StatsCollector {
 public:
-    std::vector<uvgVPCCencStats> stats_;
     static StatsCollector& instance() {
         static StatsCollector instance;
         return instance;
     }
 
-    void init(std::size_t nbFrames);
-
-    void collectData(size_t frameId, DataId id, size_t data);   
-
-    // Export
+    void init(std::size_t frameId);
+    void collectData(size_t frameId, DataId id, size_t data);
     void writeToFile(const std::string& filename, const size_t gofId) const;
 
 private:
     StatsCollector() = default;
+    std::vector<uvgVPCCencStats> stats_;   
+    mutable std::mutex mutex_;             // guards stats_ and the file writes
 };
 
 extern StatsCollector& stats;
+
+
+
+

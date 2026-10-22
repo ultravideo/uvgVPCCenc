@@ -229,11 +229,11 @@ void verifyConfig() {
             "(intermediateFilesDir parameter is empty).");
     }
 
-    if (p_->exportStatistics && p_->statisticsDir.empty()) {
+    if (p_->exportStatistics && p_->intermediateFilesDir.empty()) {
         throw std::runtime_error(
-            "Statistics need to be exported (exportStatistics=true) but no statistics files directory has been set "
-            "(statisticsDir parameter is empty).");
-    }
+            "Statistics need to be exported (exportStatistics=true) but no intermediate files directory has been set "
+            "(intermediateFilesDir parameter is empty).");
+    }    
 
     if (p_->SBPARSMaxNNVoxelDistanceLUT >= adjacentPointsSearch.size()) {
         throw std::runtime_error("The SBPARSMaxNNVoxelDistanceLUT (" +

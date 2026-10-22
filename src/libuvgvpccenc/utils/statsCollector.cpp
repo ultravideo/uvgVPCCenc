@@ -35,9 +35,12 @@
 #include "statsCollector.hpp"
 #include "parameters.hpp"
 
+#include <cassert>
+
 using namespace uvgvpcc_enc;
 
 void StatsCollector::init(std::size_t frameID) {
+    std::lock_guard<std::mutex> lock(mutex_);
     // Init the stats_ container number to the frameID.
     // Check if there is memory allocation for the new data
         // Size should be = max(frameID)
@@ -70,32 +73,41 @@ void StatsCollector::init(std::size_t frameID) {
         }
     }
 }
-
 void StatsCollector::collectData(size_t frameId, DataId id, size_t data) {
+    std::lock_guard<std::mutex> lock(mutex_);
+
+    assert(frameId < stats_.size());
+    if (frameId >= stats_.size()) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("STATS COLLECTOR",
+            "Try to collect data for frame "  + std::to_string(frameId) + " but 'stats_' does not seem to have been prepared for this frame yet ; init() for this frame must be call earlier.\n");
+        return;   // init() was not called for this frame
+    }
     auto& s = stats_[frameId];
-    
+
+    auto inc = [data](std::vector<size_t>& v) {
+        assert(data < v.size());
+        if (data < v.size()) v[data]++;
+    };
+
     switch (id) {
-        // Data here is the value 
-        case DataId::NumberOfPoints:            s.NumberOfPoints     = data; break;
-        case DataId::NumberOfVoxels:            s.numberOfVoxels     = data; break;
-        case DataId::NumberOfVoxelsRS:          s.numberOfVoxelsRS   = data; break;
-        case DataId::NumberOfPatches:           s.numberOfPatches    = data; break;
-        case DataId::NumberOfLostPoints:        s.numberOfLostPoints = data; break;
+        case DataId::NumberOfPoints:     s.NumberOfPoints     = data; break;
+        case DataId::NumberOfVoxels:     s.numberOfVoxels     = data; break;
+        case DataId::NumberOfVoxelsRS:   s.numberOfVoxelsRS   = data; break;
+        case DataId::NumberOfPatches:    s.numberOfPatches    = data; break;
+        case DataId::NumberOfLostPoints: s.numberOfLostPoints = data; break;
 
-        // Data here is the iteration
-        case DataId::SkippedVoxels:             s.skippedVoxels[data]++;     break;
-        case DataId::ScoreComputations:         s.scoreComputations[data]++; break;
-        case DataId::NoEdge:                    s.NoEdge[data]++;            break;
-        case DataId::IndirectEdge:              s.IndirectEdge[data]++;      break;
-        case DataId::SingleEdge:                s.SingleEdge[data]++;        break;
-        case DataId::MultiEdge:                 s.MultiEdge[data]++;         break;
-        case DataId::NoEdge_R:                  s.NoEdge_R[data]++;          break;
-        case DataId::IndirectEdge_R:            s.IndirectEdge_R[data]++;    break;
-        case DataId::SingleEdge_R:              s.SingleEdge_R[data]++;      break;
-        case DataId::MultiEdge_R:               s.MultiEdge_R[data]++;       break;
-        case DataId::PpiChange:                 s.ppiChange[data]++;         break;
-
-    } 
+        case DataId::SkippedVoxels:      inc(s.skippedVoxels);     break;
+        case DataId::ScoreComputations:  inc(s.scoreComputations); break;
+        case DataId::NoEdge:             inc(s.NoEdge);            break;
+        case DataId::IndirectEdge:       inc(s.IndirectEdge);      break;
+        case DataId::SingleEdge:         inc(s.SingleEdge);        break;
+        case DataId::MultiEdge:          inc(s.MultiEdge);         break;
+        case DataId::NoEdge_R:           inc(s.NoEdge_R);          break;
+        case DataId::IndirectEdge_R:     inc(s.IndirectEdge_R);    break;
+        case DataId::SingleEdge_R:       inc(s.SingleEdge_R);      break;
+        case DataId::MultiEdge_R:        inc(s.MultiEdge_R);       break;
+        case DataId::PpiChange:          inc(s.ppiChange);         break;
+    }
 }
 
 static void removeJsonFooter(const std::string& filename) {
@@ -120,16 +132,25 @@ static void removeJsonFooter(const std::string& filename) {
 }
 
 void StatsCollector::writeToFile(const std::string& filename, const size_t gofId) const {
-
+    std::lock_guard<std::mutex> lock(mutex_);
     /* ---------------------------------------------------------
-     * 1) Open the file
+     * 1) Open the JSON file
      * --------------------------------------------------------- */
     if (gofId == 0) {
+        // Create the file if needed, or truncate it if it exists.
         std::ofstream out(filename, std::ios::trunc);
         out << "{\n  \"frames\": [\n";
         out.close();
     } else {
-        removeJsonFooter(filename);
+        // Create the file if it does not exist.
+        if (!std::ifstream(filename).good()) {
+            std::ofstream init(filename);
+            init << "{\n  \"frames\": [\n";
+            init.close();
+        } else {
+            removeJsonFooter(filename);
+        }
+
         std::ofstream out(filename, std::ios::app);
         out << ",\n";
         out.close();
@@ -216,7 +237,7 @@ void StatsCollector::writeToFile(const std::string& filename, const size_t gofId
     }
 
     /* ---------------------------------------------------------
-     * 3) Close the JSON
+     * 3) Close the JSON file
      * --------------------------------------------------------- */
     out << "  ]\n";
     out << "}\n";

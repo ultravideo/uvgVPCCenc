@@ -62,7 +62,6 @@ void initializeParameterMap(Parameters& param) {
         {"geoBitDepthInput", {UINT, "", &param.geoBitDepthInput}},
         {"presetName", {STRING, "ultrafast,veryfast,fast,medium,slow,veryslow,nearlossless", &param.presetName}},
         {"intermediateFilesDir", {STRING, "", &param.intermediateFilesDir}},
-        {"statisticsDir", {STRING, "", &param.statisticsDir}},
         {"sizeGOF", {UINT, "", &param.sizeGOF}},  // TODO(lf)merge both gof size param ?
         {"nbThreadPCPart", {UINT, "", &param.nbThreadPCPart}},
         {"maxConcurrentFrames", {UINT, "", &param.maxConcurrentFrames}},

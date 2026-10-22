@@ -155,6 +155,6 @@ void BitstreamGeneration::createV3CGOFBitstream(const std::shared_ptr<uvgvpcc_en
     output->available_chunks.release();
 
     if(uvgvpcc_enc::p_->exportStatistics){
-        stats.writeToFile(uvgvpcc_enc::p_->statisticsDir + "Statistics.json", gofUVG->gofId);
+        stats.writeToFile(uvgvpcc_enc::p_->intermediateFilesDir + "/statistics.json", gofUVG->gofId);
     }
 }

@@ -890,7 +890,6 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
 
 void collectLostPoints(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const std::vector<uvgvpcc_enc::Patch>& patchList) {
     size_t numberOfLostPointPS = 0;
-    std::vector<uvgutils::VectorN<uint8_t, 3>> attributes(frame->pointsGeometry.size());
     std::vector<bool> pointColored(frame->pointsGeometry.size(), false);
     for (const auto& patch : patchList) {
         const auto color = patchColors[patch.patchIndex_ % patchColors.size()];
@@ -905,13 +904,11 @@ void collectLostPoints(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, 
                     continue;
                 }
                 const size_t ptIndexL1 = patch.depthPCidxL1_[pos];
-                attributes[ptIndexL1] = color;
                 pointColored[ptIndexL1] = true;
 
                 if (!p_->doubleLayer) continue;
                 const size_t ptIndexL2 = patch.depthPCidxL2_[pos];
                 if (ptIndexL1 == ptIndexL2) continue;
-                attributes[ptIndexL2] = color;
                 pointColored[ptIndexL2] = true;
             }
         }
@@ -921,6 +918,7 @@ void collectLostPoints(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, 
         // Points that are not within a patch are colored in red
         numberOfLostPointPS++;
     }
+    stats.collectData(frame->frameId, DataId::NumberOfLostPoints, numberOfLostPointPS);    
 }
 
 
@@ -1116,7 +1114,6 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
                 // If such a voxel is found, its PPI defines the CCppi
                 if(voxelIsInAPatch[vox_idx] == false && voxFound == false) {
                     ppiCC = voxelsPPIs[vox_idx];
-                    // std::cout << "LF LOG " << ppiCC << std::endl;
                     voxelIsInAPatch[vox_idx] = true;
                     voxelIdToCCId[vox_idx] = CCidx;
                     voxFound = true;
@@ -1364,7 +1361,7 @@ void PatchGeneration::patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::Fr
         }
     }
 
-    if(p_->exportStatistics){ // Only temporary
+    if(p_->exportStatistics){
         collectLostPoints(frame_, patchList);
     }
 
