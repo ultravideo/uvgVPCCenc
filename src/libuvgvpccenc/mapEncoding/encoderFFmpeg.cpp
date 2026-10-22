@@ -155,7 +155,7 @@ std::vector<uint8_t>& getBitstream(const std::shared_ptr<uvgvpcc_enc::GOF>& gof,
     }
 }
 
-void set_ffmpeg_options(AVDictionary* opts, const std::map<std::string, std::string>& options) {
+void set_ffmpeg_options(AVDictionary*& opts, const std::map<std::string, std::string>& options) {
     for (const auto& option : options) {
         av_dict_set(&opts, option.first.c_str(), option.second.c_str(), 0);
     }
