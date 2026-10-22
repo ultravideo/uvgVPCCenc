@@ -219,8 +219,8 @@ Preset preset_nearlossless = {
 };
 
 Preset inputBitDepthAdaptation_voxel9 = { //TODO(lf); voxelSizeAdaption
-    {"mapWidth", "608"},
-    {"minimumMapHeight", "608"},
+    {"mapWidth", "576"},
+    {"minimumMapHeight", "576"},
     {"LPSNAPValueFactorGeoBitDepthInput", "0.5"}, 
 };
 Preset inputBitDepthAdaptation_voxel10 = {
