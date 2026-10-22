@@ -49,11 +49,7 @@ class KdTree {
    public:
     KdTree(const size_t& kdTreeMaxLeafSize, const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry);
     void knn(const uvgutils::VectorN<typeGeometryInput, 3>& queryPoint, const size_t nnCount, std::vector<size_t>& nnIndices) const;
-    void knnDist(const uvgutils::VectorN<typeGeometryInput, 3>& queryPoint, const size_t nnCount, std::vector<int16_t>& out_dists_sqr) const;
 
-    /*void knnRadius(const uvgutils::VectorN<typeGeometryInput, 3>& queryPoint, const int16_t maxNNCount, const uint16_t radius,
-                    std::vector<size_t>& nnIndices) const;*/
-
-   private:
+    private:
     std::unique_ptr<nanoflannAdaptorType> const index_;
 };

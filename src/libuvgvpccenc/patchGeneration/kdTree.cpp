@@ -46,45 +46,11 @@ KdTree::KdTree(const size_t& kdTreeMaxLeafSize, const std::vector<uvgutils::Vect
 
 void KdTree::knn(const uvgutils::VectorN<typeGeometryInput, 3>& queryPoint, const size_t nnCount,
                  std::vector<size_t>& nnIndices) const {
-    std::vector<int16_t> out_dists_sqr(nnCount);
-    nanoflann::KNNResultSet<int16_t, size_t, size_t> resultSet(nnCount);
+    std::vector<double> out_dists_sqr(nnCount);
+    nanoflann::KNNResultSet<double, size_t, size_t> resultSet(nnCount);
     resultSet.init(nnIndices.data(), out_dists_sqr.data());
     const double queryPointDouble[3] = {static_cast<double>(queryPoint[0]), static_cast<double>(queryPoint[1]),
                                         static_cast<double>(queryPoint[2])};
     index_->index->findNeighbors(resultSet, queryPointDouble);
 }
 
-// TODO(lf)check with tmc2 if squared or not distance is necessary (should change power 2 the parameter instead of computing square root of
-// every distance)
-void KdTree::knnDist(const uvgutils::VectorN<typeGeometryInput, 3>& queryPoint, const size_t nnCount,
-                     std::vector<int16_t>& out_dists_sqr) const {
-    std::vector<size_t> nnIndices(nnCount);
-    nanoflann::KNNResultSet<int16_t, size_t, size_t> resultSet(nnCount);
-    resultSet.init(nnIndices.data(), out_dists_sqr.data());
-    const double queryPointDouble[3] = {static_cast<double>(queryPoint[0]), static_cast<double>(queryPoint[1]),
-                                        static_cast<double>(queryPoint[2])};
-    index_->index->findNeighbors(resultSet, queryPointDouble);
-}
-
-
-/* void KdTree::knnRadius(const uvgutils::VectorN<typeGeometryInput, 3>& queryPoint, const int16_t maxNNCount, const uint16_t radius,
-                       std::vector<size_t>& nnIndices) const {
-    std::vector<int16_t> out_dists_sqr(maxNNCount);
-    nanoflann::KNNResultSet<int16_t, uint32_t, uint8_t> resultSet(maxNNCount);
-    resultSet.init(nnIndices.data(), out_dists_sqr.data());
-    const double queryPointDouble[3] = {static_cast<double>(queryPoint[0]), static_cast<double>(queryPoint[1]),
-                                        static_cast<double>(queryPoint[2])};
-
-    nanoflann::SearchParameters sParams;
-    std::vector<nanoflann::ResultItem<size_t, double>> indicesDists;
-    size_t retSize = index_->index->radiusSearch(queryPointDouble, static_cast<double>(radius), indicesDists, sParams);
-    // TODO(lf): why can't we use uint8 instead of size_t for retSize ?
-    if (retSize > static_cast<size_t>(maxNNCount)) {
-        retSize = static_cast<size_t>(maxNNCount);
-    }
-
-    nnIndices.resize(retSize);
-    for (size_t i = 0; i < retSize; ++i) {
-        nnIndices[i] = static_cast<size_t>(indicesDists[i].first);
-    }
-}*/
