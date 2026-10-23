@@ -320,7 +320,8 @@ void bgFillAttributePushPull(const std::vector<uint8_t>& occupancyMap, const siz
 void bgFillAttributePatchExtension(const std::vector<uint8_t>& occupancyMap,
                                    const std::vector<uint8_t>& occupancyMapDS,
                                    const size_t& gofMapsHeight,
-                                   std::vector<uint8_t>& attributeMap) {
+                                   std::vector<uint8_t>& attributeMap,
+                                   const bool fillUnoccupied = true) {
     // Algorithm from TMC2 (dilate), slight modifications in the implementation //
     const size_t blockSize = p_->occupancyMapDSResolution;
     const size_t mapWidth = p_->mapWidth;
@@ -341,6 +342,9 @@ void bgFillAttributePatchExtension(const std::vector<uint8_t>& occupancyMap,
             const int64_t xBlockOffset = xOM * blockSize;
 
             if (occupancyMapDS[xOM + yOM * occupancyMapSizeU] == 0) {
+                if (!fillUnoccupied) {
+                    continue;
+                }
                 // No reconstructed points in this block. Simple copy of the value of the top or left pixel value. //
                 if (xOM > 0) {
                     for (size_t v2 = 0; v2 < blockSize; ++v2) {
@@ -615,6 +619,11 @@ void attributeBgFillBBPE(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>&
 /// TMC2 equivalent: the attributeBGFill switch of PCCEncoder::encode (PCCEncoder.cpp).
 /// uvgVPCCenc does not implement the TMC2 harmonic background fill (attributeBGFill 2).
 void bgFillAttribute(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>& attributeMap) {
+    if (p_->bypassBgFill) {
+        // Only the empty pixels of occupied blocks, see Parameters::bypassBgFill.
+        bgFillAttributePatchExtension(*frame.occupancyMap, *frame.occupancyMapDS, frame.mapHeight, attributeMap, false);
+        return;
+    }
     switch (p_->attributeBgFill) {
         case AttributeBgFill::PatchExtension:
             bgFillAttributePatchExtension(*frame.occupancyMap, *frame.occupancyMapDS, frame.mapHeight, attributeMap);

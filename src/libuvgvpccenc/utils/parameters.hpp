@@ -358,6 +358,11 @@ struct Parameters {
     // not affect any encoding decision (kvz_picture::data_mask). Requires a Kvazaar version with data_mask support.
     bool occupancyMaskEncoding = false;
 
+    // Skip the background filling of the unoccupied blocks of the geometry and attribute maps. Only the empty pixels inside occupied
+    // blocks, which the decoder reconstructs, are filled (dilation inside the block, as in patchExtension), whatever attributeBgFill is.
+    // Meant for occupancyMaskEncoding, with which the encoder ignores the unoccupied blocks.
+    bool bypassBgFill = false;
+
     // ___ Bitstream generation ___ //
     bool displayBitstreamGenerationFps = false;
 

@@ -62,7 +62,8 @@ void bgFillGeometryPatchExtension(const std::vector<uint8_t>& occupancyMap, cons
                                                  const size_t gofMapsHeight,
                                                  std::vector<uint8_t>& geometryMap,
                                                  const size_t mapWidth,
-                                                 const uint8_t backgroundValue) {
+                                                 const uint8_t backgroundValue,
+                                                 const bool fillUnoccupied) {
 
     // Algorithm from TMC2 (dilate), slight modifications in the implementation //
     // lf: We use the attribute background filling algorithm for the geometry map. We don't use the extensive geometry filling algorithm of TMC2 that relies on 3D neighboring searches within the input point-cloud.
@@ -83,6 +84,9 @@ void bgFillGeometryPatchExtension(const std::vector<uint8_t>& occupancyMap, cons
             const size_t blockIndex = xOM + yOM * occupancyMapSizeU;
 
             if (occupancyMapDS[blockIndex] == 0) {
+                if (!fillUnoccupied) {
+                    continue;
+                }
                 // Fill from left or top neighbor
                 if (xOM > 0) {
                     const size_t leftX = xBlockOffset - 1;
@@ -200,11 +204,11 @@ void bgFillGeometry(const std::vector<uint8_t>& occupancyMap, const std::vector<
     const uint8_t backgroundValue = p_->mapGenerationBackgroundValueGeometry;
 
     if (blockSize == 2) {
-        bgFillGeometryPatchExtension<2>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue);
+        bgFillGeometryPatchExtension<2>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue, !p_->bypassBgFill);
     } else if (blockSize == 4) {
-        bgFillGeometryPatchExtension<4>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue);
+        bgFillGeometryPatchExtension<4>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue, !p_->bypassBgFill);
     } else if (blockSize == 1) {
-        bgFillGeometryPatchExtension<1>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue);
+        bgFillGeometryPatchExtension<1>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue, !p_->bypassBgFill);
     } else {
         throw std::invalid_argument("Unsupported blockSize");
     }
