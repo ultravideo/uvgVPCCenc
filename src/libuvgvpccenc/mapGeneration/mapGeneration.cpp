@@ -239,14 +239,14 @@ void RGB444toYUV420Direct(std::vector<uint8_t>& img, const size_t& width, const 
     const size_t imageSize = width * height;
     const size_t imageSizeUV = imageSize >> 2U;
 
-    const uint8_t* rChannel = img.data();
-    const uint8_t* gChannel = rChannel + imageSize;
-    const uint8_t* bChannel = gChannel + imageSize;
+    uint8_t* rChannel = img.data();
+    uint8_t* gChannel = rChannel + imageSize;
+    uint8_t* bChannel = gChannel + imageSize;
 
-    std::vector<uint8_t> yuv420(imageSize + imageSizeUV * 2);
-    uint8_t* yChannel = yuv420.data();
-    uint8_t* uChannel = yChannel + imageSize;
-    uint8_t* vChannel = uChannel + imageSizeUV;
+    // Écriture sur place : Y dans R, U au début de G, V temporairement au début de B
+    uint8_t* yChannel = rChannel;
+    uint8_t* uChannel = gChannel;
+    uint8_t* vChannelTemp = bChannel;
 
     constexpr float kYR = 0.2126F;
     constexpr float kYG = 0.7152F;
@@ -298,12 +298,13 @@ void RGB444toYUV420Direct(std::vector<uint8_t>& img, const size_t& width, const 
             const float avgB = 0.25F * (b00 + b01 + b10 + b11);
 
             uChannel[idxUV] = static_cast<uint8_t>(kUR * avgR + kUG * avgG + kUB * avgB + 128.F);
-            vChannel[idxUV] = static_cast<uint8_t>(kVR * avgR + kVG * avgG + kVB * avgB + 128.F);
+            vChannelTemp[idxUV] = static_cast<uint8_t>(kVR * avgR + kVG * avgG + kVB * avgB + 128.F);
             ++idxUV;
         }
     }
 
-    img.swap(yuv420);
+    std::memmove(uChannel + imageSizeUV, vChannelTemp, imageSizeUV);
+    img.resize(imageSize + imageSizeUV * 2);
 }
 
 // NOLINTBEGIN(readability-avoid-nested-conditional-operator)
