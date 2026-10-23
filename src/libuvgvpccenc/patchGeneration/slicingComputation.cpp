@@ -296,7 +296,7 @@ struct MapSearch {
 
 template <typename indexType,const std::array<size_t, 2>& axis>
 inline bool findNSetNextPoint(size_t& bestCandidateIndexSlice, size_t& distanceBestCandidate,
-                              robin_hood::unordered_map<indexType, size_t>& childToParentAxis, const size_t& currentPointIndexPG,
+                              std::vector<indexType>& childToParentAxis, const size_t& currentPointIndexPG,
                               const std::vector<size_t>& slice, std::vector<bool>& isInASubslice, MapSearch<axis>& mapSearch,
                               const Point2D& currentPoint2D, const Vector2D& previousVector) {
     const int maxCoord = (1 << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel)) - 1;
@@ -484,7 +484,7 @@ void subsliceWeaving(
     const Point2D& startingPoint2D,
     const std::vector<size_t>& slice,  // Slice containing the point indices in PG
     const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-    robin_hood::unordered_map<indexType, size_t>& childToParentAxis,
+    std::vector<indexType>& childToParentAxis,
     std::vector<bool>& isInASubslice,           // Flags to track which slice points are already in a subslice
     std::vector<size_t>& parentOrderedIndexPG,  // Ordered list of parents (global indices)
     std::vector<PPI>& parentOrderedPPIs,        // Ordered list of PPIs corresponding to parents
@@ -543,12 +543,7 @@ void subsliceWeaving(
         currentPointIndexPG = bestCandidateIndexPG;
         startingVector = {startingPoint2D.x - currentPoint2D.x, startingPoint2D.y - currentPoint2D.y};
 
-        if (isInASubslice[bestCandidateIndexSlice]) {
-            // The best candidate point has been marked as a child previously in this subslice. Remove this child/parent link.
-            childToParentAxis.erase(bestCandidateIndexPG);
-        } else {
-            isInASubslice[bestCandidateIndexSlice] = true;
-        }
+        isInASubslice[bestCandidateIndexSlice] = true;        
 
         if (p_->exportIntermediateFiles) {
             subsliceOrderedIndexPGIntermediaryExportation.emplace_back(bestCandidateIndexPG);
@@ -585,7 +580,7 @@ void subsliceWeaving(
 
 template <typename indexType,const std::array<size_t, 2>& axis>
 void sliceWeaving(const std::vector<size_t>& slice, const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                  robin_hood::unordered_map<indexType, size_t>& childToParentAxis, std::vector<PPI>& pointPPIsAxis, const size_t& frameId) {
+                  std::vector<indexType>& childToParentAxis, std::vector<PPI>& pointPPIsAxis, const size_t& frameId) {
     const size_t sliceSize = slice.size();
     int startingPointIndexSlice = -1;
 
@@ -642,9 +637,9 @@ void sliceWeaving(const std::vector<size_t>& slice, const std::vector<uvgutils::
 
 template<typename indexType>
 void internalPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-const robin_hood::unordered_map<indexType, size_t>& childToParentX,
-                         const robin_hood::unordered_map<indexType, size_t>& childToParentY,
-                         const robin_hood::unordered_map<indexType, size_t>& childToParentZ, std::vector<size_t>& pointPPIs) {
+const std::vector<indexType>& childToParentX,
+                         const std::vector<indexType>& childToParentY,
+                         const std::vector<indexType>& childToParentZ, std::vector<size_t>& pointPPIs) {
     const size_t n = pointPPIs.size();
 
     for (indexType i = 0; i < n; ++i) {
@@ -652,9 +647,9 @@ const robin_hood::unordered_map<indexType, size_t>& childToParentX,
 
         if (ppi < 6) continue;
 
-        const size_t y = pointPPIs[childToParentY.at(i)];
-        const size_t x = pointPPIs[childToParentX.at(i)];
-        const size_t z = pointPPIs[childToParentZ.at(i)];
+        const size_t y = pointPPIs[childToParentY[i]];
+        const size_t x = pointPPIs[childToParentX[i]];
+        const size_t z = pointPPIs[childToParentZ[i]];
 
         assert(x < 6 && y < 6 && z < 6);
 
@@ -756,9 +751,8 @@ void createTempPointCloudForSlicingExportation(const std::shared_ptr<FrameContex
 template <typename indexType, const std::array<size_t, 2>& axis>
 inline void axisSlicesWeaving(std::vector<std::optional<std::vector<size_t>>>& levelToSlice,
                               const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                              robin_hood::unordered_map<indexType, size_t>& childToParent, std::vector<PPI>& pointPPIsAxis,
+                              std::vector<indexType>& childToParent, std::vector<PPI>& pointPPIsAxis,
                               const size_t& frameId) {
-    childToParent.reserve(pointsGeometry.size());
     for (auto& sliceOpt : levelToSlice) {
         if (sliceOpt.has_value()) {
             auto& slice = sliceOpt.value();
@@ -815,9 +809,9 @@ inline size_t getParentPpi(const PPI& ppiX, const PPI& ppiY, const PPI& ppiZ, co
 
 template<typename indexType>
 inline size_t getUndefinedParentPpi(const std::vector<size_t>& pointPPIs, const PPI& ppiX, const PPI& ppiY, const PPI& ppiZ,
-                                    const robin_hood::unordered_map<indexType, size_t>& childToParentX,
-                                    const robin_hood::unordered_map<indexType, size_t>& childToParentY,
-                                    const robin_hood::unordered_map<indexType, size_t>& childToParentZ, const size_t& idx) {
+                                    const std::vector<indexType>& childToParentX,
+                                    const std::vector<indexType>& childToParentY,
+                                    const std::vector<indexType>& childToParentZ, const size_t& idx) {
     // An undefined parent is a point with ambiguous or incomplete PPI attribution.
     // Strategy:
     //  1) Try to inherit a valid PPI from its own parent along missing axes.
@@ -826,7 +820,7 @@ inline size_t getUndefinedParentPpi(const std::vector<size_t>& pointPPIs, const 
 
     // Inherit from parent along Y-axis if this axis has no PPI
     if (ppiY == PPI::notAssigned) {
-        const size_t ppiParentY = pointPPIs[childToParentY.at(idx)];
+        const size_t ppiParentY = pointPPIs[childToParentY[idx]];
         if (ppiParentY < 6) {
             return ppiParentY;
         }
@@ -834,7 +828,7 @@ inline size_t getUndefinedParentPpi(const std::vector<size_t>& pointPPIs, const 
 
     // Inherit from parent along X-axis
     if (ppiX == PPI::notAssigned) {
-        const size_t ppiParentX = pointPPIs[childToParentX.at(idx)];
+        const size_t ppiParentX = pointPPIs[childToParentX[idx]];
         if (ppiParentX < 6) {
             return ppiParentX;
         }
@@ -842,7 +836,7 @@ inline size_t getUndefinedParentPpi(const std::vector<size_t>& pointPPIs, const 
 
     // Inherit from parent along Z-axis
     if (ppiZ == PPI::notAssigned) {
-        const size_t ppiParentZ = pointPPIs[childToParentZ.at(idx)];
+        const size_t ppiParentZ = pointPPIs[childToParentZ[idx]];
         if (ppiParentZ < 6) {
             return ppiParentZ;
         }
@@ -860,9 +854,9 @@ template<typename indexType>
 void finalPPIAttributionFastPreset(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                                    const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
                                    const std::vector<PPI>& pointPPIsX, const std::vector<PPI>& pointPPIsY, const std::vector<PPI>& pointPPIsZ,
-                                   const robin_hood::unordered_map<indexType, size_t>& childToParentX,
-                                   const robin_hood::unordered_map<indexType, size_t>& childToParentY,
-                                   const robin_hood::unordered_map<indexType, size_t>& childToParentZ, std::vector<size_t>& pointPPIs,
+                                   const std::vector<indexType>& childToParentX,
+                                   const std::vector<indexType>& childToParentY,
+                                   const std::vector<indexType>& childToParentZ, std::vector<size_t>& pointPPIs,
                                    std::vector<size_t>& parentPointsPPIs,
                                    std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& parentPointsGeometry,
                                    std::vector<bool>& normalBool,
@@ -955,9 +949,9 @@ template<typename indexType>
 void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                                    const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
                                    const std::vector<PPI>& pointPPIsX, const std::vector<PPI>& pointPPIsY, const std::vector<PPI>& pointPPIsZ,
-                                   const robin_hood::unordered_map<indexType, size_t>& childToParentX,
-                                   const robin_hood::unordered_map<indexType, size_t>& childToParentY,
-                                   const robin_hood::unordered_map<indexType, size_t>& childToParentZ, std::vector<size_t>& pointPPIs,
+                                   const std::vector<indexType>& childToParentX,
+                                   const std::vector<indexType>& childToParentY,
+                                   const std::vector<indexType>& childToParentZ, std::vector<size_t>& pointPPIs,
                                    std::vector<bool>& normalBool) {
     const size_t nbPoints = pointsGeometry.size();
 
@@ -1012,7 +1006,6 @@ void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
     internalPPIAttribution<indexType>(frame,childToParentX, childToParentY, childToParentZ, pointPPIs);
 }
 
-
 }  // anonymous namespace
 
 // Two things are done in this function:
@@ -1020,9 +1013,9 @@ void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
 // - Give a PPI to the internal voxel (based on their parents)
 template<typename indexType>
 void PatchGeneration::childPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-const robin_hood::unordered_map<indexType, size_t>& childToParentX,
-                         const robin_hood::unordered_map<indexType, size_t>& childToParentY,
-                         const robin_hood::unordered_map<indexType, size_t>& childToParentZ, 
+                                   const std::vector<indexType>& childToParentX,
+                                   const std::vector<indexType>& childToParentY,
+                                   const std::vector<indexType>& childToParentZ, 
                          std::vector<size_t>& voxelPPIs) {
     const size_t n = voxelPPIs.size();
     auto& voxChildIdToVoxParentId = *frame->voxChildIdToVoxParentId; //TODO(lf): check if all those ref can be const
@@ -1054,6 +1047,7 @@ const robin_hood::unordered_map<indexType, size_t>& childToParentX,
     }
 }
 
+
 template<typename indexType>
 void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& voxelPPIs) {
     // Create the 2D slices for each axis.
@@ -1071,9 +1065,9 @@ void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc
     std::vector<PPI> pointPPIsX(nbPoints, PPI::notAssigned);
     std::vector<PPI> pointPPIsY(nbPoints, PPI::notAssigned);
     std::vector<PPI> pointPPIsZ(nbPoints, PPI::notAssigned);
-    robin_hood::unordered_map<indexType, size_t> childToParentX;
-    robin_hood::unordered_map<indexType, size_t> childToParentY;
-    robin_hood::unordered_map<indexType, size_t> childToParentZ;
+    std::vector<indexType> childToParentX(nbPoints);
+    std::vector<indexType> childToParentY(nbPoints);
+    std::vector<indexType> childToParentZ(nbPoints);    
     axisSlicesWeaving<indexType,axisX>(levelToSliceX, pointsGeometry, childToParentX, pointPPIsX, frameId);
     axisSlicesWeaving<indexType,axisY>(levelToSliceY, pointsGeometry, childToParentY, pointPPIsY, frameId);
     axisSlicesWeaving<indexType,axisZ>(levelToSliceZ, pointsGeometry, childToParentZ, pointPPIsZ, frameId);

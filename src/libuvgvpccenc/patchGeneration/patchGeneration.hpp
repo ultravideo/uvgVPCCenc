@@ -72,10 +72,11 @@ class PatchGeneration {
 
       // Slice-Based
    template<typename indexType>
-   void childPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const robin_hood::unordered_map<indexType, size_t>& childToParentX,
-                                  const robin_hood::unordered_map<indexType, size_t>& childToParentY,
-                                  const robin_hood::unordered_map<indexType, size_t>& childToParentZ, 
-                                  std::vector<size_t>& pointPPIs);
+   void childPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
+                            const std::vector<indexType>& childToParentX,
+                            const std::vector<indexType>& childToParentY,
+                            const std::vector<indexType>& childToParentZ,
+                            std::vector<size_t>& pointPPIs);
 
    template<typename indexType>
    void sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& voxelPPIs);
