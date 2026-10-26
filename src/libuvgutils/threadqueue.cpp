@@ -49,15 +49,14 @@
 namespace uvgutils {
 
 std::string jobStateToStr(threadqueue_job_state s) {
-    const std::map<threadqueue_job_state, std::string> stateStr{
-        {threadqueue_job_state::THREADQUEUE_JOB_STATE_PAUSED, "threadqueue_job_state::THREADQUEUE_JOB_STATE_PAUSED"},
-        {threadqueue_job_state::THREADQUEUE_JOB_STATE_WAITING, "threadqueue_job_state::THREADQUEUE_JOB_STATE_WAITING"},
-        {threadqueue_job_state::THREADQUEUE_JOB_STATE_READY, "threadqueue_job_state::THREADQUEUE_JOB_STATE_READY"},
-        {threadqueue_job_state::THREADQUEUE_JOB_STATE_RUNNING, "threadqueue_job_state::THREADQUEUE_JOB_STATE_RUNNING"},
-        {threadqueue_job_state::THREADQUEUE_JOB_STATE_DONE, "threadqueue_job_state::THREADQUEUE_JOB_STATE_DONE"},
-    };
-    auto it = stateStr.find(s);
-    return it == stateStr.end() ? "Out of range" : it->second;
+    switch (s) {
+        case threadqueue_job_state::THREADQUEUE_JOB_STATE_PAUSED:  return "threadqueue_job_state::THREADQUEUE_JOB_STATE_PAUSED";
+        case threadqueue_job_state::THREADQUEUE_JOB_STATE_WAITING: return "threadqueue_job_state::THREADQUEUE_JOB_STATE_WAITING";
+        case threadqueue_job_state::THREADQUEUE_JOB_STATE_READY:   return "threadqueue_job_state::THREADQUEUE_JOB_STATE_READY";
+        case threadqueue_job_state::THREADQUEUE_JOB_STATE_RUNNING: return "threadqueue_job_state::THREADQUEUE_JOB_STATE_RUNNING";
+        case threadqueue_job_state::THREADQUEUE_JOB_STATE_DONE:    return "threadqueue_job_state::THREADQUEUE_JOB_STATE_DONE";
+        default: return "Out of range";
+    }
 }
 
 void Job::addDependency(const std::shared_ptr<Job>& dependency) {
