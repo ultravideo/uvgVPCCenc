@@ -245,13 +245,13 @@ void setPresetValues(const Preset& preset) {
 
 void applyPreset(Parameters& param) {
 
-    if (param.presetName == "ultrafast") setPresetValues(preset_ultrafast);
-    else if (param.presetName == "veryfast") setPresetValues(preset_veryfast);
-    else if (param.presetName == "fast") setPresetValues(preset_fast);
-    else if (param.presetName == "medium") setPresetValues(preset_medium);
-    else if (param.presetName == "slow") setPresetValues(preset_slow);
-    else if (param.presetName == "veryslow") setPresetValues(preset_veryslow);
-    else if (param.presetName == "nearlossless") setPresetValues(preset_nearlossless);
+    if (param.presetName == PresetName::Ultrafast) setPresetValues(preset_ultrafast);
+    else if (param.presetName == PresetName::Veryfast) setPresetValues(preset_veryfast);
+    else if (param.presetName == PresetName::Fast) setPresetValues(preset_fast);
+    else if (param.presetName == PresetName::Medium) setPresetValues(preset_medium);
+    else if (param.presetName == PresetName::Slow) setPresetValues(preset_slow);
+    else if (param.presetName == PresetName::Veryslow) setPresetValues(preset_veryslow);
+    else if (param.presetName == PresetName::Nearlossless) setPresetValues(preset_nearlossless);
     else assert(false);
     
     if (param.geoBitDepthInput <= 9) setPresetValues(inputBitDepthAdaptation_voxel9);
@@ -264,7 +264,7 @@ void applyPreset(Parameters& param) {
             "LIBRARY INTERFACE",
             "uvgVPCCenc can support most of the point cloud voxel sizes (or input bit depths). However, it is tested only for voxel 9, 10 "
             "and 11. The presets are tuned for those voxel sizes only.\n The current voxel size is: " +
-                std::to_string(param.geoBitDepthInput) + ". The preset used is based on the preset 'inputBitDepthAdaptation_voxel9' " + param.presetName +
+                std::to_string(param.geoBitDepthInput) + ". The preset used is based on the preset 'inputBitDepthAdaptation_voxel9' " + toString(param.presetName) +
                 "'.\n");
     }
 
@@ -273,7 +273,7 @@ void applyPreset(Parameters& param) {
             "LIBRARY INTERFACE",
             "uvgVPCCenc can support most of the point cloud voxel sizes (or input bit depths). However, it is tested only for voxel 9, 10 "
             "and 11. Strange things may happened. The presets are tuned for those voxel sizes only.\n The current voxel size is: " +
-                std::to_string(param.geoBitDepthInput) + ". The preset used is based on the preset 'inputBitDepthAdaptation_voxel11' " + param.presetName +
+                std::to_string(param.geoBitDepthInput) + ". The preset used is based on the preset 'inputBitDepthAdaptation_voxel11' " +  toString(param.presetName) +
                 "'.\n");
     }
 }

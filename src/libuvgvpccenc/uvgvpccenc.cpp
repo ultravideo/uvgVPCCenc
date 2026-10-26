@@ -342,17 +342,16 @@ void verifyConfig() {
             std::to_string(p_->occupancyMapDSResolution) + "). The peak per block filtering works on blocks smaller or equal to the occupancy map downscaling blocks.");            
     }
 
-    if (p_->presetName == "nearLossless" && p_->occupancyMapDSResolution != 1) {
+    if (p_->presetName == PresetName::Nearlossless && p_->occupancyMapDSResolution != 1) {
         throw std::runtime_error("The presetName (" +
-            p_->presetName +
+            toString(p_->presetName) +
             ") is lossless but the occupancyMapDSResolution (" +
             std::to_string(p_->occupancyMapDSResolution) + ") is different from 1.");            
     }
 
-    if (p_->presetName == "nearLossless") {
+    if (p_->presetName == PresetName::Nearlossless) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
-                                                    "The presetName (" +
-        p_->presetName + ") is nearLossless. The input ply and the decoded ply should have the exact same geometry. However, the attributes will differ due to the map conversion process in the decoder.\n");      
+                                                    "The presetName is nearlossless. The input ply and the decoded ply should have the exact same geometry. However, the attributes will differ due to the map conversion process in the decoder.\n");      
     }
 
     if (p_->applyRSOnInternalVoxels == true && p_->useSBPA == false) {
@@ -400,10 +399,10 @@ void setPreset() {
     auto presetNameIt = apiInputParameters.find("presetName");
     if (presetNameIt != apiInputParameters.end()) {  // presetName has been defined by the application
         setParameterValue("presetName", presetNameIt->second, false);
-        uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The presetName is set to '" + p_->presetName + "'.\n");
+        uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The presetName is set to '" + toString(p_->presetName) + "'.\n");
     } else {  // presetName is not defined by the application. Use the default preset name.
         setParameterValue("presetName", "fast", false);
-        uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The presetName is set by default to '" + p_->presetName + "'.\n");
+        uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The presetName is set by default to '" + toString(p_->presetName) + "'.\n");
     }
     applyPreset(param);
 }
@@ -417,7 +416,7 @@ void setRate() {
             try {
                 setParameterValue("geometryEncodingQp", matches[1], false);
                 setParameterValue("attributeEncodingQp", matches[2], false);
-                if(p_->presetName == "nearlossless" && matches[3] != "1") {
+                if(p_->presetName == PresetName::Nearlossless && matches[3] != "1") {
                     uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("API", "The 'rate' is set by the command line to '" + rateIt->second + "' but the selected preset is 'nearlossless'. The 'occupancyMapDSResolution' is therefore overwritten to '1'\n");
                     setParameterValue("occupancyMapDSResolution", "1", false);
                 } else {
@@ -441,7 +440,7 @@ void setRate() {
             setParameterValue("geometryEncodingQp", "16", false);
             setParameterValue("attributeEncodingQp", "22", false);
             
-            if(p_->presetName == "nearLossless") {
+            if(p_->presetName == PresetName::Nearlossless) {
                 setParameterValue("occupancyMapDSResolution", "1", false);
             } else {
                 setParameterValue("occupancyMapDSResolution", "2", false);

@@ -33,8 +33,6 @@
 
 /// \file Generic parameter type system, validation, and string-to-type conversion.
 
-#include "uvgutils/parameterManager.hpp"
-
 #include <algorithm>
 #include <cassert>
 #include <cstddef>
@@ -46,6 +44,7 @@
 #include <vector>
 
 #include "uvgutils/log.hpp"
+#include "uvgutils/parameterManager.hpp"
 
 namespace uvgutils {
 
@@ -205,6 +204,9 @@ void setParameterValue(ParameterMap& parameterMap, const std::string& parameterN
             break;
         case STRING:
             *static_cast<std::string*>(paramInfo.parameterPtr) = parameterValue;
+            break;
+        case CUSTOM:
+            paramInfo.customSetter(parameterValue);
             break;
         default:
             assert(false);

@@ -36,19 +36,24 @@
 #pragma once
 
 #include <cstddef>
+#include <functional>
 #include <stdexcept>
 #include <string>
 #include <unordered_map>
+#include <array>
+#include <string_view>
+#include <utility>
 
 namespace uvgutils {
 
-enum ParameterType { BOOL, INT, UINT, STRING, FLOAT, DOUBLE };
+enum ParameterType { BOOL, INT, UINT, STRING, FLOAT, DOUBLE, CUSTOM};
 
 struct ParameterInfo {
     ParameterType type;
     std::string possibleValues;
     void* parameterPtr;
     bool inPreset = false;
+    std::function<void(const std::string&)> customSetter;  // used only when type == CUSTOM
 
     ParameterInfo(const ParameterType& type, const std::string& possibleValues, bool* parameterPtr)
         : type(type), possibleValues(possibleValues), parameterPtr((void*)parameterPtr) {
@@ -122,7 +127,29 @@ struct ParameterInfo {
                 possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong. The type of the parameter in parameters.hpp might be different from the given type of the parameter in the parameter map in parameters.cpp.");
         }
     }
+
+    // Custom-typed parameter: the setter converts the string and writes the value itself.
+    ParameterInfo(const std::string& possibleValues, std::function<void(const std::string&)> setter)
+        : type(CUSTOM), possibleValues(possibleValues), parameterPtr(nullptr), customSetter(std::move(setter)) {}    
+    
 };
+
+// Generic helper: maps names to any enum. possibleValues is derived from the table.
+template <typename E, size_t N>
+ParameterInfo makeEnumParameter(E& target, const std::array<std::pair<std::string_view, E>, N>& table) {
+    std::string possible;
+    for (const auto& [name, value] : table) {
+        if (!possible.empty()) possible += ',';
+        possible += name;
+    }
+    return ParameterInfo(possible,
+        [&target, table](const std::string& s) {
+            for (const auto& [name, value] : table) {
+                if (name == s) { target = value; return; }
+            }
+            throw std::invalid_argument("Unknown enum value '" + s + "'");
+        });
+}
 
 using ParameterMap = std::unordered_map<std::string, ParameterInfo>;
 

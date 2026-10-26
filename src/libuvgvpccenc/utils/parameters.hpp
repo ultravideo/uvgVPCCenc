@@ -39,11 +39,40 @@
 #include <string>
 #include <vector>
 
-#include "uvgutils/parameterManager.hpp"
 #include "uvgutils/utils.hpp"
 
 
 namespace uvgvpcc_enc {
+
+enum class PresetName {
+    Ultrafast,
+    Veryfast,
+    Fast,
+    Medium,
+    Slow,
+    Veryslow,
+    Nearlossless
+};
+
+inline constexpr std::array<std::pair<std::string_view, PresetName>, 7> presetNameTable{{
+    {"ultrafast", PresetName::Ultrafast}, {"veryfast", PresetName::Veryfast},
+    {"fast", PresetName::Fast},           {"medium", PresetName::Medium},
+    {"slow", PresetName::Slow},           {"veryslow", PresetName::Veryslow},
+    {"nearlossless", PresetName::Nearlossless},
+}};
+
+constexpr std::string_view toStringView(PresetName p) {
+    for (const auto& [name, value] : presetNameTable) if (value == p) return name;
+    return "unknown";
+}
+
+inline std::string toString(PresetName presetName) {
+    return std::string(toStringView(presetName));
+}
+
+inline std::ostream& operator<<(std::ostream& os, PresetName presetName) {
+    return os << toStringView(presetName);
+}
 
 // Configuration of the encoder, only const variable //
 // Value here are default values non defined in presets. It is strongly NON-recommended to modify the values here. Use 'setParameter' or
@@ -51,7 +80,7 @@ namespace uvgvpcc_enc {
 struct Parameters {
     // ___ General parameters __ //
     size_t geoBitDepthInput; // number of bit used to store the input point cloud geometry coordinates
-    std::string presetName;
+    PresetName presetName;
     size_t nbThreadPCPart = 0;       // 0 means the actual number of detected threads
     size_t maxConcurrentFrames = 0;  // 0 means the actual value is set to the max(nbThreadPCPart,sizeGOF)
     bool doubleLayer = true;

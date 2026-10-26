@@ -41,6 +41,8 @@
 #include <unordered_map>
 
 #include "uvgutils/log.hpp"
+#include "uvgutils/parameterManager.hpp"
+
 
 namespace uvgvpcc_enc {
 
@@ -57,10 +59,11 @@ void initializeParameterMap(Parameters& param) {
     using uvgutils::INT;
     using uvgutils::STRING;
     using uvgutils::UINT;
+    using uvgutils::CUSTOM;
     parameterMap = {
         // ___ General parameters __ //
         {"geoBitDepthInput", {UINT, "", &param.geoBitDepthInput}},
-        {"presetName", {STRING, "ultrafast,veryfast,fast,medium,slow,veryslow,nearlossless", &param.presetName}},
+        {"presetName", uvgutils::makeEnumParameter(param.presetName, presetNameTable)},
         {"intermediateFilesDir", {STRING, "", &param.intermediateFilesDir}},
         {"sizeGOF", {UINT, "", &param.sizeGOF}},  // TODO(lf)merge both gof size param ?
         {"nbThreadPCPart", {UINT, "", &param.nbThreadPCPart}},
@@ -108,7 +111,6 @@ void initializeParameterMap(Parameters& param) {
         {"SBPARSLambda", {DOUBLE, "", &param.SBPARSLambda}}, //TODO(lf): remove the SBPA in the name (same below)
         {"SBPARSIterationCount", {UINT, "", &param.SBPARSIterationCount}},
         // __ PPI smoothing with Slicing Algorithm __ //
-        {"SBPARSMaxNNVoxelDistanceLUT", {UINT, "", &param.SBPARSMaxNNVoxelDistanceLUT}},
         {"SBPARSIDEVDist", {UINT, "", &param.SBPARSIDEVDist}},
 
         // ___ Patch generation ___ //   (patch segmentation)
