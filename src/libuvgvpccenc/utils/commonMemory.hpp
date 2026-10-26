@@ -50,9 +50,9 @@ class CommonMemory {
     
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<size_t>, MAX_GOF_SIZE>>> mapFrameVoxChildIdToVoxParentIds;
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<size_t>, MAX_GOF_SIZE>>> mapFrameParentPointsIndexInPGs;
-    robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<std::vector<size_t>>, MAX_GOF_SIZE>>> mapFrameADJList4PSs;
+    robin_hood::unordered_map<size_t,std::unique_ptr<std::array<FlatCSR, MAX_GOF_SIZE>>> mapFrameADJList4PSs;
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<VoxelAttribute>, MAX_GOF_SIZE>>> mapFrameRSvoxAttributeLists;
-    robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<std::vector<size_t>>, MAX_GOF_SIZE>>> mapFrameVoxListInRSVoxelss;
+    robin_hood::unordered_map<size_t,std::unique_ptr<std::array<FlatCSR, MAX_GOF_SIZE>>> mapFrameVoxListInRSVoxelss;
 
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<uvgutils::VectorN<typeGeometryInput, 3>>, MAX_GOF_SIZE>>> mapFrameVoxelizedPointsGeometry;
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<typeVoxelId>, MAX_GOF_SIZE>>> mapFramePointsIdToVoxelId;
@@ -70,12 +70,11 @@ class CommonMemory {
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<uint8_t>, MAX_GOF_SIZE>>> mapFrameAttributeMapsL2;
 
 
-
     std::array<std::vector<size_t>, MAX_GOF_SIZE>*              getOrCreateFrameVoxChildIdToVoxParentIds (size_t gofId) {return getOrCreate(mapFrameVoxChildIdToVoxParentIds,gofId);}
     std::array<std::vector<size_t>, MAX_GOF_SIZE>*              getOrCreateFrameParentPointsIndexInPGs   (size_t gofId) {return getOrCreate(mapFrameParentPointsIndexInPGs,  gofId);}
-    std::array<std::vector<std::vector<size_t>>, MAX_GOF_SIZE>* getOrCreateFrameADJList4PSs              (size_t gofId) {return getOrCreate(mapFrameADJList4PSs,             gofId);}
-    std::array<std::vector<VoxelAttribute>, MAX_GOF_SIZE>*      getOrCreateFrameRSvoxAttributeLists      (size_t gofId) {return getOrCreate(mapFrameRSvoxAttributeLists,     gofId);}
-    std::array<std::vector<std::vector<size_t>>, MAX_GOF_SIZE>* getOrCreateFrameVoxListInRSVoxelss       (size_t gofId) {return getOrCreate(mapFrameVoxListInRSVoxelss,      gofId);}
+    std::array<FlatCSR, MAX_GOF_SIZE>*                     getOrCreateFrameADJList4PSs          (size_t gofId) {return getOrCreate(mapFrameADJList4PSs,        gofId);}
+    std::array<std::vector<VoxelAttribute>, MAX_GOF_SIZE>* getOrCreateFrameRSvoxAttributeLists  (size_t gofId) {return getOrCreate(mapFrameRSvoxAttributeLists,gofId);}
+    std::array<FlatCSR, MAX_GOF_SIZE>*                     getOrCreateFrameVoxListInRSVoxelss   (size_t gofId) {return getOrCreate(mapFrameVoxListInRSVoxelss, gofId);}
 
     std::array<std::vector<uvgutils::VectorN<typeGeometryInput, 3>>, MAX_GOF_SIZE>* getOrCreateFrameVoxelizedPointsGeometry(size_t gofId) {return getOrCreate(mapFrameVoxelizedPointsGeometry,gofId);}
     std::array<std::vector<typeVoxelId>, MAX_GOF_SIZE>*                                  getOrCreateFramePointsIdToVoxelId      (size_t gofId) {return getOrCreate(mapFramePointsIdToVoxelId,      gofId);}

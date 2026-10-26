@@ -199,9 +199,9 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     std::vector<size_t>().swap(*frame->voxChildIdToVoxParentId);
 
     std::vector<size_t>().swap(*frame->parentPointsIndexInPG);     
-    std::vector<std::vector<size_t>>().swap(*frame->ADJList4PS);    
-    std::vector<VoxelAttribute>().swap(*frame->RSvoxAttributeList);    
-    std::vector<std::vector<size_t>>().swap(*frame->voxListInRSVoxels);
+    frame->ADJList4PS->releaseMemory();
+    std::vector<VoxelAttribute>().swap(*frame->RSvoxAttributeList);
+    frame->voxListInRSVoxels->releaseMemory();
 
     std::vector<uvgutils::VectorN<typeGeometryInput, 3>>().swap(*frame->voxelizedPointsGeometry);
     std::vector<typeVoxelId>().swap(*frame->pointsIdToVoxelId);

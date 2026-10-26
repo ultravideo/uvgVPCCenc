@@ -44,6 +44,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <span>
 
 #include "uvgformat/uvgFrame.hpp"
 #include "uvgformat/uvgFramePayload.hpp"
@@ -82,6 +83,38 @@ struct VoxelAttribute {
 
     VoxelAttribute():
         updateFlag_(false), voxClass_(VoxClass::NO_EDGE), voxPPI_(0), voxScore_{0} {}
+};
+
+// Compact descriptor sharing a single contiguous neighbor buffer across ADJ_List, IDEV_List, and ADJList4PS.
+// Since adjacentPointsSearch has at most 122 shifts, each neighbor count fits in a uint8_t.
+struct RSVoxelNeighborSpan {
+    uint32_t offset = 0;
+    uint8_t adjCount = 0;
+    uint8_t idevCount = 0;
+    uint8_t psCount = 0;
+};
+
+// Contiguous Compressed Sparse Row (CSR) representation for 2D lists (replaces std::vector<std::vector<size_t>>).
+struct FlatCSR {
+    std::vector<uint32_t> offsets;
+    std::vector<uint32_t> data;
+    void clear() {
+        offsets.clear();
+        data.clear();
+    }
+    void releaseMemory() {
+        std::vector<uint32_t>().swap(offsets);
+        std::vector<uint32_t>().swap(data);
+    }
+    inline size_t size() const noexcept {
+        return offsets.empty() ? 0 : offsets.size() - 1;
+    }
+    inline std::span<const uint32_t> operator[](size_t row) const noexcept {
+        return {data.data() + offsets[row], offsets[row + 1] - offsets[row]};
+    }
+    inline std::span<uint32_t> operator[](size_t row) noexcept {
+        return {data.data() + offsets[row], offsets[row + 1] - offsets[row]};
+    }
 };
 
 
@@ -235,12 +268,12 @@ struct FrameContext {
     size_t mapHeightDS;
 
     // ---- Centralized memory pointers (set by GOF::setFrameMemoryPtrs) ----
-    std::vector<size_t>* voxChildIdToVoxParentId;        // Slicing --> PS       // Fast only
+    std::vector<size_t>* voxChildIdToVoxParentId;        // Slicing --> PS       // Fast only //TODO(lf): update comments
     std::vector<size_t>* parentPointsIndexInPG;          // Slicing --> PS       // Fast only
-    std::vector<std::vector<size_t>>* ADJList4PS;        // RS --> PS            // Fast & Slow
-    std::vector<VoxelAttribute>* RSvoxAttributeList;     // RS --> PS            // Fast & Slow
-    std::vector<std::vector<size_t>>* voxListInRSVoxels; // RS --> PS            // Fast & Slow
-
+    FlatCSR* ADJList4PS;                                    // Fast & Slow
+    std::vector<VoxelAttribute>* RSvoxAttributeList;        // Fast & Slow    
+    FlatCSR* voxListInRSVoxels;                             // Fast & Slow
+    
     std::vector<uvgutils::VectorN<typeGeometryInput, 3>>* voxelizedPointsGeometry;
     std::vector<typeVoxelId>* pointsIdToVoxelId;
     std::vector<size_t>* voxelsPPIs;
@@ -299,9 +332,9 @@ struct GOF {
     // Centralized memory handling //
     std::array<std::vector<size_t>, MAX_GOF_SIZE>* frameVoxChildIdToVoxParentIds;
     std::array<std::vector<size_t>, MAX_GOF_SIZE>* frameParentPointsIndexInPGs;
-    std::array<std::vector<std::vector<size_t>>, MAX_GOF_SIZE>* frameADJList4PSs;
+    std::array<FlatCSR, MAX_GOF_SIZE>* frameADJList4PSs;
     std::array<std::vector<VoxelAttribute>, MAX_GOF_SIZE>* frameRSvoxAttributeLists;
-    std::array<std::vector<std::vector<size_t>>, MAX_GOF_SIZE>* frameVoxListInRSVoxelss;
+    std::array<FlatCSR, MAX_GOF_SIZE>* frameVoxListInRSVoxelss;
 
     std::array<std::vector<uvgutils::VectorN<typeGeometryInput, 3>>, MAX_GOF_SIZE>* frameVoxelizedPointsGeometry;
     std::array<std::vector<typeVoxelId>, MAX_GOF_SIZE>* framePointsIdToVoxelId;
