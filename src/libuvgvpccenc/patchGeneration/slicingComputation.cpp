@@ -964,8 +964,6 @@ void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
     //  - Non-weighted: no strong agreement or undefined PPI → normal (0,0,0)
     // Child points always have normal (0,0,0).
 
-    std::vector<uvgutils::VectorN<double, 3>> pointsNormal(nbPoints);
-    // std::vector<bool> normalBool(nbPoints, false);
     bool hasNormal = {};
     for (int ptIndexPG = 0; ptIndexPG < nbPoints; ++ptIndexPG) {
         hasNormal = false;
@@ -982,11 +980,10 @@ void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
         if (nAttributions == 0) continue;
 
         // Assign parent PPI and compute its normal (weighted or non-weighted).
-        //pointPPIs[ptIndexPG] = getParentPpi(ppiX, ppiY, ppiZ, nAttributions, pointsNormal[ptIndexPG]);
         pointPPIs[ptIndexPG] = getParentPpi(ppiX, ppiY, ppiZ, nAttributions, hasNormal);
 
         // Quelque chose
-        normalBool[ptIndexPG] = hasNormal;
+        normalBool[ptIndexPG] = hasNormal; //TODO(lf): hasNormal should be rename no?
     }
 
     // Handle undefined parent points (always considered non-weighted → normal (0,0,0)):
@@ -1118,8 +1115,6 @@ void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc
             }
             PatchGeneration::childPPIAttribution<indexType>(frame,childToParentX, childToParentY, childToParentZ, voxelPPIs); // OK
         }
-
-        
     } else {
         std::vector<bool> normalBool(nbPoints, false);
         finalPPIAttributionSlowPreset<indexType>(frame_, pointsGeometry, pointPPIsX, pointPPIsY, pointPPIsZ, childToParentX, childToParentY,
