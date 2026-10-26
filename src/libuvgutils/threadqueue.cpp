@@ -166,7 +166,7 @@ void ThreadQueue::workerThread() {
             if (stop_) {
                 return;
             }
-            for (size_t i = jobs_.size() - 1; i >= 0; --i) {
+            for (size_t i = jobs_.size(); i-- > 0;) {
                 if (!jobs_[i].empty()) {
                     job = jobs_[i].front();
                     jobs_[i].pop_front();
