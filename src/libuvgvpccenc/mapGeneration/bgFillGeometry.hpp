@@ -36,4 +36,4 @@
 #include "utils/types.hpp"
 using namespace uvgvpcc_enc;
 
-void bgFillGeometry(const std::vector<uint8_t>& occupancyMapDS,const size_t gofMapsHeight,std::vector<uint8_t>& geometryMap); //TODO(lf): bgFillAttribute use frame as argument
+void bgFillGeometry(const std::vector<uint8_t>& occupancyMap, const std::vector<uint8_t>& occupancyMapDS, const size_t gofMapsHeight, std::vector<uint8_t>& geometryMap); //TODO(lf): bgFillAttribute use frame as argument

@@ -52,7 +52,7 @@ namespace {
 
 //NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic,bugprone-narrowing-conversions,cppcoreguidelines-narrowing-conversions)
 template<size_t BlockSize>
-void bgFillGeometryPatchExtension(const std::vector<uint8_t>& occupancyMapDS,
+void bgFillGeometryPatchExtension(const std::vector<uint8_t>& occupancyMap, const std::vector<uint8_t>& occupancyMapDS,
                                                  const size_t gofMapsHeight,
                                                  std::vector<uint8_t>& geometryMap,
                                                  const size_t mapWidth,
@@ -108,7 +108,8 @@ void bgFillGeometryPatchExtension(const std::vector<uint8_t>& occupancyMapDS,
                     const size_t idx = x + y * mapWidth;
                     const size_t localIdx = u + v * BlockSize;
 
-                    if (geometryMap[idx] == backgroundValue) {
+                    // Use the full-resolution occupancy map to avoid corrupting valid points whose depth equals backgroundValue (128)
+                    if (occupancyMap[idx] == 0U) {
                         ++emptyPixelCount;
                     } else {
                         iterations[localIdx] = 1;
@@ -182,7 +183,7 @@ void bgFillGeometryPatchExtension(const std::vector<uint8_t>& occupancyMapDS,
 
 } // anonymous namespace
 
-void bgFillGeometry(const std::vector<uint8_t>& occupancyMapDS,
+void bgFillGeometry(const std::vector<uint8_t>& occupancyMap, const std::vector<uint8_t>& occupancyMapDS,
     const size_t gofMapsHeight,
     std::vector<uint8_t>& geometryMap) {
     const size_t blockSize = p_->occupancyMapDSResolution;
@@ -190,11 +191,11 @@ void bgFillGeometry(const std::vector<uint8_t>& occupancyMapDS,
     const uint8_t backgroundValue = p_->mapGenerationBackgroundValueGeometry;
 
     if (blockSize == 2) {
-        bgFillGeometryPatchExtension<2>(occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue);
+        bgFillGeometryPatchExtension<2>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue);
     } else if (blockSize == 4) {
-        bgFillGeometryPatchExtension<4>(occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue);
+        bgFillGeometryPatchExtension<4>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue);
     } else if (blockSize == 1) {
-        bgFillGeometryPatchExtension<1>(occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue);
+        bgFillGeometryPatchExtension<1>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue);
     } else {
         throw std::invalid_argument("Unsupported blockSize");
     }

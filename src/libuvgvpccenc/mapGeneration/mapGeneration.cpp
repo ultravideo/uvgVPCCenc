@@ -480,9 +480,9 @@ void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameCo
     }
 
     // Geometry map background filling
-    bgFillGeometry(*frame->occupancyMapDS, frame->mapHeight, *frame->geometryMapL1);
+    bgFillGeometry(*frame->occupancyMap, *frame->occupancyMapDS, frame->mapHeight, *frame->geometryMapL1);
     if (p_->doubleLayer) {
-        bgFillGeometry(*frame->occupancyMapDS, frame->mapHeight, *frame->geometryMapL2);
+        bgFillGeometry(*frame->occupancyMap,*frame->occupancyMapDS, frame->mapHeight, *frame->geometryMapL2);
     }
 
     // Attribute map background filling
