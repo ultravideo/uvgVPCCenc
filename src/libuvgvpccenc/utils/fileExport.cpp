@@ -694,9 +694,9 @@ void exportImageAttributeBgFill(const std::shared_ptr<FrameContext>& frame) {
                                    uvgutils::zeroPad(frame->frameNumber, 3) + "_RGB444_" + std::to_string(p_->mapWidth) + "x" +
                                    std::to_string(frame->mapHeight) + ".rgb";
     if (p_->doubleLayer) {
-        exportImage(outputPath, *frame->attributeMapL1, *frame->attributeMapL2);
+        exportImageRepacked(outputPath, *frame->attributeMapL1, *frame->attributeMapL2);
     } else {
-        exportImage(outputPath, *frame->attributeMapL1);
+        exportImageRepacked(outputPath, *frame->attributeMapL1);
     }
 }
 
