@@ -311,7 +311,7 @@ inline void setPatchL1(Patch& patch, const int& extremum_D, const std::vector<ty
             const bool overflow = ProjectionMode ? extremum_D > valueOverflowCheck + depth : depth > valueOverflowCheck + extremum_D;
             if (overflow) {
                 patch.depthL1_[pos] = g_infiniteDepth;
-                patch.depthPCidxL1_[pos] = g_infinitenumber;
+                patch.depthPCidxL1_[pos] = g_infinitePointIndex;
                 continue;
             }
 
@@ -326,7 +326,7 @@ inline void setPatchL1(Patch& patch, const int& extremum_D, const std::vector<ty
             // allows not to put the isolated point.
             if (tmp_a > p_->distanceFiltering) {
                 patch.depthL1_[pos] = g_infiniteDepth;
-                patch.depthPCidxL1_[pos] = g_infinitenumber;
+                patch.depthPCidxL1_[pos] = g_infinitePointIndex;
                 // The lowest (minimum depth) point at this position amoung all the points in the patch being at this position (1 or more) is
                 // too far away (>32). So, all the remaining points at this position, if they exist, are higher than the lowest points, and so
                 // they are also further away than 32.
@@ -637,7 +637,7 @@ inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::s
     
     patch.area_ = patchSize;    
     patch.depthL1_.assign(patchSize, g_infiniteDepth);
-    patch.depthPCidxL1_.assign(patchSize, g_infinitenumber);
+    patch.depthPCidxL1_.assign(patchSize, g_infinitePointIndex); //TODO(lf): voxels or points ? Rename ?
     sharedPeakPerBlock.assign(widthPeakPerBlockBlk * heightPeakPerBlockBlk, !patch.projectionMode_ ? g_infiniteDepth : 0);
         // If projectionMode 0: positive axis --> find max --> init to 0
         //                       ------------------> axis
@@ -830,7 +830,7 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     // assert(patch.widthInPPBlk_ == patch.widthInPixel_ / dsRes && patch.heightInPPBlk_ == patch.heightInPixel_ / dsRes);
 
     patch.depthL1_.assign(patchSize, g_infiniteDepth);
-    patch.depthPCidxL1_.assign(patchSize, g_infinitenumber);
+    patch.depthPCidxL1_.assign(patchSize, g_infinitePointIndex);
 
     sharedPeakPerBlock.assign(widthPeakPerBlockBlk * heightPeakPerBlockBlk, !patch.projectionMode_ ? g_infiniteDepth : 0);
 

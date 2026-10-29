@@ -51,6 +51,7 @@ using typeVoxelId = uint32_t;
 
 const typeGeometryInput g_infiniteDepth = (std::numeric_limits<typeGeometryInput>::max)();  // TODO(lf)be sure it is well sync with type geo
 const size_t g_infinitenumber = (std::numeric_limits<size_t>::max)();
+const typeVoxelId g_infinitePointIndex = (std::numeric_limits<typeVoxelId>::max)();
 const size_t g_valueNotSet = (std::numeric_limits<size_t>::max)();
 
 constexpr size_t INVALID_PATCH_INDEX = std::numeric_limits<size_t>::max();

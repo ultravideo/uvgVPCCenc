@@ -155,8 +155,8 @@ struct Patch {
     std::vector<typeGeometryInput> depthL2_;  // depth value Second layer
 
     // Index of the point in the PC for attribute retrieving during attribute map generation TODO(lf): use for Surface separation?
-    std::vector<size_t> depthPCidxL1_;
-    std::vector<size_t> depthPCidxL2_;
+    std::vector<typeVoxelId> depthPCidxL1_;
+    std::vector<typeVoxelId> depthPCidxL2_;
 
     // inter packing //
     PatchType patchType = PatchType::I_INTRA;
