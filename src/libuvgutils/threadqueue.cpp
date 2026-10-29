@@ -102,7 +102,9 @@ void Job::wait() {
 
 void Job::complete() {
     // std::unique_lock lock(mtx_);
-    // state_ = threadqueue_job_state::THREADQUEUE_JOB_STATE_DONE;
+    // state_ = threadqueue_job_state::THREADQUEUE_JOB_STATE_DONE;    
+    // Release bound shared_ptrs (FrameContext, GOF) immediately upon job completion
+    func_ = nullptr;
     completed_ = true;
     cv_.notify_all();
 }
