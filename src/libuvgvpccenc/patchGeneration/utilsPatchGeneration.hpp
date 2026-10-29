@@ -140,16 +140,17 @@ static constexpr std::array<std::array<int, 3>, 122> adjacentPointsSearchFlat = 
     {-1, -2, 2}, {-1, -2, -2}, {-2, 2, 1}, {-2, 2, -1}, {-2, 1, 2}, {-2, 1, -2}, {-2, -1, 2}, {-2, -1, -2}, {-2, -2, 1}, {-2, -2, -1}
 }};
 
-static constexpr std::array<size_t, 9> adjacentPointsSearchFlatOffsets = {
-    0,
-    6,
-    18,
-    26,
-    32,
-    56,
-    80,
-    80,
-    92
+static constexpr std::array<size_t, 10> adjacentPointsSearchFlatOffsets = {
+ 0,
+ 6,
+ 18,
+ 26,
+ 32,
+ 56,
+ 80,
+ 80,
+ 92,
+ 122
 };
 
 

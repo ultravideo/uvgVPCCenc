@@ -275,19 +275,18 @@ void verifyConfig() {
                                  std::to_string(MAX_GOF_SIZE) + ").");        
     }
 
-    if (p_->PSmaxAllowedDist2RawPointsDetection > adjacentPointsSearchFlatOffsets.size()) {
-        throw std::runtime_error("The PSmaxAllowedDist2RawPointsDetection (" +
-                            std::to_string(p_->PSmaxAllowedDist2RawPointsDetection) +
-                            ") is bigger than the size of adjacentPointsSearchFlatOffsets (" +
-                            std::to_string(adjacentPointsSearchFlatOffsets.size()) + ")."); 
+    if (p_->PSmaxAllowedDist2RawPointsDetection >= adjacentPointsSearchFlatOffsets.size()) {
+    throw std::runtime_error("The PSmaxAllowedDist2RawPointsDetection (" +
+        std::to_string(p_->PSmaxAllowedDist2RawPointsDetection) +
+        ") must be smaller than the size of adjacentPointsSearchFlatOffsets (" +
+        std::to_string(adjacentPointsSearchFlatOffsets.size()) + ").");
     }
-
-    if (p_->PSMaxPropagationDistance > adjacentPointsSearchFlatOffsets.size()) {
-        throw std::runtime_error("The PSMaxPropagationDistance (" +
-                            std::to_string(p_->PSMaxPropagationDistance) +
-                            ") is bigger than the size of adjacentPointsSearchFlatOffsets (" +
-                            std::to_string(adjacentPointsSearchFlatOffsets.size()) + ")."); 
-    }    
+    if (p_->PSMaxPropagationDistance >= adjacentPointsSearchFlatOffsets.size()) {
+    throw std::runtime_error("The PSMaxPropagationDistance (" +
+        std::to_string(p_->PSMaxPropagationDistance) +
+        ") must be smaller than the size of adjacentPointsSearchFlatOffsets (" +
+        std::to_string(adjacentPointsSearchFlatOffsets.size()) + ").");
+    }   
 
     
     if (p_->geoBitDepthInput < p_->geoBitDepthShiftVoxel) {
@@ -360,8 +359,20 @@ void verifyConfig() {
             "This parameter is ignored when SBPA is disabled, so whether it is true or false has no effect on the encoding.\n");
     }
 
-    if (p_->PSMaxPropagationDistance == 0) {
-        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG","'PSMaxPropagationDistance' is set to 0, disabling propagation during the iterative LPS patch creation stage (after the first iteration, which depends on 'LPSRSVoxelDistancePropagation'). This is likely unintended, as every connected component generated during the iterative stage will contain only a single point and will therefore be discarded.\n");
+    if (p_->PSMaxPropagationDistance == 0 && p_->useLPS == false) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
+        "'PSMaxPropagationDistance' is set to 0 while LPS is disabled (useLPS=false). "
+        "This disables propagation during the iterative PS patch creation stage. "
+        "This is likely unintended: each connected component generated will contain only a single point and will therefore be discarded.\n");
+    }
+
+    if (p_->PSMaxPropagationDistance == 0 && p_->useLPS == true) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
+        "'PSMaxPropagationDistance' is set to 0 while LPS is enable (useLPS=true). "
+        "This disables propagation during the iterative LPS patch creation stage, "
+        "except for the first iteration, which uses 'LPSRSVoxelDistancePropagation'. "
+        "This is likely unintended: each connected component generated during the "
+        "iterative stage will contain only a single point and will therefore be discarded.\n");
     }    
 
     if (p_->useLosslessPS) {
