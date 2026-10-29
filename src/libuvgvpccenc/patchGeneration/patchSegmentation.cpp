@@ -483,14 +483,12 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
 
 template <typename keyType, size_t Ppi, bool DoubleLayer>
 inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, Patch& patch,
-                          robin_hood::unordered_map<keyType, size_t>& recycledPoints,
+                          std::vector<size_t>& recycledPointIndices,
                           const typeGeometryInput& extremum_D) {
     constexpr size_t normalAxis = getPatchNormalAxis<Ppi>();
     constexpr size_t tangentAxis = getPatchTangentAxis<Ppi>();
     constexpr size_t bitangentAxis = getPatchBitangentAxis<Ppi>();
-    constexpr bool projectionMode = getPatchProjectionMode<Ppi>();
 
-    size_t CC_Count = 0;
     patch.sizeD_ = 0;
 
     if constexpr (DoubleLayer) {
@@ -498,21 +496,17 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
         patch.depthPCidxL2_ = patch.depthPCidxL1_;  // Deep copy
     }
 
-    const size_t gbd = p_->geoBitDepthInput;
-    const size_t gbd2 = p_->geoBitDepthInput * 2;
-
     for (const size_t& pointIndex : cc.points) {
         const auto& point = frame->pointsGeometry[pointIndex];
         const size_t u = static_cast<size_t>(point[tangentAxis] - patch.posU_);
         const size_t v = static_cast<size_t>(point[bitangentAxis] - patch.posV_);
         const size_t p = v * patch.widthInPixel_ + u;
         const typeGeometryInput patchDL1 = patch.depthL1_[p];
-        const keyType loc1D = location1DFromPoint<keyType>(point,gbd,gbd2);
 
         if (patchDL1 == g_infiniteDepth) {
             // lf: this point has been filtered (tmp_a>32). It will be processed during next iteration. There is no point in L1 here as the
             // filtering process is done on block of pixels.
-            recycledPoints.emplace(loc1D, pointIndex);
+            recycledPointIndices.push_back(pointIndex);
             continue;
         }
         patch.sizeD_ = std::max<size_t>(patch.sizeD_, static_cast<size_t>(patchDL1));
@@ -534,7 +528,7 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
         const typeGeometryInput deltaD = d - patchDL1;      
         if constexpr (!DoubleLayer) { // Single layer
             if (deltaD >= p_->surfaceThickness || p_->useLosslessPS) {
-                recycledPoints.emplace(loc1D, pointIndex);
+                recycledPointIndices.push_back(pointIndex);
             }
             continue;
         }
@@ -558,7 +552,9 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
             //  d_L1 = a / d_L2 = a-2 
             //  d = a-1 --> d > d_L2  
             //
-            if(p_->useLosslessPS) recycledPoints.emplace(loc1D, pointIndex);
+            if(p_->useLosslessPS) {
+                recycledPointIndices.push_back(pointIndex);
+            }
 
             continue;
         }
@@ -572,8 +568,7 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
             if (patch.depthL2_[p] != patchDL1 && p_->useLosslessPS) { // if the point is not part of the L1 [2]
                 // there are two different points at this location in L1 and L2.
                 const size_t overwrittendPointIndex = patch.depthPCidxL2_[p];
-                const size_t overwrittendPointLoc1D = location1DFromPoint<keyType>(frame->pointsGeometry[overwrittendPointIndex],gbd,gbd2);
-                recycledPoints.emplace(overwrittendPointLoc1D, overwrittendPointIndex);
+                recycledPointIndices.push_back(overwrittendPointIndex);
             }
             patch.depthL2_[p] = d; // [3]
             patch.depthPCidxL2_[p] = pointIndex; // [3]
@@ -591,11 +586,12 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
                 //      ^     ^   ^
                 //      L1    L2| C 
                 //      0 1 2 3 4 5 
-            if(p_->useLosslessPS) recycledPoints.emplace(loc1D, pointIndex);
+            if (p_->useLosslessPS) {
+                recycledPointIndices.push_back(pointIndex);
+            }
             continue;
         }
-        recycledPoints.emplace(loc1D, pointIndex);
-
+        recycledPointIndices.push_back(pointIndex);
     }
 }
 
@@ -764,7 +760,7 @@ inline bool canReachMinNAP(const size_t pointCount, const size_t adjustedMinNAP)
 
 template <typename keyType,size_t Ppi>
 inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-                        std::vector<typeGeometryInput>& sharedPeakPerBlock,std::vector<size_t>& sharedFifo,
+                        std::vector<typeGeometryInput>& sharedPeakPerBlock,std::vector<size_t>& sharedFifo,std::vector<size_t>& sharedRecycledPointsIndices,
                     const size_t& quantizerPatchSize
         
         
@@ -866,25 +862,33 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
         setPatchL1<false>(patch, extremum_D, sharedPeakPerBlock);
     }
     
-    robin_hood::unordered_map<keyType, size_t> recycledPoints;
+    sharedRecycledPointsIndices.clear();
     if (p_->doubleLayer) {
-        finalizePatchLPS<keyType, Ppi, true>(cc, frame, patch, recycledPoints, extremum_D);
+        finalizePatchLPS<keyType, Ppi, true>(cc, frame, patch, sharedRecycledPointsIndices, extremum_D);
     } else {
-        finalizePatchLPS<keyType, Ppi, false>(cc, frame, patch, recycledPoints, extremum_D);
+        finalizePatchLPS<keyType, Ppi, false>(cc, frame, patch, sharedRecycledPointsIndices, extremum_D);
     }
 
     // Early stop to avoid creating for very small ccs
-    if (!canReachMinNAP(recycledPoints.size(), adjustedMinNAP)) {
+    if (!canReachMinNAP(sharedRecycledPointsIndices.size(), adjustedMinNAP)) {
         return;
+    }
+
+    robin_hood::unordered_map<keyType, size_t> recycledPoints;
+    recycledPoints.reserve(sharedRecycledPointsIndices.size());
+    const size_t gbd = p_->geoBitDepthInput;
+    const size_t gbd2 = p_->geoBitDepthInput * 2;
+    for (const size_t ptIdx : sharedRecycledPointsIndices) {
+        const keyType loc1D = location1DFromPoint<keyType>(frame->pointsGeometry[ptIdx], gbd, gbd2);
+        recycledPoints.emplace(loc1D, ptIdx);
     }
 
     // Create the CC of the remaining points
     std::vector<ConnectedComponent> newCCs;
     pointBasedConnectedComponentsCreation<keyType>(frame, Ppi, recycledPoints, newCCs, sharedFifo);
-
     // Recursive part
     for(ConnectedComponent& cc_rec : newCCs) { // for CC recursive
-        patchCreationLPS<keyType, Ppi>(patchList, cc_rec, frame, sharedPeakPerBlock,sharedFifo, quantizerPatchSize);
+        patchCreationLPS<keyType, Ppi>(patchList, cc_rec, frame, sharedPeakPerBlock,sharedFifo, sharedRecycledPointsIndices, quantizerPatchSize);
     }
 }
 
@@ -1289,7 +1293,8 @@ void PatchGeneration::patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::Fr
     sharedFifo.reserve(65536);
     std::vector<typeGeometryInput> sharedPeakPerBlock;
     sharedPeakPerBlock.reserve(16384); 
-    
+    std::vector<size_t> sharedRecycledPointsIndices;
+    sharedRecycledPointsIndices.reserve(4096);
 
     // Connected components creation (first iteration)
     std::vector<size_t> voxelIdToCCId(voxelCount,0);
@@ -1338,22 +1343,22 @@ void PatchGeneration::patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::Fr
     for(ConnectedComponent& cc : connectedComponents) {
         switch (cc.ppi) {
             case 0:
-                patchCreationLPS<keyType, 0>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo, quantizerPatchSize);
+                patchCreationLPS<keyType, 0>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
                 break;
             case 1:
-                patchCreationLPS<keyType, 1>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo, quantizerPatchSize);
+                patchCreationLPS<keyType, 1>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
                 break;
             case 2:
-                patchCreationLPS<keyType, 2>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo, quantizerPatchSize);
+                patchCreationLPS<keyType, 2>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
                 break;
             case 3:
-                patchCreationLPS<keyType, 3>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo, quantizerPatchSize);
+                patchCreationLPS<keyType, 3>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
                 break;
             case 4:
-                patchCreationLPS<keyType, 4>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo, quantizerPatchSize);
+                patchCreationLPS<keyType, 4>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
                 break;
             case 5:
-                patchCreationLPS<keyType, 5>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo, quantizerPatchSize);
+                patchCreationLPS<keyType, 5>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
                 break;
             default:
                 assert(false);
