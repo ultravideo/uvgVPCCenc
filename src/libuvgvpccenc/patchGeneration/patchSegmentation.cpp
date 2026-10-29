@@ -44,6 +44,7 @@
 #include <memory>
 #include <string>
 #include <vector>
+#include <bit>
 
 #include <robin_hood.h>
 #include "utils/constants.hpp"
@@ -231,9 +232,9 @@ template <bool ProjectionMode>
 inline void setInitialPatchL1(Patch& patch, const ConnectedComponent& cc, std::vector<typeGeometryInput>& peakPerBlock,
                               const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, int& extremum_D) {
     const size_t widthInPixel = patch.widthInPixel_;
-    const size_t ppbRes = p_->peakPerBlockBlockSize;
-    const size_t widthInPpBlk = widthInPixel / ppbRes;
-
+    assert(p_->peakPerBlockBlockSize % 2 == 0);
+    const size_t ppbShift = std::countr_zero(p_->peakPerBlockBlockSize); // peakPerBlockBlockSize is a power of 2
+    const size_t widthInPpBlk = widthInPixel >> ppbShift;
 
     for (const size_t pointIndex : cc.points) {
         const auto& point = frame->pointsGeometry[pointIndex];
@@ -243,8 +244,8 @@ inline void setInitialPatchL1(Patch& patch, const ConnectedComponent& cc, std::v
         const size_t v = static_cast<size_t>(point[patch.bitangentAxis_] - patch.posV_);
         const size_t p = v * widthInPixel + u;
         
-        const size_t uPpBlk = u / ppbRes;
-        const size_t vPpBlk = v / ppbRes;        
+        const size_t uPpBlk = u >> ppbShift;
+        const size_t vPpBlk = v >> ppbShift;       
         const size_t pPpBlk = vPpBlk * widthInPpBlk + uPpBlk;
 
         assert(u < widthInPixel);
@@ -295,13 +296,18 @@ inline void setPatchL1(Patch& patch, const int& extremum_D, const std::vector<ty
     const size_t valueOverflowCheck =
         (1U << 8U) - 1 - p_->surfaceThickness;  // lf: In TMC2, 8 corresponds to geometryNominal2dBitdepth, which probably refers to the
                                                 // geometry ouput (geometry maps use uint8)
-    const size_t ppbRes = p_->peakPerBlockBlockSize;
-    const size_t widthInPpBlk = patch.widthInPixel_ / ppbRes;
 
+    const size_t ppbShift = std::countr_zero(p_->peakPerBlockBlockSize);
+    const size_t ppBlkShift = std::countr_zero(p_->patchPackingBlockSize);
+    const size_t widthInPpBlk = patch.widthInPixel_ >> ppbShift;
 
     for (size_t v = 0; v < patch.heightInPixel_; ++v) {
+        const size_t vPpBlkOffset = (v >> ppbShift) * widthInPpBlk;
+        const size_t vOccBlkOffset = (v >> ppBlkShift) * patch.widthInPPBlk_;
+        const size_t rowPos = v * patch.widthInPixel_;        
+        
         for (size_t u = 0; u < patch.widthInPixel_; ++u) {
-            const size_t pos = v * patch.widthInPixel_ + u;
+            const size_t pos = rowPos + u;
             const typeGeometryInput depth = patch.depthL1_[pos];
             if (depth == g_infiniteDepth) {
                 continue;
@@ -315,10 +321,7 @@ inline void setPatchL1(Patch& patch, const int& extremum_D, const std::vector<ty
                 continue;
             }
 
-            const size_t uPpBlk = u / ppbRes;
-            const size_t vPpBlk = v / ppbRes;        
-            const size_t pPpBlk = vPpBlk * widthInPpBlk + uPpBlk;
-
+            const size_t pPpBlk = vPpBlkOffset + (u >> ppbShift);
             assert(pPpBlk < peakPerBlock.size());
             const int tmp_a = std::abs(depth - peakPerBlock[pPpBlk]);
 
@@ -333,8 +336,7 @@ inline void setPatchL1(Patch& patch, const int& extremum_D, const std::vector<ty
                 continue;
             }
 
-            const size_t ppBlkSize = p_->patchPackingBlockSize;
-            patch.patchOccupancyMap_[(u / ppBlkSize) + (v / ppBlkSize) * patch.widthInPPBlk_] = 1U;
+            patch.patchOccupancyMap_[vOccBlkOffset + (u >> ppBlkShift)] = 1U;
 
             if constexpr (ProjectionMode) {
                 patch.depthL1_[pos] = static_cast<int16_t>((static_cast<int16_t>(extremum_D) - patch.depthL1_[pos])); // Turn into relative position
