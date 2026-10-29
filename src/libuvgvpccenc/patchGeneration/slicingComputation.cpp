@@ -256,111 +256,6 @@ inline size_t getPos1D(const Point2D& pt) { return pt.x + (pt.y << (p_->geoBitDe
 constexpr size_t POS1D_NA = std::numeric_limits<size_t>::max();
 constexpr size_t INDEX_NA = std::numeric_limits<size_t>::max();
 
-template <const std::array<size_t, 2>& axis>
-struct MapSearch {
-    robin_hood::unordered_flat_map<size_t, size_t> pos1DToIndexSlicePointsNotInASubsliceYet;
-    std::vector<size_t> currentSubsliceChildPos1D;
-
-    MapSearch(const std::vector<size_t>& slice, const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry) {
-        pos1DToIndexSlicePointsNotInASubsliceYet.reserve(slice.size());
-        currentSubsliceChildPos1D.reserve(slice.size());
-
-        for (size_t pointIndexSlice = 0; pointIndexSlice < slice.size(); ++pointIndexSlice) {
-            const size_t pos1D = getPos1D(pointsGeometry[slice[pointIndexSlice]][axis[0]], pointsGeometry[slice[pointIndexSlice]][axis[1]]);
-            pos1DToIndexSlicePointsNotInASubsliceYet[pos1D] = pointIndexSlice;
-        }
-    }
-
-    size_t findNeighborIndexSlice(const size_t& adjPos1D) {
-        const auto itNew = pos1DToIndexSlicePointsNotInASubsliceYet.find(adjPos1D);
-        if (itNew != pos1DToIndexSlicePointsNotInASubsliceYet.end()) {
-            return itNew->second;
-        }
-        return INDEX_NA;
-    }
-
-    void addSubsliceChild(const size_t& pos1D) { currentSubsliceChildPos1D.emplace_back(pos1D); }
-
-    void endOfSubslice() {
-        // End sublice -> remove parents and childs of the current subslice from the slice
-        // Removal form the pos1DToIndexSlicePointsNotInASubsliceYet map of the childs linked to the points in the subslice
-        // These childs will never be freed (they are not in the slice Map to be found again by the FindNeighbors method)
-        for (const auto& childPos1D : currentSubsliceChildPos1D) {
-            this->erase(childPos1D);
-        }
-        currentSubsliceChildPos1D.clear();
-    }
-
-    void erase(const size_t& pos1D) { pos1DToIndexSlicePointsNotInASubsliceYet.erase(pos1D); }
-};
-
-template <typename indexType,const std::array<size_t, 2>& axis>
-inline bool findNSetNextPoint(size_t& bestCandidateIndexSlice, size_t& distanceBestCandidate,
-                              std::vector<indexType>& childToParentAxis, const size_t& currentPointIndexPG,
-                              const std::vector<size_t>& slice, std::vector<bool>& isInASubslice, MapSearch<axis>& mapSearch,
-                              const Point2D& currentPoint2D, const Vector2D& previousVector) {
-    const int maxCoord = (1 << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel)) - 1;
-
-    // select index of the right adjacent point list --> Need vector V in the function
-    // Offset to transform [-3, 3] → [0, 6]
-    const size_t indexVectorTable = LookUpVectorSetHoleDist5[3 - previousVector.x][previousVector.y + 3];
-    assert(indexVectorTable != NA);
-
-    const auto& shiftList = orderedAdjacentPointSearch2DDist5[indexVectorTable];
-    const size_t adjacentPointCount = orderedAdjacentPointSearch2DDist5Count[indexVectorTable];
-
-    size_t shiftIndex = 0;
-    // The first loop finds the best candidate, that is the first neighbor point to exist (the shift list is ordered so that the first found
-    // neighboring point is the best candidate).
-    for (; shiftIndex < adjacentPointCount; ++shiftIndex) {
-        const auto& shift = shiftList[shiftIndex];
-        const Point2D adjPoint2D = currentPoint2D + shift;
-        if (adjPoint2D.x < 0 || adjPoint2D.x > maxCoord || adjPoint2D.y < 0 || adjPoint2D.y > maxCoord) continue;
-        
-        const size_t adjPos1D = getPos1D(adjPoint2D);
-
-        const size_t neighborIndexSlice = mapSearch.findNeighborIndexSlice(adjPos1D);
-        if (neighborIndexSlice != INDEX_NA) {
-            bestCandidateIndexSlice = neighborIndexSlice;
-            distanceBestCandidate = distancesLUT[3 - shift.x][shift.y + 3];
-            mapSearch.erase(adjPos1D);
-            break;
-        }
-    }
-
-    if (shiftIndex == adjacentPointCount) {
-        // No best candidate was found, so the current point has no neighbor.
-        return false;
-    }
-
-    ++shiftIndex;
-
-    // The second loop add all found points (after the best candidate) whose distance is less than the best candidate distance + 1, and make
-    // them childs.
-    const size_t distanceBestCandidateExtended = distanceBestCandidate + 1;
-
-    for (; shiftIndex < adjacentPointCount; ++shiftIndex) {
-        const auto& shift = shiftList[shiftIndex];
-
-        // The best candidate has been found, so compute the distance of the potential next point, and consider it as a new child only if the
-        // distance is < or = to the distance of the best candidate
-        if (distancesLUT[3 - shift.x][shift.y + 3] > distanceBestCandidateExtended) continue;
-
-        const Point2D adjPoint2D = currentPoint2D + shift;
-        if (adjPoint2D.x < 0 || adjPoint2D.x > maxCoord || adjPoint2D.y < 0 || adjPoint2D.y > maxCoord) continue;
-        const size_t adjPos1D = getPos1D(adjPoint2D);
-        const size_t neighborIndexSlice = mapSearch.findNeighborIndexSlice(adjPos1D);
-        if (neighborIndexSlice != INDEX_NA) {
-            if (isInASubslice[neighborIndexSlice]) continue;
-            isInASubslice[neighborIndexSlice] = true;
-            const indexType neighborIndexPG = slice[neighborIndexSlice];
-            childToParentAxis[neighborIndexPG] = currentPointIndexPG;
-            mapSearch.addSubsliceChild(adjPos1D);
-        }
-    }
-
-    return true;  // The current point has neighbors
-}
 
 // /* VectorMethod function is calculating the dot product of vect and the projection planes' normals according to the study axis */
 // normalVectorIntoPPI
@@ -477,163 +372,6 @@ inline PPI getPreviousPPI(const Vector2D& previousVector) {
     return normalVectorIntoPPI[AxisIndex<axis>()][max_idx];
 }
 
-// Weaving of a single subslice
-template <typename indexType,const std::array<size_t, 2>& axis>
-void subsliceWeaving(
-    const size_t subsliceStartingPointIndexPG,  // Point geometry (global shared indexing) index of the starting point in the subslice
-    const Point2D& startingPoint2D,
-    const std::vector<size_t>& slice,  // Slice containing the point indices in PG
-    const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-    std::vector<indexType>& childToParentAxis,
-    std::vector<bool>& isInASubslice,           // Flags to track which slice points are already in a subslice
-    std::vector<size_t>& parentOrderedIndexPG,  // Ordered list of parents (global indices)
-    std::vector<PPI>& parentOrderedPPIs,        // Ordered list of PPIs corresponding to parents
-    std::vector<size_t>& subsliceOrderedIndexPGIntermediaryExportation, MapSearch<axis>& mapSearch, const size_t& frameId) {
-        
-    size_t currentPointIndexPG = subsliceStartingPointIndexPG;
-    Point2D currentPoint2D = startingPoint2D;
-    Vector2D startingVector = {0, 0};  // start - current
-    Vector2D previousVector = {1, 0};  // previousVector (also indicate which search matrix to use)
-    bool isStartPoint = true;
-
-    // Point after point, create a subslice
-    while (true) {
-        /*--- Find the best candidate and its childs ---*/
-        size_t distanceBestCandidate = {};
-        size_t bestCandidateIndexSlice = {};
-        const bool hasNeighbor =
-            findNSetNextPoint<indexType,axis>(bestCandidateIndexSlice, distanceBestCandidate, childToParentAxis, currentPointIndexPG, slice,
-                                    isInASubslice, mapSearch, currentPoint2D, previousVector);
-        if (!hasNeighbor) {
-            break;  // No new neighbors: end of subslice
-        }
-
-        const size_t bestCandidateIndexPG = slice[bestCandidateIndexSlice];
-        const Point2D bestCandidatePoint2D = {pointsGeometry[bestCandidateIndexPG][axis[0]], pointsGeometry[bestCandidateIndexPG][axis[1]]};
-
-        /*--- Check if subslice should close (return to starting point) ---*/
-        if (!isStartPoint) {
-            const bool closeSubslice =
-                isEndOfSubslice<axis>(distanceBestCandidate, currentPoint2D, previousVector, bestCandidatePoint2D, startingVector);
-            if (closeSubslice) {
-                if (!isInASubslice[bestCandidateIndexSlice]) {
-                    // Mark the best candidate as child of the current point
-                    childToParentAxis[bestCandidateIndexPG] = currentPointIndexPG;
-                    isInASubslice[bestCandidateIndexSlice] = true;
-                }
-                break;  // Subslice ends by looping back to its starting point
-            }
-        }
-
-        /*--- Update current point with best candidate ---*/
-
-        // Update direction vector (between current and next)
-        previousVector = {bestCandidatePoint2D.x - currentPoint2D.x, bestCandidatePoint2D.y - currentPoint2D.y};
-        if (isStartPoint) {
-            parentOrderedPPIs.emplace_back(getPreviousPPI<axis>(previousVector));
-        } else {
-            if (abs(previousVector.x) == abs(previousVector.y)) {
-                // Diagonal points will get a ppi during ppi filling.
-                parentOrderedPPIs.emplace_back(PPI::ppiBlank);
-            } else {
-                parentOrderedPPIs.emplace_back(getPreviousPPI<axis>(previousVector));
-            }
-        }
-        currentPoint2D = bestCandidatePoint2D;
-        currentPointIndexPG = bestCandidateIndexPG;
-        startingVector = {startingPoint2D.x - currentPoint2D.x, startingPoint2D.y - currentPoint2D.y};
-
-        isInASubslice[bestCandidateIndexSlice] = true;        
-
-        if (p_->exportIntermediateFiles) {
-            subsliceOrderedIndexPGIntermediaryExportation.emplace_back(bestCandidateIndexPG);
-        }
-        parentOrderedIndexPG.emplace_back(bestCandidateIndexPG);
-        isStartPoint = false;
-    }
-
-    ////////////////////
-    /// end subslice ///
-    ////////////////////
-
-    if (p_->exportIntermediateFiles) {
-        if (axis == axisX) exportIntermediateSubslices[frameId][0].emplace_back(subsliceOrderedIndexPGIntermediaryExportation);
-        if (axis == axisY) exportIntermediateSubslices[frameId][1].emplace_back(subsliceOrderedIndexPGIntermediaryExportation);
-        if (axis == axisZ) exportIntermediateSubslices[frameId][2].emplace_back(subsliceOrderedIndexPGIntermediaryExportation);
-    }
-
-    // PPI attribution for the last point in the subslice
-    if (isStartPoint) {  // Subslice made of only one point
-        parentOrderedPPIs.emplace_back(PPI::ppi0);
-    } else {
-        if (parentOrderedPPIs.back() == PPI::ppiBlank) {
-            // If last point has a blank ppi, assign a ppi (create a bound for the filling ppi process)
-            const Vector2D previousVectorTemp = {startingPoint2D.x - currentPoint2D.x, startingPoint2D.y - currentPoint2D.y};
-            parentOrderedPPIs.emplace_back(getPreviousPPI<axis>(previousVectorTemp));
-        } else {
-            parentOrderedPPIs.emplace_back(parentOrderedPPIs.back());
-        }
-    }
-
-    mapSearch.endOfSubslice();
-}
-
-template <typename indexType,const std::array<size_t, 2>& axis>
-void sliceWeaving(const std::vector<size_t>& slice, const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                  std::vector<indexType>& childToParentAxis, std::vector<PPI>& pointPPIsAxis, const size_t& frameId) {
-    const size_t sliceSize = slice.size();
-    int startingPointIndexSlice = -1;
-
-    // Flags to track if a slice point is already assigned to a subslice
-    std::vector<bool> isInASubslice(slice.size(), false);
-
-    std::vector<PPI> parentOrderedPPIs;
-    parentOrderedPPIs.reserve(sliceSize);
-
-    std::vector<size_t> parentOrderedIndexPG;
-    parentOrderedIndexPG.reserve(sliceSize);
-
-    // Stores indices of the current subslice for intermediate export
-    std::vector<size_t> subsliceOrderedIndexPGIntermediaryExportation;
-
-    MapSearch<axis> mapSearch(slice, pointsGeometry);
-
-    // Slice weaving: process each subslice until there is no remaining point in the slice
-    while (true) {
-        // Find first point not already in a subslice (slice points are ordered along X axis)
-        auto itStart = std::find(isInASubslice.begin() + startingPointIndexSlice + 1, isInASubslice.end(), false);
-        if (itStart == isInASubslice.end()) {
-            break;  // All slice points are assigned, end of slice weaving
-        }
-        startingPointIndexSlice = static_cast<int>(std::distance(isInASubslice.begin(), itStart));
-
-        // Initialize new subslice
-        const size_t startingPointIndexPG = slice[startingPointIndexSlice];  // Starting point of the subslice
-        const Point2D startingPoint2D = {pointsGeometry[startingPointIndexPG][axis[0]], pointsGeometry[startingPointIndexPG][axis[1]]};
-        const size_t startingPos1D = getPos1D(startingPoint2D);
-        mapSearch.erase(startingPos1D);
-        parentOrderedIndexPG.emplace_back(startingPointIndexPG);
-        isInASubslice[startingPointIndexSlice] = true;
-
-        if (p_->exportIntermediateFiles) {
-            subsliceOrderedIndexPGIntermediaryExportation.clear();
-            subsliceOrderedIndexPGIntermediaryExportation.emplace_back(startingPointIndexPG);
-        }
-
-        subsliceWeaving<indexType,axis>(startingPointIndexPG, startingPoint2D, slice, pointsGeometry, childToParentAxis, isInASubslice,
-                              parentOrderedIndexPG, parentOrderedPPIs, subsliceOrderedIndexPGIntermediaryExportation, mapSearch, frameId);
-    }
-
-    /////////////////////
-    ///// end slice /////
-    /////////////////////
-
-    // Smooth PPI and final PPI attribution for this axis
-    slicePPISmoothing(parentOrderedPPIs);
-    for (size_t orderedSliceIndex = 0; orderedSliceIndex < parentOrderedPPIs.size(); ++orderedSliceIndex) {
-        pointPPIsAxis[parentOrderedIndexPG[orderedSliceIndex]] = parentOrderedPPIs[orderedSliceIndex];
-    }
-}
 
 template<typename indexType>
 void internalPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
@@ -660,42 +398,6 @@ const std::vector<indexType>& childToParentX,
         }
     }
 
-}
-
-void createSlices(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                  std::vector<std::optional<std::vector<size_t>>>& levelToSliceX,
-                  std::vector<std::optional<std::vector<size_t>>>& levelToSliceY,
-                  std::vector<std::optional<std::vector<size_t>>>& levelToSliceZ) {
-    const size_t nbMaxSlices = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel));
-    const size_t estNbPointsPerSlice = nbMaxSlices * 2;
-
-    for (size_t ptIndexPG = 0; ptIndexPG < pointsGeometry.size(); ++ptIndexPG) {
-        const auto& point = pointsGeometry[ptIndexPG];
-
-        // X axis
-        auto& xSlice = levelToSliceX[point[0]];
-        if (!xSlice.has_value()) {
-            xSlice = std::vector<size_t>();
-            xSlice->reserve(estNbPointsPerSlice);
-        }
-        xSlice->push_back(ptIndexPG);
-
-        // Y axis
-        auto& ySlice = levelToSliceY[point[1]];
-        if (!ySlice.has_value()) {
-            ySlice = std::vector<size_t>();
-            ySlice->reserve(estNbPointsPerSlice);
-        }
-        ySlice->push_back(ptIndexPG);
-
-        // Z axis
-        auto& zSlice = levelToSliceZ[point[2]];
-        if (!zSlice.has_value()) {
-            zSlice = std::vector<size_t>();
-            zSlice->reserve(estNbPointsPerSlice);
-        }
-        zSlice->push_back(ptIndexPG);
-    }
 }
 
 template <const std::array<size_t, 2>& axis>
@@ -748,19 +450,352 @@ void createTempPointCloudForSlicingExportation(const std::shared_ptr<FrameContex
     FileExport::exportPointCloudSubslices(frame, pointsGeometry, attributes, axisStr);
 }
 
+constexpr uint32_t INDEX_NA_U32 = std::numeric_limits<uint32_t>::max();
+
+template <const std::array<size_t, 2>& axis>
+struct MapSearch {
+    // Flat grid mapping 1D slice positions (pos1D) to slice point indices for points not in a subslice yet
+    // (replaces the old robin_hood::unordered_flat_map pos1DToIndexSlicePointsNotInASubsliceYet)
+    std::vector<uint32_t>& grid;
+    std::vector<size_t>& currentSubsliceChildPos1D;
+    const size_t shiftY;
+
+    MapSearch(std::vector<uint32_t>& sharedGrid,
+              std::vector<size_t>& sharedChildPos1D,
+              const size_t gbdVox,
+              const std::span<const uint32_t>& slice,
+              const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry)
+        : grid(sharedGrid), currentSubsliceChildPos1D(sharedChildPos1D), shiftY(gbdVox) {
+        currentSubsliceChildPos1D.clear();
+        for (size_t pointIndexSlice = 0; pointIndexSlice < slice.size(); ++pointIndexSlice) {
+            const auto& pt = pointsGeometry[slice[pointIndexSlice]];
+            const size_t pos1D = static_cast<size_t>(pt[axis[0]]) + (static_cast<size_t>(pt[axis[1]]) << shiftY);
+            grid[pos1D] = static_cast<uint32_t>(pointIndexSlice);
+        }
+    }
+
+    inline size_t findNeighborIndexSlice(const size_t adjPos1D) const noexcept {
+        const uint32_t idx = grid[adjPos1D];
+        return (idx == INDEX_NA_U32) ? INDEX_NA : static_cast<size_t>(idx);
+    }
+
+    inline void addSubsliceChild(const size_t pos1D) {
+        currentSubsliceChildPos1D.push_back(pos1D);
+    }
+
+    inline void endOfSubslice() noexcept {
+        // End subslice -> remove parents and childs of the current subslice from the slice
+        // Removal from the grid of the childs linked to the points in the subslice
+        // These childs will never be freed (they are not in the slice grid to be found again by the findNeighborIndexSlice method)
+        for (const size_t childPos1D : currentSubsliceChildPos1D) {
+            grid[childPos1D] = INDEX_NA_U32;
+        }
+        currentSubsliceChildPos1D.clear();
+    }
+
+    inline void erase(const size_t pos1D) noexcept {
+        grid[pos1D] = INDEX_NA_U32;
+    }
+};
+
+struct SlicingScratchBuffers {
+    FlatCSR axisSlices;
+    std::vector<uint32_t> sliceCounts;
+    std::vector<uint32_t> sliceGrid;
+    std::vector<size_t> currentSubsliceChildPos1D;
+    std::vector<uint8_t> isInASubslice;                        // Flags to track if a slice point is already assigned to a subslice
+    std::vector<PPI> parentOrderedPPIs;                        // Ordered list of PPIs corresponding to parents
+    std::vector<size_t> parentOrderedIndexPG;                  // Ordered list of parents (global indices)
+    std::vector<size_t> subsliceOrderedIndexPGIntermediaryExportation;  // Stores indices of the current subslice for intermediate export
+};
+
 template <typename indexType, const std::array<size_t, 2>& axis>
-inline void axisSlicesWeaving(std::vector<std::optional<std::vector<size_t>>>& levelToSlice,
-                              const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                              std::vector<indexType>& childToParent, std::vector<PPI>& pointPPIsAxis,
-                              const size_t& frameId) {
-    for (auto& sliceOpt : levelToSlice) {
-        if (sliceOpt.has_value()) {
-            auto& slice = sliceOpt.value();
+inline bool findNSetNextPoint(size_t& bestCandidateIndexSlice, size_t& distanceBestCandidate,
+                              std::vector<indexType>& childToParentAxis, const size_t& currentPointIndexPG,
+                              const std::span<const uint32_t>& slice, std::vector<uint8_t>& isInASubslice, MapSearch<axis>& mapSearch,
+                              const Point2D& currentPoint2D, const Vector2D& previousVector, const int maxCoord, const size_t shiftY) {
+    // Select index of the right adjacent point list --> Need vector V in the function
+    // Offset to transform [-3, 3] -> [0, 6]
+    const size_t indexVectorTable = LookUpVectorSetHoleDist5[3 - previousVector.x][previousVector.y + 3];
+    assert(indexVectorTable != NA);
+
+    const auto& shiftList = orderedAdjacentPointSearch2DDist5[indexVectorTable];
+    const size_t adjacentPointCount = orderedAdjacentPointSearch2DDist5Count[indexVectorTable];
+
+    size_t shiftIndex = 0;
+    // The first loop finds the best candidate, that is the first neighbor point to exist (the shift list is ordered so that the first found
+    // neighboring point is the best candidate).
+    for (; shiftIndex < adjacentPointCount; ++shiftIndex) {
+        const auto& shift = shiftList[shiftIndex];
+        const Point2D adjPoint2D = currentPoint2D + shift;
+        if (adjPoint2D.x < 0 || adjPoint2D.x > maxCoord || adjPoint2D.y < 0 || adjPoint2D.y > maxCoord) continue;
+
+        const size_t adjPos1D = static_cast<size_t>(adjPoint2D.x) + (static_cast<size_t>(adjPoint2D.y) << shiftY);
+        const size_t neighborIndexSlice = mapSearch.findNeighborIndexSlice(adjPos1D);
+        if (neighborIndexSlice != INDEX_NA) {
+            bestCandidateIndexSlice = neighborIndexSlice;
+            distanceBestCandidate = distancesLUT[3 - shift.x][shift.y + 3];
+            mapSearch.erase(adjPos1D);
+            break;
+        }
+    }
+
+    if (shiftIndex == adjacentPointCount) {
+        // No best candidate was found, so the current point has no neighbor.
+        return false;
+    }
+
+    ++shiftIndex;
+
+    // The second loop adds all found points (after the best candidate) whose distance is less than the best candidate distance + 1, and makes
+    // them childs.
+    const size_t distanceBestCandidateExtended = distanceBestCandidate + 1;
+
+    for (; shiftIndex < adjacentPointCount; ++shiftIndex) {
+        const auto& shift = shiftList[shiftIndex];
+
+        // The best candidate has been found, so compute the distance of the potential next point, and consider it as a new child only if the
+        // distance is < or = to the distance of the best candidate
+        if (distancesLUT[3 - shift.x][shift.y + 3] > distanceBestCandidateExtended) continue;
+
+        const Point2D adjPoint2D = currentPoint2D + shift;
+        if (adjPoint2D.x < 0 || adjPoint2D.x > maxCoord || adjPoint2D.y < 0 || adjPoint2D.y > maxCoord) continue;
+        const size_t adjPos1D = static_cast<size_t>(adjPoint2D.x) + (static_cast<size_t>(adjPoint2D.y) << shiftY);
+        const size_t neighborIndexSlice = mapSearch.findNeighborIndexSlice(adjPos1D);
+        if (neighborIndexSlice != INDEX_NA) {
+            if (isInASubslice[neighborIndexSlice]) continue;
+            isInASubslice[neighborIndexSlice] = 1U;
+            const indexType neighborIndexPG = static_cast<indexType>(slice[neighborIndexSlice]);
+            childToParentAxis[neighborIndexPG] = static_cast<indexType>(currentPointIndexPG);
+            mapSearch.addSubsliceChild(adjPos1D);
+        }
+    }
+
+    return true;  // The current point has neighbors
+}
+
+// Weaving of a single subslice
+template <typename indexType, const std::array<size_t, 2>& axis>
+void subsliceWeaving(
+    const size_t subsliceStartingPointIndexPG,  // Point geometry (global shared indexing) index of the starting point in the subslice
+    const Point2D& startingPoint2D,
+    const std::span<const uint32_t>& slice,     // Slice containing the point indices in PG
+    const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
+    std::vector<indexType>& childToParentAxis,
+    std::vector<uint8_t>& isInASubslice,        // Flags to track which slice points are already in a subslice
+    std::vector<size_t>& parentOrderedIndexPG,  // Ordered list of parents (global indices)
+    std::vector<PPI>& parentOrderedPPIs,        // Ordered list of PPIs corresponding to parents
+    std::vector<size_t>& subsliceOrderedIndexPGIntermediaryExportation,
+    MapSearch<axis>& mapSearch, const size_t& frameId, const int maxCoord, const size_t shiftY) {
+
+    size_t currentPointIndexPG = subsliceStartingPointIndexPG;
+    Point2D currentPoint2D = startingPoint2D;
+    Vector2D startingVector = {0, 0};  // start - current
+    Vector2D previousVector = {1, 0};  // previousVector (also indicates which search matrix to use)
+    bool isStartPoint = true;
+
+    // Point after point, create a subslice
+    while (true) {
+        /*--- Find the best candidate and its childs ---*/
+        size_t distanceBestCandidate = {};
+        size_t bestCandidateIndexSlice = {};
+        const bool hasNeighbor =
+            findNSetNextPoint<indexType, axis>(bestCandidateIndexSlice, distanceBestCandidate, childToParentAxis, currentPointIndexPG, slice,
+                                               isInASubslice, mapSearch, currentPoint2D, previousVector, maxCoord, shiftY);
+        if (!hasNeighbor) {
+            break;  // No new neighbors: end of subslice
+        }
+
+        const size_t bestCandidateIndexPG = slice[bestCandidateIndexSlice];
+        const Point2D bestCandidatePoint2D = {pointsGeometry[bestCandidateIndexPG][axis[0]], pointsGeometry[bestCandidateIndexPG][axis[1]]};
+
+        /*--- Check if subslice should close (return to starting point) ---*/
+        if (!isStartPoint) {
+            const bool closeSubslice =
+                isEndOfSubslice<axis>(distanceBestCandidate, currentPoint2D, previousVector, bestCandidatePoint2D, startingVector);
+            if (closeSubslice) {
+                if (!isInASubslice[bestCandidateIndexSlice]) {
+                    // Mark the best candidate as child of the current point
+                    childToParentAxis[bestCandidateIndexPG] = static_cast<indexType>(currentPointIndexPG);
+                    isInASubslice[bestCandidateIndexSlice] = 1U;
+                }
+                break;  // Subslice ends by looping back to its starting point
+            }
+        }
+
+        /*--- Update current point with best candidate ---*/
+
+        // Update direction vector (between current and next)
+        previousVector = {bestCandidatePoint2D.x - currentPoint2D.x, bestCandidatePoint2D.y - currentPoint2D.y};
+        if (isStartPoint) {
+            parentOrderedPPIs.emplace_back(getPreviousPPI<axis>(previousVector));
+        } else {
+            if (abs(previousVector.x) == abs(previousVector.y)) {
+                // Diagonal points will get a PPI during PPI filling.
+                parentOrderedPPIs.emplace_back(PPI::ppiBlank);
+            } else {
+                parentOrderedPPIs.emplace_back(getPreviousPPI<axis>(previousVector));
+            }
+        }
+        currentPoint2D = bestCandidatePoint2D;
+        currentPointIndexPG = bestCandidateIndexPG;
+        startingVector = {startingPoint2D.x - currentPoint2D.x, startingPoint2D.y - currentPoint2D.y};
+
+        isInASubslice[bestCandidateIndexSlice] = 1U;
+
+        if (p_->exportIntermediateFiles) {
+            subsliceOrderedIndexPGIntermediaryExportation.emplace_back(bestCandidateIndexPG);
+        }
+        parentOrderedIndexPG.emplace_back(bestCandidateIndexPG);
+        isStartPoint = false;
+    }
+
+    ////////////////////
+    /// end subslice ///
+    ////////////////////
+
+    if (p_->exportIntermediateFiles) {
+        if (axis == axisX) exportIntermediateSubslices[frameId][0].emplace_back(subsliceOrderedIndexPGIntermediaryExportation);
+        if (axis == axisY) exportIntermediateSubslices[frameId][1].emplace_back(subsliceOrderedIndexPGIntermediaryExportation);
+        if (axis == axisZ) exportIntermediateSubslices[frameId][2].emplace_back(subsliceOrderedIndexPGIntermediaryExportation);
+    }
+
+    // PPI attribution for the last point in the subslice
+    if (isStartPoint) {  // Subslice made of only one point
+        parentOrderedPPIs.emplace_back(PPI::ppi0);
+    } else {
+        if (parentOrderedPPIs.back() == PPI::ppiBlank) {
+            // If last point has a blank PPI, assign a PPI (create a bound for the filling PPI process)
+            const Vector2D previousVectorTemp = {startingPoint2D.x - currentPoint2D.x, startingPoint2D.y - currentPoint2D.y};
+            parentOrderedPPIs.emplace_back(getPreviousPPI<axis>(previousVectorTemp));
+        } else {
+            parentOrderedPPIs.emplace_back(parentOrderedPPIs.back());
+        }
+    }
+
+    mapSearch.endOfSubslice();
+}
+
+template <typename indexType, const std::array<size_t, 2>& axis>
+void sliceWeaving(const std::span<const uint32_t>& slice,
+                  const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
+                  std::vector<indexType>& childToParentAxis,
+                  std::vector<PPI>& pointPPIsAxis,
+                  const size_t& frameId,
+                  SlicingScratchBuffers& scratch,
+                  const size_t gbdVox) {
+    const size_t sliceSize = slice.size();
+    const int maxCoord = (1 << gbdVox) - 1;
+
+    // Reset reusable scratch buffers for the current slice
+    scratch.isInASubslice.assign(sliceSize, 0U);
+    scratch.parentOrderedPPIs.clear();
+    scratch.parentOrderedPPIs.reserve(sliceSize);
+    scratch.parentOrderedIndexPG.clear();
+    scratch.parentOrderedIndexPG.reserve(sliceSize);
+
+    MapSearch<axis> mapSearch(scratch.sliceGrid, scratch.currentSubsliceChildPos1D, gbdVox, slice, pointsGeometry);
+    size_t searchIdx = 0;
+
+    // Slice weaving: process each subslice until there is no remaining point in the slice
+    while (true) {
+        // Find first point not already in a subslice (slice points are ordered along axis[0])
+        while (searchIdx < sliceSize && scratch.isInASubslice[searchIdx] != 0U) {
+            ++searchIdx;
+        }
+        if (searchIdx == sliceSize) {
+            break;  // All slice points are assigned, end of slice weaving
+        }
+        const size_t startingPointIndexSlice = searchIdx++;
+
+        // Initialize new subslice
+        const size_t startingPointIndexPG = slice[startingPointIndexSlice];  // Starting point of the subslice
+        const Point2D startingPoint2D = {pointsGeometry[startingPointIndexPG][axis[0]], pointsGeometry[startingPointIndexPG][axis[1]]};
+        const size_t startingPos1D = static_cast<size_t>(startingPoint2D.x) + (static_cast<size_t>(startingPoint2D.y) << gbdVox);
+        mapSearch.erase(startingPos1D);
+        scratch.parentOrderedIndexPG.emplace_back(startingPointIndexPG);
+        scratch.isInASubslice[startingPointIndexSlice] = 1U;
+
+        if (p_->exportIntermediateFiles) {
+            scratch.subsliceOrderedIndexPGIntermediaryExportation.clear();
+            scratch.subsliceOrderedIndexPGIntermediaryExportation.emplace_back(startingPointIndexPG);
+        }
+
+        subsliceWeaving<indexType, axis>(startingPointIndexPG, startingPoint2D, slice, pointsGeometry, childToParentAxis,
+                                         scratch.isInASubslice, scratch.parentOrderedIndexPG, scratch.parentOrderedPPIs,
+                                         scratch.subsliceOrderedIndexPGIntermediaryExportation, mapSearch, frameId, maxCoord, gbdVox);
+    }
+
+    /////////////////////
+    ///// end slice /////
+    /////////////////////
+
+    // Smooth PPI and final PPI attribution for this axis
+    slicePPISmoothing(scratch.parentOrderedPPIs);
+    for (size_t orderedSliceIndex = 0; orderedSliceIndex < scratch.parentOrderedPPIs.size(); ++orderedSliceIndex) {
+        pointPPIsAxis[scratch.parentOrderedIndexPG[orderedSliceIndex]] = scratch.parentOrderedPPIs[orderedSliceIndex];
+    }
+}
+
+template <const std::array<size_t, 2>& axis>
+inline void sortSlice(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::span<uint32_t> slice) {
+    std::sort(slice.begin(), slice.end(), [&](const uint32_t a, const uint32_t b) {
+        // if (pointsGeometry[a][axis[0]] == pointsGeometry[b][axis[0]]) {
+        // Allow consistency
+        //     return pointsGeometry[a][axis[1]] < pointsGeometry[b][axis[1]];
+        // }
+        // with a runtime parameter, it slows down the execution. We would need compilation time parameters
+        return pointsGeometry[a][axis[0]] < pointsGeometry[b][axis[0]];
+    });
+}
+
+template <typename indexType, const std::array<size_t, 2>& axis>
+inline void axisSlicesWeaving(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
+                              std::vector<indexType>& childToParent,
+                              std::vector<PPI>& pointPPIsAxis,
+                              const size_t& frameId,
+                              SlicingScratchBuffers& scratch,
+                              const size_t gbdVox) {
+    constexpr size_t sliceAxis = AxisIndex<axis>();
+    const size_t nbMaxSlices = 1ULL << gbdVox;
+    const size_t nbPoints = pointsGeometry.size();
+
+    // Build contiguous 2D slices for this axis in two linear passes using FlatCSR (replaces old createSlices)
+    // Pass 1: Count the number of points per slice along sliceAxis
+    scratch.sliceCounts.assign(nbMaxSlices, 0U);
+    for (size_t ptIndexPG = 0; ptIndexPG < nbPoints; ++ptIndexPG) {
+        ++scratch.sliceCounts[pointsGeometry[ptIndexPG][sliceAxis]];
+    }
+
+    // Compute prefix sums to set CSR offsets
+    scratch.axisSlices.offsets.resize(nbMaxSlices + 1);
+    scratch.axisSlices.data.resize(nbPoints);
+    uint32_t runningOffset = 0;
+    for (size_t s = 0; s < nbMaxSlices; ++s) {
+        scratch.axisSlices.offsets[s] = runningOffset;
+        const uint32_t count = scratch.sliceCounts[s];
+        scratch.sliceCounts[s] = runningOffset;
+        runningOffset += count;
+    }
+    scratch.axisSlices.offsets[nbMaxSlices] = runningOffset;
+
+    // Pass 2: Populate slice point indices into contiguous CSR storage
+    for (uint32_t ptIndexPG = 0; ptIndexPG < static_cast<uint32_t>(nbPoints); ++ptIndexPG) {
+        const typeGeometryInput coord = pointsGeometry[ptIndexPG][sliceAxis];
+        scratch.axisSlices.data[scratch.sliceCounts[coord]++] = ptIndexPG;
+    }
+
+    // Sort and weave each non-empty slice along the current axis
+    for (size_t s = 0; s < nbMaxSlices; ++s) {
+        std::span<uint32_t> slice = scratch.axisSlices[s];
+        if (!slice.empty()) {
             sortSlice<axis>(pointsGeometry, slice);
-            sliceWeaving<indexType,axis>(slice, pointsGeometry, childToParent, pointPPIsAxis, frameId);
+            sliceWeaving<indexType, axis>(slice, pointsGeometry, childToParent, pointPPIsAxis, frameId, scratch, gbdVox);
         }
     }
 }
+
+
 
 // TODO(lf): use PPI type everywhere
 
@@ -1044,18 +1079,12 @@ void PatchGeneration::childPPIAttribution(const std::shared_ptr<uvgvpcc_enc::Fra
     }
 }
 
-
 template<typename indexType>
 void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& voxelPPIs) {
-    // Create the 2D slices for each axis.
-    const size_t nbMaxSlices = (1U << (p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel));
-    std::vector<std::optional<std::vector<size_t>>> levelToSliceX(nbMaxSlices);
-    std::vector<std::optional<std::vector<size_t>>> levelToSliceY(nbMaxSlices);
-    std::vector<std::optional<std::vector<size_t>>> levelToSliceZ(nbMaxSlices);
-    createSlices(pointsGeometry, levelToSliceX, levelToSliceY, levelToSliceZ);
+    const size_t gbdVox = p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel;
+    const size_t nbMaxSlices = 1ULL << gbdVox;
     //TODO(lf): pointsGeometry renommer
     const size_t frameId = frame_->frameId;
-    // Slice weaving : for each axis, set the PPI of the parent point and associate child points with parent points.
     if (p_->exportIntermediateFiles) intermediateFileSlicingFrameInit(frameId);
 
     const size_t nbPoints = pointsGeometry.size();
@@ -1064,10 +1093,18 @@ void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc
     std::vector<PPI> pointPPIsZ(nbPoints, PPI::notAssigned);
     std::vector<indexType> childToParentX(nbPoints);
     std::vector<indexType> childToParentY(nbPoints);
-    std::vector<indexType> childToParentZ(nbPoints);    
-    axisSlicesWeaving<indexType,axisX>(levelToSliceX, pointsGeometry, childToParentX, pointPPIsX, frameId);
-    axisSlicesWeaving<indexType,axisY>(levelToSliceY, pointsGeometry, childToParentY, pointPPIsY, frameId);
-    axisSlicesWeaving<indexType,axisZ>(levelToSliceZ, pointsGeometry, childToParentZ, pointPPIsZ, frameId);
+    std::vector<indexType> childToParentZ(nbPoints);
+    
+    // Create the 2D slices for each axis and perform slice weaving:
+    // For each axis, set the PPI of the parent point and associate child points with parent points.
+    {
+        SlicingScratchBuffers scratch;
+        scratch.sliceGrid.assign(nbMaxSlices * nbMaxSlices, INDEX_NA_U32);
+        axisSlicesWeaving<indexType, axisX>(pointsGeometry, childToParentX, pointPPIsX, frameId, scratch, gbdVox);
+        axisSlicesWeaving<indexType, axisY>(pointsGeometry, childToParentY, pointPPIsY, frameId, scratch, gbdVox);
+        axisSlicesWeaving<indexType, axisZ>(pointsGeometry, childToParentZ, pointPPIsZ, frameId, scratch, gbdVox);
+    }
+
     if (p_->exportIntermediateFiles) {
         createTempPointCloudForSlicingExportation<axisX>(frame_, pointsGeometry);
         createTempPointCloudForSlicingExportation<axisY>(frame_, pointsGeometry);
