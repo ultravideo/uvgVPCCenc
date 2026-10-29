@@ -128,9 +128,13 @@ size_t select_start_frame_auto(std::string& file_name) {
 
 size_t stringToInt(const std::string s) {
     try {
-        return static_cast<size_t>(std::stoi(s));
+        const int val = std::stoi(s);
+        if (val < 0) {
+            throw std::invalid_argument("negative value");
+        }
+        return static_cast<size_t>(val);
     } catch (const std::invalid_argument&) {
-        throw std::runtime_error("Input error: Invalid argument, expected a number but got: " + s);
+        throw std::runtime_error("Input error: Invalid argument, expected a non-negative number but got: " + s);
     } catch (const std::out_of_range&) {
         throw std::runtime_error("Input error: Value out of range: " + s);
     }
