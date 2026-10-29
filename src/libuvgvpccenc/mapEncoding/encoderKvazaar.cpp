@@ -176,13 +176,13 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
             if (p_->geometryEncodingIsLossless) {
                 api->config_parse(config, "lossless", "1");
             }
-            if (p_->occupancyEncodingFormat == "YUV420") {
+            if (p_->geometryEncodingFormat == "YUV420") {
                 api->config_parse(config, "input-format", "P420");
             } else {
                 throw std::runtime_error(
                     "Kvazaar encoder : uvgVPCCenc currently supports only YUV420 encoding for the geometry map. The given faulty format is: "
                     "'" +
-                    p_->occupancyEncodingFormat + "'.\n");
+                    p_->geometryEncodingFormat + "'.\n");
             }
             if (p_->geometryEncodingMode == "AI") {
                 if (p_->doubleLayer) {
@@ -222,12 +222,12 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
                 api->config_parse(config, "lossless", "1");
             }
 
-            if (p_->occupancyEncodingFormat == "YUV420") {
+            if (p_->attributeEncodingFormat == "YUV420") {
                 api->config_parse(config, "input-format", "P420");
             } else {
                 throw std::runtime_error(
                     "Kvazaar encoder : uvgVPCCenc supports only YUV420 encoding for the attribute map. The given faulty format is: '" +
-                    p_->occupancyEncodingFormat + "'.\n");
+                    p_->attributeEncodingFormat + "'.\n");
             }
 
             if (p_->attributeEncodingMode == "AI") {

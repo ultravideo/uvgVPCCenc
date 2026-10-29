@@ -212,12 +212,12 @@ void setFFmpegConfig(const AVCodec* codec, AVCodecContext* codec_ctx, const size
             // codec_ctx->thread_count = 1;
             if (p_->geometryEncodingIsLossless) {
             }
-            if (p_->occupancyEncodingFormat == "YUV420") {
+            if (p_->geometryEncodingFormat == "YUV420") {
             } else {
                 throw std::runtime_error(
                     "FFmepg encoder : uvgVPCCenc currently supports only YUV420 encoding for the geometry map. The given faulty format is: "
                     "'" +
-                    p_->occupancyEncodingFormat + "'.\n");
+                    p_->geometryEncodingFormat + "'.\n");
             }
             if (p_->geometryEncodingMode == "AI") {
                 if (p_->doubleLayer) {
@@ -237,11 +237,11 @@ void setFFmpegConfig(const AVCodec* codec, AVCodecContext* codec_ctx, const size
             if (p_->attributeEncodingIsLossless) {
             }
 
-            if (p_->occupancyEncodingFormat == "YUV420") {
+            if (p_->attributeEncodingFormat == "YUV420") {
             } else {
                 throw std::runtime_error(
                     "FFmepg encoder : uvgVPCCenc supports only YUV420 encoding for the attribute map. The given faulty format is: '" +
-                    p_->occupancyEncodingFormat + "'.\n");
+                    p_->attributeEncodingFormat + "'.\n");
             }
 
             if (p_->attributeEncodingMode == "AI") {
