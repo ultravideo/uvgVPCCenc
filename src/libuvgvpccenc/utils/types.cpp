@@ -62,8 +62,12 @@ GOF::GOF(const size_t& id) : gofId(id) {
 
 
     framePatches            = cm.getOrCreateFramePatches           (gofId);
-    frameOccupancyMaps      = cm.getOrCreateFrameOccupancyMaps     (gofId);
+    frameOccupancyMaps = cm.getOrCreateFrameOccupancyMaps(gofId);
+    if (p_->exportIntermediateFiles) {
     frameOccupancyMapsColor = cm.getOrCreateFrameOccupancyMapsColor(gofId);
+    } else {
+    frameOccupancyMapsColor = nullptr;
+    }
     frameOccupancyMapsDS    = cm.getOrCreateFrameOccupancyMapsDS   (gofId);
     frameGeometryMapsL1     = cm.getOrCreateFrameGeometryMapsL1    (gofId);
     frameGeometryMapsL2     = cm.getOrCreateFrameGeometryMapsL2    (gofId);

@@ -65,9 +65,11 @@ void CommonMemory::clearGofMaps(const size_t& gofId) {
     eraseFromMap(mapFrameVoxelsPPIs,             "mapFrameVoxelsPPIs");
     eraseFromMap(mapFramePointsPPIs,             "mapFramePointsPPIs");
 
-
     eraseFromMap(mapFramePatches,           "mapFramePatches");
-    eraseFromMap(mapFrameOccupancyMaps,     "mapFrameOccupancyMaps");
+    eraseFromMap(mapFrameOccupancyMaps, "mapFrameOccupancyMaps");
+    if (mapFrameOccupancyMapsColor.contains(gofId)) {
+    eraseFromMap(mapFrameOccupancyMapsColor, "mapFrameOccupancyMapsColor");
+    }
     eraseFromMap(mapFrameOccupancyMapsDS,   "mapFrameOccupancyMapsDS");
     eraseFromMap(mapFrameGeometryMapsL1,    "mapFrameGeometryMapsL1");
     eraseFromMap(mapFrameGeometryMapsL2,    "mapFrameGeometryMapsL2");
