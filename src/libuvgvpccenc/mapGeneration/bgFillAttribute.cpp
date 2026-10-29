@@ -294,8 +294,12 @@ void bgFillAttributePushPull(const std::vector<uint8_t>& occupancyMap, const siz
 // NOLINTEND(cppcoreguidelines-init-variables,cppcoreguidelines-init-variables,clang-analyzer-deadcode.DeadStores,hicpp-signed-bitwise,performance-unnecessary-copy-initialization,google-readability-casting,misc-const-correctness)
 
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic,google-readability-casting,bugprone-narrowing-conversions,cppcoreguidelines-narrowing-conversions,readability-qualified-auto)
-void bgFillAttributePatchExtension(const std::vector<uint8_t>& occupancyMapDS, const size_t& gofMapsHeight,
-                                       std::vector<uint8_t>& attributeMap) {
+// In libuvgvpccenc/mapGeneration/bgFillAttribute.cpp:
+// Replace the signature of bgFillAttributePatchExtension (around line 168):
+void bgFillAttributePatchExtension(const std::vector<uint8_t>& occupancyMap,
+                                   const std::vector<uint8_t>& occupancyMapDS,
+                                   const size_t& gofMapsHeight,
+                                   std::vector<uint8_t>& attributeMap) {
     // Algorithm from TMC2 (dilate), slight modifications in the implementation //
     const size_t blockSize = p_->occupancyMapDSResolution;
     const size_t mapWidth = p_->mapWidth;
@@ -361,12 +365,8 @@ void bgFillAttributePatchExtension(const std::vector<uint8_t>& occupancyMapDS, c
                     const int64_t x0 = xBlockOffset + u2;
                     const int64_t y0 = yBlockOffset + v2;
                     const size_t location0 = y0 * mapWidth + x0;
-
-                    // lf : notice that the following check will count as non-reconstructed a point with a R value of 128
-                    // (p_->mapGenerationBackgroundValueAttribute). This would ultimately create a faulty non zero pixel counter which would
-                    // create an infinite while loop later. To adress this situation, an extra condition based on the number of iterations is
-                    // added in the while loop.
-                    if (attributeMap[location0] == p_->mapGenerationBackgroundValueAttribute) {
+                    // Check the full-resolution occupancy map instead of the Red channel value
+                    if (occupancyMap[location0] == 0U) {
                         emptyPixelCount++;
                     } else {
                         iterations[u2 + v2 * blockSize] = 1;
@@ -591,7 +591,7 @@ void attributeBgFillBBPE(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>&
 void bgFillAttribute(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>& attributeMap) {
     // TODO(lf): make an enum and use a switch
     if (p_->attributeBgFill == "patchExtension") {
-        bgFillAttributePatchExtension(*frame.occupancyMapDS, frame.mapHeight, attributeMap);
+        bgFillAttributePatchExtension(*frame.occupancyMap, *frame.occupancyMapDS, frame.mapHeight, attributeMap);
     } else if (p_->attributeBgFill == "bbpe") {
         attributeBgFillBBPE(frame, attributeMap);
     } else if (p_->attributeBgFill == "pushPull") {
