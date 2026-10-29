@@ -154,8 +154,9 @@ void inputReadThread(const std::shared_ptr<input_handler_args>& args) {
         }
         std::shared_ptr<uvgformat::uvgFrame> frame;
         try {
-            frame = uvgformat::API::loadPly(std::string(pointCloudPath.begin(), pointCloudPath.end()),
-                                            appParameters.startFrame + (frameId % appParameters.nbFrames));
+            frame = uvgformat::API::loadPly(std::string(pointCloudPath.data(), static_cast<size_t>(nbBytes)),
+    appParameters.startFrame + (frameId % appParameters.nbFrames));
+
         } catch (const std::runtime_error& e) {
             uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
                 "APPLICATION", "Caught exception while loading frame " + std::to_string(frameId) + ": " + std::string(e.what()) + "\n");
