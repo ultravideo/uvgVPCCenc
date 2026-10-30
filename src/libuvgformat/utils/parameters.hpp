@@ -48,6 +48,7 @@ namespace uvgformat {
 struct Parameters {
     size_t geoPrecisionInput = 0;  // Must be set before initializeFormat().
     std::string logLevel = "INFO";
+    bool bypassFormatConversion = true;
 
     // Voxelization adaptation
     bool enableVoxelization = false;

@@ -21,5 +21,9 @@ endif()
 
 target_link_libraries(uvgformat PRIVATE miniplyLibrary uvgutils)
 
+if(TARGET miniplyLibrary)
+  target_compile_options(miniplyLibrary PRIVATE $<$<CXX_COMPILER_ID:GNU,Clang>:-fno-sanitize=alignment>)
+endif()
+
 # Include directories for headers
 target_include_directories(uvgformat PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)

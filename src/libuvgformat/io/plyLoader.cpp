@@ -105,12 +105,73 @@ std::shared_ptr<uvgFrame> API::loadPly(const std::string& filePath, const size_t
     result->frameNumber = frameNumber;
     result->sourcePath = filePath;
 
-    // Read geometry as double so any coordinate type stored in the PLY is handled
-    // uniformly. The adaptation step (voxelization) or the direct cast below will
-    // convert to uint16_t.
+    // Fast path: bypass intermediate double allocation and casting, with in-place compliance check
+    if (p_->bypassFormatConversion) {
+        const size_t geoPrecisionInput = p_->geoPrecisionInput;
+        size_t writeIdx = 0;
+
+        if (hasColor) {
+            auto& payload = result->payload.emplace<GeometryRgb>(); // Construct in-place
+            payload.geometry.resize(vertexCount);
+            payload.attribute.resize(vertexCount);
+            reader.extract_properties(indicesPos.data(), 3, miniply::PLYPropertyType::UShort, payload.geometry.data());
+            reader.extract_properties(indicesCol.data(), 3, miniply::PLYPropertyType::UChar, payload.attribute.data());
+
+            for (size_t i = 0; i < vertexCount; ++i) {
+                const auto& pt = payload.geometry[i];
+                if ((pt[0] >> geoPrecisionInput) | (pt[1] >> geoPrecisionInput) | (pt[2] >> geoPrecisionInput)) {
+                    continue;
+                }
+                if (writeIdx != i) {
+                    payload.geometry[writeIdx] = pt;
+                    payload.attribute[writeIdx] = payload.attribute[i];
+                }
+                ++writeIdx;
+            }
+            if (writeIdx < vertexCount) {
+                payload.geometry.resize(writeIdx);
+                payload.attribute.resize(writeIdx);
+            }
+        } else {
+            auto& payload = result->payload.emplace<GeometryOnly>(); // Construct in-place
+            payload.geometry.resize(vertexCount);
+            reader.extract_properties(indicesPos.data(), 3, miniply::PLYPropertyType::UShort, payload.geometry.data());
+
+            for (size_t i = 0; i < vertexCount; ++i) {
+                const auto& pt = payload.geometry[i];
+                if ((pt[0] >> geoPrecisionInput) | (pt[1] >> geoPrecisionInput) | (pt[2] >> geoPrecisionInput)) {
+                    continue;
+                }
+                if (writeIdx != i) {
+                    payload.geometry[writeIdx] = pt;
+                }
+                ++writeIdx;
+            }
+            if (writeIdx < vertexCount) {
+                payload.geometry.resize(writeIdx);
+            }
+        }
+
+        if (writeIdx < vertexCount) {
+            uvgutils::Logger::log<uvgutils::LogLevel::ERROR>(
+                "UVGFORMAT",
+                "Frame " + std::to_string(frameNumber) + " from " + filePath +
+                    " contains at least one point which does not respect the input voxel size (geoPrecisionInput = " +
+                    std::to_string(geoPrecisionInput) + "). Maximum value is 2^" + std::to_string(geoPrecisionInput) +
+                    "-1. All faulty points will not be processed.\n");
+        }
+
+        uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>(
+            "UVGFORMAT", "Frame " + std::to_string(frameNumber) + " : path: " + filePath + 
+            "\n\tpointsGeometry size: " + std::to_string(writeIdx) + 
+            (hasColor ? ("\n\tpointsAttribute size: " + std::to_string(writeIdx)) : "") + "\n");
+            
+        return result; 
+    }
     std::vector<std::array<double, 3>> rawGeo(vertexCount);
     reader.extract_properties(indicesPos.data(), 3, miniply::PLYPropertyType::Double, rawGeo.data());
-
+    // Slow path: Read geometry as double so any coordinate type stored in the PLY is handled uniformly.
+    // The adaptation step (voxelization) or the direct cast below will convert to uint16_t.
     std::vector<uvgutils::VectorN<uint8_t, 3>> rawAttr;
     if (hasColor) {
         rawAttr.resize(vertexCount);

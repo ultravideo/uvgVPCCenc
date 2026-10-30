@@ -59,18 +59,19 @@ void initializeParameterMap(Parameters& param) {
         std::accumulate(std::next(std::begin(uvgutils::LogLevelStr)), std::end(uvgutils::LogLevelStr), uvgutils::LogLevelStr[0],
                         [](const std::string& a, const std::string& b) { return a + "," + b; });
     parameterMap = {
-        {"geoPrecisionInput", {UINT,   "", &param.geoPrecisionInput}},
-        {"logLevel",          {STRING, logLevelPossibleValues, &param.logLevel}},
-        {"enableVoxelization", {BOOL,   "", &param.enableVoxelization}},
-        {"keepGeoRatio",       {BOOL,   "", &param.keepGeoRatio}},
-        {"voxelMin",           {DOUBLE, "", &param.voxelMin}},
-        {"voxelMinX",          {DOUBLE, "", &param.voxelMinX}},
-        {"voxelMinY",          {DOUBLE, "", &param.voxelMinY}},
-        {"voxelMinZ",          {DOUBLE, "", &param.voxelMinZ}},
-        {"voxelMax",           {DOUBLE, "", &param.voxelMax}},
-        {"voxelMaxX",          {DOUBLE, "", &param.voxelMaxX}},
-        {"voxelMaxY",          {DOUBLE, "", &param.voxelMaxY}},
-        {"voxelMaxZ",          {DOUBLE, "", &param.voxelMaxZ}},
+        {"geoPrecisionInput",      {UINT,   "", &param.geoPrecisionInput}},
+        {"logLevel",               {STRING, logLevelPossibleValues, &param.logLevel}},
+        {"bypassFormatConversion", {BOOL,   "", &param.bypassFormatConversion}},
+        {"enableVoxelization",     {BOOL,   "", &param.enableVoxelization}},
+        {"keepGeoRatio",           {BOOL,   "", &param.keepGeoRatio}},
+        {"voxelMin",               {DOUBLE, "", &param.voxelMin}},
+        {"voxelMinX",              {DOUBLE, "", &param.voxelMinX}},
+        {"voxelMinY",              {DOUBLE, "", &param.voxelMinY}},
+        {"voxelMinZ",              {DOUBLE, "", &param.voxelMinZ}},
+        {"voxelMax",               {DOUBLE, "", &param.voxelMax}},
+        {"voxelMaxX",              {DOUBLE,"", &param.voxelMaxX}},
+        {"voxelMaxY",              {DOUBLE,"", &param.voxelMaxY}},
+        {"voxelMaxZ",              {DOUBLE,"", &param.voxelMaxZ}},
     };
 }
 
