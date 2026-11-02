@@ -67,9 +67,11 @@ class Logger {
     static void printLogMessage(const std::string& context, LogLevel level, const std::string& message);
 
     template <LogLevel LEVEL>
-    static inline void log(const std::string& context, const std::string& message) {
+    inline static void log(const std::string& context, const std::string& message) {
         if constexpr (LEVEL <= COMPILETIME_LOG_LEVEL) {
             if (LEVEL <= Logger::getLogLevel()) {
+                static std::mutex logMutex;
+                const std::lock_guard<std::mutex> lock(logMutex);
                 printLogMessage(context, LEVEL, message);
             }
         }
@@ -81,7 +83,6 @@ class Logger {
     static LogLevel logLevel;
     static bool errorsAreFatal_;
     static std::ostream* outputStream_;
-
 };
 
 template <LogLevel LEVEL>

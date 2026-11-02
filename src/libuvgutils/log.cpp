@@ -99,8 +99,6 @@ void Logger::setOutputStream(std::ostream& out) { outputStream_ = &out; }
 LogLevel Logger::getLogLevel() { return logLevel; }
 
 void Logger::printLogMessage(const std::string& context, LogLevel level, const std::string& message) {
-    static std::mutex logMutex;
-    const std::lock_guard<std::mutex> lock(logMutex);
     static bool is_newline = true;
     std::ostringstream oss;
     if (is_newline) {
