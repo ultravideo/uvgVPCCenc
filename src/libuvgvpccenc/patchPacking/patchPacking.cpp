@@ -39,6 +39,7 @@
 #include <cassert>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <iterator>
 #include <memory>
 #include <span>
@@ -55,112 +56,78 @@ using namespace uvgvpcc_enc;
 
 PatchPacking::PatchPacking() = default;
 inline bool PatchPacking::checkFitPatch(const size_t& patchPosX, const size_t& patchPosY, const size_t& patchWidthBlk,
-                                        const size_t& patchHeightBlk, const size_t& gridWidth, const size_t& gridHeight,
-                                        const std::vector<uint8_t>& packingGrid) {
-    // Everything in this function is in patchPackingBlockSize units.
-    // p_->spacePatchPacking is already expressed in patchPackingBlockSize blocks.
+          const size_t& patchHeightBlk, const size_t& gridWidth, const size_t& gridHeight,
+          const std::vector<uint8_t>& packingGrid) {
     const size_t spaceBlk = p_->spacePatchPacking;
-
-    const size_t areaPosX = patchPosX - std::min(spaceBlk, patchPosX);  // Check if near left map border
-    const size_t areaPosY = patchPosY - std::min(spaceBlk, patchPosY);  // Check if near top map border
-
-    // Check top left corner of the area
-    if (static_cast<bool>(packingGrid[areaPosX + areaPosY * gridWidth])) {
-        return false;
-    }
-
+    const size_t areaPosX = patchPosX - std::min(spaceBlk, patchPosX);
+    const size_t areaPosY = patchPosY - std::min(spaceBlk, patchPosY);
     const size_t areaWidth =
-        patchWidthBlk + std::min(spaceBlk, patchPosX) + std::min(spaceBlk, gridWidth - (patchPosX + patchWidthBlk));
-
-    // Check top right corner of the area
-    if (static_cast<bool>(packingGrid[areaPosX + areaWidth - 1 + areaPosY * gridWidth])) {
-        return false;
-    }
-
+    patchWidthBlk + std::min(spaceBlk, patchPosX) + std::min(spaceBlk, gridWidth - (patchPosX + patchWidthBlk));
     const size_t areaHeight =
-        patchHeightBlk + std::min(spaceBlk, patchPosY) + std::min(spaceBlk, gridHeight - (patchPosY + patchHeightBlk));
+    patchHeightBlk + std::min(spaceBlk, patchPosY) + std::min(spaceBlk, gridHeight - (patchPosY + patchHeightBlk));
 
-    // Check bottom left corner of the area
-    if (static_cast<bool>(packingGrid[areaPosX + (areaPosY + areaHeight - 1) * gridWidth])) {
+    const uint8_t* gridPtr = packingGrid.data() + areaPosY * gridWidth + areaPosX;
+    // Quick 4-corner check before scanning rows
+    if (gridPtr[0] | gridPtr[areaWidth - 1] |
+        gridPtr[(areaHeight - 1) * gridWidth] | gridPtr[(areaHeight - 1) * gridWidth + areaWidth - 1]) {
         return false;
     }
-    // Check bottom right corner of the area
-    if (static_cast<bool>(packingGrid[areaPosX + areaWidth - 1 + (areaPosY + areaHeight - 1) * gridWidth])) {
-        return false;
-    }
 
-    // Check the top and bottom perimeter section of the area
-    for (size_t gridPos = areaPosX + 1 + areaPosY * gridWidth; gridPos < areaPosX + areaWidth - 1 + areaPosY * gridWidth; ++gridPos) {
-        if (static_cast<bool>(packingGrid[gridPos])) {
-            return false;
+    // Scan rows 8 bytes at a time
+    for (size_t y = 0; y < areaHeight; ++y) {
+        const uint8_t* row = gridPtr + y * gridWidth;
+        size_t x = 0;
+        for (; x + 8 <= areaWidth; x += 8) {
+            uint64_t word = 0;
+            std::memcpy(&word, row + x, sizeof(uint64_t));
+            if (word != 0) return false;
         }
-        if (static_cast<bool>(packingGrid[gridPos + (areaHeight - 1) * gridWidth])) {
-            return false;
-        }
-    }
-
-    // Check the left and right perimeter section of the area
-    for (size_t areaY = 1; areaY < areaHeight - 1; ++areaY) {
-        if (static_cast<bool>(packingGrid[areaPosX + (areaY + areaPosY) * gridWidth])) {
-            return false;
-        }
-        if (static_cast<bool>(packingGrid[areaPosX + areaWidth - 1 + (areaY + areaPosY) * gridWidth])) {
-            return false;
+        for (; x < areaWidth; ++x) {
+            if (row[x] != 0) return false;
         }
     }
-
-    // Check remaining blocks of the area
-    for (size_t gridY = areaPosY + 1; gridY < areaPosY + areaHeight - 1; ++gridY) {
-        for (size_t gridX = areaPosX + 1; gridX < areaPosX + areaWidth - 1; ++gridX) {
-            if (static_cast<bool>(packingGrid[gridX + gridY * gridWidth])) {
-                return false;
-            }
-        }
-    }
-
     return true;
 }
 
 inline bool PatchPacking::checkLocation(const size_t& gridWidth, const size_t& gridHeight, const size_t& posOMu, const size_t& posOMv,
-                                        const size_t& patchWidthBlk, const size_t& patchHeightBlk, size_t& maxPatchHeightBlk,
-                                        uvgvpcc_enc::Patch& patch, const std::vector<uint8_t>& packingGrid) {
+          const size_t& patchWidthBlk, const size_t& patchHeightBlk, size_t& maxPatchHeightBlk,
+          uvgvpcc_enc::Patch& patch, const std::vector<uint8_t>& packingGrid) {
     const size_t heightBound = posOMv + patchHeightBlk;
     const size_t widthBound = posOMu + patchWidthBlk;
-
     if (heightBound > gridHeight || widthBound > gridWidth) {
-        // At this location (posOMu, posOMv), the patch bounding box overlaps the occupancy map border
         return false;
     }
-
-    const bool locationFound = checkFitPatch(posOMu, posOMv, patchWidthBlk, patchHeightBlk, gridWidth, gridHeight, packingGrid);
-    if (locationFound) {
+    if (checkFitPatch(posOMu, posOMv, patchWidthBlk, patchHeightBlk, gridWidth, gridHeight, packingGrid)) {
         patch.omPPPosX_ = posOMu;
         patch.omPPPosY_ = posOMv;
         maxPatchHeightBlk = std::max(maxPatchHeightBlk, heightBound);
         return true;
     }
-
     return false;
 }
 
 bool PatchPacking::findPatchLocation(const size_t& gridWidth, const size_t& gridHeight, size_t& maxPatchHeightBlk,
-                                     uvgvpcc_enc::Patch& patch, const std::vector<uint8_t>& packingGrid) {
-    // Iterate over the packing grid in block units.
-    bool locationFound = false;
+          uvgvpcc_enc::Patch& patch, const std::vector<uint8_t>& packingGrid) {
     const size_t step = 1 + p_->spacePatchPacking;
-    for (size_t posOMv = 0; posOMv < gridHeight && !locationFound; posOMv += step) {
-        for (size_t posOMu = 0; posOMu < gridWidth; posOMu += step) {
-            locationFound =
-                checkLocation(gridWidth, gridHeight, posOMu, posOMv, patch.widthInPPBlk_, patch.heightInPPBlk_, maxPatchHeightBlk, patch, packingGrid);
-            if (locationFound) {
+    const size_t minDim = std::min(patch.widthInPPBlk_, patch.heightInPPBlk_);
+    if (minDim > gridWidth || minDim > gridHeight) {
+        return false;
+    }
+    const size_t maxV = gridHeight - minDim;
+    const size_t maxU = gridWidth - minDim;
+
+    for (size_t posOMv = 0; posOMv <= maxV; posOMv += step) {
+        const uint8_t* topRow = packingGrid.data() + posOMv * gridWidth;
+        for (size_t posOMu = 0; posOMu <= maxU; posOMu += step) {
+            // If the starting cell itself is occupied, neither normal nor swapped orientation can fit here
+            if (topRow[posOMu] != 0) {
+                continue;
+            }
+            if (checkLocation(gridWidth, gridHeight, posOMu, posOMv, patch.widthInPPBlk_, patch.heightInPPBlk_, maxPatchHeightBlk, patch, packingGrid)) {
                 patch.axisSwap_ = false;
                 return true;
             }
-
-            // Swap patch width and height
-            locationFound =
-                checkLocation(gridWidth, gridHeight, posOMu, posOMv, patch.heightInPPBlk_, patch.widthInPPBlk_, maxPatchHeightBlk, patch, packingGrid);
-            if (locationFound) {
+            if (checkLocation(gridWidth, gridHeight, posOMu, posOMv, patch.heightInPPBlk_, patch.widthInPPBlk_, maxPatchHeightBlk, patch, packingGrid)) {
                 patch.axisSwap_ = true;
                 return true;
             }
