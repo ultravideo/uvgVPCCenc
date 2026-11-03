@@ -460,6 +460,7 @@ void RGB444toYUV420TMC2(std::vector<uint8_t>& img, const std::size_t& width, con
 void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame) {
     allocateMaps(frame, frame->mapHeight);
 
+    // Patch can be discarded if they don't fit in the maps (too small map dimensions or non dynamic map height)
     (*frame->patchList).erase(
         std::remove_if((*frame->patchList).begin(),
                     (*frame->patchList).end(),
@@ -503,6 +504,12 @@ void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameCo
         FileExport::exportImageGeometryBgFill(frame);
     }
 
+    std::vector<uvgutils::VectorN<uint8_t, 3>>().swap(frame->pointsAttribute);
+    std::vector<uint8_t>().swap(*frame->occupancyMap);
+    if (p_->exportIntermediateFiles && frame->occupancyMapColored) {
+        std::vector<uint8_t>().swap(*frame->occupancyMapColored);
+    }
+
     // lf: BT.709 standard is used within TMC2 for RGB->YUV conversion. Notice that some PCC metrics also applied such conversion, but may
     // used different conversion standards, resulting in incorrect quality assessment. TODO(lf): Find the mention of the conversion standard
     // within the ISO norm.
@@ -521,7 +528,6 @@ void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameCo
     if (p_->exportIntermediateFiles) {
         FileExport::exportImageAttributeYUV(frame);
     }
-    std::vector<uvgutils::VectorN<uint8_t, 3>>().swap(frame->pointsAttribute);  // Release memory TODO(lf):can be done early
 }
 
 // TODO(lf): for L2, find a way to make a copy write only the changing value between both map (same comment for geometry)
