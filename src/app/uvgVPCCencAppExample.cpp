@@ -151,6 +151,7 @@ void inputReadThread(const std::shared_ptr<input_handler_args>& args) {
             uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("APPLICATION",
                                                              "Error occurred while formatting string storing the point cloud path.\n");
             returnValue = Retval::Failure;
+            break;
         }
         std::shared_ptr<uvgformat::uvgFrame> frame;
         try {

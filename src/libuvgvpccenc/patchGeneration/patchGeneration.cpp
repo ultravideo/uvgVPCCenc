@@ -101,7 +101,7 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     }
 
     // Voxelization //
-    assert(p_->geoBitDepthInput >= p_->geoBitDepthInput-p_->geoBitDepthShiftVoxel);
+    assert(p_->geoBitDepthShiftVoxel <= p_->geoBitDepthInput);
     const bool useVoxelization = 0U != p_->geoBitDepthShiftVoxel;
 
     auto& pointsIdToVoxelId = *frame->pointsIdToVoxelId;

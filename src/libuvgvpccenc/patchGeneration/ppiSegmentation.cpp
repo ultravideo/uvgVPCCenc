@@ -802,7 +802,6 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
     // with everything at the same memory location and so reduce memory call ?
 
     std::array<size_t, 6> voxExtendedScore{0}; //TODO(lf): can be move down ?
-    std::vector<uint8_t> hasBeenComputed(voxelCount, 0);
 
     const size_t bitMask = (1U << gbdrs) - 1;
     const size_t distanceSearch = p_->SBPARSMaxNNVoxelDistanceLUT;
@@ -1001,7 +1000,6 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs, c
     // with everything at the same memory location and so reduce memory call ?
 
     std::array<size_t, 6> voxExtendedScore{0}; //TODO(lf): can be moved down?
-    std::vector<uint8_t> hasBeenComputed(voxelCount, 0);
 
     const size_t bitMask = (1U << gbdrs) - 1;
     const size_t distanceSearch = p_->SBPARSMaxNNVoxelDistanceLUT;
