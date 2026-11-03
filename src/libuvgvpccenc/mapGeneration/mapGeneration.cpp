@@ -207,6 +207,13 @@ void writePatches(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const
         FileExport::exportImageAttribute(frame);
         FileExport::exportImageGeometry(frame);
     }
+    for (uvgvpcc_enc::Patch& patch : *frame->patchList) {
+        std::vector<typeGeometryInput>().swap(patch.depthL1_);
+        std::vector<typeGeometryInput>().swap(patch.depthL2_);
+        std::vector<typeVoxelId>().swap(patch.depthPCidxL1_);
+        std::vector<typeVoxelId>().swap(patch.depthPCidxL2_);
+        std::vector<uint8_t>().swap(patch.patchOccupancyMap_);
+    }    
 }
 void allocateMaps(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const size_t& gofMapsHeight) {
     const size_t imageSize = p_->mapWidth * gofMapsHeight;
