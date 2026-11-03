@@ -74,35 +74,21 @@ void BitstreamGeneration::createV3CGOFBitstream(const std::shared_ptr<uvgvpcc_en
     }
 
     // --------------- Fetch video sub-bitstream data ---------------------------------------------
+    
     // Occupancy map
-    auto bitstream_ovd = std::make_unique<std::vector<uint8_t>>();
-    std::vector<nal_info> ovd_nals;  // For low delay bitstreams
-    // if (p_->useEncoderCommand) {
-    //     read(gofUVG->baseNameOccupancy + ".hevc", *bitstream_ovd.get());
-    // }
-    *bitstream_ovd.get() = gofUVG->bitstreamOccupancy;
-    byteStreamToSampleStream(*bitstream_ovd.get(), 4, ovd_nals, false);
-    std::vector<uint8_t>().swap(gofUVG->bitstreamOccupancy);  // Release memory
-
+    auto bitstream_ovd = std::make_unique<std::vector<uint8_t>>(std::move(gofUVG->bitstreamOccupancy));
+    std::vector<nal_info> ovd_nals; // For low delay bitstreams
+    byteStreamToSampleStream(*bitstream_ovd, 4, ovd_nals, false);
+    
     // Geometry map
-    auto bitstream_gvd = std::make_unique<std::vector<uint8_t>>();
-    std::vector<nal_info> gvd_nals;  // For low delay bitstreams
-    // if (p_->useEncoderCommand) {
-    //     read(gofUVG->baseNameGeometry + ".hevc", *bitstream_gvd.get());
-    // }
-    *bitstream_gvd.get() = gofUVG->bitstreamGeometry;
-    byteStreamToSampleStream(*bitstream_gvd.get(), 4, gvd_nals, false);
-    std::vector<uint8_t>().swap(gofUVG->bitstreamGeometry);  // Release memory
+    auto bitstream_gvd = std::make_unique<std::vector<uint8_t>>(std::move(gofUVG->bitstreamGeometry));
+    std::vector<nal_info> gvd_nals;
+    byteStreamToSampleStream(*bitstream_gvd, 4, gvd_nals, false);
 
     // Attribute map
-    auto bitstream_avd = std::make_unique<std::vector<uint8_t>>();
-    std::vector<nal_info> avd_nals;  // For low delay bitstreams
-    // if (p_->useEncoderCommand) {
-    //     read(gofUVG->baseNameAttribute + ".hevc", *bitstream_avd.get());
-    // }
-    *bitstream_avd.get() = gofUVG->bitstreamAttribute;
-    byteStreamToSampleStream(*bitstream_avd.get(), 4, avd_nals, false);
-    std::vector<uint8_t>().swap(gofUVG->bitstreamAttribute);  // Release memory
+    auto bitstream_avd = std::make_unique<std::vector<uint8_t>>(std::move(gofUVG->bitstreamAttribute));
+    std::vector<nal_info> avd_nals;
+    byteStreamToSampleStream(*bitstream_avd, 4, avd_nals, false);
 
     uvgv3cbitstream::V3cGof gof;
     gof.gof_id = gofUVG->gofId;

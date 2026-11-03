@@ -76,9 +76,12 @@ bool read(const std::string &filename, std::vector<uint8_t> &data) {
 
 void byteStreamToSampleStream(std::vector<uint8_t> &input_data, size_t precision, std::vector<nal_info> &nals,
                               bool emulationPreventionBytes) {
+    
+    if (input_data.empty()) return;
     size_t startIndex = 0;
     size_t endIndex = 0;
     std::vector<uint8_t> data;
+    data.reserve(input_data.size() + 64);
     do {
         const size_t sizeStartCode = input_data[startIndex + 2] == 0x00 ? 4 : 3;
         endIndex = getEndOfNaluPosition(input_data, startIndex + sizeStartCode);
@@ -96,9 +99,7 @@ void byteStreamToSampleStream(std::vector<uint8_t> &input_data, size_t precision
                 }
             }
         } else {
-            for (size_t i = startIndex + sizeStartCode; i < endIndex; i++) {
-                data.push_back(input_data[i]);
-            }
+            data.insert(data.end(), input_data.begin() + startIndex + sizeStartCode, input_data.begin() + endIndex);
         }
         const size_t naluSize = data.size() - (headerIndex + precision);
         for (size_t i = 0; i < precision; i++) {
