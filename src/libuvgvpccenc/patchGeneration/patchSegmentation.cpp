@@ -232,7 +232,7 @@ template <bool ProjectionMode>
 inline void setInitialPatchL1(Patch& patch, const ConnectedComponent& cc, std::vector<typeGeometryInput>& peakPerBlock,
                               const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, int& extremum_D) {
     const size_t widthInPixel = patch.widthInPixel_;
-    assert(p_->peakPerBlockBlockSize % 2 == 0);
+    assert(std::has_single_bit(p_->peakPerBlockBlockSize));
     const size_t ppbShift = std::countr_zero(p_->peakPerBlockBlockSize); // peakPerBlockBlockSize is a power of 2
     const size_t widthInPpBlk = widthInPixel >> ppbShift;
 
