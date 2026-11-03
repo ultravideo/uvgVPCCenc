@@ -211,6 +211,7 @@ void initializeParameterMap(Parameters& param) {
 
         {"occupancyMaskEncoding", {BOOL, "", &param.occupancyMaskEncoding}},
         {"bypassBgFill", {BOOL, "", &param.bypassBgFill}},
+        {"maskedResidual", {STRING, "pocs,mean,zero", &param.maskedResidual}},
 
         // ___ Bitstream generation ___ //
         {"displayBitstreamGenerationFps", {BOOL, "", &param.displayBitstreamGenerationFps}},

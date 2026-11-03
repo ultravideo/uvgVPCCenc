@@ -246,6 +246,9 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
             setKvazaarOption(api, config, "threads", std::to_string(p_->geometryEncodingNbThread));
             setKvazaarOption(api, config, "preset", p_->geometryEncodingPreset);
             setKvazaarOption(api, config, "qp", std::to_string(p_->geometryEncodingQp));
+            if (p_->occupancyMaskEncoding) {
+                setKvazaarOption(api, config, "mask-residual", p_->maskedResidual);
+            }
             if (p_->geometryEncodingIsLossless) {
                 setKvazaarOption(api, config, "lossless", "1");
             }
@@ -286,6 +289,9 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
             setKvazaarOption(api, config, "threads", std::to_string(p_->attributeEncodingNbThread));
             setKvazaarOption(api, config, "preset", p_->attributeEncodingPreset);
             setKvazaarOption(api, config, "qp", std::to_string(p_->attributeEncodingQp));
+            if (p_->occupancyMaskEncoding) {
+                setKvazaarOption(api, config, "mask-residual", p_->maskedResidual);
+            }
             if (p_->attributeEncodingIsLossless) {
                 setKvazaarOption(api, config, "lossless", "1");
             }

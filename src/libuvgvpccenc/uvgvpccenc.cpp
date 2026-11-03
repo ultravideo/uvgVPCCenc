@@ -164,6 +164,11 @@ void verifyConfig() {
                              "'occupancyMaskEncoding' the encoder spends bits on them.\n");
     }
 
+    if (p_->maskedResidual != "pocs" && !p_->occupancyMaskEncoding) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
+            "VERIFY CONFIG", "The parameter 'maskedResidual' is used only with 'occupancyMaskEncoding'. It is ignored.\n");
+    }
+
     if (p_->occupancyMaskEncoding && (p_->geometryEncoderName != "Kvazaar" || p_->attributeEncoderName != "Kvazaar")) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
             "VERIFY CONFIG", "The parameter 'occupancyMaskEncoding' is supported only by the Kvazaar encoder. It is ignored for the maps that "

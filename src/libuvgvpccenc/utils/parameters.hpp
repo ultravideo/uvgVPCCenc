@@ -363,6 +363,10 @@ struct Parameters {
     // Meant for occupancyMaskEncoding, with which the encoder ignores the unoccupied blocks.
     bool bypassBgFill = false;
 
+    // Residual Kvazaar codes for the masked pixels with occupancyMaskEncoding (Kvazaar --mask-residual): "pocs" makes the block cheap to
+    // code, "mean" is the mean of the valid residual, "zero" is zero. Transform-skip and lossless blocks always use zero.
+    std::string maskedResidual = "pocs";
+
     // ___ Bitstream generation ___ //
     bool displayBitstreamGenerationFps = false;
 
