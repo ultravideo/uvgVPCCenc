@@ -781,7 +781,8 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, v3c_unit_st
     }
 }
 
-/// @brief This function is called when all frames to be processed have been sent to the encoder. Wait for all remaining jobs to be executed.
+/// @brief This function is called when all frames to be processed have been sent to the encoder. Wait for all remaining jobs to be executed,
+/// then release the last GOF.
 void API::emptyFrameQueue() {
     if (g_threadHandler.currentGOF != nullptr) {
         if (g_threadHandler.currentGOF->nbFrames < p_->sizeGOF) {
@@ -789,6 +790,7 @@ void API::emptyFrameQueue() {
         }
         uvgutils::JobManager::threadQueue->waitForJob(
             uvgutils::JobManager::getJob(g_threadHandler.currentGOF->gofId, TO_STRING(BitstreamGeneration::createV3CGOFBitstream)));
+        g_threadHandler.currentGOF.reset();
     }
 
     
