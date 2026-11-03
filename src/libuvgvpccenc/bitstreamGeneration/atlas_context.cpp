@@ -22,12 +22,14 @@ atlas_tile_header atlas_context::create_atlas_tile_header(size_t frameIndex, siz
     ath.ath_atlas_frame_parameter_set_id = 0;
     ath.ath_atlas_adaptation_parameter_set_id = 0;
     ath.ath_id = tileIndex;
-    assert(ath.ath_type == ATH::I_TILE || ath.ath_type == ATH::P_TILE);
     if(frameUVG->frameType == uvgvpcc_enc::FrameType::I) {
         ath.ath_type = ATH::I_TILE;
     } else if(frameUVG->frameType == uvgvpcc_enc::FrameType::P) {
         ath.ath_type = ATH::P_TILE;
+    } else {
+        assert(false && "Unexpected frame type");
     }
+    assert(ath.ath_type == ATH::I_TILE || ath.ath_type == ATH::P_TILE);    
     if (afps_.afps_output_flag_present_flag) {
         ath.ath_atlas_output_flag = false;
     }
