@@ -38,7 +38,9 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <filesystem>
+#include <fstream>
 #include <memory>
 #include <stdexcept>
 #include <string>
@@ -53,6 +55,63 @@
 #include "utils/parameters.hpp"
 
 namespace uvgformat {
+
+namespace {
+
+template <typename Src, bool Swap>
+Src readScalar(const uint8_t* src) {
+    std::array<uint8_t, sizeof(Src)> bytes{};
+    std::memcpy(bytes.data(), src, sizeof(Src));
+    if constexpr (Swap) {
+        std::reverse(bytes.begin(), bytes.end());
+    }
+    Src value;
+    std::memcpy(&value, bytes.data(), sizeof(Src));
+    return value;
+}
+
+/// @brief Convert one property column of the raw vertex rows into one channel of dst, with the same static_cast conversion as miniply.
+template <typename Dst, typename Src, bool Swap>
+void convertColumn(const uint8_t* src, size_t count, size_t rowStride, uvgutils::VectorN<Dst, 3>* dst, size_t channel) {
+    for (size_t i = 0; i < count; ++i, src += rowStride) {
+        dst[i][channel] = static_cast<Dst>(readScalar<Src, Swap>(src));
+    }
+}
+
+template <typename Dst, bool Swap>
+void convertProperty(miniply::PLYPropertyType type, const uint8_t* src, size_t count, size_t rowStride, uvgutils::VectorN<Dst, 3>* dst,
+                     size_t channel) {
+    using Type = miniply::PLYPropertyType;
+    switch (type) {
+        case Type::Char: return convertColumn<Dst, int8_t, Swap>(src, count, rowStride, dst, channel);
+        case Type::UChar: return convertColumn<Dst, uint8_t, Swap>(src, count, rowStride, dst, channel);
+        case Type::Short: return convertColumn<Dst, int16_t, Swap>(src, count, rowStride, dst, channel);
+        case Type::UShort: return convertColumn<Dst, uint16_t, Swap>(src, count, rowStride, dst, channel);
+        case Type::Int: return convertColumn<Dst, int32_t, Swap>(src, count, rowStride, dst, channel);
+        case Type::UInt: return convertColumn<Dst, uint32_t, Swap>(src, count, rowStride, dst, channel);
+        case Type::Float: return convertColumn<Dst, float, Swap>(src, count, rowStride, dst, channel);
+        case Type::Double: return convertColumn<Dst, double, Swap>(src, count, rowStride, dst, channel);
+        default: throw std::runtime_error("miniply : unsupported property type");
+    }
+}
+
+/// @brief Convert the three properties of indices from the raw vertex rows into dst, by blocks of rows small enough to stay in cache
+/// across the three columns.
+template <typename Dst>
+void convertProperties(const uint8_t* rows, const miniply::PLYElement& elem, const std::array<uint32_t, 3>& indices, bool swap,
+                       std::vector<uvgutils::VectorN<Dst, 3>>& dst) {
+    constexpr size_t blockRows = 4096;
+    const auto convert = swap ? &convertProperty<Dst, true> : &convertProperty<Dst, false>;
+    for (size_t first = 0; first < dst.size(); first += blockRows) {
+        const size_t count = std::min(blockRows, dst.size() - first);
+        for (size_t c = 0; c < 3; ++c) {
+            const miniply::PLYProperty& prop = elem.properties[indices[c]];
+            convert(prop.type, rows + first * elem.rowStride + prop.offset, count, elem.rowStride, dst.data() + first, c);
+        }
+    }
+}
+
+}  // namespace
 
 std::shared_ptr<uvgFrame> API::loadPly(const std::string& filePath, const size_t frameNumber) {
     if (p_ == nullptr) {
@@ -71,19 +130,36 @@ std::shared_ptr<uvgFrame> API::loadPly(const std::string& filePath, const size_t
     }
 
     bool vertexElementFound = false;
+    uint32_t vertexIdx = 0;
     while (reader.has_element()) {
         if (reader.element_is(miniply::kPLYVertexElement)) {
             vertexElementFound = true;
             break;
         }
         reader.next_element();
+        ++vertexIdx;
     }
 
     if (!vertexElementFound) {
         throw std::runtime_error("miniply : No vertex element (miniply::kPLYVertexElement) was found in this file : " + filePath);
     }
 
-    if (!reader.load_element()) {
+    // Fast path on binary files whose vertex element is the last one: the vertex rows, stored at the end of the file, are read in a
+    // single read and converted directly into the payload, instead of being copied row by row by miniply.
+    const miniply::PLYElement& vertexElem = *reader.element();
+    const bool directRead = p_->bypassFormatConversion && reader.file_type() != miniply::PLYFileType::ASCII && vertexElem.fixedSize &&
+                            vertexIdx + 1 == reader.num_elements();
+    const bool swapBytes = reader.file_type() == miniply::PLYFileType::BinaryBigEndian;
+    std::unique_ptr<uint8_t[]> vertexRows;
+    if (directRead) {
+        const size_t nbBytes = static_cast<size_t>(vertexElem.count) * vertexElem.rowStride;
+        vertexRows = std::make_unique_for_overwrite<uint8_t[]>(nbBytes);
+        std::ifstream file(filePath, std::ios::binary);
+        file.seekg(static_cast<std::streamoff>(std::filesystem::file_size(filePath) - nbBytes));
+        if (!file.read(reinterpret_cast<char*>(vertexRows.get()), static_cast<std::streamsize>(nbBytes))) {
+            throw std::runtime_error("\nThe vertex element of " + filePath + " could not be read");
+        }
+    } else if (!reader.load_element()) {
         throw std::runtime_error("miniply : Vertex element did not load correctly (file: " + filePath + ")");
     }
 
@@ -114,8 +190,13 @@ std::shared_ptr<uvgFrame> API::loadPly(const std::string& filePath, const size_t
             auto& payload = result->payload.emplace<GeometryRgb>(); // Construct in-place
             payload.geometry.resize(vertexCount);
             payload.attribute.resize(vertexCount);
-            reader.extract_properties(indicesPos.data(), 3, miniply::PLYPropertyType::UShort, payload.geometry.data());
-            reader.extract_properties(indicesCol.data(), 3, miniply::PLYPropertyType::UChar, payload.attribute.data());
+            if (directRead) {
+                convertProperties(vertexRows.get(), vertexElem, indicesPos, swapBytes, payload.geometry);
+                convertProperties(vertexRows.get(), vertexElem, indicesCol, swapBytes, payload.attribute);
+            } else {
+                reader.extract_properties(indicesPos.data(), 3, miniply::PLYPropertyType::UShort, payload.geometry.data());
+                reader.extract_properties(indicesCol.data(), 3, miniply::PLYPropertyType::UChar, payload.attribute.data());
+            }
 
             for (size_t i = 0; i < vertexCount; ++i) {
                 const auto& pt = payload.geometry[i];
@@ -135,7 +216,11 @@ std::shared_ptr<uvgFrame> API::loadPly(const std::string& filePath, const size_t
         } else {
             auto& payload = result->payload.emplace<GeometryOnly>(); // Construct in-place
             payload.geometry.resize(vertexCount);
-            reader.extract_properties(indicesPos.data(), 3, miniply::PLYPropertyType::UShort, payload.geometry.data());
+            if (directRead) {
+                convertProperties(vertexRows.get(), vertexElem, indicesPos, swapBytes, payload.geometry);
+            } else {
+                reader.extract_properties(indicesPos.data(), 3, miniply::PLYPropertyType::UShort, payload.geometry.data());
+            }
 
             for (size_t i = 0; i < vertexCount; ++i) {
                 const auto& pt = payload.geometry[i];
