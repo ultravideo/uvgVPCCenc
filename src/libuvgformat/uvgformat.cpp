@@ -110,18 +110,22 @@ void API::initializeFormat() {
 /// @brief The only way to modify the exposed uvgformat parameters is by calling this function.
 /// @param parameterName Name of the parameter. All exposed parameters are listed in the object parameterMap defined in
 /// uvgformat/utils/parameters.cpp
-/// @param parameterValue The value of the parameter written as a string.
+/// @param parameterValue The value of the parameter written as a string. Setting a parameter twice is allowed only with the same value.
 void API::setParameter(const std::string& parameterName, const std::string& parameterValue) {
     if (initializationDone) {
         uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
             "API", "The API function 'setParameter' can't be called after the API function 'initializeFormat'.\n");
         throw std::runtime_error("");
     }
-    if (apiInputParameters.find(parameterName) != apiInputParameters.end()) {
-        uvgutils::Logger::log<uvgutils::LogLevel::ERROR>("API", "The parameter '" + parameterName +
-                                                                    "' has already been set. The value used is: '" +
-                                                                    apiInputParameters.at(parameterName) + "'.\n");
-        errorInAPI = true;
+    const auto alreadySet = apiInputParameters.find(parameterName);
+    if (alreadySet != apiInputParameters.end()) {
+        if (alreadySet->second != parameterValue) {
+            uvgutils::Logger::log<uvgutils::LogLevel::ERROR>("API", "The parameter '" + parameterName +
+                                                                        "' is set twice with different values: '" + alreadySet->second +
+                                                                        "' and '" + parameterValue + "'.\n");
+            errorInAPI = true;
+        }
+        return;
     }
     apiInputParameters.emplace(parameterName, parameterValue);
 }
