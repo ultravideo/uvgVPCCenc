@@ -297,9 +297,9 @@ void encodeVideoKvazaar(const std::vector<std::reference_wrapper<std::vector<uin
 
             // All maps are already converted to YUV420 at this moment, even occupancy and geometry maps.
             std::vector<uint8_t>& map = mapList[frameCountIn].get();
-            pic->y = map.data();
-            pic->u = &map[sizeMap];
-            pic->v = &map[sizeMap + (sizeMap >> 2U)];
+            pic->y = pic->data[0] = map.data();
+            pic->u = pic->data[1] = &map[sizeMap];
+            pic->v = pic->data[2] = &map[sizeMap + (sizeMap >> 2U)];
             ++frameCountIn;
         }
         api->encoder_encode(cpu_enc, pic, &chunks_out, &len_out, nullptr, nullptr, nullptr);  // kvazaar gateway
