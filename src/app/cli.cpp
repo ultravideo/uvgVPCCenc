@@ -54,7 +54,7 @@ namespace {
 
 // NOLINTNEXTLINE(cert-err58-cpp,bugprone-throwing-static-initialization)
 const std::string short_options = "i:g:l:n:o:s:t:b:d:";
-const std::array<struct option, 16> long_options{{{"input", required_argument, nullptr, 'i'},
+const std::array<struct option, 17> long_options{{{"input", required_argument, nullptr, 'i'},
                                                   {"output", required_argument, nullptr, 'o'},
                                                   {"frames", required_argument, nullptr, 'n'},
                                                   {"start-frame", required_argument, nullptr, 's'},
@@ -69,7 +69,8 @@ const std::array<struct option, 16> long_options{{{"input", required_argument, n
                                                   {"dst-port", required_argument, nullptr, 0},
                                                   {"sdp-outdir", required_argument, nullptr, 0},
                                                   {"input-fps-limiter", required_argument, nullptr, 0},
-                                                  {"uvgformat", required_argument, nullptr, 0}}};
+                                                  {"uvgformat", required_argument, nullptr, 0},
+                                                  {nullptr, 0, nullptr, 0}}};
 
 /**
  * \brief Try to detect voxel size from file name automatically
