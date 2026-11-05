@@ -332,7 +332,9 @@ inline keyType location1DFromPoint(const uvgutils::VectorN<typeGeometryInput, 3>
 // Notice that in the refined segmentation, the inputPointsGeometry can be the voxelizedPointsGeometry. Indeed, when the voxelization is
 // activated, the refined segmentation is applying a second voxelization step. The created voxelized point cloud is then the result of two
 // voxelizations.
-template <typename keyType>
+// The input points must be sorted in Morton order (see 'sortPointsInMortonOrder'), so that the points of a voxel are contiguous: a new
+// voxel starts each time the voxel coordinates differ from those of the previous point. The voxel index is then the order of first
+// appearance, as with the map described above, which is not needed anymore.
 inline void voxelization(
     const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& inputPointsGeometry,
     std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelizedPointsGeometry,
@@ -357,35 +359,23 @@ inline void voxelization(
 
     pointsIdToVoxelId.resize(inputPointsGeometry.size());
 
-    const size_t voxelizationShift = inputBitResolution - outputBitResolution;
-    const typeGeometryInput shift = static_cast<typeGeometryInput>(voxelizationShift);
-    const size_t gbdVox = outputBitResolution;
-    const size_t gbdVox2 = outputBitResolution * 2U;
+    const typeGeometryInput shift = static_cast<typeGeometryInput>(inputBitResolution - outputBitResolution);
 
     const size_t approximateVoxelCount = 1ULL << (outputBitResolution * 2U);
     voxelizedPointsGeometry.reserve(approximateVoxelCount);
 
-    robin_hood::unordered_flat_map<keyType, typeVoxelId> voxelCoordToVoxelId;
-    voxelCoordToVoxelId.reserve(approximateVoxelCount);
     typeVoxelId voxelIndex = 0;
-
     for (size_t inputPointIndex = 0; inputPointIndex < inputPointsGeometry.size(); ++inputPointIndex) {
         const uvgutils::VectorN<typeGeometryInput, 3>& inputPoint = inputPointsGeometry[inputPointIndex];
-
-        const typeGeometryInput vx = inputPoint[0] >> shift;
-        const typeGeometryInput vy = inputPoint[1] >> shift;
-        const typeGeometryInput vz = inputPoint[2] >> shift;
-
-        const keyType voxLoc1D = location1DFromCoordinates<keyType>(vx, vy, vz, gbdVox, gbdVox2);
-
-        auto [it, inserted] = voxelCoordToVoxelId.try_emplace(voxLoc1D, voxelIndex);
-        if (inserted) {
-            voxelizedPointsGeometry.push_back({vx, vy, vz});
-            voxelIndex++;
+        const uvgutils::VectorN<typeGeometryInput, 3> voxel = {static_cast<typeGeometryInput>(inputPoint[0] >> shift),
+                                                               static_cast<typeGeometryInput>(inputPoint[1] >> shift),
+                                                               static_cast<typeGeometryInput>(inputPoint[2] >> shift)};
+        if (voxelizedPointsGeometry.empty() || voxelizedPointsGeometry.back() != voxel) {
+            voxelizedPointsGeometry.push_back(voxel);
+            voxelIndex = static_cast<typeVoxelId>(voxelizedPointsGeometry.size() - 1);
         }
-        pointsIdToVoxelId[inputPointIndex] = it->second;
+        pointsIdToVoxelId[inputPointIndex] = voxelIndex;
     }
-
 }
 
 // Move bit b of the 16-bit value to bit 3b.

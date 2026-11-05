@@ -109,13 +109,7 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     auto& pointsIdToVoxelId = *frame->pointsIdToVoxelId;
     if (useVoxelization) {
         const size_t gbdVox = p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel;
-        if (3 * gbdVox <= 32) {
-            voxelization<uint32_t>(frame->pointsGeometry, *frame->voxelizedPointsGeometry, pointsIdToVoxelId, p_->geoBitDepthInput, gbdVox);
-        } else if (3 * gbdVox <= 64) {
-            voxelization<uint64_t>(frame->pointsGeometry, *frame->voxelizedPointsGeometry, pointsIdToVoxelId, p_->geoBitDepthInput, gbdVox);
-        } else {
-            assert(false);
-        }
+        voxelization(frame->pointsGeometry, *frame->voxelizedPointsGeometry, pointsIdToVoxelId, p_->geoBitDepthInput, gbdVox);
     }
     const auto& voxelizedPointsGeometry = useVoxelization ? *frame->voxelizedPointsGeometry : frame->pointsGeometry;
 
