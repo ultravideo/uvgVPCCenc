@@ -100,6 +100,8 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
         stats.collectData(frame->frameId, DataId::NumberOfPoints, frame->pointsGeometry.size());
     }
 
+    sortPointsInMortonOrder(frame->pointsGeometry, frame->pointsAttribute, p_->geoBitDepthInput);
+
     // Voxelization //
     assert(p_->geoBitDepthShiftVoxel <= p_->geoBitDepthInput);
     const bool useVoxelization = 0U != p_->geoBitDepthShiftVoxel;

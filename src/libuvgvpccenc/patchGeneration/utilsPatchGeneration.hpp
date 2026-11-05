@@ -37,8 +37,13 @@
 
 #include <sys/types.h>
 
+#include <bit>
 #include <cassert>
 #include <cstdint>
+#include <limits>
+#include <memory>
+#include <stdexcept>
+#include <string>
 #include <vector>
 
 #include <robin_hood.h>
@@ -381,4 +386,116 @@ inline void voxelization(
         pointsIdToVoxelId[inputPointIndex] = it->second;
     }
 
+}
+
+// Move bit b of the 16-bit value to bit 3b.
+inline uint64_t spreadBitsBy3(const uint64_t value) {
+    uint64_t v = value & 0xFFFFU;
+    v = (v | (v << 32U)) & 0x001F00000000FFFFULL;
+    v = (v | (v << 16U)) & 0x001F0000FF0000FFULL;
+    v = (v | (v << 8U)) & 0x100F00F00F00F00FULL;
+    v = (v | (v << 4U)) & 0x10C30C30C30C30C3ULL;
+    v = (v | (v << 2U)) & 0x1249249249249249ULL;
+    return v;
+}
+
+// Inverse of 'spreadBitsBy3': move bit 3b to bit b.
+inline typeGeometryInput compactBitsBy3(const uint64_t value) {
+    uint64_t v = value & 0x1249249249249249ULL;
+    v = (v | (v >> 2U)) & 0x10C30C30C30C30C3ULL;
+    v = (v | (v >> 4U)) & 0x100F00F00F00F00FULL;
+    v = (v | (v >> 8U)) & 0x001F0000FF0000FFULL;
+    v = (v | (v >> 16U)) & 0x001F00000000FFFFULL;
+    v = (v | (v >> 32U)) & 0x00000000001FFFFFULL;
+    return static_cast<typeGeometryInput>(v);
+}
+
+// Sort the points (geometry and attributes) in Morton order, in place.
+// The Morton code interleaves the coordinate bits (bit b of x, y and z goes to bits 3b, 3b+1 and 3b+2). Points that are close in space are
+// then close in memory, which keeps the memory accesses of the patch generation local whatever the point order of the input file. It also
+// makes the points of a voxel contiguous, as the Morton code of a voxel is a prefix of the Morton code of its points.
+//
+// Each point is packed in one 64-bit word: the Morton code in the high bits and the RGB attribute in the 24 low bits. The words are sorted
+// by an LSD radix sort on the Morton code bits only, then unpacked in place: the geometry is decoded from the Morton code. The input
+// arrays are thus only read and written sequentially. The sort is stable, so points with the same coordinates keep their input order.
+inline void sortPointsInMortonOrder(std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
+                                    std::vector<uvgutils::VectorN<uint8_t, 3>>& pointsAttribute, const size_t geoBitDepth) {
+    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Sort the points in Morton order.\n");
+
+    const size_t nbPoints = pointsGeometry.size();
+    if (nbPoints < 2) {
+        return;
+    }
+    const bool hasAttribute = !pointsAttribute.empty();
+    assert(!hasAttribute || pointsAttribute.size() == nbPoints);
+
+    const size_t codeBits = 3U * geoBitDepth;
+    const size_t attributeBits = hasAttribute ? 24U : 0U;
+    if (codeBits + attributeBits > 64U) {
+        const std::string errorMsg =
+            "geoBitDepthInput=" + std::to_string(geoBitDepth) + " is not supported by the Morton point sort: the Morton code (3 x " +
+            std::to_string(geoBitDepth) + " = " + std::to_string(codeBits) + " bits) and the RGB attribute (" + std::to_string(attributeBits) +
+            " bits) must fit in a 64-bit word, so geoBitDepthInput must be at most 13 with RGB attributes. To support larger bit "
+            "depths, replace the packed radix sort of 'sortPointsInMortonOrder' (src/libuvgvpccenc/patchGeneration/utilsPatchGeneration.hpp) "
+            "by a simpler sort without packing, for example a std::stable_sort of the point indices by Morton code. The required result is "
+            "unchanged: the geometry and the attributes permuted together in increasing Morton code order (bit b of x, y and z at bits 3b, "
+            "3b+1 and 3b+2), with points of equal coordinates kept in their input order (stable sort).\n";
+        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("PATCH GENERATION", errorMsg);
+        throw std::runtime_error(errorMsg);
+    }
+
+    // Two buffers of 8 bytes per point: each radix pass reads one and writes the other.
+    auto keys = std::make_unique_for_overwrite<uint64_t[]>(nbPoints);
+    auto keysTmp = std::make_unique_for_overwrite<uint64_t[]>(nbPoints);
+
+    // 11-bit digits: 2048 buckets, whose counters fit in the L1 data cache. This gives 3 passes from 9 to 11 bits of geometry.
+    // The histograms of all the passes are computed in the packing loop.
+    constexpr size_t digitBits = 11U;
+    constexpr size_t bucketCount = size_t{1} << digitBits;
+    const size_t passCount = (codeBits + digitBits - 1U) / digitBits;
+    std::vector<size_t> histograms(passCount * bucketCount, 0U);
+
+    for (size_t i = 0; i < nbPoints; ++i) {
+        const auto& point = pointsGeometry[i];
+        const uint64_t code = spreadBitsBy3(point[0]) | (spreadBitsBy3(point[1]) << 1U) | (spreadBitsBy3(point[2]) << 2U);
+        uint64_t key = code << attributeBits;
+        if (hasAttribute) {
+            const auto& rgb = pointsAttribute[i];
+            key |= (uint64_t{rgb[0]} << 16U) | (uint64_t{rgb[1]} << 8U) | uint64_t{rgb[2]};
+        }
+        keys[i] = key;
+        for (size_t pass = 0; pass < passCount; ++pass) {
+            ++histograms[pass * bucketCount + ((code >> (pass * digitBits)) & (bucketCount - 1U))];
+        }
+    }
+
+    for (size_t pass = 0; pass < passCount; ++pass) {
+        size_t* histogram = &histograms[pass * bucketCount];
+        const size_t shift = attributeBits + pass * digitBits;
+        if (histogram[(keys[0] >> shift) & (bucketCount - 1U)] == nbPoints) {
+            continue;  // All the points share this digit.
+        }
+        // Exclusive prefix sum: start position of each bucket in the output buffer.
+        size_t offset = 0;
+        for (size_t bucket = 0; bucket < bucketCount; ++bucket) {
+            const size_t count = histogram[bucket];
+            histogram[bucket] = offset;
+            offset += count;
+        }
+        // The words are scattered in input order, which makes each pass, and thus the sort, stable.
+        for (size_t i = 0; i < nbPoints; ++i) {
+            keysTmp[histogram[(keys[i] >> shift) & (bucketCount - 1U)]++] = keys[i];
+        }
+        keys.swap(keysTmp);
+    }
+    keysTmp.reset();
+
+    for (size_t i = 0; i < nbPoints; ++i) {
+        const uint64_t key = keys[i];
+        const uint64_t code = key >> attributeBits;
+        pointsGeometry[i] = {compactBitsBy3(code), compactBitsBy3(code >> 1U), compactBitsBy3(code >> 2U)};
+        if (hasAttribute) {
+            pointsAttribute[i] = {static_cast<uint8_t>(key >> 16U), static_cast<uint8_t>(key >> 8U), static_cast<uint8_t>(key)};
+        }
+    }
 }
