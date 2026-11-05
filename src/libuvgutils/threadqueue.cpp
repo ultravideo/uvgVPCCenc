@@ -125,12 +125,35 @@ void ThreadQueue::pushJob(const std::shared_ptr<Job>& job) {
     jobs_[job->priority].push_back(job);
 }
 
+void ThreadQueue::executeJob(const std::shared_ptr<Job>& job) {
+    if (failed_.load()) {
+        return;
+    }
+    try {
+        job->execute();
+    } catch (...) {
+        const std::lock_guard lock(exceptionMtx_);
+        if (!firstException_) {
+            firstException_ = std::current_exception();
+        }
+        failed_ = true;
+    }
+}
+
+void ThreadQueue::rethrowJobException() {
+    if (!failed_.load()) {
+        return;
+    }
+    const std::lock_guard lock(exceptionMtx_);
+    std::rethrow_exception(firstException_);
+}
+
 void ThreadQueue::submitJob(const std::shared_ptr<Job>& job) {
     const std::lock_guard lockQ(mtx_);
     const std::lock_guard lockJ(job->mtx_);
     if (threads_.empty()) {
         job->setState(threadqueue_job_state::THREADQUEUE_JOB_STATE_READY);
-        job->execute();
+        executeJob(job);
         job->complete();
     } else if (job->isReady()) {
         pushJob(job);
@@ -185,7 +208,7 @@ void ThreadQueue::workerThread() {
         lockJ.unlock();
         lockQ.unlock();
 
-        job->execute();
+        executeJob(job);
 
         lockQ.lock();
         lockJ.lock();

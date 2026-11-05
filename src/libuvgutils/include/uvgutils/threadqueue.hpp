@@ -39,6 +39,7 @@
 #include <cassert>
 #include <condition_variable>
 #include <deque>
+#include <exception>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -128,14 +129,25 @@ class ThreadQueue {
     void stop();
     static void waitForJob(const std::shared_ptr<Job>& job);
 
+    // Rethrow, in the calling thread, the first exception thrown by a job.
+    void rethrowJobException();
+
    private:
     void workerThread();
+    void executeJob(const std::shared_ptr<Job>& job);
     std::mutex mtx_;
     std::condition_variable jobAvailable_;
     std::condition_variable jobDone_;
     std::vector<std::thread> threads_;
     std::array<std::deque<std::shared_ptr<Job>>, 6> jobs_;
     std::atomic<bool> stop_;
+
+    // An exception thrown by a job cannot propagate out of a worker thread (it would call std::terminate). The first one is stored, to be
+    // rethrown in the application thread by the API, and the following jobs are completed without being executed, as their input may be
+    // invalid. Their completion still wakes up the waiting threads and the dependent jobs.
+    std::atomic<bool> failed_{false};
+    std::mutex exceptionMtx_;
+    std::exception_ptr firstException_;
 };
 
 std::string jobStateToStr(threadqueue_job_state s);

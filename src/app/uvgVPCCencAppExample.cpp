@@ -613,7 +613,7 @@ int main(const int argc, const char* const argv[]) {
         try {
             // Entry point of the uvgVPCCenc library
             uvgvpcc_enc::API::encodeFrame(currFrame, &output);
-        } catch (const std::runtime_error& e) {
+        } catch (const std::exception& e) {
             // Only one try and catch block. All exceptions thrown by the library are catched here.
             uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
                 "APPLICATION", "Caught exception using uvgvpcc_enc library: " + std::string(e.what()) + " failed after processing\n");
@@ -624,7 +624,14 @@ int main(const int argc, const char* const argv[]) {
     }
 
     // After all frames are encoded, an empty batch is pushed to output. It signals end of data to consumer threads.
-    uvgvpcc_enc::API::emptyFrameQueue();
+    try {
+        uvgvpcc_enc::API::emptyFrameQueue();
+    } catch (const std::exception& e) {
+        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("APPLICATION",
+                                                         "Caught exception using uvgvpcc_enc library: " + std::string(e.what()) + "\n");
+        stopAndJoinThreads();
+        return EXIT_FAILURE;
+    }
     signalOutputEnd();
 
     uvgutils::Logger::log<uvgutils::LogLevel::INFO>("APPLICATION", "Encoded " + std::to_string(frameRead) + " frames.\n");

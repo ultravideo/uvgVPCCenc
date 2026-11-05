@@ -38,6 +38,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <chrono>
 #include <cstddef>
 #include <cstdlib>
 #include <filesystem>
@@ -712,7 +713,11 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, v3c_unit_st
         if (p_->errorsAreFatal) throw std::runtime_error("");
     }
 
-    conccurentFrameSem->acquire();
+    uvgutils::JobManager::threadQueue->rethrowJobException();
+    // The frames in flight of a failed encoding may never be released, so the wait is regularly interrupted to check for a job exception.
+    while (!conccurentFrameSem->try_acquire_for(std::chrono::milliseconds(10))) {
+        uvgutils::JobManager::threadQueue->rethrowJobException();
+    }
 
     if (!std::holds_alternative<uvgformat::GeometryRgb>(uvgframe->payload)) {
         conccurentFrameSem->release();
@@ -796,6 +801,7 @@ void API::emptyFrameQueue() {
             uvgutils::JobManager::getJob(g_threadHandler.currentGOF->gofId, TO_STRING(BitstreamGeneration::createV3CGOFBitstream)));
         g_threadHandler.currentGOF.reset();
     }
+    uvgutils::JobManager::threadQueue->rethrowJobException();
 
     
 }
