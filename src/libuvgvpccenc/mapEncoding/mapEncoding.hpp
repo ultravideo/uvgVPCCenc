@@ -38,5 +38,7 @@
 namespace MapEncoding {
 void initializeStaticParameters();
 void initializeEncoderPointers();
-void encodeGOFMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof);
+void encodeGOFOccupancyMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof);
+void encodeGOFGeometryMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof);
+void encodeGOFAttributeMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof);
 }; // namespace MapEncoding

@@ -108,10 +108,17 @@ void MapEncoding::initializeEncoderPointers() {
     }
 }
 
-void MapEncoding::encodeGOFMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) {
-    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("MAP ENCODING", "Encode maps of GOF " + std::to_string(gof->gofId) + ".\n");
-
+void MapEncoding::encodeGOFOccupancyMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) {
+    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("MAP ENCODING", "Encode occupancy maps of GOF " + std::to_string(gof->gofId) + ".\n");
     occupancyMapDSEncoder->encodeGOFMaps(gof);
+}
+
+void MapEncoding::encodeGOFGeometryMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) {
+    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("MAP ENCODING", "Encode geometry maps of GOF " + std::to_string(gof->gofId) + ".\n");
     geometryMapEncoder->encodeGOFMaps(gof);
+}
+
+void MapEncoding::encodeGOFAttributeMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) {
+    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("MAP ENCODING", "Encode attribute maps of GOF " + std::to_string(gof->gofId) + ".\n");
     attributeMapEncoder->encodeGOFMaps(gof);
 }

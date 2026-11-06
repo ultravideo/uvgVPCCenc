@@ -37,6 +37,7 @@
 #include "uvgvpccenc/uvgvpccenc.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <chrono>
 #include <cstddef>
@@ -731,7 +732,8 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, v3c_unit_st
 
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("API", "Encoding frame " + std::to_string(frame->frameId) + "\n");
     std::shared_ptr<uvgutils::Job> initGOFMG = nullptr;
-    std::shared_ptr<uvgutils::Job> encodeGOF = nullptr;
+    // The occupancy, geometry and attribute maps of a GOF are encoded by three independent jobs.
+    std::array<std::shared_ptr<uvgutils::Job>, 3> encodeGOFJobs;
 
     if (frame->frameId % p_->sizeGOF == 0) {
         // The current frame is the first of its GOF. Create all GOF related jobs.
@@ -745,21 +747,28 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, v3c_unit_st
             // TODO(lf): add a new priority level ?
         }
         initGOFMG = JOBG(g_threadHandler.currentGOF->gofId, 3, MapGeneration::initGOFMapGeneration, g_threadHandler.currentGOF);
-        encodeGOF = JOBG(g_threadHandler.currentGOF->gofId, 5, MapEncoding::encodeGOFMaps, g_threadHandler.currentGOF);
+        encodeGOFJobs = {JOBG(g_threadHandler.currentGOF->gofId, 5, MapEncoding::encodeGOFOccupancyMaps, g_threadHandler.currentGOF),
+                         JOBG(g_threadHandler.currentGOF->gofId, 5, MapEncoding::encodeGOFGeometryMaps, g_threadHandler.currentGOF),
+                         JOBG(g_threadHandler.currentGOF->gofId, 5, MapEncoding::encodeGOFAttributeMaps, g_threadHandler.currentGOF)};
         auto bsJob = JOBG(g_threadHandler.currentGOF->gofId, 5, BitstreamGeneration::createV3CGOFBitstream, g_threadHandler.currentGOF, output);
 
         if (p_->interPatchPacking) {
             initGOFMG->addDependency(ppJob);
         }
-        encodeGOF->addDependency(initGOFMG);
-        bsJob->addDependency(encodeGOF);
+        for (const auto& encodeJob : encodeGOFJobs) {
+            encodeJob->addDependency(initGOFMG);
+            bsJob->addDependency(encodeJob);
+        }
         if (g_threadHandler.currentGOF->gofId > 0) {
             bsJob->addDependency(
                 uvgutils::JobManager::getJob(g_threadHandler.currentGOF->gofId - 1, TO_STRING(BitstreamGeneration::createV3CGOFBitstream)));
         }
     } else {
         initGOFMG = uvgutils::JobManager::getJob(g_threadHandler.currentGOF->gofId, TO_STRING(MapGeneration::initGOFMapGeneration));
-        encodeGOF = uvgutils::JobManager::getJob(g_threadHandler.currentGOF->gofId, TO_STRING(MapEncoding::encodeGOFMaps));
+        const size_t gofId = g_threadHandler.currentGOF->gofId;
+        encodeGOFJobs = {uvgutils::JobManager::getJob(gofId, TO_STRING(MapEncoding::encodeGOFOccupancyMaps)),
+                         uvgutils::JobManager::getJob(gofId, TO_STRING(MapEncoding::encodeGOFGeometryMaps)),
+                         uvgutils::JobManager::getJob(gofId, TO_STRING(MapEncoding::encodeGOFAttributeMaps))};
     }
 
     g_threadHandler.currentGOF->frames.push_back(frame);
@@ -782,7 +791,9 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, v3c_unit_st
     auto mapGen = JOBF(g_threadHandler.currentGOF->gofId, frame->frameId, 4, MapGeneration::generateFrameMaps, frame);
 
     mapGen->addDependency(initGOFMG);
-    encodeGOF->addDependency(mapGen);
+    for (const auto& encodeJob : encodeGOFJobs) {
+        encodeJob->addDependency(mapGen);
+    }
 
     uvgutils::JobManager::submitCurrentFrameJobs();
     if (g_threadHandler.currentGOF->nbFrames == p_->sizeGOF) {
