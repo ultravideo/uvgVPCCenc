@@ -81,8 +81,9 @@ struct Parameters {
     // ___ General parameters __ //
     size_t geoBitDepthInput; // number of bit used to store the input point cloud geometry coordinates
     PresetName presetName;
-    size_t nbThreadPCPart = 0;       // 0 means the actual number of detected threads
-    size_t maxConcurrentFrames = 0;  // 0 means the actual value is set to the max(nbThreadPCPart,sizeGOF)
+    size_t nbThreads = 0;            // Thread budget of uvgVPCCenc. 0 means the actual number of detected threads
+    size_t nbThreadPCPart = 0;       // 0 means half of nbThreads (at least 1)
+    size_t maxConcurrentFrames = 0;  // 0 means the actual value is set to the max(nbThreads,sizeGOF)
     bool doubleLayer = true;
     std::string logLevel = "INFO";
     bool errorsAreFatal = true;
@@ -185,7 +186,7 @@ struct Parameters {
     std::string occupancyEncodingMode;
     std::string occupancyEncodingFormat = "YUV420";
     size_t occupancyEncodingNbThread =
-        0;  // 0 by default means that this variable will have for value during execution the actual number of detected threads
+        0;  // 0 by default means that this variable will have for value during execution a third of nbThreads (rounded up)
     size_t occupancyMapDSResolution;  // 'Rate' or 'qp' for the occupancy map (downscalling factor)
     std::string occupancyEncodingPreset;
     // size_t omRefinementTreshold2; // lf not supported yet
@@ -200,7 +201,7 @@ struct Parameters {
     std::string geometryEncodingMode;
     std::string geometryEncodingFormat = "YUV420";
     size_t geometryEncodingNbThread =
-        0;  // 0 by default means that this variable will have for value during execution the actual number of detected threads
+        0;  // 0 by default means that this variable will have for value during execution a third of nbThreads (rounded up)
     size_t geometryEncodingQp;
     std::string geometryEncodingPreset;
     std::string geometryFFmpegCodecName;  // Name of the codec as specified in ffmpeg documentation
@@ -213,7 +214,7 @@ struct Parameters {
     std::string attributeEncodingMode;
     std::string attributeEncodingFormat = "YUV420";
     size_t attributeEncodingNbThread =
-        0;  // 0 by default means that this variable will have for value during execution the actual number of detected threads
+        0;  // 0 by default means that this variable will have for value during execution a third of nbThreads (rounded up)
     size_t attributeEncodingQp;
     std::string attributeEncodingPreset;
     std::string attributeFFmpegCodecName;  // Name of the codec as specified in ffmpeg documentation

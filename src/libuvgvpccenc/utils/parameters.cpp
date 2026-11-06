@@ -66,6 +66,7 @@ void initializeParameterMap(Parameters& param) {
         {"presetName", uvgutils::makeEnumParameter(param.presetName, presetNameTable)},
         {"intermediateFilesDir", {STRING, "", &param.intermediateFilesDir}},
         {"sizeGOF", {UINT, "", &param.sizeGOF}},  // TODO(lf)merge both gof size param ?
+        {"nbThreads", {UINT, "", &param.nbThreads}},
         {"nbThreadPCPart", {UINT, "", &param.nbThreadPCPart}},
         {"maxConcurrentFrames", {UINT, "", &param.maxConcurrentFrames}},
         {"doubleLayer", {BOOL, "", &param.doubleLayer}},

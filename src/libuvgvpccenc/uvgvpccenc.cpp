@@ -571,40 +571,52 @@ void parseUvgvpccParameters() {
                                    p_->SBPARSLambda, p_->SBPARSIterationCount);
     }
 
-    const std::string detectedThreadNumber = std::to_string(std::thread::hardware_concurrency());
+    if (p_->nbThreads == 0) {
+        const std::string detectedThreadNumber = std::to_string(std::thread::hardware_concurrency());
+        uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
+            "API", "'nbThreads' is set to 0. The number of threads used by uvgVPCCenc is then the detected number of threads: " +
+                       detectedThreadNumber + "\n");
+        setParameterValue("nbThreads", detectedThreadNumber, false);
+    }
+    // The point cloud jobs and the three 2D encoders of the GOFs in flight run at the same time: they share the 'nbThreads' budget.
+    const std::string pcPartThreadNumber = std::to_string(std::max(size_t(1), p_->nbThreads / 2));
+    const std::string mapEncodingThreadNumber = std::to_string(std::max(size_t(1), (p_->nbThreads + 2) / 3));
     if (p_->nbThreadPCPart == 0) {
         uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API",
                                                         "'nbThreadPCPart' is set to 0. The number of thread used for the Point Cloud "
-                                                        "part of uvgVPCC is then the detected number of threads: " +
-                                                            detectedThreadNumber + "\n");
-        setParameterValue("nbThreadPCPart", detectedThreadNumber, false);
+                                                        "part of uvgVPCC is then half of 'nbThreads': " +
+                                                            pcPartThreadNumber + "\n");
+        setParameterValue("nbThreadPCPart", pcPartThreadNumber, false);
     }
     if (p_->maxConcurrentFrames == 0) {
+        const std::string maxConcurrentFrames = std::to_string(std::max(p_->nbThreads, p_->sizeGOF));
         uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API",
                                                         "'maxConcurrentFrames' is set to 0 (default value). The maximum number of frames processed in "
-                                                        "parallel by uvgVPCCenc corresponds to the maximum value between the number of threads given by 'nbThreadPCPart' ("+ std::to_string(p_->nbThreadPCPart) + ") and the GOF size ("+ std::to_string(p_->sizeGOF) + ") : " + std::to_string( std::max(p_->nbThreadPCPart,p_->sizeGOF)) + ".\n");
-        setParameterValue("maxConcurrentFrames", std::to_string( std::max(p_->nbThreadPCPart,p_->sizeGOF)), false);
+                                                        "parallel by uvgVPCCenc corresponds to the maximum value between 'nbThreads' (" +
+                                                            std::to_string(p_->nbThreads) + ") and the GOF size (" + std::to_string(p_->sizeGOF) +
+                                                            ") : " + maxConcurrentFrames + ".\n");
+        setParameterValue("maxConcurrentFrames", maxConcurrentFrames, false);
     }
     if (p_->occupancyEncodingNbThread == 0) {
         uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("API",
                                                          "'occupancyEncodingNbThread' is set to 0. The number of thread used for the "
-                                                         "occcupancy video 2D encoding is then the detected number of threads: " +
-                                                             detectedThreadNumber + "\n");
-        setParameterValue("occupancyEncodingNbThread", detectedThreadNumber, false);
+                                                         "occcupancy video 2D encoding is then a third of 'nbThreads' (rounded up): " +
+                                                             mapEncodingThreadNumber + "\n");
+        setParameterValue("occupancyEncodingNbThread", mapEncodingThreadNumber, false);
     }
     if (p_->geometryEncodingNbThread == 0) {
         uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("API",
                                                          "'geometryEncodingNbThread' is set to 0. The number of thread used for the "
-                                                         "geometry video 2D encoding is then the detected number of threads: " +
-                                                             detectedThreadNumber + "\n");
-        setParameterValue("geometryEncodingNbThread", detectedThreadNumber, false);
+                                                         "geometry video 2D encoding is then a third of 'nbThreads' (rounded up): " +
+                                                             mapEncodingThreadNumber + "\n");
+        setParameterValue("geometryEncodingNbThread", mapEncodingThreadNumber, false);
     }
     if (p_->attributeEncodingNbThread == 0) {
         uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("API",
                                                          "'attributeEncodingNbThread' is set to 0. The number of thread used for the "
-                                                         "attribute video 2D encoding is then the detected number of threads: " +
-                                                             detectedThreadNumber + "\n");
-        setParameterValue("attributeEncodingNbThread", detectedThreadNumber, false);
+                                                         "attribute video 2D encoding is then a third of 'nbThreads' (rounded up): " +
+                                                             mapEncodingThreadNumber + "\n");
+        setParameterValue("attributeEncodingNbThread", mapEncodingThreadNumber, false);
     }
 
     if (p_->exportIntermediateFiles && p_->intermediateFilesDirTimeStamp) {

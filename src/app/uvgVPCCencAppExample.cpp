@@ -530,10 +530,7 @@ int main(const int argc, const char* const argv[]) {
     try {
         setParameters(appParameters.uvgvpccParametersString, uvgvpcc_enc::API::setParameter);
         uvgvpcc_enc::API::setParameter("geoBitDepthInput", std::to_string(appParameters.inputGeoPrecision));
-        uvgvpcc_enc::API::setParameter("nbThreadPCPart", std::to_string(appParameters.threads));
-        uvgvpcc_enc::API::setParameter("occupancyEncodingNbThread", std::to_string(appParameters.threads));
-        uvgvpcc_enc::API::setParameter("geometryEncodingNbThread", std::to_string(appParameters.threads));
-        uvgvpcc_enc::API::setParameter("attributeEncodingNbThread", std::to_string(appParameters.threads));
+        uvgvpcc_enc::API::setParameter("nbThreads", std::to_string(appParameters.threads));
 
         setParameters(appParameters.uvgformatParametersString, uvgformat::API::setParameter);
         uvgformat::API::setParameter("geoPrecisionInput", std::to_string(appParameters.inputGeoPrecision));
