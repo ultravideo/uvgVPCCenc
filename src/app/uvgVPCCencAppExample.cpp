@@ -198,12 +198,8 @@ void inputReadThread(const std::shared_ptr<input_handler_args>& args) {
 
 /// @brief Application thread writing the final output bitstream.
 /// @param batches
-/// @param output_path
-void file_writer(uvgvpcc_enc::API::v3c_unit_stream* batches, const std::string& output_path) {
-    std::ofstream file(output_path, std::ios::binary);
-    if (!file.is_open()) {
-        throw std::runtime_error("Bitstream writing : Could not open output file " + output_path);
-    }
+/// @param file Output file, opened by the caller before the encoding starts
+void file_writer(uvgvpcc_enc::API::v3c_unit_stream* batches, std::ofstream file) {
     const char v3c_sample_stream_header = static_cast<char>((FORCED_V3C_SIZE_PRECISION - 1U) << 5U);
     file.write(&v3c_sample_stream_header, 1);
 
@@ -557,6 +553,16 @@ int main(const int argc, const char* const argv[]) {
 
     // Initialize the application input and output threads
     const std::shared_ptr<input_handler_args> in_args = std::make_shared<input_handler_args>(appParameters, nullptr, Retval::Running);
+    // The output file is opened before any thread starts: an output path that cannot be written is reported at once.
+    std::ofstream outputFile;
+    if (!appParameters.outputPath.empty()) {
+        outputFile.open(appParameters.outputPath, std::ios::binary);
+        if (!outputFile.is_open()) {
+            uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("APPLICATION", "Could not open the output file " + appParameters.outputPath + "\n");
+            return EXIT_FAILURE;
+        }
+    }
+
     std::thread inputTh(&inputReadThread, in_args);  // TODO(gg): in_args is read and modified by two threads at the same time
     size_t frameRead = 0;
     std::shared_ptr<uvgformat::uvgFrame> currFrame = nullptr;
@@ -566,7 +572,7 @@ int main(const int argc, const char* const argv[]) {
     std::thread file_writer_thread;
     std::thread v3c_sender_thread;
 
-    if (!appParameters.outputPath.empty()) file_writer_thread = std::thread(file_writer, &output, appParameters.outputPath);
+    if (!appParameters.outputPath.empty()) file_writer_thread = std::thread(file_writer, &output, std::move(outputFile));
     if (!appParameters.dstAddress.empty())
         v3c_sender_thread = std::thread(v3c_sender, &output, appParameters.dstAddress, appParameters.dstPort, appParameters.sdpOutdir);
 
