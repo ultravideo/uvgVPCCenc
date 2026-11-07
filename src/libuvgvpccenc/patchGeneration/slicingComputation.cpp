@@ -67,7 +67,9 @@ constexpr std::array<size_t, 2> axisY = {0, 2};
 constexpr std::array<size_t, 2> axisZ = {1, 0};
 
 // NOLINTBEGIN(misc-use-anonymous-namespace)
-static robin_hood::unordered_map<size_t, std::array<std::vector<std::vector<size_t>>, 3>>
+// Node map: a reference to the subslices of a frame stays valid while the frames processed in parallel insert or erase theirs.
+// Every access to the map itself (insertion, lookup, erase) is guarded by exportMapMutex.
+static robin_hood::unordered_node_map<size_t, std::array<std::vector<std::vector<size_t>>, 3>>
     exportIntermediateSubslices;   // For intermediate files exportation only
 static std::mutex exportMapMutex;  // For intermediate files exportation only
 // NOLINTEND(misc-use-anonymous-namespace)
@@ -413,7 +415,12 @@ void createTempPointCloudForSlicingExportation(const std::shared_ptr<FrameContex
     if constexpr (axis == axisY) axisIndex = 1;
     if constexpr (axis == axisZ) axisIndex = 2;
 
-    for (const auto& subslice : exportIntermediateSubslices[frame->frameId][axisIndex]) {
+    const std::vector<std::vector<size_t>>* frameSubslices = nullptr;
+    {
+        const std::lock_guard<std::mutex> lock(exportMapMutex);
+        frameSubslices = &exportIntermediateSubslices[frame->frameId][axisIndex];
+    }
+    for (const auto& subslice : *frameSubslices) {
         assert(subslice.size() > 0);
         // Take the first point of the subslice to determine the axis level.
         currentAxisLevel = pointsGeometry[subslice[0]][axisIndex];
@@ -655,6 +662,7 @@ void subsliceWeaving(
     ////////////////////
 
     if (p_->exportIntermediateFiles) {
+        const std::lock_guard<std::mutex> lock(exportMapMutex);
         if (axis == axisX) exportIntermediateSubslices[frameId][0].emplace_back(subsliceOrderedIndexPGIntermediaryExportation);
         if (axis == axisY) exportIntermediateSubslices[frameId][1].emplace_back(subsliceOrderedIndexPGIntermediaryExportation);
         if (axis == axisZ) exportIntermediateSubslices[frameId][2].emplace_back(subsliceOrderedIndexPGIntermediaryExportation);
@@ -1109,6 +1117,7 @@ void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc
         createTempPointCloudForSlicingExportation<axisX>(frame_, pointsGeometry);
         createTempPointCloudForSlicingExportation<axisY>(frame_, pointsGeometry);
         createTempPointCloudForSlicingExportation<axisZ>(frame_, pointsGeometry);
+        const std::lock_guard<std::mutex> lock(exportMapMutex);
         exportIntermediateSubslices.erase(frameId);
     }
 
