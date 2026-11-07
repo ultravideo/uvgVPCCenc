@@ -59,8 +59,8 @@ inline int toInt(const std::string& paramValue, const std::string& paramName) {
         }
         return value;
     } catch (const std::exception& e) {
-        throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occured: " + std::string(e.what()) +
-                                 "\nThe value assign to '" + paramName + "' is: '" + paramValue +
+        throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occurred: " + std::string(e.what()) +
+                                 "\nThe value assigned to '" + paramName + "' is: '" + paramValue +
                                  "'\nThis value was not converted into an int.");
     }
 }
@@ -78,8 +78,8 @@ inline size_t toUInt(const std::string& paramValue, const std::string& paramName
         // TODO(lf): check the overflow during int and size_t conversion
         return value;
     } catch (const std::exception& e) {
-        throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occured: " + std::string(e.what()) +
-                                 "\nThe value assign to '" + paramName + "' is: '" + paramValue +
+        throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occurred: " + std::string(e.what()) +
+                                 "\nThe value assigned to '" + paramName + "' is: '" + paramValue +
                                  "'\nThis value was not converted into an unsigned int (size_t).");
     }
 }
@@ -93,8 +93,8 @@ inline float toFloat(const std::string& paramValue, const std::string& paramName
         }
         return value;
     } catch (const std::exception& e) {
-        throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occured: " + std::string(e.what()) +
-                                 "\nThe value assign to '" + paramName + "' is: '" + paramValue +
+        throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occurred: " + std::string(e.what()) +
+                                 "\nThe value assigned to '" + paramName + "' is: '" + paramValue +
                                  "'\nThis value was not converted into a float.");
     }
 }
@@ -109,8 +109,8 @@ inline double toDouble(const std::string& paramValue, const std::string& paramNa
         // TODO(lf): check the overflow during int and size_t conversion
         return value;
     } catch (const std::exception& e) {
-        throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occured: " + std::string(e.what()) +
-                                 "\nThe value assign to '" + paramName + "' is: '" + paramValue +
+        throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occurred: " + std::string(e.what()) +
+                                 "\nThe value assigned to '" + paramName + "' is: '" + paramValue +
                                  "'\nThis value was not converted into a double.");
     }
 }
@@ -122,7 +122,7 @@ inline bool toBool(const std::string& paramValue, const std::string& paramName) 
     if (paramValue == "false" || paramValue == "False" || paramValue == "0") {
         return false;
     }
-    throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occured.\nThe value assign to '" + paramName +
+    throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occurred.\nThe value assigned to '" + paramName +
                              "' is: '" + paramValue +
                              "'\nThis value was not converted into a boolean. Only those values are accepted: [true,false,1,0]");
 }

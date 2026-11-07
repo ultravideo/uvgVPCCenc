@@ -312,7 +312,7 @@ bool opts_parse(cli::opts_t& opts, const int& argc, const std::span<const char* 
 /// @brief Print the default usage of the application.
 /// @param
 void print_usage(void) {
-    std::cout << "usage: uvpVPCCenc -i <input> -n <frame number> -o <output>\n"
+    std::cout << "usage: uvgVPCCenc -i <input> -n <frame number> -o <output>\n"
               << "       --help for more information" << std::endl;
 }
 
@@ -323,7 +323,7 @@ void print_version(void) { std::cout << "uvgVPCC " << uvgvpcc_enc::get_version()
 /// @brief Print the help message of the application.
 /// @param
 void print_help(void) {
-    std::cout << "Usage: uvpVPCCenc -i <input> -n <frame number> -o <output>\n\n";
+    std::cout << "Usage: uvgVPCCenc -i <input> -n <frame number> -o <output>\n\n";
     /* Word wrap to this width to stay under 80 characters (including ") *************/
     std::cout << "Options:\n";
     std::cout << "  -i, --input <file>           Input filename\n";

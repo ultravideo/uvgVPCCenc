@@ -143,7 +143,7 @@ void verifyConfig() {
     if (p_->sizeGOF > p_->maxConcurrentFrames) {
         throw std::runtime_error("The parameter 'maxConcurrentFrames' (" + std::to_string(p_->maxConcurrentFrames) +
                                  ") is lower than the parameter 'sizeGOF' (" + std::to_string(p_->sizeGOF) +
-                                 "). It will lead to a dealock. This is not a valid configuration. Set 'maxConcurrentFrames' to a value "
+                                 "). It will lead to a deadlock. This is not a valid configuration. Set 'maxConcurrentFrames' to a value "
                                  "greater or equal to 'sizeGOF'.");
     }
 
@@ -152,7 +152,7 @@ void verifyConfig() {
     }
 
     if (p_->sizeGOF == 1 && p_->maxConcurrentFrames == 1) { //TODO(lf): fix it ?
-        throw std::runtime_error("The parameter 'sizeGOF' (" + std::to_string(p_->sizeGOF) + ")  and the parameter 'maxConcurrentFrames' (" + std::to_string(p_->maxConcurrentFrames) + ") are both equal to 1. It will lead to a dealock. This is not a valid configuration. Consider setting 'maxConcurrentFrames' to a greater value.");
+        throw std::runtime_error("The parameter 'sizeGOF' (" + std::to_string(p_->sizeGOF) + ")  and the parameter 'maxConcurrentFrames' (" + std::to_string(p_->maxConcurrentFrames) + ") are both equal to 1. It will lead to a deadlock. This is not a valid configuration. Consider setting 'maxConcurrentFrames' to a greater value.");
     }
 
     if (p_->gpaTresholdIoU < 0 || p_->gpaTresholdIoU > 1) {
@@ -437,7 +437,7 @@ void setRate() {
                 }
             } catch (const std::invalid_argument& e) {
                 uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
-                    "LIBRARY", "A problem occured when assigning the values from the 'rate' parameter. Here is the full match: '" +
+                    "LIBRARY", "A problem occurred when assigning the values from the 'rate' parameter. Here is the full match: '" +
                                    matches[0].str() + "'\n");
                 throw;
             }
@@ -460,7 +460,7 @@ void setRate() {
             }
         } catch (const std::invalid_argument& e) {
             uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("API",
-                                                             "A problem occured when assigning the values from the 'rate' parameter.\n");
+                                                             "A problem occurred when assigning the values from the 'rate' parameter.\n");
             throw;
         }
         uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
@@ -519,7 +519,7 @@ void setMode() {
         } catch (const std::invalid_argument& e) {
             uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
                 "LIBRARY",
-                "A problem occured when assigning the values from the 'mode' parameter. Here is the mode value: '" + modeValue + "'\n");
+                "A problem occurred when assigning the values from the 'mode' parameter. Here is the mode value: '" + modeValue + "'\n");
             throw;
         }
         uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The encoding mode used is '" + modeValue + "'.\n");
@@ -533,7 +533,7 @@ void setMode() {
             setParameterValue("interPatchPacking", std::to_string(modeValue == "RA"), false);
         } catch (const std::invalid_argument& e) {
             uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("API",
-                                                             "A problem occured when assigning the values from the 'mode' parameter.\n");
+                                                             "A problem occurred when assigning the values from the 'mode' parameter.\n");
             throw;
         }
         uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
@@ -678,7 +678,7 @@ void API::initializeEncoder() {
     parseUvgvpccParameters();
     if (errorInAPI && p_->errorsAreFatal)
         throw std::runtime_error(
-            "An error occured while handling application input parameters. If you want to not stop the execution of the program when an "
+            "An error occurred while handling application input parameters. If you want to not stop the execution of the program when an "
             "error is detected, set the parameter 'errorsAreFatal' to 'False'.");
     verifyConfig();
     initializeStaticParameters();
