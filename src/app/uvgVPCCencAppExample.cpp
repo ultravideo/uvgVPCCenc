@@ -537,6 +537,7 @@ int main(const int argc, const char* const argv[]) {
         uvgformat::API::initializeFormat();
     } catch (const std::exception& e) {
         uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("LIBRARY", "An exception was caught when setting parameters in the application.\n");
+        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("LIBRARY", std::string(e.what()) + "\n");
         return EXIT_FAILURE;
     }
 
