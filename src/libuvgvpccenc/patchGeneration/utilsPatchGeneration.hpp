@@ -37,6 +37,8 @@
 
 #include <sys/types.h>
 
+#include <algorithm>
+#include <array>
 #include <bit>
 #include <cassert>
 #include <cstdint>
@@ -406,8 +408,9 @@ inline typeGeometryInput compactBitsBy3(const uint64_t value) {
 // makes the points of a voxel contiguous, as the Morton code of a voxel is a prefix of the Morton code of its points.
 //
 // Each point is packed in one 64-bit word: the Morton code in the high bits and the RGB attribute in the 24 low bits. The words are sorted
-// by an LSD radix sort on the Morton code bits only, then unpacked in place: the geometry is decoded from the Morton code. The input
-// arrays are thus only read and written sequentially. The sort is stable, so points with the same coordinates keep their input order.
+// by a radix sort on the Morton code bits only (MSD then LSD, see below), then unpacked in place: the geometry is decoded from the Morton
+// code. The input arrays are thus only read and written sequentially. The sort is stable, so points with the same coordinates keep their
+// input order.
 inline void sortPointsInMortonOrder(std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
                                     std::vector<uvgutils::VectorN<uint8_t, 3>>& pointsAttribute, const size_t geoBitDepth) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Sort the points in Morton order.\n");
@@ -434,17 +437,14 @@ inline void sortPointsInMortonOrder(std::vector<uvgutils::VectorN<typeGeometryIn
         throw std::runtime_error(errorMsg);
     }
 
-    // Two buffers of 8 bytes per point: each radix pass reads one and writes the other.
+    // Two buffers of 8 bytes per point. The sort first scatters the words by their most significant varying Morton bits (one pass over
+    // the whole array, the only one that leaves the cache), then sorts each of these buckets, small enough to stay in the cache, by the
+    // remaining bits with LSD radix passes. Every pass is stable, so the whole sort is.
     auto keys = std::make_unique_for_overwrite<uint64_t[]>(nbPoints);
     auto keysTmp = std::make_unique_for_overwrite<uint64_t[]>(nbPoints);
 
-    // 11-bit digits: 2048 buckets, whose counters fit in the L1 data cache. This gives 3 passes from 9 to 11 bits of geometry.
-    // The histograms of all the passes are computed in the packing loop.
-    constexpr size_t digitBits = 11U;
-    constexpr size_t bucketCount = size_t{1} << digitBits;
-    const size_t passCount = (codeBits + digitBits - 1U) / digitBits;
-    std::vector<size_t> histograms(passCount * bucketCount, 0U);
-
+    uint64_t codeOr = 0U;
+    uint64_t codeAnd = ~uint64_t{0};
     for (size_t i = 0; i < nbPoints; ++i) {
         const auto& point = pointsGeometry[i];
         const uint64_t code = spreadBitsBy3(point[0]) | (spreadBitsBy3(point[1]) << 1U) | (spreadBitsBy3(point[2]) << 2U);
@@ -454,30 +454,72 @@ inline void sortPointsInMortonOrder(std::vector<uvgutils::VectorN<typeGeometryIn
             key |= (uint64_t{rgb[0]} << 16U) | (uint64_t{rgb[1]} << 8U) | uint64_t{rgb[2]};
         }
         keys[i] = key;
-        for (size_t pass = 0; pass < passCount; ++pass) {
-            ++histograms[pass * bucketCount + ((code >> (pass * digitBits)) & (bucketCount - 1U))];
+        codeOr |= code;
+        codeAnd &= code;
+    }
+    // The bits above the highest varying bit are common to all the points: they do not take part in the sort.
+    const size_t varyingBits = static_cast<size_t>(std::bit_width(codeOr ^ codeAnd));
+    if (varyingBits == 0U) {
+        return;  // All the points have the same coordinates: the input order is kept.
+    }
+
+    // MSD pass on the (up to) 11 most significant varying bits: 2048 buckets, whose counters fit in the L1 data cache.
+    constexpr size_t msdBits = 11U;
+    const size_t msdShift = varyingBits > msdBits ? varyingBits - msdBits : 0U;
+    const uint64_t msdMask = (uint64_t{1} << (varyingBits - msdShift)) - 1U;
+    std::vector<size_t> bucketStart((size_t{1} << msdBits) + 1U, 0U);
+    for (size_t i = 0; i < nbPoints; ++i) {
+        ++bucketStart[(((keys[i] >> attributeBits) >> msdShift) & msdMask) + 1U];
+    }
+    for (size_t bucket = 1; bucket < bucketStart.size(); ++bucket) {
+        bucketStart[bucket] += bucketStart[bucket - 1U];
+    }
+    {
+        std::vector<size_t> next(bucketStart.begin(), bucketStart.end() - 1);
+        for (size_t i = 0; i < nbPoints; ++i) {
+            keysTmp[next[((keys[i] >> attributeBits) >> msdShift) & msdMask]++] = keys[i];
         }
     }
 
-    for (size_t pass = 0; pass < passCount; ++pass) {
-        size_t* histogram = &histograms[pass * bucketCount];
-        const size_t shift = attributeBits + pass * digitBits;
-        if (histogram[(keys[0] >> shift) & (bucketCount - 1U)] == nbPoints) {
-            continue;  // All the points share this digit.
+    // LSD passes on the remaining low bits, 8 bits at a time, inside each bucket. 'keys' is the scratch buffer.
+    // The sorted words end in keysTmp.
+    constexpr size_t lsdBits = 8U;
+    constexpr size_t lsdBucketCount = size_t{1} << lsdBits;
+    const size_t lsdPassCount = (msdShift + lsdBits - 1U) / lsdBits;
+    std::array<size_t, lsdBucketCount> counts{};
+    for (size_t bucket = 0; bucket + 1U < bucketStart.size(); ++bucket) {
+        const size_t begin = bucketStart[bucket];
+        const size_t size = bucketStart[bucket + 1U] - begin;
+        if (size < 2U) {
+            continue;
         }
-        // Exclusive prefix sum: start position of each bucket in the output buffer.
-        size_t offset = 0;
-        for (size_t bucket = 0; bucket < bucketCount; ++bucket) {
-            const size_t count = histogram[bucket];
-            histogram[bucket] = offset;
-            offset += count;
+        uint64_t* src = &keysTmp[begin];
+        uint64_t* dst = &keys[begin];
+        for (size_t pass = 0; pass < lsdPassCount; ++pass) {
+            const size_t shift = attributeBits + pass * lsdBits;
+            counts.fill(0U);
+            for (size_t i = 0; i < size; ++i) {
+                ++counts[(src[i] >> shift) & (lsdBucketCount - 1U)];
+            }
+            if (counts[(src[0] >> shift) & (lsdBucketCount - 1U)] == size) {
+                continue;  // All the words of the bucket share this digit.
+            }
+            size_t offset = 0;
+            for (size_t& count : counts) {
+                const size_t c = count;
+                count = offset;
+                offset += c;
+            }
+            for (size_t i = 0; i < size; ++i) {
+                dst[counts[(src[i] >> shift) & (lsdBucketCount - 1U)]++] = src[i];
+            }
+            std::swap(src, dst);
         }
-        // The words are scattered in input order, which makes each pass, and thus the sort, stable.
-        for (size_t i = 0; i < nbPoints; ++i) {
-            keysTmp[histogram[(keys[i] >> shift) & (bucketCount - 1U)]++] = keys[i];
+        if (src != &keysTmp[begin]) {
+            std::copy(src, src + size, &keysTmp[begin]);
         }
-        keys.swap(keysTmp);
     }
+    keys.swap(keysTmp);
     keysTmp.reset();
 
     for (size_t i = 0; i < nbPoints; ++i) {
