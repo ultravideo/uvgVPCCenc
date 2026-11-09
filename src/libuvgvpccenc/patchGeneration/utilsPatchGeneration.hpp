@@ -457,6 +457,7 @@ inline void sortPointsInMortonOrder(std::vector<uvgutils::VectorN<typeGeometryIn
         codeOr |= code;
         codeAnd &= code;
     }
+    assert((codeOr >> codeBits) == 0U && "A point coordinate is not below 2^geoBitDepthInput (precondition of encodeFrame).");
     // The bits above the highest varying bit are common to all the points: they do not take part in the sort.
     const size_t varyingBits = static_cast<size_t>(std::bit_width(codeOr ^ codeAnd));
     if (varyingBits == 0U) {

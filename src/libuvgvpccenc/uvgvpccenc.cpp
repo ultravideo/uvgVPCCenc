@@ -756,9 +756,13 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, v3c_unit_st
 
     if (!std::holds_alternative<uvgformat::GeometryRgb>(uvgframe->payload)) {
         conccurentFrameSem->release();
-        throw std::runtime_error(
-            "uvgVPCCenc: encodeFrame() requires a GeometryRgb frame (point cloud with color attributes). GeometryOnly frames are not "
-            "supported by the encoder.");
+        throw std::invalid_argument("encodeFrame: the frame payload must be GeometryRgb (geometry and RGB attributes).");
+    }
+    const auto& payload = std::get<uvgformat::GeometryRgb>(uvgframe->payload);
+    if (payload.geometry.size() != payload.attribute.size()) {
+        conccurentFrameSem->release();
+        throw std::invalid_argument("encodeFrame: the frame has " + std::to_string(payload.geometry.size()) + " points but " +
+                                    std::to_string(payload.attribute.size()) + " attribute values.");
     }
 
     auto frame = std::make_shared<FrameContext>(nextFrameId++, std::move(uvgframe));
