@@ -586,12 +586,6 @@ void setMode() {
     }
 }
 
-void updateParametersForSlicing(const size_t distLUT, const double lambda, const size_t refineIteration) {
-    setParameterValue("SBPARSMaxNNVoxelDistanceLUT", std::to_string(distLUT), true);
-    setParameterValue("SBPARSLambda", std::to_string(lambda), true);
-    setParameterValue("SBPARSIterationCount", std::to_string(refineIteration), true);
-}
-
 // TODO(lf)check in debug mode for example if rate and occupancyMapDSResolution are both in the lib command line TODO(lf)a warning
 void parseUvgvpccParameters() {
     // Special parameters need to be handle first
@@ -609,11 +603,6 @@ void parseUvgvpccParameters() {
             continue;
         }
         setParameterValue(paramPair.first, paramPair.second, false);
-    }
-    //  Change the Refine Segmentation parameters for the Slicing Algorithm
-    if (p_->useSBPA) {
-        updateParametersForSlicing(p_->SBPARSMaxNNVoxelDistanceLUT,
-                                   p_->SBPARSLambda, p_->SBPARSIterationCount);
     }
 
     if (p_->nbThreads == 0) {
