@@ -55,7 +55,7 @@ namespace cli {
 namespace {
 
 // NOLINTNEXTLINE(cert-err58-cpp,bugprone-throwing-static-initialization)
-const std::string short_options = "i:g:l:n:o:s:t:b:d:";
+const std::string short_options = "i:g:l:n:o:s:t:b:d:h";
 const std::array<struct option, 17> long_options{{{"input", required_argument, nullptr, 'i'},
                                                   {"output", required_argument, nullptr, 'o'},
                                                   {"frames", required_argument, nullptr, 'n'},
@@ -65,7 +65,7 @@ const std::array<struct option, 17> long_options{{{"input", required_argument, n
                                                   {"uvgvpcc", required_argument, nullptr, 0},
                                                   {"loop-input", required_argument, nullptr, 'l'},
                                                   {"dummy-run", required_argument, nullptr, 'd'},
-                                                  {"help", no_argument, nullptr, 0},
+                                                  {"help", no_argument, nullptr, 'h'},
                                                   {"version", no_argument, nullptr, 0},
                                                   {"dst-address", required_argument, nullptr, 0},
                                                   {"dst-port", required_argument, nullptr, 0},
@@ -341,7 +341,7 @@ void print_help(void) {
     std::cout << "  -d, --dummy-run <number>     Verify config without encoding\n";
     std::cout << "      --uvgvpcc <params>       Encoder configuration parameters\n";
     std::cout << "      --uvgformat <params>     Format library configuration parameters\n";
-    std::cout << "      --help                   Show this help message\n";
+    std::cout << "  -h, --help                   Show this help message\n";
     std::cout << "      --version                Show version information\n";
 #ifdef ENABLE_V3CRTP
     std::cout << "      --dst-address <IP>       Destination IP address for an rtp stream\n";

@@ -37,6 +37,7 @@
 
 // NOLINTNEXTLINE(hicpp-deprecated-headers)
 #include <stdio.h>  // Needed for vasprintf
+#include <unistd.h>  // isatty
 
 #include <cstdarg>
 #include <cstdlib>
@@ -61,6 +62,24 @@ constexpr const char* MAG = "\x1B[35m";
 constexpr const char* BLD = "\x1B[1m";
 constexpr const char* RST = "\x1B[0m";
 constexpr const char* REDANDBLD = "\x1B[31m\x1B[1m";
+
+// Colors only for a terminal, and not when the NO_COLOR environment variable is set (https://no-color.org).
+bool useColors(const std::ostream* out) {
+    // NOLINTNEXTLINE(concurrency-mt-unsafe)
+    static const bool noColor = std::getenv("NO_COLOR") != nullptr;
+    if (noColor) {
+        return false;
+    }
+    if (out == &std::cerr) {
+        static const bool stderrIsTerminal = isatty(STDERR_FILENO) != 0;
+        return stderrIsTerminal;
+    }
+    if (out == &std::cout) {
+        static const bool stdoutIsTerminal = isatty(STDOUT_FILENO) != 0;
+        return stdoutIsTerminal;
+    }
+    return false;
+}
 
 constexpr const char* colorForLevel(LogLevel level) {
     switch (level) {
@@ -114,7 +133,11 @@ void Logger::printLogMessage(const std::string& context, LogLevel level, const s
 
     is_newline = last_is_newline;
 
-    *Logger::outputStream_ << colorForLevel(level) << oss.str() << RST;
+    if (useColors(Logger::outputStream_)) {
+        *Logger::outputStream_ << colorForLevel(level) << oss.str() << RST;
+    } else {
+        *Logger::outputStream_ << oss.str();
+    }
 }
 // NOLINTBEGIN(cppcoreguidelines-pro-type-vararg,hicpp-vararg,cert-dcl50-cpp,cppcoreguidelines-pro-bounds-array-to-pointer-decay,hicpp-no-array-decay,cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
 std::string Logger::printfStrToStdStr(const char* fmt, ...) {
