@@ -126,7 +126,13 @@ std::vector<uint8_t>& getBitstream(const std::shared_ptr<uvgvpcc_enc::GOF>& gof,
     }
 }
 
-//TODO(lf): verify the return value for each api->config_parse (make a wrapper)
+// Kvazaar config_parse returns 0 for an unknown option or an invalid value. The options and their values are set by uvgVPCCenc from
+// parameters already validated by verifyConfig, so a failure is a programming error.
+void setKvazaarOption(kvz_api* api, kvz_config* config, const char* name, const std::string& value) {
+    [[maybe_unused]] const int parsed = api->config_parse(config, name, value.c_str());
+    assert(parsed != 0 && "Kvazaar config_parse failed: unknown option or invalid value.");
+}
+
 void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, const size_t& height, const ENCODER_TYPE& encoderType) {
     // Kvazaar bug: config_parse is not thread-safe. In src/cfg.c, parse_pu_depth_list() and parse_array() split their argument with strtok(),
     // whose position is shared by all the threads of the process. When several encoders parse their configuration at the same time (the three
@@ -136,28 +142,28 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
     static std::mutex configMutex;
     const std::lock_guard<std::mutex> lock(configMutex);
     // Basic config
-    api->config_parse(config, "enable-logging", "1");  // TODO(lf) what about performance ? It should depends on the log level
-    api->config_parse(config, "psnr", "0");
-    api->config_parse(config, "hash", "none");
-    api->config_parse(config, "width", std::to_string(width).c_str());
-    api->config_parse(config, "height", std::to_string(height).c_str());
+    setKvazaarOption(api, config, "enable-logging", "1");  // TODO(lf) what about performance ? It should depends on the log level
+    setKvazaarOption(api, config, "psnr", "0");
+    setKvazaarOption(api, config, "hash", "none");
+    setKvazaarOption(api, config, "width", std::to_string(width));
+    setKvazaarOption(api, config, "height", std::to_string(height));
     if(!p_->encoderInfoSEI) {
-        api->config_parse(config, "info", "none");
+        setKvazaarOption(api, config, "info", "none");
     }
 
     // Map-specific settings
     switch (encoderType) {
         case OCCUPANCY:
-            api->config_parse(config, "threads", std::to_string(p_->occupancyEncodingNbThread).c_str());
-            api->config_parse(config, "preset", p_->occupancyEncodingPreset.c_str());
+            setKvazaarOption(api, config, "threads", std::to_string(p_->occupancyEncodingNbThread));
+            setKvazaarOption(api, config, "preset", p_->occupancyEncodingPreset);
             if (p_->occupancyEncodingIsLossless) {
-                api->config_parse(config, "lossless", "1");
+                setKvazaarOption(api, config, "lossless", "1");
             } else {
                 throw std::runtime_error("Kvazaar encoder : uvgVPCCenc currently supports only lossless encoding for the occupancy map.\n");
             }
 
             if (p_->occupancyEncodingFormat == "YUV420") {
-                api->config_parse(config, "input-format", "P420");
+                setKvazaarOption(api, config, "input-format", "P420");
             } else {
                 throw std::runtime_error(
                     "Kvazaar encoder : uvgVPCCenc currently supports only YUV420 encoding for the occupancy map. The given faulty format is: "
@@ -166,11 +172,11 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
             }
 
             if (p_->occupancyEncodingMode == "AI") {
-                api->config_parse(config, "period", "1");
-                api->config_parse(config, "gop", "0");
+                setKvazaarOption(api, config, "period", "1");
+                setKvazaarOption(api, config, "gop", "0");
             } else if (p_->occupancyEncodingMode == "RA") {
-                api->config_parse(config, "period", std::to_string(p_->intraFramePeriod).c_str());
-                api->config_parse(config, "gop", std::to_string(p_->sizeGOP2DEncoding).c_str());
+                setKvazaarOption(api, config, "period", std::to_string(p_->intraFramePeriod));
+                setKvazaarOption(api, config, "gop", std::to_string(p_->sizeGOP2DEncoding));
             } else {
                 throw std::runtime_error("EncoderKvazaar: This occupancy map encoding mode is unknown : " + p_->occupancyEncodingMode +
                                          ". Only AI and RA are currently available.");
@@ -178,14 +184,14 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
             break;
 
         case GEOMETRY:
-            api->config_parse(config, "threads", std::to_string(p_->geometryEncodingNbThread).c_str());
-            api->config_parse(config, "preset", p_->geometryEncodingPreset.c_str());
-            api->config_parse(config, "qp", std::to_string(p_->geometryEncodingQp).c_str());
+            setKvazaarOption(api, config, "threads", std::to_string(p_->geometryEncodingNbThread));
+            setKvazaarOption(api, config, "preset", p_->geometryEncodingPreset);
+            setKvazaarOption(api, config, "qp", std::to_string(p_->geometryEncodingQp));
             if (p_->geometryEncodingIsLossless) {
-                api->config_parse(config, "lossless", "1");
+                setKvazaarOption(api, config, "lossless", "1");
             }
             if (p_->geometryEncodingFormat == "YUV420") {
-                api->config_parse(config, "input-format", "P420");
+                setKvazaarOption(api, config, "input-format", "P420");
             } else {
                 throw std::runtime_error(
                     "Kvazaar encoder : uvgVPCCenc currently supports only YUV420 encoding for the geometry map. The given faulty format is: "
@@ -194,14 +200,14 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
             }
             if (p_->geometryEncodingMode == "AI") {
                 if (p_->doubleLayer) {
-                    api->config_parse(config, "period", "2");
+                    setKvazaarOption(api, config, "period", "2");
                 } else {
-                    api->config_parse(config, "period", "1");
+                    setKvazaarOption(api, config, "period", "1");
                 }
-                api->config_parse(config, "gop", "0");
+                setKvazaarOption(api, config, "gop", "0");
             } else if (p_->geometryEncodingMode == "RA") {
-                api->config_parse(config, "period", std::to_string(p_->intraFramePeriod).c_str());
-                api->config_parse(config, "gop", std::to_string(p_->sizeGOP2DEncoding).c_str());
+                setKvazaarOption(api, config, "period", std::to_string(p_->intraFramePeriod));
+                setKvazaarOption(api, config, "gop", std::to_string(p_->sizeGOP2DEncoding));
             } else {
                 throw std::runtime_error("EncoderKvazaar: This geometry map encoding mode is unknown : " + p_->geometryEncodingMode +
                                          ". Only AI and RA are currently available.");
@@ -217,21 +223,21 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
                     p_->geometryEncodingPreset == "medium" ||
                     p_->geometryEncodingPreset == "slow"
                 )) {
-                api->config_parse(config, "rd", "2");
+                setKvazaarOption(api, config, "rd", "2");
             }
 
             break;
 
         case ATTRIBUTE:
-            api->config_parse(config, "threads", std::to_string(p_->attributeEncodingNbThread).c_str());
-            api->config_parse(config, "preset", p_->attributeEncodingPreset.c_str());
-            api->config_parse(config, "qp", std::to_string(p_->attributeEncodingQp).c_str());
+            setKvazaarOption(api, config, "threads", std::to_string(p_->attributeEncodingNbThread));
+            setKvazaarOption(api, config, "preset", p_->attributeEncodingPreset);
+            setKvazaarOption(api, config, "qp", std::to_string(p_->attributeEncodingQp));
             if (p_->attributeEncodingIsLossless) {
-                api->config_parse(config, "lossless", "1");
+                setKvazaarOption(api, config, "lossless", "1");
             }
 
             if (p_->attributeEncodingFormat == "YUV420") {
-                api->config_parse(config, "input-format", "P420");
+                setKvazaarOption(api, config, "input-format", "P420");
             } else {
                 throw std::runtime_error(
                     "Kvazaar encoder : uvgVPCCenc supports only YUV420 encoding for the attribute map. The given faulty format is: '" +
@@ -240,14 +246,14 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
 
             if (p_->attributeEncodingMode == "AI") {
                 if (p_->doubleLayer) {
-                    api->config_parse(config, "period", "2");
+                    setKvazaarOption(api, config, "period", "2");
                 } else {
-                    api->config_parse(config, "period", "1");
+                    setKvazaarOption(api, config, "period", "1");
                 }
-                api->config_parse(config, "gop", "0");
+                setKvazaarOption(api, config, "gop", "0");
             } else if (p_->attributeEncodingMode == "RA") {
-                api->config_parse(config, "period", std::to_string(p_->intraFramePeriod).c_str());
-                api->config_parse(config, "gop", std::to_string(p_->sizeGOP2DEncoding).c_str());
+                setKvazaarOption(api, config, "period", std::to_string(p_->intraFramePeriod));
+                setKvazaarOption(api, config, "gop", std::to_string(p_->sizeGOP2DEncoding));
             } else {
                 throw std::runtime_error("EncoderKvazaar: This attribute map encoding mode is unknown : " + p_->attributeEncodingMode +
                                          ". Only AI and RA are currently available.");
@@ -255,9 +261,9 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
 
             // lf : advice from Joose
             if (p_->attributeEncodingPreset == "veryslow") {
-                api->config_parse(config, "rd", "4");
-                api->config_parse(config, "full-intra-search", "1");
-                api->config_parse(config, "intra-chroma-search", "1");
+                setKvazaarOption(api, config, "rd", "4");
+                setKvazaarOption(api, config, "full-intra-search", "1");
+                setKvazaarOption(api, config, "intra-chroma-search", "1");
             }
             
             // lf : advice from Joose (lossless relevant if at least rd 2) //TODO(lf) test it for occupancy map
@@ -270,7 +276,7 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
                     p_->attributeEncodingPreset == "medium" ||
                     p_->attributeEncodingPreset == "slow"
                 )) {
-                api->config_parse(config, "rd", "2");
+                setKvazaarOption(api, config, "rd", "2");
             }
 
             break;
