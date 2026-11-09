@@ -148,6 +148,17 @@ void verifyConfig() {
 #endif
     }
 
+    // Each map can have its own 2D encoder: the QP is checked against the range of the encoder of its map. Kvazaar accepts [0, 51] whatever
+    // the bit depth (HM accepts down to -6 * (bitDepth - 8)). The occupancy map has no QP: it is always lossless.
+    auto verifyKvazaarQp = [](const std::string& encoderName, const std::string& qpName, const size_t qp) {
+        if (encoderName == "Kvazaar" && qp > 51) {
+            throw std::invalid_argument("The parameter '" + qpName + "' (" + std::to_string(qp) +
+                                        ") is out of the QP range of Kvazaar, the encoder of this map: [0, 51].");
+        }
+    };
+    verifyKvazaarQp(p_->geometryEncoderName, "geometryEncodingQp", p_->geometryEncodingQp);
+    verifyKvazaarQp(p_->attributeEncoderName, "attributeEncodingQp", p_->attributeEncodingQp);
+
     if (p_->sizeGOF > p_->maxConcurrentFrames) {
         throw std::runtime_error("The parameter 'maxConcurrentFrames' (" + std::to_string(p_->maxConcurrentFrames) +
                                  ") is lower than the parameter 'sizeGOF' (" + std::to_string(p_->sizeGOF) +
