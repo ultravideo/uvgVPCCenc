@@ -34,6 +34,7 @@
 #include "cli.hpp"
 
 // NOLINTBEGIN(misc-include-cleaner)
+#include <charconv>
 #include <cstddef>
 #include <cstdlib>
 #include <iostream>
@@ -43,6 +44,7 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <system_error>
 
 #include "extras/getopt.h"
 #include "uvgutils/log.hpp"
@@ -128,17 +130,16 @@ size_t select_start_frame_auto(std::string& file_name) {
 }  // anonymous namespace
 
 size_t stringToInt(const std::string s) {
-    try {
-        const int val = std::stoi(s);
-        if (val < 0) {
-            throw std::invalid_argument("negative value");
-        }
-        return static_cast<size_t>(val);
-    } catch (const std::invalid_argument&) {
-        throw std::runtime_error("Input error: Invalid argument, expected a non-negative number but got: " + s);
-    } catch (const std::out_of_range&) {
+    size_t value = 0;
+    const char* const end = s.data() + s.size();
+    const auto [ptr, ec] = std::from_chars(s.data(), end, value);
+    if (ec == std::errc::result_out_of_range) {
         throw std::runtime_error("Input error: Value out of range: " + s);
     }
+    if (ec != std::errc() || ptr != end) {
+        throw std::runtime_error("Input error: Invalid argument, expected a non-negative integer but got: '" + s + "'");
+    }
+    return value;
 }
 
 size_t stringToInt(const char* c) {
@@ -168,6 +169,10 @@ bool opts_parse(cli::opts_t& opts, const int& argc, const std::span<const char* 
                     break;
                 }
             }
+        }
+        if (long_options_index < 0) {
+            // getopt_long has already printed which option is unknown or misses its argument.
+            throw std::runtime_error("Input error: Unknown option or missing option argument.");
         }
 
         const std::string name = long_options[long_options_index].name;
@@ -333,7 +338,7 @@ void print_help(void) {
     std::cout << "  -g, --geo-precision <number> Geometry precision for encoding\n";
     std::cout << "  -t, --threads <number>       Maximum number of threads to be used\n";
     std::cout << "  -l, --loop-input <number>    Number of input loop\n";
-    std::cout << "  -d, --dummy-run <number>     Vverify config without encoding\n";
+    std::cout << "  -d, --dummy-run <number>     Verify config without encoding\n";
     std::cout << "      --uvgvpcc <params>       Encoder configuration parameters\n";
     std::cout << "      --uvgformat <params>     Format library configuration parameters\n";
     std::cout << "      --help                   Show this help message\n";

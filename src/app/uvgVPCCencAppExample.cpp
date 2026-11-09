@@ -160,7 +160,7 @@ void inputReadThread(const std::shared_ptr<input_handler_args>& args) {
 
         } catch (const std::runtime_error& e) {
             uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
-                "APPLICATION", "Caught exception while loading frame " + std::to_string(frameId) + ": " + std::string(e.what()) + "\n");
+                "APPLICATION", "Could not load an input frame: " + std::string(e.what()) + "\n");
             returnValue = Retval::Failure;
         }
 
@@ -505,6 +505,10 @@ int main(const int argc, const char* const argv[]) {
     if (exitOnParse) {
         // --version or --help //
         return EXIT_SUCCESS;
+    }
+    if (appParameters.nbLoops == 0) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("APPLICATION",
+                                                           "The loop count is 0: the input frames are encoded in an infinite loop.\n");
     }
 
     // Verify application configuration //
