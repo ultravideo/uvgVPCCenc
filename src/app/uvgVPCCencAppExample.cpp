@@ -80,6 +80,10 @@ std::binary_semaphore filled_input_slot{0};
 
 enum class Retval : std::uint8_t { Running, Failure, Eof };
 
+// Shared by the input thread and the main thread. 'frame_in' and 'retval' are handed over through a single slot: the input thread writes
+// them between available_input_slot.acquire() and filled_input_slot.release(), the main thread reads them between filled_input_slot.acquire()
+// and available_input_slot.release(). The semaphores order these accesses, so they need no atomic. Only 'stopRequested' is accessed
+// concurrently.
 struct input_handler_args {
     // Parameters passed from main thread to input thread.
 
@@ -567,7 +571,7 @@ int main(const int argc, const char* const argv[]) {
         }
     }
 
-    std::thread inputTh(&inputReadThread, in_args);  // TODO(gg): in_args is read and modified by two threads at the same time
+    std::thread inputTh(&inputReadThread, in_args);
     size_t frameRead = 0;
     std::shared_ptr<uvgformat::uvgFrame> currFrame = nullptr;
     available_input_slot.release();
