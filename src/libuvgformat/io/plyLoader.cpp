@@ -115,7 +115,7 @@ void convertProperties(const uint8_t* rows, const miniply::PLYElement& elem, con
 
 std::shared_ptr<uvgFrame> API::loadPly(const std::string& filePath, const size_t frameNumber) {
     if (p_ == nullptr) {
-        throw std::runtime_error("uvgformat::loadPly called before uvgformat::initializeFormat()");
+        throw std::logic_error("The API function 'loadPly' can't be called before the API function 'initializeFormat'.");
     }
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("UVGFORMAT",
                                                      "Loading frame " + std::to_string(frameNumber) + " from " + filePath + "\n");

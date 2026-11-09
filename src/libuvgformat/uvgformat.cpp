@@ -95,7 +95,7 @@ void parseUvgformatParameters() {
 
 }  // anonymous namespace
 
-const Parameters* p_ = &param;
+const Parameters* p_ = nullptr;
 
 
 /// @brief Create the context of the uvgVPCCenc encoder. Parse the input parameters and verify if the given configuration is valid. Initialize
@@ -103,6 +103,7 @@ const Parameters* p_ = &param;
 void API::initializeFormat() {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("API", "Initialize the encoder.\n");
     initializeParameterMap(param);
+    p_ = &param;
     parseUvgformatParameters();
     initializationDone = true;
 }
