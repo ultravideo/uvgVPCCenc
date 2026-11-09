@@ -113,9 +113,7 @@ void API::initializeFormat() {
 /// @param parameterValue The value of the parameter written as a string. Setting a parameter twice is allowed only with the same value.
 void API::setParameter(const std::string& parameterName, const std::string& parameterValue) {
     if (initializationDone) {
-        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
-            "API", "The API function 'setParameter' can't be called after the API function 'initializeFormat'.\n");
-        throw std::runtime_error("");
+        throw std::logic_error("The API function 'setParameter' can't be called after the API function 'initializeFormat'.");
     }
     const auto alreadySet = apiInputParameters.find(parameterName);
     if (alreadySet != apiInputParameters.end()) {

@@ -123,7 +123,7 @@ std::string Logger::printfStrToStdStr(const char* fmt, ...) {
     va_start(args, fmt);
     if (vasprintf(&str, fmt, args) == -1 || str == nullptr) {
         uvgutils::Logger::log<LogLevel::ERROR>("LOGGER", "vasprintf error in printfStrToStdStr function.\n");
-        if (errorsAreFatal_) throw std::runtime_error("");
+        if (errorsAreFatal_) throw std::runtime_error("vasprintf error in printfStrToStdStr function.");
     }
     va_end(args);
     std::string result(str);
@@ -135,7 +135,7 @@ std::string Logger::vprintfStrToStdStr(const char* fmt, va_list args) {
     char* str = nullptr;
     if (vasprintf(&str, fmt, args) == -1 || str == nullptr) {
         uvgutils::Logger::log<LogLevel::ERROR>("LOGGER", "vasprintf error in vprintfStrToStdStr function.\n");
-        if (errorsAreFatal_) throw std::runtime_error("");
+        if (errorsAreFatal_) throw std::runtime_error("vasprintf error in vprintfStrToStdStr function.");
     }
     std::string result(str);
     free(str);  // Free the allocated memory

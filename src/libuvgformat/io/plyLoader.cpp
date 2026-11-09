@@ -121,12 +121,12 @@ std::shared_ptr<uvgFrame> API::loadPly(const std::string& filePath, const size_t
                                                      "Loading frame " + std::to_string(frameNumber) + " from " + filePath + "\n");
 
     if (!std::filesystem::is_regular_file(filePath)) {
-        throw std::runtime_error("\nThis path does not exist: " + filePath);
+        throw std::runtime_error("This path does not exist: " + filePath);
     }
 
     miniply::PLYReader reader(filePath.c_str());
     if (!reader.valid()) {
-        throw std::runtime_error("\nThe miniply reader failed to open " + filePath);
+        throw std::runtime_error("The miniply reader failed to open " + filePath);
     }
 
     bool vertexElementFound = false;
@@ -157,7 +157,7 @@ std::shared_ptr<uvgFrame> API::loadPly(const std::string& filePath, const size_t
         std::ifstream file(filePath, std::ios::binary);
         file.seekg(static_cast<std::streamoff>(std::filesystem::file_size(filePath) - nbBytes));
         if (!file.read(reinterpret_cast<char*>(vertexRows.get()), static_cast<std::streamsize>(nbBytes))) {
-            throw std::runtime_error("\nThe vertex element of " + filePath + " could not be read");
+            throw std::runtime_error("The vertex element of " + filePath + " could not be read");
         }
     } else if (!reader.load_element()) {
         throw std::runtime_error("miniply : Vertex element did not load correctly (file: " + filePath + ")");

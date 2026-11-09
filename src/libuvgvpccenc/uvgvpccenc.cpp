@@ -695,9 +695,7 @@ void API::initializeEncoder() {
 /// @param parameterValue The value of the parameter written as a string. Setting a parameter twice is allowed only with the same value.
 void API::setParameter(const std::string& parameterName, const std::string& parameterValue) {
     if (initializationDone) {
-        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
-            "API", "The API function 'setParameter' can't be called after the API function 'initializeEncoder'.\n");
-        throw std::runtime_error("");
+        throw std::logic_error("The API function 'setParameter' can't be called after the API function 'initializeEncoder'.");
     }
     const auto alreadySet = apiInputParameters.find(parameterName);
     if (alreadySet != apiInputParameters.end()) {
@@ -722,8 +720,7 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, v3c_unit_st
         std::make_shared<std::counting_semaphore<UINT16_MAX>>(std::min(p_->maxConcurrentFrames, size_t(UINT16_MAX)));
 
     if (uvgframe == nullptr) {
-        uvgutils::Logger::log<uvgutils::LogLevel::ERROR>("API", "The frame is null.\n");
-        if (p_->errorsAreFatal) throw std::runtime_error("");
+        throw std::invalid_argument("encodeFrame: the frame argument is a null pointer (empty std::shared_ptr<uvgformat::uvgFrame>).");
     }
 
     uvgutils::JobManager::threadQueue->rethrowJobException();
