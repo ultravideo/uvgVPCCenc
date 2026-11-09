@@ -483,19 +483,19 @@ void setLogParameters() {
     auto logLevelIt = apiInputParameters.find("logLevel");
     if (logLevelIt != apiInputParameters.end()) {  // logLevel has been defined by the application
         setParameterValue("logLevel", logLevelIt->second, false);
-        uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The logLevel is set to '" + p_->logLevel + "'.\n");
+        uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("API", "The logLevel is set to '" + p_->logLevel + "'.\n");
     } else {  // logLevel default value
         setParameterValue("logLevel", uvgutils::LogLevelStr[static_cast<size_t>(uvgutils::logLevelDefaultValue)], false);
-        uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The logLevel is set by default to '" + p_->logLevel + "'.\n");
+        uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("API", "The logLevel is set by default to '" + p_->logLevel + "'.\n");
     }
     uvgutils::Logger::setLogLevel(static_cast<uvgutils::LogLevel>(std::distance(
         std::begin(uvgutils::LogLevelStr), std::find(std::begin(uvgutils::LogLevelStr), std::end(uvgutils::LogLevelStr), p_->logLevel))));
 
     if (defaultErrorsAreFatalValue) {
-        uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
+        uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>(
             "API", "The parameter 'errorsAreFatal' is set by default to '" + std::string(p_->errorsAreFatal ? "True" : "False") + "'.\n");
     } else {
-        uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
+        uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>(
             "API", "The parameter 'errorsAreFatal' is set to '" + std::string(p_->errorsAreFatal ? "True" : "False") + "'.\n");
     }
 }
@@ -582,7 +582,7 @@ void parseUvgvpccParameters() {
     const std::string pcPartThreadNumber = std::to_string(std::max(size_t(1), p_->nbThreads / 2));
     const std::string mapEncodingThreadNumber = std::to_string(std::max(size_t(1), (p_->nbThreads + 2) / 3));
     if (p_->nbThreadPCPart == 0) {
-        uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API",
+        uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("API",
                                                         "'nbThreadPCPart' is set to 0. The number of thread used for the Point Cloud "
                                                         "part of uvgVPCC is then half of 'nbThreads': " +
                                                             pcPartThreadNumber + "\n");
@@ -590,7 +590,7 @@ void parseUvgvpccParameters() {
     }
     if (p_->maxConcurrentFrames == 0) {
         const std::string maxConcurrentFrames = std::to_string(std::max(p_->nbThreads, p_->sizeGOF));
-        uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API",
+        uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("API",
                                                         "'maxConcurrentFrames' is set to 0 (default value). The maximum number of frames processed in "
                                                         "parallel by uvgVPCCenc corresponds to the maximum value between 'nbThreads' (" +
                                                             std::to_string(p_->nbThreads) + ") and the GOF size (" + std::to_string(p_->sizeGOF) +
@@ -600,7 +600,7 @@ void parseUvgvpccParameters() {
     if (p_->occupancyEncodingNbThread == 0) {
         uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("API",
                                                          "'occupancyEncodingNbThread' is set to 0. The number of thread used for the "
-                                                         "occcupancy video 2D encoding is then a third of 'nbThreads' (rounded up): " +
+                                                         "occupancy video 2D encoding is then a third of 'nbThreads' (rounded up): " +
                                                              mapEncodingThreadNumber + "\n");
         setParameterValue("occupancyEncodingNbThread", mapEncodingThreadNumber, false);
     }

@@ -57,10 +57,10 @@ void setLogParameters() {
     auto logLevelIt = apiInputParameters.find("logLevel");
     if (logLevelIt != apiInputParameters.end()) {  // logLevel has been defined by the application
         setParameterValue("logLevel", logLevelIt->second, false);
-        uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The logLevel is set to '" + p_->logLevel + "'.\n");
+        uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("API", "The logLevel is set to '" + p_->logLevel + "'.\n");
     } else {  // logLevel default value
         setParameterValue("logLevel", uvgutils::LogLevelStr[static_cast<size_t>(uvgutils::logLevelDefaultValue)], false);
-        uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The logLevel is set by default to '" + p_->logLevel + "'.\n");
+        uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("API", "The logLevel is set by default to '" + p_->logLevel + "'.\n");
     }
     uvgutils::Logger::setLogLevel(static_cast<uvgutils::LogLevel>(std::distance(
         std::begin(uvgutils::LogLevelStr), std::find(std::begin(uvgutils::LogLevelStr), std::end(uvgutils::LogLevelStr), p_->logLevel))));
@@ -74,7 +74,7 @@ void setGeoPrecisionInput() {
 
     // geoPrecisionInput has been defined by the application
     setParameterValue("geoPrecisionInput", geoPrecisionInputIt->second, false);
-    uvgutils::Logger::log<uvgutils::LogLevel::INFO>("UVGFORMAT", "The geoPrecisionInput is set to '" + std::to_string(p_->geoPrecisionInput) + "'.\n");
+    uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("UVGFORMAT", "The geoPrecisionInput is set to '" + std::to_string(p_->geoPrecisionInput) + "'.\n");
 
 }
 
