@@ -46,6 +46,7 @@
 #include <iostream>
 #include <iterator>
 #include <memory>
+#include <mutex>
 #include <ostream>
 #include <regex>
 #include <stdexcept>
@@ -81,6 +82,8 @@ bool errorInAPI = false;
 // Life cycle of the encoder: setParameter -> initializeEncoder -> encodeFrame... -> emptyFrameQueue -> stopEncoder.
 enum class EncoderState { Created, Initialized, Flushed, Stopped };
 EncoderState encoderState = EncoderState::Created;
+// Serializes encodeFrame and emptyFrameQueue: the frame and GOF bookkeeping of encodeFrame is not thread-safe.
+std::mutex apiCallMutex;
 
 void createDirectory(const std::string& path) {
     std::filesystem::path dirPath(path);
@@ -722,6 +725,7 @@ void API::setParameter(const std::string& parameterName, const std::string& para
 /// @param uvgframe User-supplied point cloud frame (uvgformat::uvgFrame).
 /// @param output GOF bitstream
 void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, v3c_unit_stream* output) {
+    const std::lock_guard<std::mutex> lock(apiCallMutex);
     switch (encoderState) {
         case EncoderState::Created:
             throw std::logic_error("The API function 'encodeFrame' can't be called before the API function 'initializeEncoder'.");
@@ -834,6 +838,7 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, v3c_unit_st
 /// @brief This function is called when all frames to be processed have been sent to the encoder. Wait for all remaining jobs to be executed,
 /// then release the last GOF.
 void API::emptyFrameQueue() {
+    const std::lock_guard<std::mutex> lock(apiCallMutex);
     if (encoderState == EncoderState::Created || encoderState == EncoderState::Stopped) {
         throw std::logic_error("The API function 'emptyFrameQueue' can only be called between 'initializeEncoder' and 'stopEncoder'.");
     }

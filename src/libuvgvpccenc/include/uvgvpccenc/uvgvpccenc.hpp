@@ -62,6 +62,7 @@ using v3c_unit_stream = uvgv3cbitstream::v3c_unit_stream;
 
 void initializeEncoder();
 void setParameter(const std::string& parameterName, const std::string& parameterValue);
+// Thread-safe: concurrent calls are serialized, and the frames are encoded in the order of the calls.
 void encodeFrame(std::shared_ptr<uvgformat::uvgFrame> frame, v3c_unit_stream* output);
 // Waits for the end of the encoding of all the frames given to encodeFrame. It ends the sequence: encodeFrame can't be called afterwards.
 void emptyFrameQueue();
