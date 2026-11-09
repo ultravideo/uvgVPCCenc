@@ -56,9 +56,14 @@ using v3c_unit = uvgv3cbitstream::v3c_unit;
 using v3c_unit_batch = uvgv3cbitstream::v3c_unit_batch;
 using v3c_unit_stream = uvgv3cbitstream::v3c_unit_stream;
 
+// Call order: setParameter... -> initializeEncoder -> encodeFrame... -> emptyFrameQueue -> stopEncoder. One sequence per process.
+// Errors are reported by exceptions derived from std::exception, with a message: std::logic_error for a call out of this order, other types
+// for an invalid parameter, an invalid frame or a failure during the encoding.
+
 void initializeEncoder();
 void setParameter(const std::string& parameterName, const std::string& parameterValue);
 void encodeFrame(std::shared_ptr<uvgformat::uvgFrame> frame, v3c_unit_stream* output);
+// Waits for the end of the encoding of all the frames given to encodeFrame. It ends the sequence: encodeFrame can't be called afterwards.
 void emptyFrameQueue();
 void stopEncoder();
 
