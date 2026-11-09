@@ -803,6 +803,9 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, v3c_unit_st
         throw std::invalid_argument("encodeFrame: the frame has " + std::to_string(payload.geometry.size()) + " points but " +
                                     std::to_string(payload.attribute.size()) + " attribute values.");
     }
+    if (payload.geometry.empty()) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("API", "Frame " + std::to_string(nextFrameId) + " has no point.\n");
+    }
 
     auto frame = std::make_shared<FrameContext>(nextFrameId++, std::move(uvgframe));
     frame->conccurentFrameSem = conccurentFrameSem;
