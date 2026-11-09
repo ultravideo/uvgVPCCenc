@@ -38,6 +38,7 @@
 
 #include <algorithm>
 #include <array>
+#include <bit>
 #include <cassert>
 #include <chrono>
 #include <cstddef>
@@ -53,6 +54,7 @@
 #include <string>
 #include <thread>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "bitstreamGeneration/bitstreamGeneration.hpp"
@@ -201,6 +203,19 @@ void verifyConfig() {
 
     const size_t requiredAlignment = 8 * p_->occupancyMapDSResolution;
     auto validateMapDimension = [&](const std::string& paramName, size_t value) {
+        if (value == 0) {
+            throw std::invalid_argument("The parameter '" + paramName + "' can't be 0.");
+        }
+        // Kvazaar crashes when a picture dimension is larger than 65536 (tested with this version). HEVC levels allow at most 16888.
+        if (value > 65536) {
+            throw std::invalid_argument("The parameter '" + paramName + "' (" + std::to_string(value) +
+                                        ") is larger than 65536, the largest picture dimension supported by the 2D encoder.");
+        }
+        if (value > 16888) {
+            uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
+                "API", "The parameter '" + paramName + "' (" + std::to_string(value) +
+                           ") is larger than 16888, the largest picture dimension of the HEVC levels: decoders may refuse the bitstream.\n");
+        }
         if (value % requiredAlignment != 0) {
             const size_t nextValidValue = uvgutils::roundUp(value, requiredAlignment);
             throw std::runtime_error(
@@ -304,6 +319,11 @@ void verifyConfig() {
             std::to_string(p_->geoBitDepthShiftVoxel) + ")."); 
     }    
         
+    if (p_->geoBitDepthInput < p_->geoBitDepthShiftRS) {
+        throw std::invalid_argument("The geoBitDepthInput (" + std::to_string(p_->geoBitDepthInput) + ") is smaller than the geoBitDepthShiftRS (" +
+                                    std::to_string(p_->geoBitDepthShiftRS) + ").");
+    }
+
     if (p_->geoBitDepthShiftRS < p_->geoBitDepthShiftVoxel) {
         throw std::runtime_error("The geoBitDepthShiftRS (" +
             std::to_string(p_->geoBitDepthShiftRS) +
@@ -394,6 +414,25 @@ void verifyConfig() {
 
     if(p_->minLevel == 0) {
        throw std::runtime_error("The minLevel is set to 0. This is intended to disable minLevel processing, but this is not supported by uvgVPCCenc yet. Setting minLevel to 1 would very likely result in the same decoded point with only negligeable difference in bitrate and bitstream structure.");            
+    }
+    // The bitstream signals log2(minLevel), and the depth of a point is quantized by minLevel.
+    if (!std::has_single_bit(p_->minLevel) || static_cast<size_t>(std::countr_zero(p_->minLevel)) >= p_->geoBitDepthInput) {
+        throw std::invalid_argument("The minLevel (" + std::to_string(p_->minLevel) +
+                                    ") must be a power of two smaller than 2^geoBitDepthInput (geoBitDepthInput = " +
+                                    std::to_string(p_->geoBitDepthInput) + ").");
+    }
+
+    const size_t hardwareThreads = std::thread::hardware_concurrency();
+    for (const auto& [name, value] : {std::pair<std::string, size_t>{"nbThreads", p_->nbThreads},
+                                      {"nbThreadPCPart", p_->nbThreadPCPart},
+                                      {"occupancyEncodingNbThread", p_->occupancyEncodingNbThread},
+                                      {"geometryEncodingNbThread", p_->geometryEncodingNbThread},
+                                      {"attributeEncodingNbThread", p_->attributeEncodingNbThread}}) {
+        if (hardwareThreads != 0 && value > hardwareThreads) {
+            uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("API", "The parameter '" + name + "' (" + std::to_string(value) +
+                                                                          ") is larger than the number of hardware threads (" +
+                                                                          std::to_string(hardwareThreads) + ").\n");
+        }
     }
 
     if(p_->discardInternalVoxels && p_->applyRSOnInternalVoxels) {
