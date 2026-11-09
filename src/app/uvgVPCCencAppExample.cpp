@@ -592,6 +592,8 @@ int main(const int argc, const char* const argv[]) {
     };
 
     auto stopAndJoinThreads = [&]() {
+        // The encoder jobs still in flight write into 'output': they must end before it is destroyed.
+        uvgvpcc_enc::API::stopEncoder();
         in_args->stopRequested = true;
         while (available_input_slot.try_acquire()) {
         }
@@ -640,6 +642,7 @@ int main(const int argc, const char* const argv[]) {
         stopAndJoinThreads();
         return EXIT_FAILURE;
     }
+    uvgvpcc_enc::API::stopEncoder();
     signalOutputEnd();
 
     uvgutils::Logger::log<uvgutils::LogLevel::INFO>("APPLICATION", "Encoded " + std::to_string(frameRead) + " frames.\n");
