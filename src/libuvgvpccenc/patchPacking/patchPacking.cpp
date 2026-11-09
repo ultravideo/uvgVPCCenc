@@ -326,6 +326,8 @@ float PatchPacking::computeIoU(const uvgvpcc_enc::Patch& currentPatch, const uvg
 
 void PatchPacking::patchMatchingBetweenTwoFrames(const std::shared_ptr<uvgvpcc_enc::FrameContext>& currentFrame,
                                                  const std::shared_ptr<uvgvpcc_enc::FrameContext>& previousFrame) {
+    // The IoU is computed in float: the threshold is compared in float too.
+    const float iouThreshold = static_cast<float>(p_->gpaTresholdIoU);
     int id = 0;
 
     // main loop.
@@ -349,7 +351,7 @@ void PatchPacking::patchMatchingBetweenTwoFrames(const std::shared_ptr<uvgvpcc_e
             cId++;
         }
 
-        if (maxIou > p_->gpaTresholdIoU) {
+        if (maxIou > iouThreshold) {
             (*currentFrame->patchList)[bestIdx].bestMatchIdx = id - 1;  // best previous frame patch index
         }
     }

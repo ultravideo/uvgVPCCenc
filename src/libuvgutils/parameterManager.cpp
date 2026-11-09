@@ -153,9 +153,6 @@ void setParameterValue(ParameterMap& parameterMap, const std::string& parameterN
         case UINT:
             *static_cast<size_t*>(paramInfo.parameterPtr) = toNumber<size_t>(parameterValue, parameterName, "a non-negative integer (size_t)");
             break;
-        case FLOAT:
-            *static_cast<float*>(paramInfo.parameterPtr) = toNumber<float>(parameterValue, parameterName, "a decimal number (float)");
-            break;
         case DOUBLE:
             *static_cast<double*>(paramInfo.parameterPtr) = toNumber<double>(parameterValue, parameterName, "a decimal number (double)");
             break;

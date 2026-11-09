@@ -165,10 +165,10 @@ void verifyConfig() {
 
     if (p_->gpaTresholdIoU < 0 || p_->gpaTresholdIoU > 1) {
         throw std::runtime_error("The parameter 'gpaTresholdIoU' has been set to " + std::to_string(p_->gpaTresholdIoU) +
-                                 ". This is not a valid value. The treshold should be a float between 0 and 1.");
+                                 ". This is not a valid value. The threshold should be between 0 and 1.");
     }
 
-    if (p_->gpaTresholdIoU == 1.F) {
+    if (p_->gpaTresholdIoU == 1.0) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG", "The parameter 'gpaTresholdIoU' has been set to " +
                                                                                 std::to_string(p_->gpaTresholdIoU) +
                                                                                 ". This means that no patches will be matched.");

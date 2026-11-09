@@ -148,7 +148,7 @@ struct Parameters {
      
     bool useLPS = true;
     size_t LPSminNAPValuePerCC;      // used only in LPS
-    float LPSNAPValueFactorGeoBitDepthInput;      // used only in LPS
+    double LPSNAPValueFactorGeoBitDepthInput;     // used only in LPS
     size_t LPSRSVoxelDistancePropagation = 0; // used only in LPS   // if 0, it means 6 adjacent faces of the RS-voxel
     size_t reserveCountCC = 64;      // used in both PS and LPS
 
@@ -165,7 +165,7 @@ struct Parameters {
     // TODO(lf): lf : As Joose explain to me, in theory, it would be the height which is constant and equals to 64*nbThreads
     
     bool interPatchPacking;
-    float gpaTresholdIoU = 0.3;  // global patch allocation threshold for the intersection over union process
+    double gpaTresholdIoU = 0.3;  // global patch allocation threshold for the intersection over union process
 
     // ___ Map generation ___ //
     size_t mapGenerationBackgroundValueAttribute = 128;

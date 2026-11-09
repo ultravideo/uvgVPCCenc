@@ -46,7 +46,7 @@
 
 namespace uvgutils {
 
-enum ParameterType { BOOL, INT, UINT, STRING, FLOAT, DOUBLE, CUSTOM};
+enum ParameterType { BOOL, INT, UINT, STRING, DOUBLE, CUSTOM};
 
 struct ParameterInfo {
     ParameterType type;
@@ -103,18 +103,6 @@ struct ParameterInfo {
                 possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong. The type of the parameter in 'parameters.hpp' might be different from the given type of the parameter in the parameter map in 'parameters.cpp'.");
         }
     }
-    ParameterInfo(const ParameterType& type, const std::string& possibleValues, float* parameterPtr)
-        : type(type), possibleValues(possibleValues), parameterPtr((void*)parameterPtr) {
-        if (type != FLOAT) {
-            throw std::runtime_error(
-                "During the initialization of the library parameter maps, a type mismatch has been found. Apparently, the given "
-                "parameterType is: '" +
-                std::to_string(type) +
-                "' while the type of the parameter variable is FLOAT (4). The corresponding variable name is not known, but here are its "
-                "possible values :'" +
-                possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong. The type of the parameter in parameters.hpp might be different from the given type of the parameter in the parameter map in parameters.cpp.");
-        }
-    }
     ParameterInfo(const ParameterType& type, const std::string& possibleValues, double* parameterPtr)
         : type(type), possibleValues(possibleValues), parameterPtr((void*)parameterPtr) {
         if (type != DOUBLE) {
@@ -122,7 +110,7 @@ struct ParameterInfo {
                 "During the initialization of the library parameter maps, a type mismatch has been found. Apparently, the given "
                 "parameterType is: '" +
                 std::to_string(type) +
-                "' while the type of the parameter variable is DOUBLE (5). The corresponding variable name is not known, but here are its "
+                "' while the type of the parameter variable is DOUBLE (4). The corresponding variable name is not known, but here are its "
                 "possible values :'" +
                 possibleValues + "'. If you recently added a new parameter in the parameter map, the given type is probably wrong. The type of the parameter in parameters.hpp might be different from the given type of the parameter in the parameter map in parameters.cpp.");
         }

@@ -55,7 +55,6 @@ uvgutils::ParameterMap parameterMap;
 void initializeParameterMap(Parameters& param) {
     using uvgutils::BOOL;
     using uvgutils::DOUBLE;
-    using uvgutils::FLOAT;
     using uvgutils::INT;
     using uvgutils::STRING;
     using uvgutils::UINT;
@@ -121,7 +120,7 @@ void initializeParameterMap(Parameters& param) {
         {"PSmaxAllowedDist2RawPointsDetection", {UINT, "", &param.PSmaxAllowedDist2RawPointsDetection}},
         {"PSminPointCountPerCC", {UINT, "", &param.PSminPointCountPerCC}},
         {"LPSminNAPValuePerCC", {UINT, "", &param.LPSminNAPValuePerCC}},
-        {"LPSNAPValueFactorGeoBitDepthInput", {FLOAT, "", &param.LPSNAPValueFactorGeoBitDepthInput}}, //TODO(lf): why to have double and float support ?
+        {"LPSNAPValueFactorGeoBitDepthInput", {DOUBLE, "", &param.LPSNAPValueFactorGeoBitDepthInput}}, //TODO(lf): why to have double and float support ?
         {"PSMaxPropagationDistance", {UINT, "", &param.PSMaxPropagationDistance}},
         {"LPSRSVoxelDistancePropagation", {UINT, "", &param.LPSRSVoxelDistancePropagation}},
         {"reserveCountCC", {UINT, "", &param.reserveCountCC}},
@@ -140,7 +139,7 @@ void initializeParameterMap(Parameters& param) {
         {"minimumMapHeight", {UINT, "", &param.minimumMapHeight}},
         {"spacePatchPacking", {UINT, "", &param.spacePatchPacking}},
         {"interPatchPacking", {BOOL, "", &param.interPatchPacking}},
-        {"gpaTresholdIoU", {FLOAT, "", &param.gpaTresholdIoU}},
+        {"gpaTresholdIoU", {DOUBLE, "", &param.gpaTresholdIoU}},
         {"patchPackingBlockSize", {UINT, "", &param.patchPackingBlockSize}},
 
         // ___ Map generation ___ //
