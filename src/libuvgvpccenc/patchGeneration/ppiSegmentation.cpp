@@ -202,18 +202,21 @@ inline void refinePointsPPIs(std::vector<size_t>& pointsPPIs, const std::vector<
 inline void refinePointsPPIs_SBPA(std::vector<size_t>& pointsPPIs, const std::vector<size_t>& pointsPPIs_origin,
                                   const std::span<const uint32_t> pointsIndices, const std::vector<bool>& normalExists,
                                   const std::array<size_t, 6>& voxExtendedScore, const size_t nnPointCount) {
-    std::array<double, 6> weightedScoreSmooth{0};
+    // Single precision is enough: a score is lambda times a point count plus a point count times a dot product in {-1, 0, 1}, and the
+    // counts stay far below 2^24, the largest integer a float represents exactly.
+    const float lambda = static_cast<float>(p_->SBPARSLambda);
+    std::array<float, 6> weightedScoreSmooth{0};
     for (size_t k = 0; k < p_->projectionPlaneCount; ++k) {
-        weightedScoreSmooth[k] = p_->SBPARSLambda * static_cast<double>(voxExtendedScore[k]);
+        weightedScoreSmooth[k] = lambda * static_cast<float>(voxExtendedScore[k]);
     }
-    const double nnCountD = static_cast<double>(nnPointCount);
+    const float nnCountF = static_cast<float>(nnPointCount);
     for (const uint32_t pointIndex : pointsIndices) {
         const auto& dotProductList = normalsDotProducts[pointsPPIs_origin[pointIndex]];
-        const double normalWeight = normalExists[pointIndex] ? nnCountD : 0.0;
-        double scoreMax2 = weightedScoreSmooth[0] + normalWeight * static_cast<double>(dotProductList[0]);
+        const float normalWeight = normalExists[pointIndex] ? nnCountF : 0.0F;
+        float scoreMax2 = weightedScoreSmooth[0] + normalWeight * static_cast<float>(dotProductList[0]);
         size_t PPIscoreMax = 0;
         for (size_t k = 1; k < p_->projectionPlaneCount; ++k) {
-            const double score2 = weightedScoreSmooth[k] + normalWeight * static_cast<double>(dotProductList[k]);
+            const float score2 = weightedScoreSmooth[k] + normalWeight * static_cast<float>(dotProductList[k]);
             if (score2 > scoreMax2) {
                 scoreMax2 = score2;
                 PPIscoreMax = k;
