@@ -35,12 +35,16 @@
 
 #include <algorithm>
 #include <cassert>
+#include <charconv>
+#include <cmath>
 #include <cstddef>
 #include <exception>
 #include <limits>
 #include <regex>
 #include <stdexcept>
 #include <string>
+#include <system_error>
+#include <type_traits>
 #include <vector>
 
 #include "uvgutils/log.hpp"
@@ -50,69 +54,21 @@ namespace uvgutils {
 
 namespace {
 
-inline int toInt(const std::string& paramValue, const std::string& paramName) {
-    try {
-        size_t pos = 0;
-        const int value = std::stoi(paramValue, &pos);
-        if (pos != paramValue.length()) {
-            throw std::invalid_argument("");
-        }
-        return value;
-    } catch (const std::exception& e) {
-        throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occurred: " + std::string(e.what()) +
-                                 "\nThe value assigned to '" + paramName + "' is: '" + paramValue +
-                                 "'\nThis value was not converted into an int.");
+// The whole value must be a number: no leading space, no '+' sign, no trailing characters. Out-of-range and non-finite values are refused.
+template <typename T>
+T toNumber(const std::string& paramValue, const std::string& paramName, const std::string& expected) {
+    T value{};
+    const char* const end = paramValue.data() + paramValue.size();
+    const auto [ptr, ec] = std::from_chars(paramValue.data(), end, value);
+    bool valid = ec == std::errc() && ptr == end;
+    if constexpr (std::is_floating_point_v<T>) {
+        valid = valid && std::isfinite(value);
     }
-}
-
-inline size_t toUInt(const std::string& paramValue, const std::string& paramName) {
-    try {
-        if (paramValue[0] == '-') {
-            throw std::runtime_error("");
-        }
-        size_t pos = 0;
-        const size_t value = static_cast<size_t>(std::stoi(paramValue, &pos));
-        if (pos != paramValue.length()) {
-            throw std::invalid_argument("");
-        }
-        // TODO(lf): check the overflow during int and size_t conversion
-        return value;
-    } catch (const std::exception& e) {
-        throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occurred: " + std::string(e.what()) +
-                                 "\nThe value assigned to '" + paramName + "' is: '" + paramValue +
-                                 "'\nThis value was not converted into an unsigned int (size_t).");
+    if (!valid) {
+        throw std::invalid_argument("Invalid value for parameter '" + paramName + "': '" + paramValue + "'. Expected " + expected +
+                                    (ec == std::errc::result_out_of_range ? ", and the value is out of range." : "."));
     }
-}
-
-inline float toFloat(const std::string& paramValue, const std::string& paramName) {
-    try {
-        size_t pos = 0;
-        const float value = std::stof(paramValue, &pos);
-        if (pos != paramValue.length()) {
-            throw std::invalid_argument("");
-        }
-        return value;
-    } catch (const std::exception& e) {
-        throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occurred: " + std::string(e.what()) +
-                                 "\nThe value assigned to '" + paramName + "' is: '" + paramValue +
-                                 "'\nThis value was not converted into a float.");
-    }
-}
-
-inline double toDouble(const std::string& paramValue, const std::string& paramName) {
-    try {
-        size_t pos = 0;
-        const double value = std::stod(paramValue, &pos);
-        if (pos != paramValue.length()) {
-            throw std::invalid_argument("");
-        }
-        // TODO(lf): check the overflow during int and size_t conversion
-        return value;
-    } catch (const std::exception& e) {
-        throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occurred: " + std::string(e.what()) +
-                                 "\nThe value assigned to '" + paramName + "' is: '" + paramValue +
-                                 "'\nThis value was not converted into a double.");
-    }
+    return value;
 }
 
 inline bool toBool(const std::string& paramValue, const std::string& paramName) {
@@ -122,9 +78,8 @@ inline bool toBool(const std::string& paramValue, const std::string& paramName) 
     if (paramValue == "false" || paramValue == "False" || paramValue == "0") {
         return false;
     }
-    throw std::runtime_error("During the parsing of the uvgVPCC library command, an error occurred.\nThe value assigned to '" + paramName +
-                             "' is: '" + paramValue +
-                             "'\nThis value was not converted into a boolean. Only those values are accepted: [true,false,1,0]");
+    throw std::invalid_argument("Invalid value for parameter '" + paramName + "': '" + paramValue +
+                                "'. Accepted values are: [true,True,1,false,False,0]");
 }
 
 size_t levenshteinDistance(const std::string& a, const std::string& b) {
@@ -150,6 +105,7 @@ size_t levenshteinDistance(const std::string& a, const std::string& b) {
     return dp[m][n];
 }
 
+// Returns the closest parameter name, or an empty string when no name is close enough to be a likely typo.
 std::string suggestClosestString(const ParameterMap& parameterMap, const std::string& inputStr) {
     size_t minDistance = std::numeric_limits<size_t>::max();
     std::string closestString;
@@ -160,7 +116,7 @@ std::string suggestClosestString(const ParameterMap& parameterMap, const std::st
             closestString = option.first;
         }
     }
-    return closestString;
+    return minDistance <= std::max<size_t>(2U, inputStr.size() / 3U) ? closestString : "";
 }
 
 }  // anonymous namespace
@@ -170,12 +126,13 @@ void setParameterValue(ParameterMap& parameterMap, const std::string& parameterN
     uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("API", "Set parameter value: " + parameterName + " -> " + parameterValue + "\n");
 
     if (!parameterMap.contains(parameterName)) {
-        throw std::invalid_argument(std::string(fromPreset ? "[PRESET] " : "") + "The parameter '" + parameterName +
-                                    "' is not a valid parameter name. Did you mean '" +
-                                    suggestClosestString(parameterMap, parameterName) + "'? (c.f. parameterMap)");
+        const std::string suggestion = suggestClosestString(parameterMap, parameterName);
+        throw std::invalid_argument(std::string(fromPreset ? "[PRESET] " : "") + "Unknown parameter '" + parameterName + "'." +
+                                    (suggestion.empty() ? "" : " Did you mean '" + suggestion + "'?") +
+                                    " The parameters are listed in parameterMap (utils/parameters.cpp).");
     }
     if (parameterValue.empty()) {
-        throw std::invalid_argument("It seems an empty value is assigned to the parameter " + parameterName + ".");
+        throw std::invalid_argument("Empty value for parameter '" + parameterName + "'.");
     }
     ParameterInfo& paramInfo = parameterMap.find(parameterName)->second;
     if (!paramInfo.possibleValues.empty()) {
@@ -188,19 +145,19 @@ void setParameterValue(ParameterMap& parameterMap, const std::string& parameterN
 
     switch (paramInfo.type) {
         case INT:
-            *static_cast<int*>(paramInfo.parameterPtr) = toInt(parameterValue, parameterName);
+            *static_cast<int*>(paramInfo.parameterPtr) = toNumber<int>(parameterValue, parameterName, "an integer (int)");
             break;
         case BOOL:
             *static_cast<bool*>(paramInfo.parameterPtr) = toBool(parameterValue, parameterName);
             break;
         case UINT:
-            *static_cast<size_t*>(paramInfo.parameterPtr) = toUInt(parameterValue, parameterName);
+            *static_cast<size_t*>(paramInfo.parameterPtr) = toNumber<size_t>(parameterValue, parameterName, "a non-negative integer (size_t)");
             break;
         case FLOAT:
-            *static_cast<float*>(paramInfo.parameterPtr) = toFloat(parameterValue, parameterName);
+            *static_cast<float*>(paramInfo.parameterPtr) = toNumber<float>(parameterValue, parameterName, "a decimal number (float)");
             break;
         case DOUBLE:
-            *static_cast<double*>(paramInfo.parameterPtr) = toDouble(parameterValue, parameterName);
+            *static_cast<double*>(paramInfo.parameterPtr) = toNumber<double>(parameterValue, parameterName, "a decimal number (double)");
             break;
         case STRING:
             *static_cast<std::string*>(paramInfo.parameterPtr) = parameterValue;
