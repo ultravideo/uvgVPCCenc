@@ -170,10 +170,6 @@ void verifyConfig() {
         throw std::runtime_error("The parameter 'sizeGOF' (" + std::to_string(p_->sizeGOF) + ") cannot be equal to 0.");
     }
 
-    if (p_->sizeGOF == 1 && p_->maxConcurrentFrames == 1) {
-        throw std::runtime_error("The parameter 'sizeGOF' (" + std::to_string(p_->sizeGOF) + ")  and the parameter 'maxConcurrentFrames' (" + std::to_string(p_->maxConcurrentFrames) + ") are both equal to 1. It will lead to a deadlock. This is not a valid configuration. Consider setting 'maxConcurrentFrames' to a greater value.");
-    }
-
     if (p_->gpaTresholdIoU < 0 || p_->gpaTresholdIoU > 1) {
         throw std::runtime_error("The parameter 'gpaTresholdIoU' has been set to " + std::to_string(p_->gpaTresholdIoU) +
                                  ". This is not a valid value. The threshold should be between 0 and 1.");
