@@ -393,6 +393,7 @@ It performs exactly the same as the reference Refine Segmentation but now produc
 
 */
 
+// See refineSegmentation_SBPA for the optimizations tried on the iterations.
 // TODO(lf): in the whole refine segmentation, be consistent between talking about grid cell or voxel
 // TODO(lf): use two flags, compute one time the flag for S or M instead of checking it like the other classification
 // TODO(lf): the refine segmentation voxelization (voxel dim etc..) should depend on geometry bit, not on the max range
@@ -454,11 +455,7 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
 
 
 
-    // TODO(lf): find a way to break the refine segmentation iteration before reaching the number of iteration parameter (if number of updated
-    // voxel lower than something for example)
 
-    // TODO(lf): in the for loop over all voxel, we access a lot of list to get the related voxel element. Why not TODO(lf)a structure voxel
-    // with everything at the same memory location and so reduce memory call ?
 
     std::array<size_t, 6> voxExtendedScore{0}; //TODO(lf): can be move down ?
 
@@ -473,7 +470,6 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
 
     for (size_t iter = 0; iter < p_->SBPARSIterationCount; ++iter) {
         for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
-            // TODO(lf): should we use a stack of voxel index instead of a for loop with a lot of if(true) ?
             const VoxClass& voxClass = RSvoxAttributeList[voxelIndex].voxClass_;
             if (voxClass == VoxClass::NO_EDGE) {
                 if (p_->exportStatistics) {
@@ -534,7 +530,6 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
 
         // Update voxel classification and scores if points PPI inside have changed during the iteration //
         for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
-            // TODO(lf): it might be faster to use a stack of index instead of using a flag
             if (!RSvoxAttributeList[voxelIndex].updateFlag_) {
                 continue;
             }
@@ -591,6 +586,12 @@ template void PatchGeneration::refineSegmentation<uint64_t>(const std::shared_pt
 ///// REFINE SEGMENTATION FOR SLICING /////
 ///////////////////////////////////////////
 
+// Tried for both refine segmentations, not kept:
+// - Stopping the iterations once one changes nothing (exact): it never happens, some points change their PPI up to the last iteration.
+// - Stopping once the state alternates between two states (points switching between two PPIs, exact by keeping the state of the final
+//   parity): it never happens either, the changing points drift instead of alternating.
+// Not tried yet: iterating over the active voxels only, or one structure per voxel instead of the separate lists. The classes of the
+// neighbors change during an iteration, so an active voxel list must be updated within the iteration to stay exact.
 template <typename keyType>
 void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs, const std::vector<bool>& normalExists,
                                               const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
@@ -652,11 +653,7 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs, c
     // std::vector<std::vector<size_t>> IDEV_List(voxelCount);  // small    // This is voxAdjacentsList
     // std::vector<size_t> nnPointCountList(voxelCount);
 
-    // TODO(lf): find a way to break the refine segmentation iteration before reaching the number of iteration parameter (if number of updated
-    // voxel lower than something for example)
 
-    // TODO(lf): in the for loop over all voxel, we access a lot of list to get the related voxel element. Why not TODO(lf)a structure voxel
-    // with everything at the same memory location and so reduce memory call ?
 
     std::array<size_t, 6> voxExtendedScore{0}; //TODO(lf): can be moved down?
 
@@ -674,7 +671,6 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs, c
 
     for (size_t iter = 0; iter < p_->SBPARSIterationCount; ++iter) {
         for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
-            // TODO(lf): should we use a stack of voxel index instead of a for loop with a lot of if(true) ?
             const VoxClass& voxClass = RSvoxAttributeList[voxelIndex].voxClass_;
             if (voxClass == VoxClass::NO_EDGE) {
                 if (p_->exportStatistics) {
@@ -738,7 +734,6 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs, c
 
         // Update voxel classification and scores if points PPI inside have changed during the iteration //
         for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
-            // TODO(lf): it might be faster to use a stack of index instead of using a flag
             if (!RSvoxAttributeList[voxelIndex].updateFlag_) {
                 continue;
             }

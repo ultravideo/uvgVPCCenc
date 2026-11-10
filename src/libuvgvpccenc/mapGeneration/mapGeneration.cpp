@@ -532,7 +532,10 @@ void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameCo
 
 // TODO(lf): for L2, find a way to make a copy write only the changing value between both map (same comment for geometry)
 // TODO(lf): we first do YUV420 for all maps, but we might consider YUV400 for geometry and occupancy if Kvazaar can handle it and if the
-// decoder can handle it too. TODO(lf): allocate all the maps of the GOF in one memory allocation ?
+// decoder can handle it too.
+// Tried: reusing the buffers of the released GOFs for the next GOFs (a pool in CommonMemory). The page faults and the system time did not
+// change and the peak memory grew, so it was not kept: these page faults come from elsewhere, so a single allocation of all the maps of a
+// GOF is not expected to help either.
 void MapGeneration::initGOFMapGeneration(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("MAP GENERATION", "Initialize maps of GOF " + std::to_string(gof->gofId) + ".\n");
 
