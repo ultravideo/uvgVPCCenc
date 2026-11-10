@@ -64,7 +64,13 @@ int kvazaar_lib_log_callback(FILE*, const char* log_content, ...) {
     const std::string message = uvgutils::Logger::vprintfStrToStdStr(log_content, args);
     va_end(args);
     kvazaarThreadLog() += message;
-    uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("KVAZAAR", message);
+    // Kvazaar writes a line in several calls: only complete lines are logged, so that the lines of parallel encoders do not interleave.
+    thread_local std::string pendingLine;
+    pendingLine += message;
+    for (size_t end = pendingLine.find('\n'); end != std::string::npos; end = pendingLine.find('\n')) {
+        uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("KVAZAAR", pendingLine.substr(0, end + 1));
+        pendingLine.erase(0, end + 1);
+    }
     return 0;
 }
 

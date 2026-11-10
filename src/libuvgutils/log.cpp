@@ -118,6 +118,9 @@ void Logger::setOutputStream(std::ostream& out) { outputStream_ = &out; }
 LogLevel Logger::getLogLevel() { return logLevel; }
 
 void Logger::printLogMessage(const std::string& context, LogLevel level, const std::string& message) {
+    // A single mutex for all the levels and all the libraries, taken only when a message is printed.
+    static std::mutex logMutex;
+    const std::lock_guard<std::mutex> lock(logMutex);
     static bool is_newline = true;
     std::ostringstream oss;
     if (is_newline) {
@@ -125,7 +128,8 @@ void Logger::printLogMessage(const std::string& context, LogLevel level, const s
         is_newline = false;
     }
     const bool last_is_newline = !message.empty() ? message.back() == '\n' : false;
-    if (message.find('\n') != std::string::npos && !last_is_newline) {
+    // Every line of a multi-line message gets the prefix: the final line break is excluded by the regex.
+    if (message.find('\n') != std::string::npos) {
         oss << std::regex_replace(message, std::regex(R"(\n(?!$))"), "\n" + getLogPrefix(context, level));
     } else {
         oss << message;
