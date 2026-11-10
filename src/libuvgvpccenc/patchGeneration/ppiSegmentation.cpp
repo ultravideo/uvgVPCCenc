@@ -494,11 +494,17 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
 
             // The voxel is not NE-V, so it is D-EV or IDE-V and its points PPI can be refined //
             if (p_->exportStatistics) {
-                std::vector<size_t> previousPointsPPI = pointsPPIs;
-                refinePointsPPIs(pointsPPIs, pointsNormals, voxListInRSVoxels[voxelIndex], voxWeightList[voxelIndex], voxExtendedScore);
+                // The refinement only changes the PPIs of the points of this voxel: only they are compared.
+                const std::span<const uint32_t> voxelPoints = voxListInRSVoxels[voxelIndex];
+                std::vector<size_t> previousPointsPPI;
+                previousPointsPPI.reserve(voxelPoints.size());
+                for (const uint32_t pointIndex : voxelPoints) {
+                    previousPointsPPI.push_back(pointsPPIs[pointIndex]);
+                }
+                refinePointsPPIs(pointsPPIs, pointsNormals, voxelPoints, voxWeightList[voxelIndex], voxExtendedScore);
                 RSvoxAttributeList[voxelIndex].updateFlag_ = true;
-                for (size_t i = 0; i < pointsPPIs.size(); ++i) {
-                    if (previousPointsPPI[i] != pointsPPIs[i]) {
+                for (size_t i = 0; i < voxelPoints.size(); ++i) {
+                    if (previousPointsPPI[i] != pointsPPIs[voxelPoints[i]]) {
                         stats.collectData(frame_->frameId, DataId::PpiChange, iter);
                     }
                 }
@@ -696,12 +702,17 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs, c
 
             // The voxel is not NE-V, so it is D-EV or IDE-V and its points PPI can be refined //
             if (p_->exportStatistics) {
-                std::vector<size_t> previousPointsPPI = pointsPPIs;
-                refinePointsPPIs_SBPA(pointsPPIs, pointsPPIs_O, voxListInRSVoxels[voxelIndex], normalExists, voxExtendedScore,
-                                      nnPointCountList[voxelIndex]);
+                // The refinement only changes the PPIs of the points of this voxel: only they are compared.
+                const std::span<const uint32_t> voxelPoints = voxListInRSVoxels[voxelIndex];
+                std::vector<size_t> previousPointsPPI;
+                previousPointsPPI.reserve(voxelPoints.size());
+                for (const uint32_t pointIndex : voxelPoints) {
+                    previousPointsPPI.push_back(pointsPPIs[pointIndex]);
+                }
+                refinePointsPPIs_SBPA(pointsPPIs, pointsPPIs_O, voxelPoints, normalExists, voxExtendedScore, nnPointCountList[voxelIndex]);
                 RSvoxAttributeList[voxelIndex].updateFlag_ = true;
-                for (size_t i = 0; i < pointsPPIs.size(); ++i) {
-                    if (previousPointsPPI[i] != pointsPPIs[i]) {
+                for (size_t i = 0; i < voxelPoints.size(); ++i) {
+                    if (previousPointsPPI[i] != pointsPPIs[voxelPoints[i]]) {
                         stats.collectData(frame_->frameId, DataId::PpiChange, iter);
                     }
                 }
