@@ -37,12 +37,15 @@
 
 #include <atomic>
 #include <cassert>
+#include <chrono>
+#include <cstddef>
 #include <condition_variable>
 #include <deque>
 #include <exception>
 #include <functional>
 #include <memory>
 #include <mutex>
+#include <string>
 #include <thread>
 #include <vector>
 
@@ -77,6 +80,15 @@ enum threadqueue_job_state {
 
 class ThreadQueue;
 
+// Execution of one job, recorded when the job timeline is enabled. Times in microseconds since the timeline was enabled.
+struct JobTiming {
+    std::string name;
+    std::size_t worker;
+    double readyUs;  // the last dependency of the job completed
+    double startUs;
+    double endUs;
+};
+
 class Job : public std::enable_shared_from_this<Job> {
    public:
     using JobFunction = std::function<void()>;
@@ -106,6 +118,7 @@ class Job : public std::enable_shared_from_this<Job> {
     void setState(threadqueue_job_state state) { state_ = state; }
 
     mutable std::mutex mtx_;
+    std::chrono::steady_clock::time_point readyTime_;  // set only when the job timeline is enabled
     std::vector<std::shared_ptr<Job>> reverseDependencies_;
     std::string name_;
     JobFunction func_;
@@ -132,8 +145,13 @@ class ThreadQueue {
     // Rethrow, in the calling thread, the first exception thrown by a job.
     void rethrowJobException();
 
+    // Record the ready, start and end times of every job executed from now on. Disabled, the timeline costs nothing: no clock is read.
+    void enableJobTimeline();
+    // Return the jobs recorded so far, and clear them.
+    std::vector<JobTiming> takeJobTimeline();
+
    private:
-    void workerThread();
+    void workerThread(std::size_t worker);
     void executeJob(const std::shared_ptr<Job>& job);
     std::mutex mtx_;
     std::condition_variable jobAvailable_;
@@ -141,6 +159,11 @@ class ThreadQueue {
     std::vector<std::thread> threads_;
     std::array<std::deque<std::shared_ptr<Job>>, 6> jobs_;
     std::atomic<bool> stop_;
+
+    // Protected by mtx_.
+    bool timelineEnabled_ = false;
+    std::chrono::steady_clock::time_point timelineOrigin_;
+    std::vector<JobTiming> timeline_;
 
     // An exception thrown by a job cannot propagate out of a worker thread (it would call std::terminate). The first one is stored, to be
     // rethrown in the application thread by the API, and the following jobs are completed without being executed, as their input may be

@@ -37,12 +37,14 @@
 
 #include <algorithm>
 #include <cassert>
+#include <chrono>
 #include <cstddef>
 #include <deque>
 #include <map>
 #include <memory>
 #include <mutex>
 #include <string>
+#include <utility>
 
 #include "uvgutils/log.hpp"
 
@@ -84,12 +86,17 @@ void Job::addDependency(const std::shared_ptr<Job>& dependency) {
 bool Job::isReady() const { return dependencies_.load() == 0; }
 
 void Job::execute() const {
-    Logger::log<LogLevel::TRACE>("JOB", getName() + "Start job\n");
-    double jobTimer = global_timer.elapsed();
-    func_();
-    jobTimer = global_timer.elapsed() - jobTimer;
-    Logger::log<LogLevel::TRACE>("JOB", getName() + "End job\n");
-    Logger::log<LogLevel::PROFILING>("JOB", getName() + std::to_string(jobTimer) + " ms\n");
+    // The log messages are built only when their level is compiled in: in Release, a job only calls its function.
+    if constexpr (LogLevel::PROFILING <= COMPILETIME_LOG_LEVEL) {
+        Logger::log<LogLevel::TRACE>("JOB", getName() + "Start job\n");
+        double jobTimer = global_timer.elapsed();
+        func_();
+        jobTimer = global_timer.elapsed() - jobTimer;
+        Logger::log<LogLevel::TRACE>("JOB", getName() + "End job\n");
+        Logger::log<LogLevel::PROFILING>("JOB", getName() + std::to_string(jobTimer) + " ms\n");
+    } else {
+        func_();
+    }
 }
 
 void Job::wait() {
@@ -111,7 +118,7 @@ void Job::complete() {
 
 void ThreadQueue::initThreadQueue(int numThreads) {
     for (int i = 0; i < numThreads; ++i) {
-        threads_.emplace_back(&ThreadQueue::workerThread, this);
+        threads_.emplace_back(&ThreadQueue::workerThread, this, static_cast<std::size_t>(i));
     }
 }
 
@@ -122,6 +129,9 @@ void ThreadQueue::pushJob(const std::shared_ptr<Job>& job) {
            job->getState() == threadqueue_job_state::THREADQUEUE_JOB_STATE_WAITING);
     Logger::log<LogLevel::TRACE>("ThreadQueue", "Job " + job->getName() + " pushed to the queue\n");
     job->setState(threadqueue_job_state::THREADQUEUE_JOB_STATE_READY);
+    if (timelineEnabled_) {
+        job->readyTime_ = std::chrono::steady_clock::now();
+    }
     jobs_[job->priority].push_back(job);
 }
 
@@ -138,6 +148,17 @@ void ThreadQueue::executeJob(const std::shared_ptr<Job>& job) {
         }
         failed_ = true;
     }
+}
+
+void ThreadQueue::enableJobTimeline() {
+    const std::lock_guard lockQ(mtx_);
+    timelineEnabled_ = true;
+    timelineOrigin_ = std::chrono::steady_clock::now();
+}
+
+std::vector<JobTiming> ThreadQueue::takeJobTimeline() {
+    const std::lock_guard lockQ(mtx_);
+    return std::exchange(timeline_, {});
 }
 
 void ThreadQueue::rethrowJobException() {
@@ -178,7 +199,7 @@ void ThreadQueue::stop() {
 
 void ThreadQueue::waitForJob(const std::shared_ptr<Job>& job) { job->wait(); }
 
-void ThreadQueue::workerThread() {
+void ThreadQueue::workerThread(const std::size_t worker) {
     std::unique_lock lockQ(mtx_);
     for (;;) {
         std::shared_ptr<Job> job;
@@ -205,12 +226,21 @@ void ThreadQueue::workerThread() {
         assert(job->getState() == threadqueue_job_state::THREADQUEUE_JOB_STATE_READY);
         job->setState(threadqueue_job_state::THREADQUEUE_JOB_STATE_RUNNING);
         Logger::log<LogLevel::DEBUG>("JOB: " + job->getName(), jobStateToStr(job->getState()) + "\n");
+        const bool recordTiming = timelineEnabled_;
         lockJ.unlock();
         lockQ.unlock();
 
+        const auto start = recordTiming ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
         executeJob(job);
+        const auto end = recordTiming ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
 
         lockQ.lock();
+        if (recordTiming) {
+            const auto us = [this](const std::chrono::steady_clock::time_point t) {
+                return std::chrono::duration<double, std::micro>(t - timelineOrigin_).count();
+            };
+            timeline_.push_back({job->getName(), worker, us(job->readyTime_), us(start), us(end)});
+        }
         lockJ.lock();
         assert(job->getState() == threadqueue_job_state::THREADQUEUE_JOB_STATE_RUNNING);
         job->setState(threadqueue_job_state::THREADQUEUE_JOB_STATE_DONE);

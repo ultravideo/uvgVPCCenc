@@ -93,7 +93,7 @@ struct Parameters {
     bool exportStatistics = false;
     bool intermediateFilesDirTimeStamp = true;
     std::string intermediateFilesDir;
-    bool timerLog = false;  // TODO(lf): remove and activate it if loglevel is profiling
+    bool timerLog = false;  // Write the ready, start and end times of every job to jobTimeline.csv (intermediateFilesDir)
     
     // ___ Activate or not some features ___ //
     bool lowDelayBitstream = false;

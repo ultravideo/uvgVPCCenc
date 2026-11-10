@@ -39,6 +39,7 @@
 #include <vector>
 
 #include "utils/constants.hpp"
+#include "uvgutils/threadqueue.hpp"
 #include "uvgutils/utils.hpp"
 #include "utils/types.hpp"
 #include "types.hpp"
@@ -96,5 +97,9 @@ void exportAttributeBitstream(const std::shared_ptr<uvgvpcc_enc::GOF>& gof, cons
 void exportGeometryBitstream(const std::shared_ptr<uvgvpcc_enc::GOF>& gof, const std::vector<uint8_t>& bitstream,
                              const std::string& codecExtension);
 
+
+// Job timeline (timerLog)
+/// @brief Write the ready, start and end times of every executed job to jobTimeline.csv in the intermediate files directory.
+void exportJobTimeline(const std::vector<uvgutils::JobTiming>& timeline);
 
 }  // namespace FileExport

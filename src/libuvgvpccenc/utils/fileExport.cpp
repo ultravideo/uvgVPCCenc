@@ -47,6 +47,7 @@
 #include <memory>
 #include <mutex>
 #include <ostream>
+#include <regex>
 #include <stdexcept>
 #include <string>
 #include <system_error>
@@ -752,6 +753,28 @@ void exportGeometryBitstream(const std::shared_ptr<uvgvpcc_enc::GOF>& gof, const
     const std::string outputPath = p_->intermediateFilesDir + "/15-geometryBistream/GEOMETRY-BITSTREAM_g" + uvgutils::zeroPad(gof->gofId, 3) +
                                    "_YUV420_" + std::to_string(p_->mapWidth) + "x" + std::to_string(gof->mapHeightGOF) + codecExtension;
     exportBitstream(outputPath, bitstream);
+}
+
+void exportJobTimeline(const std::vector<uvgutils::JobTiming>& timeline) {
+    const std::string filePath = p_->intermediateFilesDir + "/jobTimeline.csv";
+    createDirs(filePath);
+    std::ofstream file(filePath);
+    if (!file.is_open()) {
+        throw std::runtime_error("Unable to open file: " + filePath);
+    }
+    // The job names are "[GOF g][Frame f][function]" or "[GOF g][function]".
+    const std::regex nameRegex(R"(\[GOF (\d+)\](?:\[Frame (\d+)\])?\[(.*)\])");
+    file << "gof,frame,job,worker,ready_us,start_us,end_us,wait_us,duration_us\n";
+    file << std::fixed << std::setprecision(1);
+    for (const auto& t : timeline) {
+        std::smatch m;
+        const bool parsed = std::regex_match(t.name, m, nameRegex);
+        file << (parsed ? m[1].str() : "") << ',' << (parsed ? m[2].str() : "") << ',' << (parsed ? m[3].str() : t.name) << ',' << t.worker
+             << ',' << t.readyUs << ',' << t.startUs << ',' << t.endUs << ',' << t.startUs - t.readyUs << ',' << t.endUs - t.startUs << '\n';
+    }
+    if (!file) {
+        throw std::runtime_error("Error while writing to file: " + filePath);
+    }
 }
 
 }  // namespace FileExport

@@ -109,7 +109,6 @@ ThreadHandler g_threadHandler;
 
 void initializeStaticParameters() {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("API", "Initialize static parameters.\n");
-    // Job::setExecutionMethod(p_->timerLog);
     MapEncoding::initializeStaticParameters();
 }
 
@@ -124,10 +123,10 @@ inline bool isPowerOfTwo(size_t x) {
 
 void verifyConfig() {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("VERIFY CONFIG", "Verify the parameter configuration.\n");
-    if (p_->timerLog && uvgutils::Logger::getLogLevel() < uvgutils::LogLevel::PROFILING) {
-        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
-            "VERIFY CONFIG", "The parameter 'timerLog' has been set to 'True' but the current 'logLevel' (" + p_->logLevel +
-                                 ") does not display profiling information. Consider switching to at least logLevel=PROFILING.\n");
+    if (p_->timerLog && p_->intermediateFilesDir.empty()) {
+        throw std::invalid_argument(
+            "The job timeline needs to be exported (timerLog=true) but no intermediate files directory has been set (intermediateFilesDir "
+            "parameter is empty).");
     }
 
     if (!((p_->occupancyEncoderName == "Kvazaar" && p_->geometryEncoderName == "Kvazaar" && p_->attributeEncoderName == "Kvazaar"))) {
@@ -735,6 +734,9 @@ void parseUvgvpccParameters() {
 static void initializeContext() {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("API", "Initialize context.\n");
     uvgutils::JobManager::initThreadQueue(p_->nbThreadPCPart);
+    if (p_->timerLog) {
+        uvgutils::JobManager::threadQueue->enableJobTimeline();
+    }
     g_threadHandler.gofId = 0;
 }
 
@@ -924,6 +926,9 @@ void API::emptyFrameQueue() {
         g_threadHandler.currentGOF.reset();
     }
     uvgutils::JobManager::threadQueue->rethrowJobException();
+    if (p_->timerLog) {
+        FileExport::exportJobTimeline(uvgutils::JobManager::threadQueue->takeJobTimeline());
+    }
 
     
 }
