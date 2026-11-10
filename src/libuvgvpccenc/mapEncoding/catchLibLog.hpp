@@ -37,6 +37,7 @@
 
 #include <cstdarg>
 #include <cstdio>
+#include <string>
 
 // Global variable to hold the log callback function
 typedef int (*lib_log_callback)(FILE* stream, const char* log_content, ...);
@@ -45,4 +46,7 @@ extern lib_log_callback kvazaar_log_callback;
 extern lib_log_callback uvg266_log_callback;
 
 int kvazaar_lib_log_callback(FILE* stream, const char* log_content, ...);
+
+// Kvazaar messages of the calling thread, also kept here because their DEBUG log level is compiled out of the Release builds.
+std::string& kvazaarThreadLog();
 /*int uvg266_lib_log_callback(FILE* stream, const char* log_content, ...);*/

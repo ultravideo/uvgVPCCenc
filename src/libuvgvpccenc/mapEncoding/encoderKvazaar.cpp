@@ -288,11 +288,11 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
 
 void encodeVideoKvazaar(const std::vector<std::reference_wrapper<std::vector<uint8_t>>>& mapList, kvz_api* api, kvz_config* config,
                         const size_t width, const size_t height, std::vector<uint8_t>& bitstream, const std::string& encoderName) {
+    kvazaarThreadLog().clear();
     kvz_encoder* cpu_enc = api->encoder_open(config);
     if (cpu_enc == nullptr) {
-        throw std::runtime_error(encoderName +
-                                 ": Failed to open Kvazaar encoder.");  // TODO(lf): suggest to use log level debug to see Kvazaar log
-    };
+        throw std::runtime_error(encoderName + ": Failed to open Kvazaar encoder. Kvazaar output:\n" + kvazaarThreadLog());
+    }
 
     kvz_data_chunk* chunks_out = nullptr;
     kvz_picture* pic = nullptr;

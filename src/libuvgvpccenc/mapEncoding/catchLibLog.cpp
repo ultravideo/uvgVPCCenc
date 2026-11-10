@@ -37,6 +37,7 @@
 
 #include <cstdarg>
 #include <cstdio>
+#include <string>
 
 #include "uvgutils/log.hpp"
 
@@ -52,11 +53,18 @@
 
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-array-to-pointer-decay,hicpp-no-array-decay,hicpp-named-parameter,readability-named-parameter,cppcoreguidelines-pro-type-vararg,hicpp-vararg,cert-dcl50-cpp)
 
+std::string& kvazaarThreadLog() {
+    thread_local std::string log;
+    return log;
+}
+
 int kvazaar_lib_log_callback(FILE*, const char* log_content, ...) {
     va_list args;
     va_start(args, log_content);
-    uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("KVAZAAR", uvgutils::Logger::vprintfStrToStdStr(log_content, args));
+    const std::string message = uvgutils::Logger::vprintfStrToStdStr(log_content, args);
     va_end(args);
+    kvazaarThreadLog() += message;
+    uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("KVAZAAR", message);
     return 0;
 }
 
