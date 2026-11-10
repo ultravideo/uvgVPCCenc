@@ -44,6 +44,9 @@ class atlas_context : public uvgv3cbitstream::AtlasContext {
    public:
     /* Fill data structures with encoded data from gofUVG and sequence parameters from p_ */
     void initialize_atlas_context(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG);
+    /// @brief Export the atlas data of the GOF (parameter sets, tile headers and patch data units, before their serialization) to a JSON file
+    /// of the intermediate files directory.
+    void exportToJson() const;
 
    private:
     // -------------- Functions to fill data structure values --------------

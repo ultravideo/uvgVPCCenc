@@ -68,6 +68,9 @@ void BitstreamGeneration::createV3CGOFBitstream(const std::shared_ptr<uvgvpcc_en
     // --------------- Generate atlas context -------------------
     auto atlas = std::make_unique<atlas_context>();
     atlas->initialize_atlas_context(gofUVG);
+    if (p_->exportIntermediateFiles) {
+        atlas->exportToJson();
+    }
 
     for (auto& frame : gofUVG->frames) {
         frame.reset();  // Release memory

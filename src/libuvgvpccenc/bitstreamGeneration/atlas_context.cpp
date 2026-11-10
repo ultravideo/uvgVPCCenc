@@ -9,10 +9,18 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <filesystem>
+#include <fstream>
 #include <memory>
+#include <ostream>
+#include <stdexcept>
+#include <string>
+#include <type_traits>
 #include <vector>
 #include "const_defs.h"
 #include "utils/types.hpp"
+#include "uvgutils/log.hpp"
+#include "uvgutils/utils.hpp"
 
 using namespace uvgv3cbitstream;
 
@@ -302,4 +310,211 @@ void atlas_context::initialize_atlas_context(const std::shared_ptr<uvgvpcc_enc::
         atlas_data_.push_back(create_atlas_tile_layer_rbsp(frame_index, tile_index, frameUVG));
     }
     prepareAtlasContext(*this);
+}
+
+namespace {
+
+// Minimal JSON writer for the atlas export: one key-value pair per line, commas handled by the writer.
+class JsonWriter {
+   public:
+    explicit JsonWriter(std::ostream& out) : out_(out) {}
+    void open(const std::string& key, const char bracket) {
+        separate();
+        indent();
+        if (!key.empty()) {
+            out_ << '"' << key << "\": ";
+        }
+        out_ << bracket << '\n';
+        ++depth_;
+        first_ = true;
+    }
+    void close(const char bracket) {
+        out_ << '\n';
+        --depth_;
+        indent();
+        out_ << bracket;
+        first_ = false;
+    }
+    template <typename T>
+    void value(const std::string& key, const T& v) {
+        separate();
+        indent();
+        out_ << '"' << key << "\": ";
+        if constexpr (std::is_same_v<T, bool>) {
+            out_ << (v ? "true" : "false");
+        } else if constexpr (std::is_same_v<T, std::string>) {
+            out_ << '"' << v << '"';
+        } else if constexpr (sizeof(T) == 1) {
+            out_ << static_cast<int>(v);  // uint8_t would be written as a character
+        } else {
+            out_ << v;
+        }
+        first_ = false;
+    }
+
+   private:
+    void separate() {
+        if (!first_) {
+            out_ << ",\n";
+        }
+    }
+    void indent() { out_ << std::string(2 * depth_, ' '); }
+    std::ostream& out_;
+    size_t depth_ = 0;
+    bool first_ = true;
+};
+
+std::string patchModeName(const uvgv3cbitstream::ATH tileType, const uint8_t patchMode) {
+    if (tileType == uvgv3cbitstream::I_TILE) {
+        switch (patchMode) {
+            case uvgv3cbitstream::I_INTRA: return "I_INTRA";
+            case uvgv3cbitstream::I_RAW: return "I_RAW";
+            case uvgv3cbitstream::I_EOM: return "I_EOM";
+            case uvgv3cbitstream::I_END: return "I_END";
+            default: return "I_" + std::to_string(patchMode);
+        }
+    }
+    switch (patchMode) {
+        case uvgv3cbitstream::P_SKIP: return "P_SKIP";
+        case uvgv3cbitstream::P_MERGE: return "P_MERGE";
+        case uvgv3cbitstream::P_INTER: return "P_INTER";
+        case uvgv3cbitstream::P_INTRA: return "P_INTRA";
+        case uvgv3cbitstream::P_RAW: return "P_RAW";
+        case uvgv3cbitstream::P_EOM: return "P_EOM";
+        case uvgv3cbitstream::P_END: return "P_END";
+        default: return "P_" + std::to_string(patchMode);
+    }
+}
+
+std::string tileTypeName(const uvgv3cbitstream::ATH tileType) {
+    switch (tileType) {
+        case uvgv3cbitstream::I_TILE: return "I_TILE";
+        case uvgv3cbitstream::P_TILE: return "P_TILE";
+        case uvgv3cbitstream::SKIP_TILE: return "SKIP_TILE";
+        default: return std::to_string(static_cast<int>(tileType));
+    }
+}
+
+void writePatchDataUnit(JsonWriter& json, const uvgv3cbitstream::patch_data_unit& pdu) {
+    json.value("pdu_2d_pos_x", pdu.pdu_2d_pos_x);
+    json.value("pdu_2d_pos_y", pdu.pdu_2d_pos_y);
+    json.value("pdu_2d_size_x_minus1", pdu.pdu_2d_size_x_minus1);
+    json.value("pdu_2d_size_y_minus1", pdu.pdu_2d_size_y_minus1);
+    json.value("pdu_3d_offset_u", pdu.pdu_3d_offset_u);
+    json.value("pdu_3d_offset_v", pdu.pdu_3d_offset_v);
+    json.value("pdu_3d_offset_d", pdu.pdu_3d_offset_d);
+    json.value("pdu_3d_range_d", pdu.pdu_3d_range_d);
+    json.value("pdu_projection_id", pdu.pdu_projection_id);
+    json.value("pdu_orientation_index", pdu.pdu_orientation_index);
+    json.value("pdu_lod_enabled_flag", pdu.pdu_lod_enabled_flag);
+    json.value("pdu_lod_scale_x_minus1", pdu.pdu_lod_scale_x_minus1);
+    json.value("pdu_lod_scale_y_idc", pdu.pdu_lod_scale_y_idc);
+}
+
+void writeInterPatchDataUnit(JsonWriter& json, const uvgv3cbitstream::inter_patch_data_unit& ipdu) {
+    json.value("ipdu_ref_index", ipdu.ipdu_ref_index);
+    json.value("ipdu_patch_index", ipdu.ipdu_patch_index);
+    json.value("ipdu_2d_pos_x", ipdu.ipdu_2d_pos_x);
+    json.value("ipdu_2d_pos_y", ipdu.ipdu_2d_pos_y);
+    json.value("ipdu_2d_delta_size_x", ipdu.ipdu_2d_delta_size_x);
+    json.value("ipdu_2d_delta_size_y", ipdu.ipdu_2d_delta_size_y);
+    json.value("ipdu_3d_offset_u", ipdu.ipdu_3d_offset_u);
+    json.value("ipdu_3d_offset_v", ipdu.ipdu_3d_offset_v);
+    json.value("ipdu_3d_offset_d", ipdu.ipdu_3d_offset_d);
+    json.value("ipdu_3d_range_d", ipdu.ipdu_3d_range_d);
+}
+
+}  // anonymous namespace
+
+void atlas_context::exportToJson() const {
+    const std::string filePath =
+        uvgvpcc_enc::p_->intermediateFilesDir + "/16-atlasInformation/ATLAS_g" + uvgutils::zeroPad(gof_id_, 3) + ".json";
+    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("EXPORT FILE", "Export the atlas data of gof " + std::to_string(gof_id_) + ".\n");
+    std::filesystem::create_directories(std::filesystem::path(filePath).parent_path());
+    std::ofstream file(filePath);
+    if (!file.is_open()) {
+        throw std::runtime_error("Unable to open file: " + filePath);
+    }
+
+    JsonWriter json(file);
+    json.open("", '{');
+    json.value("gof_id", gof_id_);
+
+    const auto& asps = asps_;
+    json.open("atlas_sequence_parameter_set", '{');
+    json.value("asps_frame_width", asps.asps_frame_width);
+    json.value("asps_frame_height", asps.asps_frame_height);
+    json.value("asps_geometry_3d_bit_depth_minus1", asps.asps_geometry_3d_bit_depth_minus1);
+    json.value("asps_geometry_2d_bit_depth_minus1", asps.asps_geometry_2d_bit_depth_minus1);
+    json.value("asps_log2_max_atlas_frame_order_cnt_lsb_minus4", asps.asps_log2_max_atlas_frame_order_cnt_lsb_minus4);
+    json.value("asps_max_dec_atlas_frame_buffering_minus1", asps.asps_max_dec_atlas_frame_buffering_minus1);
+    json.value("asps_num_ref_atlas_frame_lists_in_asps", asps.asps_num_ref_atlas_frame_lists_in_asps);
+    json.value("asps_use_eight_orientations_flag", asps.asps_use_eight_orientations_flag);
+    json.value("asps_extended_projection_enabled_flag", asps.asps_extended_projection_enabled_flag);
+    json.value("asps_normal_axis_limits_quantization_enabled_flag", asps.asps_normal_axis_limits_quantization_enabled_flag);
+    json.value("asps_normal_axis_max_delta_value_enabled_flag", asps.asps_normal_axis_max_delta_value_enabled_flag);
+    json.value("asps_patch_precedence_order_flag", asps.asps_patch_precedence_order_flag);
+    json.value("asps_log2_patch_packing_block_size", asps.asps_log2_patch_packing_block_size);
+    json.value("asps_patch_size_quantizer_present_flag", asps.asps_patch_size_quantizer_present_flag);
+    json.value("asps_map_count_minus1", asps.asps_map_count_minus1);
+    json.value("asps_pixel_deinterleaving_enabled_flag", asps.asps_pixel_deinterleaving_enabled_flag);
+    json.value("asps_raw_patch_enabled_flag", asps.asps_raw_patch_enabled_flag);
+    json.value("asps_eom_patch_enabled_flag", asps.asps_eom_patch_enabled_flag);
+    json.value("asps_plr_enabled_flag", asps.asps_plr_enabled_flag);
+    json.value("asps_vpcc_remove_duplicate_point_enabled_flag", asps.asps_vpcc_remove_duplicate_point_enabled_flag);
+    json.value("asps_vpcc_surface_thickness_minus1", asps.asps_vpcc_surface_thickness_minus1);
+    json.close('}');
+
+    const auto& afps = afps_;
+    json.open("atlas_frame_parameter_set", '{');
+    json.value("afps_atlas_frame_parameter_set_id", afps.afps_atlas_frame_parameter_set_id);
+    json.value("afps_atlas_sequence_parameter_set_id", afps.afps_atlas_sequence_parameter_set_id);
+    json.value("afti_single_tile_in_atlas_frame_flag", afps.afti.afti_single_tile_in_atlas_frame_flag);
+    json.value("afps_output_flag_present_flag", afps.afps_output_flag_present_flag);
+    json.value("afps_num_ref_idx_default_active_minus1", afps.afps_num_ref_idx_default_active_minus1);
+    json.value("afps_additional_lt_afoc_lsb_len", afps.afps_additional_lt_afoc_lsb_len);
+    json.value("afps_lod_mode_enabled_flag", afps.afps_lod_mode_enabled_flag);
+    json.value("afps_raw_3d_offset_bit_count_explicit_mode_flag", afps.afps_raw_3d_offset_bit_count_explicit_mode_flag);
+    json.close('}');
+
+    json.open("atlas_frames", '[');
+    for (const auto& tile : atlas_data_) {
+        const auto& ath = tile.ath_;
+        json.open("", '{');
+        json.open("atlas_tile_header", '{');
+        json.value("ath_type", tileTypeName(ath.ath_type));
+        json.value("ath_id", ath.ath_id);
+        json.value("ath_atlas_frm_order_cnt_lsb", ath.ath_atlas_frm_order_cnt_lsb);
+        json.value("ath_ref_atlas_frame_list_asps_flag", ath.ath_ref_atlas_frame_list_asps_flag);
+        json.value("ath_ref_atlas_frame_list_idx", ath.ath_ref_atlas_frame_list_idx);
+        json.value("ath_pos_min_d_quantizer", ath.ath_pos_min_d_quantizer);
+        json.value("ath_pos_delta_max_d_quantizer", ath.ath_pos_delta_max_d_quantizer);
+        json.value("ath_patch_size_x_info_quantizer", ath.ath_patch_size_x_info_quantizer);
+        json.value("ath_patch_size_y_info_quantizer", ath.ath_patch_size_y_info_quantizer);
+        json.value("ath_raw_3d_offset_axis_bit_count_minus1", ath.ath_raw_3d_offset_axis_bit_count_minus1);
+        json.value("ath_num_ref_idx_active_override_flag", ath.ath_num_ref_idx_active_override_flag);
+        json.value("ath_num_ref_idx_active_minus1", ath.ath_num_ref_idx_active_minus1);
+        json.close('}');
+        json.open("patches", '[');
+        for (const auto& pid : tile.atdu_.patch_information_data_) {
+            json.open("", '{');
+            json.value("patch_mode", patchModeName(ath.ath_type, pid.patchMode));
+            const bool isEnd = pid.patchMode == uvgv3cbitstream::I_END;  // I_END == P_END: end of the patch list, no data
+            const bool isInter = ath.ath_type == uvgv3cbitstream::P_TILE && pid.patchMode == uvgv3cbitstream::P_INTER;
+            if (isInter) {
+                writeInterPatchDataUnit(json, pid.inter_patch_data_unit_);
+            } else if (!isEnd) {
+                writePatchDataUnit(json, pid.patch_data_unit_);
+            }
+            json.close('}');
+        }
+        json.close(']');
+        json.close('}');
+    }
+    json.close(']');
+    json.close('}');
+    file << '\n';
+    if (!file) {
+        throw std::runtime_error("Error while writing to file: " + filePath);
+    }
 }
