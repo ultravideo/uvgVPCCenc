@@ -595,6 +595,9 @@ void setMode() {
 }
 
 // TODO(lf)check in debug mode for example if rate and occupancyMapDSResolution are both in the lib command line TODO(lf)a warning
+// The intermediate files, the statistics and the job timeline are all written in the intermediate files directory.
+bool usesIntermediateFilesDir() { return p_->exportIntermediateFiles || p_->exportStatistics || p_->timerLog; }
+
 // A parameter set by 'rate' and also individually with another value is a configuration conflict: the user can't know which value wins.
 // Exception: with the nearlossless preset, the occupancy part of the rate is ignored (see setRate), so it does not conflict.
 void verifyRateConflicts() {
@@ -690,7 +693,7 @@ void parseUvgvpccParameters() {
         setParameterValue("attributeEncodingNbThread", mapEncodingThreadNumber, false);
     }
 
-    if (p_->exportIntermediateFiles && p_->intermediateFilesDirTimeStamp) {
+    if (usesIntermediateFilesDir() && p_->intermediateFilesDirTimeStamp) {
         uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>(
             "API", "'intermediateFilesDirTimeStamp' is true, so a time stamp is added to the 'intermediateFilesDir' path.\n");
 
@@ -762,7 +765,12 @@ void API::initializeEncoder() {
     initializeStaticParameters();
     initializeStaticFunctionPointers();
     initializeContext();
-    if (p_->exportIntermediateFiles && !p_->intermediateFilesDirTimeStamp) FileExport::cleanIntermediateFiles();
+    if (usesIntermediateFilesDir()) {
+        if (!p_->intermediateFilesDirTimeStamp) {
+            FileExport::cleanIntermediateFiles();
+        }
+        std::filesystem::create_directories(p_->intermediateFilesDir);
+    }
 
     encoderState = EncoderState::Initialized;
 }

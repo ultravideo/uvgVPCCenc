@@ -36,6 +36,7 @@
 #include "parameters.hpp"
 
 #include <cassert>
+#include <stdexcept>
 
 using namespace uvgvpcc_enc;
 
@@ -139,6 +140,9 @@ void StatsCollector::writeToFile(const std::string& filename, const size_t gofId
     if (gofId == 0) {
         // Create the file if needed, or truncate it if it exists.
         std::ofstream out(filename, std::ios::trunc);
+        if (!out.is_open()) {
+            throw std::runtime_error("Unable to open file: " + filename);
+        }
         out << "{\n  \"frames\": [\n";
         out.close();
     } else {
