@@ -320,7 +320,7 @@ float PatchPacking::computeIoU(const uvgvpcc_enc::Patch& currentPatch, const uvg
     const size_t intersectionArea = static_cast<size_t>(intersectWidth) * static_cast<size_t>(intersectHeight);
     const size_t unionArea = currentPatch.area_ + previousPatch.area_ - intersectionArea;
     const float iou =
-        static_cast<float>(intersectionArea) / static_cast<float>(unionArea);  // intersection over union // TODO(lf)do everything in float ?
+        static_cast<float>(intersectionArea) / static_cast<float>(unionArea);  // intersection over union
     return iou;
 }
 

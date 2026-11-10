@@ -170,7 +170,7 @@ void verifyConfig() {
         throw std::runtime_error("The parameter 'sizeGOF' (" + std::to_string(p_->sizeGOF) + ") cannot be equal to 0.");
     }
 
-    if (p_->sizeGOF == 1 && p_->maxConcurrentFrames == 1) { //TODO(lf): fix it ?
+    if (p_->sizeGOF == 1 && p_->maxConcurrentFrames == 1) {
         throw std::runtime_error("The parameter 'sizeGOF' (" + std::to_string(p_->sizeGOF) + ")  and the parameter 'maxConcurrentFrames' (" + std::to_string(p_->maxConcurrentFrames) + ") are both equal to 1. It will lead to a deadlock. This is not a valid configuration. Consider setting 'maxConcurrentFrames' to a greater value.");
     }
 
@@ -824,7 +824,6 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, v3c_unit_st
         std::shared_ptr<uvgutils::Job> ppJob = nullptr;
         if (p_->interPatchPacking) {
             ppJob = JOBG(g_threadHandler.currentGOF->gofId, 3, PatchPacking::gofPatchPacking, g_threadHandler.currentGOF);
-            // TODO(lf): add a new priority level ?
         }
         initGOFMG = JOBG(g_threadHandler.currentGOF->gofId, 3, MapGeneration::initGOFMapGeneration, g_threadHandler.currentGOF);
         encodeGOFJobs = {JOBG(g_threadHandler.currentGOF->gofId, 5, MapEncoding::encodeGOFOccupancyMaps, g_threadHandler.currentGOF),

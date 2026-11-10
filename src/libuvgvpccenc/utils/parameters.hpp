@@ -125,12 +125,11 @@ struct Parameters {
     bool applyRSOnInternalVoxels = false;
     bool discardInternalVoxels = false;
     size_t SBPARSMaxNNVoxelDistanceLUT;
-    double SBPARSLambda; //TODO(lf) : float ?
+    double SBPARSLambda;
     size_t SBPARSIterationCount;
     size_t SBPARSIDEVDist;
 
     // ___ Patch generation ___ //   (patch segmentation)
-    // TODO(lf): add verification to avoid segfault because index out of bound (PSmaxAllowedDist2RawPointsDetection)
     // lf : for reworked function only. If the value is 4, the euclidian distance is 16.  // TODO(lf): the default value should be 2 I
     // guess // Nop, it should be 1 // TODO(lf): make sure to use <= instead of < in the for loop so to avoid this confusion.
 
@@ -176,8 +175,8 @@ struct Parameters {
     bool dynamicMapHeight = true;
     
     // ___ 2D encoding parameters ___ //
-    size_t intraFramePeriod = 64;  // TODO(lf): Not useful yet as a new 2D encoder is created for each GOF. (64 is default Kvazaar value. In
-                                   // uvgVPCCenc, the value is indirectly set by 8 or 16, depending on the size of the 2D encoding GOP)
+    size_t intraFramePeriod = 64;  // Effective only when smaller than the GOF size: a new 2D encoder is created for each GOF. Must be a
+                                   // multiple of sizeGOP2DEncoding. (64 is the default Kvazaar value.)
     bool encoderInfoSEI = false;
 
     // Occupancy map

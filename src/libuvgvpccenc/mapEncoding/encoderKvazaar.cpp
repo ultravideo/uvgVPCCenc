@@ -142,7 +142,7 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
     static std::mutex configMutex;
     const std::lock_guard<std::mutex> lock(configMutex);
     // Basic config
-    setKvazaarOption(api, config, "enable-logging", "1");  // TODO(lf) what about performance ? It should depends on the log level
+    setKvazaarOption(api, config, "enable-logging", "1");
     setKvazaarOption(api, config, "psnr", "0");
     setKvazaarOption(api, config, "hash", "none");
     setKvazaarOption(api, config, "width", std::to_string(width));
@@ -288,7 +288,6 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
 
 void encodeVideoKvazaar(const std::vector<std::reference_wrapper<std::vector<uint8_t>>>& mapList, kvz_api* api, kvz_config* config,
                         const size_t width, const size_t height, std::vector<uint8_t>& bitstream, const std::string& encoderName) {
-    // TODO(lf): bitstream.reserve(...)
     kvz_encoder* cpu_enc = api->encoder_open(config);
     if (cpu_enc == nullptr) {
         throw std::runtime_error(encoderName +

@@ -70,7 +70,7 @@ enum class FrameType {
 enum class VoxClass : uint8_t {
     NO_EDGE = 0x00,        // one ppi-vaue in a voxel
     INDIRECT_EDGE = 0x01,  // adjcent voxels of M_DIRECT_EDGE, S_DIRECT_EDGE
-    M_DIRECT_EDGE = 0x10,  // multiple points && more than two ppi-values in a voxel TODO(lf)verify if typo -> (more than one instead no ?)
+    M_DIRECT_EDGE = 0x10,  // multiple points && more than one ppi-value in a voxel
     S_DIRECT_EDGE = 0x11   // single-point in a voxel, considered as a direct edge-voxel
 };
 

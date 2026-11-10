@@ -34,7 +34,6 @@
 #pragma once
 #include <string>
 
-// TODO(lf) : verify that all 'uvgvpcc_enc' follow the exact same writting
 namespace uvgvpcc_enc {
 std::string get_version();
 size_t get_version_major();

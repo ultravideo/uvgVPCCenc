@@ -120,7 +120,7 @@ void initializeParameterMap(Parameters& param) {
         {"PSmaxAllowedDist2RawPointsDetection", {UINT, "", &param.PSmaxAllowedDist2RawPointsDetection}},
         {"PSminPointCountPerCC", {UINT, "", &param.PSminPointCountPerCC}},
         {"LPSminNAPValuePerCC", {UINT, "", &param.LPSminNAPValuePerCC}},
-        {"LPSNAPValueFactorGeoBitDepthInput", {DOUBLE, "", &param.LPSNAPValueFactorGeoBitDepthInput}}, //TODO(lf): why to have double and float support ?
+        {"LPSNAPValueFactorGeoBitDepthInput", {DOUBLE, "", &param.LPSNAPValueFactorGeoBitDepthInput}},
         {"PSMaxPropagationDistance", {UINT, "", &param.PSMaxPropagationDistance}},
         {"LPSRSVoxelDistancePropagation", {UINT, "", &param.LPSRSVoxelDistancePropagation}},
         {"reserveCountCC", {UINT, "", &param.reserveCountCC}},

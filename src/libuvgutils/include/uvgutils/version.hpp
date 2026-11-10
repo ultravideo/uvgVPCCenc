@@ -34,7 +34,6 @@
 #pragma once
 #include <string>
 
-// TODO(lf) : verify that all 'uvgutils' follow the exact same writting
 namespace uvgutils {
 std::string get_version();
 size_t get_version_major();
