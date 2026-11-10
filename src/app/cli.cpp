@@ -240,7 +240,8 @@ bool opts_parse(cli::opts_t& opts, const int& argc, const std::span<const char* 
         } else if (name == "uvgformat") {
             opts.uvgformatParametersString = optarg;
         } else {
-            // TODO(lf): throw error ?
+            // Every option of long_options is handled above: unknown options are refused before this chain.
+            throw std::logic_error("Input error: The option '" + name + "' is declared but not handled.");
         }
     }
 
