@@ -125,7 +125,7 @@ void inputReadThread(const std::shared_ptr<input_handler_args>& args) {
     Retval returnValue = Retval::Running;
 
     // For input frame limiter
-    double lastFrameTimeStamp = 0;
+    std::chrono::steady_clock::time_point lastFrameTimeStamp{};
 
     // Producer thread that reads input frames.
     while (run) {
@@ -169,14 +169,13 @@ void inputReadThread(const std::shared_ptr<input_handler_args>& args) {
         }
 
         if (appParameters.inputFramePerSecondLimiter != 0) {
-            const double targetDelayMs = 1000.0 / static_cast<double>(appParameters.inputFramePerSecondLimiter);
-            const double currentFrameStamp =
-                uvgutils::global_timer.elapsed();  // TODO(lf,gg): is it okay to access such library objects from the application?
-            const double delay = currentFrameStamp - lastFrameTimeStamp;
-            if (delay < targetDelayMs) {
-                const double waitMs = targetDelayMs - delay;
-                std::this_thread::sleep_for(std::chrono::milliseconds(static_cast<int>(waitMs)));
-                lastFrameTimeStamp = currentFrameStamp + waitMs;
+            const auto targetDelay = std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                std::chrono::duration<double>(1.0 / static_cast<double>(appParameters.inputFramePerSecondLimiter)));
+            const auto currentFrameStamp = std::chrono::steady_clock::now();
+            const auto delay = currentFrameStamp - lastFrameTimeStamp;
+            if (delay < targetDelay) {
+                std::this_thread::sleep_for(targetDelay - delay);
+                lastFrameTimeStamp = currentFrameStamp + (targetDelay - delay);
             } else {
                 lastFrameTimeStamp = currentFrameStamp;
             }
