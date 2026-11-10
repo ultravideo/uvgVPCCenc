@@ -361,15 +361,21 @@ inline void voxelization(
     }
 }
 
-// Move bit b of the 16-bit value to bit 3b.
+// Bit b of an 8-bit value moved to bit 3b.
+constexpr std::array<uint32_t, 256> spreadBitsBy3Lut = [] {
+    std::array<uint32_t, 256> lut{};
+    for (uint32_t v = 0; v < 256; ++v) {
+        for (uint32_t b = 0; b < 8; ++b) {
+            lut[v] |= ((v >> b) & 1U) << (3U * b);
+        }
+    }
+    return lut;
+}();
+
+// Move bit b of the 16-bit value to bit 3b. Two independent table lookups, one per byte, replace a chain of five dependent shift-and-mask
+// steps, and the 1 KB table stays in the L1 cache.
 inline uint64_t spreadBitsBy3(const uint64_t value) {
-    uint64_t v = value & 0xFFFFU;
-    v = (v | (v << 32U)) & 0x001F00000000FFFFULL;
-    v = (v | (v << 16U)) & 0x001F0000FF0000FFULL;
-    v = (v | (v << 8U)) & 0x100F00F00F00F00FULL;
-    v = (v | (v << 4U)) & 0x10C30C30C30C30C3ULL;
-    v = (v | (v << 2U)) & 0x1249249249249249ULL;
-    return v;
+    return uint64_t{spreadBitsBy3Lut[value & 0xFFU]} | (uint64_t{spreadBitsBy3Lut[(value >> 8U) & 0xFFU]} << 24U);
 }
 
 // Inverse of 'spreadBitsBy3': move bit 3b to bit b.
@@ -392,6 +398,8 @@ inline typeGeometryInput compactBitsBy3(const uint64_t value) {
 // by a radix sort on the Morton code bits only (MSD then LSD, see below), then unpacked in place: the geometry is decoded from the Morton
 // code. The input arrays are thus only read and written sequentially. The sort is stable, so points with the same coordinates keep their
 // input order.
+// Tried: a lookup table for the bit spreading makes the sort faster (kept). A lookup table decoding several bits of x, y and z at once was
+// not faster than the shifts and masks of compactBitsBy3, so it was not kept.
 inline void sortPointsInMortonOrder(std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
                                     std::vector<uvgutils::VectorN<uint8_t, 3>>& pointsAttribute, const size_t geoBitDepth) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Sort the points in Morton order.\n");
