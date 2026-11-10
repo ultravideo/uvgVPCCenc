@@ -56,9 +56,9 @@ Preset preset_ultrafast = {
     {"geoBitDepthShiftRS", "3"},
 
     {"applyRSOnInternalVoxels", "False"},   
-    {"SBPARSMaxNNVoxelDistanceLUT", "1"},
-    {"SBPARSLambda", "4.2"},
-    {"SBPARSIterationCount", "2"},
+    {"refineSegmentationMaxNNVoxelDistanceLUT", "1"},
+    {"refineSegmentationLambda", "4.2"},
+    {"refineSegmentationIterationCount", "2"},
     {"LPSminNAPValuePerCC", "150"},
     {"PSMaxPropagationDistance", "1"},
 
@@ -66,7 +66,7 @@ Preset preset_ultrafast = {
     {"geometryEncodingPreset", "ultrafast"},
     {"attributeEncodingPreset", "ultrafast"},
 
-    {"SBPARSIDEVDist", "0"},
+    {"refineSegmentationIDEVDist", "0"},
     {"gpaTresholdIoU", "0.3"},
     {"LPSRSVoxelDistancePropagation", "0"},
 };
@@ -78,9 +78,9 @@ Preset preset_veryfast = {
     {"geoBitDepthShiftRS", "3"},
 
     {"applyRSOnInternalVoxels", "False"},
-    {"SBPARSMaxNNVoxelDistanceLUT", "1"},
-    {"SBPARSLambda", "4.2"},
-    {"SBPARSIterationCount", "2"},
+    {"refineSegmentationMaxNNVoxelDistanceLUT", "1"},
+    {"refineSegmentationLambda", "4.2"},
+    {"refineSegmentationIterationCount", "2"},
 
     {"LPSminNAPValuePerCC", "150"},
     {"PSMaxPropagationDistance", "1"},
@@ -88,7 +88,7 @@ Preset preset_veryfast = {
     {"geometryEncodingPreset", "superfast"},
     {"attributeEncodingPreset", "superfast"},
 
-    {"SBPARSIDEVDist", "0"},
+    {"refineSegmentationIDEVDist", "0"},
     {"gpaTresholdIoU", "0.3"},
     {"LPSRSVoxelDistancePropagation", "0"},
 };
@@ -100,9 +100,9 @@ Preset preset_fast = {
     {"geoBitDepthShiftRS", "2"},
 
     {"applyRSOnInternalVoxels", "False"},
-    {"SBPARSMaxNNVoxelDistanceLUT", "4"},
-    {"SBPARSLambda", "3.8"},
-    {"SBPARSIterationCount", "3"},
+    {"refineSegmentationMaxNNVoxelDistanceLUT", "4"},
+    {"refineSegmentationLambda", "3.8"},
+    {"refineSegmentationIterationCount", "3"},
 
     {"LPSminNAPValuePerCC", "100"},
     {"PSMaxPropagationDistance", "1"},
@@ -110,7 +110,7 @@ Preset preset_fast = {
     {"geometryEncodingPreset", "fast"},
     {"attributeEncodingPreset", "fast"},
 
-    {"SBPARSIDEVDist", "0"},
+    {"refineSegmentationIDEVDist", "0"},
     {"gpaTresholdIoU", "0.25"},
     {"LPSRSVoxelDistancePropagation", "1"},
 
@@ -123,9 +123,9 @@ Preset preset_medium = {
     {"geoBitDepthShiftRS", "2"},
 
     {"applyRSOnInternalVoxels", "False"},
-    {"SBPARSMaxNNVoxelDistanceLUT", "4"},
-    {"SBPARSLambda", "3.5"},
-    {"SBPARSIterationCount", "6"},
+    {"refineSegmentationMaxNNVoxelDistanceLUT", "4"},
+    {"refineSegmentationLambda", "3.5"},
+    {"refineSegmentationIterationCount", "6"},
 
     {"LPSminNAPValuePerCC", "100"},
     {"PSMaxPropagationDistance", "1"},
@@ -133,7 +133,7 @@ Preset preset_medium = {
     {"geometryEncodingPreset", "medium"},
     {"attributeEncodingPreset", "medium"},
 
-    {"SBPARSIDEVDist", "0"},
+    {"refineSegmentationIDEVDist", "0"},
     {"gpaTresholdIoU", "0.15"},
     {"LPSRSVoxelDistancePropagation", "2"},
 
@@ -146,9 +146,9 @@ Preset preset_slow = {
     {"geoBitDepthShiftRS", "1"},
 
     {"applyRSOnInternalVoxels", "True"},
-    {"SBPARSMaxNNVoxelDistanceLUT", "4"},
-    {"SBPARSLambda", "3.2"},
-    {"SBPARSIterationCount", "10"},
+    {"refineSegmentationMaxNNVoxelDistanceLUT", "4"},
+    {"refineSegmentationLambda", "3.2"},
+    {"refineSegmentationIterationCount", "10"},
 
     {"LPSminNAPValuePerCC", "50"},
     {"PSMaxPropagationDistance", "1"},
@@ -157,7 +157,7 @@ Preset preset_slow = {
     {"geometryEncodingPreset", "slow"},
     {"attributeEncodingPreset", "slow"},
 
-    {"SBPARSIDEVDist", "1"},
+    {"refineSegmentationIDEVDist", "1"},
     {"gpaTresholdIoU", "0.05"},
     {"LPSRSVoxelDistancePropagation", "3"},
 
@@ -170,9 +170,9 @@ Preset preset_veryslow = {
     {"geoBitDepthShiftRS", "1"},
 
     {"applyRSOnInternalVoxels", "True"},
-    {"SBPARSMaxNNVoxelDistanceLUT", "8"},
-    {"SBPARSLambda", "2.8"},
-    {"SBPARSIterationCount", "16"},
+    {"refineSegmentationMaxNNVoxelDistanceLUT", "8"},
+    {"refineSegmentationLambda", "2.8"},
+    {"refineSegmentationIterationCount", "16"},
 
     {"LPSminNAPValuePerCC", "50"},
     {"PSMaxPropagationDistance", "1"}, // TODO(lf): put it out, just for nearlossless ?
@@ -181,7 +181,7 @@ Preset preset_veryslow = {
     {"geometryEncodingPreset", "veryslow"},
     {"attributeEncodingPreset", "veryslow"},
 
-    {"SBPARSIDEVDist", "5"},
+    {"refineSegmentationIDEVDist", "5"},
     {"gpaTresholdIoU", "0.0"},
     {"LPSRSVoxelDistancePropagation", "4"},
 
@@ -194,13 +194,13 @@ Preset preset_nearlossless = {
     {"geoBitDepthShiftRS", "1"},
 
     {"applyRSOnInternalVoxels", "True"},
-    {"SBPARSMaxNNVoxelDistanceLUT", "8"},
-    {"SBPARSLambda", "5.0"},
-    {"SBPARSIterationCount", "16"},
+    {"refineSegmentationMaxNNVoxelDistanceLUT", "8"},
+    {"refineSegmentationLambda", "5.0"},
+    {"refineSegmentationIterationCount", "16"},
     {"LPSminNAPValuePerCC", "0"},
     {"PSMaxPropagationDistance", "8"},
 
-    {"SBPARSIDEVDist", "5"},
+    {"refineSegmentationIDEVDist", "5"},
     {"gpaTresholdIoU", "0.0"},
     {"LPSRSVoxelDistancePropagation", "4"},
 

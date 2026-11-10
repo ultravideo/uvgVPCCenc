@@ -107,11 +107,11 @@ void initializeParameterMap(Parameters& param) {
         {"geoBitDepthShiftRS", {UINT, "", &param.geoBitDepthShiftRS}},
         {"applyRSOnInternalVoxels", {BOOL, "", &param.applyRSOnInternalVoxels}},
         {"discardInternalVoxels", {BOOL, "", &param.discardInternalVoxels}},        
-        {"SBPARSMaxNNVoxelDistanceLUT", {UINT, "", &param.SBPARSMaxNNVoxelDistanceLUT}},
-        {"SBPARSLambda", {DOUBLE, "", &param.SBPARSLambda}}, //TODO(lf): remove the SBPA in the name (same below)
-        {"SBPARSIterationCount", {UINT, "", &param.SBPARSIterationCount}},
+        {"refineSegmentationMaxNNVoxelDistanceLUT", {UINT, "", &param.refineSegmentationMaxNNVoxelDistanceLUT}},
+        {"refineSegmentationLambda", {DOUBLE, "", &param.refineSegmentationLambda}},
+        {"refineSegmentationIterationCount", {UINT, "", &param.refineSegmentationIterationCount}},
         // __ PPI smoothing with Slicing Algorithm __ //
-        {"SBPARSIDEVDist", {UINT, "", &param.SBPARSIDEVDist}},
+        {"refineSegmentationIDEVDist", {UINT, "", &param.refineSegmentationIDEVDist}},
 
         // ___ Patch generation ___ //   (patch segmentation)
         {"swapPPI", {BOOL, "", &param.swapPPI}},

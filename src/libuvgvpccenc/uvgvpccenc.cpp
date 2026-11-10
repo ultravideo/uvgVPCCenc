@@ -264,25 +264,25 @@ void verifyConfig() {
             "(intermediateFilesDir parameter is empty).");
     }    
 
-    if (p_->SBPARSMaxNNVoxelDistanceLUT >= adjacentPointsSearch.size()) {
-        throw std::runtime_error("The SBPARSMaxNNVoxelDistanceLUT (" +
-                                 std::to_string(p_->SBPARSMaxNNVoxelDistanceLUT) +
+    if (p_->refineSegmentationMaxNNVoxelDistanceLUT >= adjacentPointsSearch.size()) {
+        throw std::runtime_error("The refineSegmentationMaxNNVoxelDistanceLUT (" +
+                                 std::to_string(p_->refineSegmentationMaxNNVoxelDistanceLUT) +
                                  ") needs to be smaller than the size of the adjacentPointsSearch array (" +
                                  std::to_string(adjacentPointsSearch.size()) + ").");
     }
 
-    if (p_->SBPARSIDEVDist > p_->SBPARSMaxNNVoxelDistanceLUT) {
-        throw std::runtime_error("The SBPARSIDEVDist (" +
-                                 std::to_string(p_->SBPARSIDEVDist) +
-                                 ") needs to be smaller or equal to the SBPARSMaxNNVoxelDistanceLUT (" +
-                                 std::to_string(p_->SBPARSMaxNNVoxelDistanceLUT) + ").");
+    if (p_->refineSegmentationIDEVDist > p_->refineSegmentationMaxNNVoxelDistanceLUT) {
+        throw std::runtime_error("The refineSegmentationIDEVDist (" +
+                                 std::to_string(p_->refineSegmentationIDEVDist) +
+                                 ") needs to be smaller or equal to the refineSegmentationMaxNNVoxelDistanceLUT (" +
+                                 std::to_string(p_->refineSegmentationMaxNNVoxelDistanceLUT) + ").");
     }
 
-    if (p_->LPSRSVoxelDistancePropagation > p_->SBPARSMaxNNVoxelDistanceLUT) {
+    if (p_->LPSRSVoxelDistancePropagation > p_->refineSegmentationMaxNNVoxelDistanceLUT) {
         throw std::runtime_error("The LPSRSVoxelDistancePropagation (" +
                                  std::to_string(p_->LPSRSVoxelDistancePropagation) +
-                                 ") needs to be smaller or equal to the SBPARSMaxNNVoxelDistanceLUT (" +
-                                 std::to_string(p_->SBPARSMaxNNVoxelDistanceLUT) + ").");
+                                 ") needs to be smaller or equal to the refineSegmentationMaxNNVoxelDistanceLUT (" +
+                                 std::to_string(p_->refineSegmentationMaxNNVoxelDistanceLUT) + ").");
     }
 
     if (p_->lowDelayBitstream && !p_->encoderInfoSEI) {

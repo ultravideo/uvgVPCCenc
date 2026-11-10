@@ -118,10 +118,10 @@ struct Parameters {
     bool useSBPA = true;
     bool applyRSOnInternalVoxels = false;
     bool discardInternalVoxels = false;
-    size_t SBPARSMaxNNVoxelDistanceLUT;
-    double SBPARSLambda;
-    size_t SBPARSIterationCount;
-    size_t SBPARSIDEVDist;
+    size_t refineSegmentationMaxNNVoxelDistanceLUT;
+    double refineSegmentationLambda;
+    size_t refineSegmentationIterationCount;
+    size_t refineSegmentationIDEVDist;
 
     // ___ Patch generation ___ //   (patch segmentation)
 

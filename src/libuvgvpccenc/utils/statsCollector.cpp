@@ -55,7 +55,7 @@ void StatsCollector::init(std::size_t frameID) {
 
 
     // Resize the vectors to the number of iterations
-    size_t refineIterations = p_->SBPARSIterationCount;
+    size_t refineIterations = p_->refineSegmentationIterationCount;
     for(auto& statContainer : stats_){
         if(statContainer.hasBeenInitialized == false){
             statContainer.skippedVoxels.resize(refineIterations);

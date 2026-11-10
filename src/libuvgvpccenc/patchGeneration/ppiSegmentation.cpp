@@ -204,7 +204,7 @@ inline void refinePointsPPIs_SBPA(std::vector<size_t>& pointsPPIs, const std::ve
                                   const std::array<size_t, 6>& voxExtendedScore, const size_t nnPointCount) {
     // Single precision is enough: a score is lambda times a point count plus a point count times a dot product in {-1, 0, 1}, and the
     // counts stay far below 2^24, the largest integer a float represents exactly.
-    const float lambda = static_cast<float>(p_->SBPARSLambda);
+    const float lambda = static_cast<float>(p_->refineSegmentationLambda);
     std::array<float, 6> weightedScoreSmooth{0};
     for (size_t k = 0; k < p_->projectionPlaneCount; ++k) {
         weightedScoreSmooth[k] = lambda * static_cast<float>(voxExtendedScore[k]);
@@ -236,8 +236,8 @@ void buildRSNeighborLists(const std::vector<keyType>& filledVoxels, const std::v
     const size_t gbdrs2 = gbdrs * 2;
     const typeGeometryInput gridMaxAxisValue = static_cast<typeGeometryInput>((1U << gbdrs) - 1U);
     const size_t bitMask = (1U << gbdrs) - 1U;
-    const size_t distanceSearch = p_->SBPARSMaxNNVoxelDistanceLUT;
-    const size_t idevRange = p_->SBPARSIDEVDist;
+    const size_t distanceSearch = p_->refineSegmentationMaxNNVoxelDistanceLUT;
+    const size_t idevRange = p_->refineSegmentationIDEVDist;
     const bool useLPS = p_->useLPS;
     const size_t psRange = useLPS ? p_->LPSRSVoxelDistancePropagation : 0U;
     const size_t maxDist = std::max({distanceSearch, idevRange, psRange});
@@ -326,7 +326,7 @@ void buildRSNeighborLists(const std::vector<keyType>& filledVoxels, const std::v
         if constexpr (isSBPA) {
             (*nnPointCountList)[v_idx] = num_nn_points;
         } else {
-            (*voxWeightList)[v_idx] = p_->SBPARSLambda / static_cast<double>(num_nn_points);
+            (*voxWeightList)[v_idx] = p_->refineSegmentationLambda / static_cast<double>(num_nn_points);
         }
     }
     if (useLPS) {
@@ -460,7 +460,7 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
     std::array<size_t, 6> voxExtendedScore{0}; //TODO(lf): can be move down ?
 
     const size_t bitMask = (1U << gbdrs) - 1;
-    const size_t distanceSearch = p_->SBPARSMaxNNVoxelDistanceLUT;
+    const size_t distanceSearch = p_->refineSegmentationMaxNNVoxelDistanceLUT;
 
     // fillNeighborAndAdjacentLists<keyType>(filledVoxels, occFlagArray, voxelIdxMap, ADJ_List, IDEV_List, ADJList4PS, voxListInRSVoxels,
                                         //   voxWeightList);
@@ -468,7 +468,7 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
     ADJList4PS, voxListInRSVoxels, &voxWeightList, nullptr);
 
 
-    for (size_t iter = 0; iter < p_->SBPARSIterationCount; ++iter) {
+    for (size_t iter = 0; iter < p_->refineSegmentationIterationCount; ++iter) {
         for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
             const VoxClass& voxClass = RSvoxAttributeList[voxelIndex].voxClass_;
             if (voxClass == VoxClass::NO_EDGE) {
@@ -664,7 +664,7 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs, c
     std::array<size_t, 6> voxExtendedScore{0}; //TODO(lf): can be moved down?
 
     const size_t bitMask = (1U << gbdrs) - 1;
-    const size_t distanceSearch = p_->SBPARSMaxNNVoxelDistanceLUT;
+    const size_t distanceSearch = p_->refineSegmentationMaxNNVoxelDistanceLUT;
 
     // fillNeighborAndAdjacentLists_SBPA<keyType>(filledVoxels, occFlagArray, voxelIdxMap, ADJ_List, IDEV_List, ADJList4PS, voxListInRSVoxels,
     //                                            nnPointCountList);
@@ -675,7 +675,7 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs, c
 
 
 
-    for (size_t iter = 0; iter < p_->SBPARSIterationCount; ++iter) {
+    for (size_t iter = 0; iter < p_->refineSegmentationIterationCount; ++iter) {
         for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
             const VoxClass& voxClass = RSvoxAttributeList[voxelIndex].voxClass_;
             if (voxClass == VoxClass::NO_EDGE) {
