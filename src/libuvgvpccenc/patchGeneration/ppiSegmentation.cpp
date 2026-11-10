@@ -61,7 +61,7 @@ namespace {
 constexpr std::array<size_t, 10> rsDistanceFlatBounds = {0, 6, 18, 26, 32, 56, 80, 80, 92, 122};
 inline void updateVoxelAttribute(VoxelAttribute& voxAttribute, const std::span<const uint32_t> voxPoints,
                                  const std::vector<size_t>& pointsPPIs) {
-    std::array<size_t, 6>& voxScore = voxAttribute.voxScore_;
+    auto& voxScore = voxAttribute.voxScore_;
     // Single Direct Edge Voxel : One point in the voxel //
     if (voxAttribute.voxClass_ == VoxClass::S_DIRECT_EDGE) {
         voxAttribute.voxPPI_ = pointsPPIs[voxPoints[0]];
@@ -468,6 +468,9 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
     ADJList4PS, voxListInRSVoxels, &voxWeightList, nullptr);
 
 
+    // Voxels whose points were refined during the current iteration, in increasing order.
+    std::vector<uint32_t> updatedVoxels;
+    updatedVoxels.reserve(voxelCount);
     for (size_t iter = 0; iter < p_->refineSegmentationIterationCount; ++iter) {
         for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
             const VoxClass& voxClass = RSvoxAttributeList[voxelIndex].voxClass_;
@@ -502,7 +505,7 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
                     previousPointsPPI.push_back(pointsPPIs[pointIndex]);
                 }
                 refinePointsPPIs(pointsPPIs, pointsNormals, voxelPoints, voxWeightList[voxelIndex], voxExtendedScore);
-                RSvoxAttributeList[voxelIndex].updateFlag_ = true;
+                updatedVoxels.push_back(static_cast<uint32_t>(voxelIndex));
                 for (size_t i = 0; i < voxelPoints.size(); ++i) {
                     if (previousPointsPPI[i] != pointsPPIs[voxelPoints[i]]) {
                         stats.collectData(frame_->frameId, DataId::PpiChange, iter);
@@ -510,7 +513,7 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
                 }
             } else {
                 refinePointsPPIs(pointsPPIs, pointsNormals, voxListInRSVoxels[voxelIndex], voxWeightList[voxelIndex], voxExtendedScore);
-                RSvoxAttributeList[voxelIndex].updateFlag_ = true;
+                updatedVoxels.push_back(static_cast<uint32_t>(voxelIndex));
             }
 
             if (p_->exportStatistics) {
@@ -535,14 +538,11 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
         }
 
         // Update voxel classification and scores if points PPI inside have changed during the iteration //
-        for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
-            if (!RSvoxAttributeList[voxelIndex].updateFlag_) {
-                continue;
-            }
-            RSvoxAttributeList[voxelIndex].updateFlag_ = false;
+        for (const uint32_t voxelIndex : updatedVoxels) {
             std::fill(RSvoxAttributeList[voxelIndex].voxScore_.begin(), RSvoxAttributeList[voxelIndex].voxScore_.end(), 0);
             updateVoxelAttribute(RSvoxAttributeList[voxelIndex], voxListInRSVoxels[voxelIndex], pointsPPIs);
         }
+        updatedVoxels.clear();
 
         // Compute de number of changes of classification
         if (p_->exportStatistics) {
@@ -596,8 +596,10 @@ template void PatchGeneration::refineSegmentation<uint64_t>(const std::shared_pt
 // - Stopping the iterations once one changes nothing (exact): it never happens, some points change their PPI up to the last iteration.
 // - Stopping once the state alternates between two states (points switching between two PPIs, exact by keeping the state of the final
 //   parity): it never happens either, the changing points drift instead of alternating.
-// Not tried yet: iterating over the active voxels only, or one structure per voxel instead of the separate lists. The classes of the
-// neighbors change during an iteration, so an active voxel list must be updated within the iteration to stay exact.
+// - Iterating over the active voxels only: the scan of the inactive voxels is cheap compared with the sums over the neighbors, and an exact
+//   list of the active voxels must be updated within the iteration, as the classes of the neighbors change during it.
+// Kept: compact voxel attributes (32-bit scores) and the list of the refined voxels instead of a flag on every voxel, which make the
+// iterations faster.
 template <typename keyType>
 void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs, const std::vector<bool>& normalExists,
                                               const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
@@ -675,6 +677,9 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs, c
 
 
 
+    // Voxels whose points were refined during the current iteration, in increasing order.
+    std::vector<uint32_t> updatedVoxels;
+    updatedVoxels.reserve(voxelCount);
     for (size_t iter = 0; iter < p_->refineSegmentationIterationCount; ++iter) {
         for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
             const VoxClass& voxClass = RSvoxAttributeList[voxelIndex].voxClass_;
@@ -710,7 +715,7 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs, c
                     previousPointsPPI.push_back(pointsPPIs[pointIndex]);
                 }
                 refinePointsPPIs_SBPA(pointsPPIs, pointsPPIs_O, voxelPoints, normalExists, voxExtendedScore, nnPointCountList[voxelIndex]);
-                RSvoxAttributeList[voxelIndex].updateFlag_ = true;
+                updatedVoxels.push_back(static_cast<uint32_t>(voxelIndex));
                 for (size_t i = 0; i < voxelPoints.size(); ++i) {
                     if (previousPointsPPI[i] != pointsPPIs[voxelPoints[i]]) {
                         stats.collectData(frame_->frameId, DataId::PpiChange, iter);
@@ -719,7 +724,7 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs, c
             } else {
                 refinePointsPPIs_SBPA(pointsPPIs, pointsPPIs_O, voxListInRSVoxels[voxelIndex], normalExists, voxExtendedScore,
                                       nnPointCountList[voxelIndex]);
-                RSvoxAttributeList[voxelIndex].updateFlag_ = true;
+                updatedVoxels.push_back(static_cast<uint32_t>(voxelIndex));
             }
 
             if (p_->exportStatistics) {
@@ -744,14 +749,11 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs, c
         }
 
         // Update voxel classification and scores if points PPI inside have changed during the iteration //
-        for (size_t voxelIndex = 0; voxelIndex < voxelCount; ++voxelIndex) {
-            if (!RSvoxAttributeList[voxelIndex].updateFlag_) {
-                continue;
-            }
-            RSvoxAttributeList[voxelIndex].updateFlag_ = false;
+        for (const uint32_t voxelIndex : updatedVoxels) {
             std::fill(RSvoxAttributeList[voxelIndex].voxScore_.begin(), RSvoxAttributeList[voxelIndex].voxScore_.end(), 0);
             updateVoxelAttribute(RSvoxAttributeList[voxelIndex], voxListInRSVoxels[voxelIndex], pointsPPIs);
         }
+        updatedVoxels.clear();
 
         // Compute de number of changes of classification
         if (p_->exportStatistics) {

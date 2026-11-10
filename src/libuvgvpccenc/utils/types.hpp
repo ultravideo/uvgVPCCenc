@@ -75,14 +75,13 @@ enum class VoxClass : uint8_t {
 };
 
 struct VoxelAttribute {
-    bool updateFlag_;
-    VoxClass voxClass_;
-    size_t voxPPI_;
-    std::array<size_t, 6> voxScore_; 
+    std::array<uint32_t, 6> voxScore_;
     // Voxel score is a PPI histogram : how many points inside the voxel is associated with each projection planes //
+    size_t voxPPI_;
+    VoxClass voxClass_;
 
     VoxelAttribute():
-        updateFlag_(false), voxClass_(VoxClass::NO_EDGE), voxPPI_(0), voxScore_{0} {}
+        voxScore_{0}, voxPPI_(0), voxClass_(VoxClass::NO_EDGE) {}
 };
 
 // Compact descriptor sharing a single contiguous neighbor buffer across ADJ_List, IDEV_List, and ADJList4PS.
