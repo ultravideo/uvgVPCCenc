@@ -482,7 +482,9 @@ void setRate() {
                 setParameterValue("geometryEncodingQp", matches[1], false);
                 setParameterValue("attributeEncodingQp", matches[2], false);
                 if(p_->presetName == PresetName::Nearlossless && matches[3] != "1") {
-                    uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("API", "The 'rate' is set by the command line to '" + rateIt->second + "' but the selected preset is 'nearlossless'. The 'occupancyMapDSResolution' is therefore overwritten to '1'\n");
+                    uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
+                        "API", "The 'rate' is set to '" + rateIt->second + "' but the preset is 'nearlossless', in which the occupancy map is "
+                                   "not downscaled: 'occupancyMapDSResolution' is set to 1 instead of " + matches[3].str() + ".\n");
                     setParameterValue("occupancyMapDSResolution", "1", false);
                 } else {
                     setParameterValue("occupancyMapDSResolution", matches[3], false);
@@ -594,6 +596,34 @@ void setMode() {
 }
 
 // TODO(lf)check in debug mode for example if rate and occupancyMapDSResolution are both in the lib command line TODO(lf)a warning
+// A parameter set by 'rate' and also individually with another value is a configuration conflict: the user can't know which value wins.
+// Exception: with the nearlossless preset, the occupancy part of the rate is ignored (see setRate), so it does not conflict.
+void verifyRateConflicts() {
+    const auto rateIt = apiInputParameters.find("rate");
+    if (rateIt == apiInputParameters.end()) {
+        return;
+    }
+    std::smatch matches;
+    if (!std::regex_match(rateIt->second, matches, std::regex(R"((\d+)-(\d+)-(\d+))"))) {
+        return;  // Already refused by setRate.
+    }
+    const std::array<std::pair<std::string, size_t>, 3> rateParameters{
+        {{"geometryEncodingQp", 1}, {"attributeEncodingQp", 2}, {"occupancyMapDSResolution", 3}}};
+    for (const auto& [name, group] : rateParameters) {
+        const auto paramIt = apiInputParameters.find(name);
+        if (paramIt == apiInputParameters.end() || (group == 3 && p_->presetName == PresetName::Nearlossless)) {
+            continue;
+        }
+        // Both values were already converted successfully by setParameterValue.
+        if (std::stoull(paramIt->second) != std::stoull(matches[group].str())) {
+            uvgutils::Logger::log<uvgutils::LogLevel::ERROR>(
+                "API", "The parameter '" + name + "' is set to '" + paramIt->second + "' while 'rate=" + rateIt->second + "' sets it to '" +
+                           matches[group].str() + "'. Set either 'rate' or the individual parameters, or give them the same values.\n");
+            errorInAPI = true;
+        }
+    }
+}
+
 void parseUvgvpccParameters() {
     // Special parameters need to be handle first
     setLogParameters();
@@ -611,6 +641,7 @@ void parseUvgvpccParameters() {
         }
         setParameterValue(paramPair.first, paramPair.second, false);
     }
+    verifyRateConflicts();
 
     if (p_->nbThreads == 0) {
         const std::string detectedThreadNumber = std::to_string(std::thread::hardware_concurrency());
