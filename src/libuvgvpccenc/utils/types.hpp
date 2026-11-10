@@ -136,7 +136,7 @@ struct Patch {
 
     bool projectionMode_;  // 0: related to the min depth value; 1: related to the max value
 
-    size_t sizeD_;  // while posD_ is the minimum 'depth', sizeD_ store the maximum depth. TODO(lf): check if it is usefull
+    size_t sizeD_;  // while posD_ is the minimum 'depth', sizeD_ store the maximum depth.
 
     std::vector<uint8_t> patchOccupancyMap_;  // Block-level patch occupancy map (size: widthInPPBlk_ * heightInPPBlk_) //TODO(lf): rename as it is not pixel level?
 

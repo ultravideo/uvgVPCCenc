@@ -113,13 +113,7 @@ struct Parameters {
     const size_t projectionPlaneCount = 6;  // TODO(lf): move out from parameters ?
 
     // ___ Refine segmentation  ___  //    (fast grid-based refine segmentation)
-    // TODO(lf)verify that all scale set by user are compatible
-    // TODO(lf)check the config if all concerned parameters are poqwer of two
     size_t geoBitDepthShiftRS;  // number of bit to substract from the geoBitDepthInput to obtain the refine segmentation geometry bit depth. 
-    
-    // size_t SBPARSMaxNNVoxelDistanceLUT;
-    // double SBPARSLambda;
-    // size_t SBPARSIterationCount;
     
     bool useSBPA = true;
     bool applyRSOnInternalVoxels = false;
@@ -130,8 +124,6 @@ struct Parameters {
     size_t SBPARSIDEVDist;
 
     // ___ Patch generation ___ //   (patch segmentation)
-    // lf : for reworked function only. If the value is 4, the euclidian distance is 16.  // TODO(lf): the default value should be 2 I
-    // guess // Nop, it should be 1 // TODO(lf): make sure to use <= instead of < in the for loop so to avoid this confusion.
 
     bool swapPPI = true; // swapPPI allows the Patch segmentation to create the 1st layer as the external hull of the point cloud
                          // When enabled, the projection mode is reversed :
@@ -152,14 +144,14 @@ struct Parameters {
     size_t reserveCountCC = 64;      // used in both PS and LPS
 
     // TODO(lf)there is a mix with patchPackingBlockSize // TODO(lf)rename it as blocSizeOccupancyMap or something like this
-    // TODO(lf): must be a power of 2 ? So give the power of two and do only shifting, no division // might be
-    // related to the different avaliable position of the projection plan of each path
+    // Must be a power of 2 (checked in verifyConfig). This might be related to the different available positions of the projection plane of
+    // each patch. TODO(lf): give the power of two and do only shifting, no division
 
     size_t distanceFiltering = 32; 
     size_t peakPerBlockBlockSize = 2; // peak per block filtering size (1 means deactivated) (separate nearby patch)
 
     // ___ Patch packing ___ //
-    size_t mapWidth;  // TODO(lf)check if it is a multipl of occupancy resolution
+    size_t mapWidth;
     size_t minimumMapHeight;
     // TODO(lf): lf : As Joose explain to me, in theory, it would be the height which is constant and equals to 64*nbThreads
     
@@ -231,11 +223,11 @@ struct Parameters {
     size_t normalComputationKnnCount = 12; 
     size_t normalComputationMaxDiagonalStep = 8;
     size_t normalOrientationKnnCount = 4;
-    size_t kdTreeMaxLeafSize = 10;  // TODO(lf)deprecated no ? (as there are other parameterrs for it, for each kdtree case)
+    size_t kdTreeMaxLeafSize = 10;
 
 
     //// Patch segmentation (TMC-based algorithm), not used by default ////
-    size_t PSmaxAllowedDist2RawPointsDetection = 5; // used only in PS
+    size_t PSmaxAllowedDist2RawPointsDetection = 5; // used only in PS. Squared distance (inclusive) of the seed neighbor search
     size_t PSminPointCountPerCC = 5;                    // used only in PS    
 
 

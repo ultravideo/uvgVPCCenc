@@ -64,7 +64,7 @@ void initializeParameterMap(Parameters& param) {
         {"geoBitDepthInput", {UINT, "", &param.geoBitDepthInput}},
         {"presetName", uvgutils::makeEnumParameter(param.presetName, presetNameTable)},
         {"intermediateFilesDir", {STRING, "", &param.intermediateFilesDir}},
-        {"sizeGOF", {UINT, "", &param.sizeGOF}},  // TODO(lf)merge both gof size param ?
+        {"sizeGOF", {UINT, "", &param.sizeGOF}},
         {"nbThreads", {UINT, "", &param.nbThreads}},
         {"nbThreadPCPart", {UINT, "", &param.nbThreadPCPart}},
         {"maxConcurrentFrames", {UINT, "", &param.maxConcurrentFrames}},
