@@ -180,9 +180,9 @@ struct Point2D {
     Vector2D operator-(const Point2D& other) const { return {x - other.x, y - other.y}; }
 };
 
-constexpr int SHIFT_NA = std::numeric_limits<int>::max();  // Non valid shifts : those adjacent points are not checked
+constexpr int SHIFT_NA = std::numeric_limits<int>::max();  // Non valid shifts : those adjacent voxels are not checked
 
-constexpr auto generateOrderedAdjacentPointSearch2DDist5() {
+constexpr auto generateOrderedAdjacentVoxelSearch2DDist5() {
     std::array<std::array<Point2D, 49>, 24> result = {};
 
     // Fill with default value
@@ -205,15 +205,15 @@ constexpr auto generateOrderedAdjacentPointSearch2DDist5() {
     }
     return result;
 }
-constexpr auto orderedAdjacentPointSearch2DDist5 = generateOrderedAdjacentPointSearch2DDist5();
+constexpr auto orderedAdjacentVoxelSearch2DDist5 = generateOrderedAdjacentVoxelSearch2DDist5();
 
-// Store the number of 'valid' neighbor point to be searched, that is, the number of element within the list of
-// orderedAdjacentPointSearch2DDist5 before reaching the first 'non-valid' point {0,0} the LUT is {{dx1, dy1}, {dx2, dy2}, ..., {dxn, dyn},
+// Store the number of 'valid' neighbor voxel to be searched, that is, the number of element within the list of
+// orderedAdjacentVoxelSearch2DDist5 before reaching the first 'non-valid' voxel {0,0} the LUT is {{dx1, dy1}, {dx2, dy2}, ..., {dxn, dyn},
 // {0, 0}, ..., {0, 0}} so, if a shift is the vector {0,0}, we have tested the whole list
-constexpr std::array<size_t, 24> generateOrderedAdjacentPointSearch2DDist5Count() {
+constexpr std::array<size_t, 24> generateOrderedAdjacentVoxelSearch2DDist5Count() {
     std::array<size_t, 24> result{};
     for (size_t k = 0; k < result.size(); ++k) {
-        const auto& points = orderedAdjacentPointSearch2DDist5[k];
+        const auto& points = orderedAdjacentVoxelSearch2DDist5[k];
         size_t idx = 0;
         for (; idx < points.size(); ++idx) {
             if (points[idx].x == SHIFT_NA && points[idx].y == SHIFT_NA) {
@@ -224,7 +224,7 @@ constexpr std::array<size_t, 24> generateOrderedAdjacentPointSearch2DDist5Count(
     }
     return result;
 }
-constexpr auto orderedAdjacentPointSearch2DDist5Count = generateOrderedAdjacentPointSearch2DDist5Count();
+constexpr auto orderedAdjacentVoxelSearch2DDist5Count = generateOrderedAdjacentVoxelSearch2DDist5Count();
 
 // Store numbers from 0 to 23 that are associated with one of the 24 matrices storing the neighboring scores.
 // Notice that NA values are never reached
@@ -303,8 +303,8 @@ inline void slicePPISmoothing(std::vector<PPI>& parentOrderedPPIs) {
 inline bool compareBestCandidateAndStartingScores(const Point2D& bestCandidatePoint2D, const Point2D& currentPoint2D,
                                                   const Vector2D& previousVector, const Vector2D& startingVector) {
     if (previousVector.x == -startingVector.x && previousVector.y == -startingVector.y) {
-        // If the vector to the starting point is the oposite of the PreviousPoint to StartingPoint vector, then the current point is not an
-        // ending point, this is not the end of the subslice
+        // If the vector to the starting voxel is the oposite of the PreviousVoxel to StartingVoxel vector, then the current voxel is not an
+        // ending voxel, this is not the end of the subslice
         return false;
     }
 
@@ -313,9 +313,9 @@ inline bool compareBestCandidateAndStartingScores(const Point2D& bestCandidatePo
     assert(gridSearchIndex != NA);
 
     // temporary, just for matrix search offset
-    const size_t scoreStartingPoint = bestCandidateOrderedListHolesDist5[gridSearchIndex][3 - startingVector.x][startingVector.y + 3];
-    if (scoreStartingPoint == BS) {
-        // The starting point is in a blind spot. The starting point is then a better choice than the best candidate. This is the end of the
+    const size_t scoreStartingVoxel = bestCandidateOrderedListHolesDist5[gridSearchIndex][3 - startingVector.x][startingVector.y + 3];
+    if (scoreStartingVoxel == BS) {
+        // The starting voxel is in a blind spot. The starting voxel is then a better choice than the best candidate. This is the end of the
         // subslice.
         return true;
     }
@@ -323,45 +323,45 @@ inline bool compareBestCandidateAndStartingScores(const Point2D& bestCandidatePo
     const Vector2D bestCandidateVector = bestCandidatePoint2D - currentPoint2D;
     const size_t scoreBestCandidate =
         bestCandidateOrderedListHolesDist5[gridSearchIndex][3 - bestCandidateVector.x][bestCandidateVector.y + 3];
-    return scoreStartingPoint <= scoreBestCandidate;
-    // true : The starting point has the same score (or a better one) that the best candidate. The starting point become the 'best option',
-    // and so this is the end of the subslice. false : The starting point is part of the neighbor points of the current points, but its score
-    // is worse than the score of the best candidate. The best candidate will then become the next point. This is not the end of the subslice.
+    return scoreStartingVoxel <= scoreBestCandidate;
+    // true : The starting voxel has the same score (or a better one) that the best candidate. The starting voxel become the 'best option',
+    // and so this is the end of the subslice. false : The starting voxel is part of the neighbor voxels of the current voxels, but its score
+    // is worse than the score of the best candidate. The best candidate will then become the next voxel. This is not the end of the subslice.
 }
 
 template <const std::array<size_t, 2>& axis>
-inline void sortSlice(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& slice) {
+inline void sortSlice(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<size_t>& slice) {
     std::sort(slice.begin(), slice.end(), [&](const size_t& a, const size_t& b) {
-        // if (pointsGeometry[a][axis[0]] == pointsGeometry[b][axis[0]]) {
+        // if (voxelsGeometry[a][axis[0]] == voxelsGeometry[b][axis[0]]) {
         // Allow consistency
-        //     return pointsGeometry[a][axis[1]] < pointsGeometry[b][axis[1]];
+        //     return voxelsGeometry[a][axis[1]] < voxelsGeometry[b][axis[1]];
         // }
         // with a runtime parameter, it slows down the execution. We would need compilation time parameters
-        return pointsGeometry[a][axis[0]] < pointsGeometry[b][axis[0]];
+        return voxelsGeometry[a][axis[0]] < voxelsGeometry[b][axis[0]];
     });
 }
 
 template <const std::array<size_t, 2>& axis>
 inline bool isEndOfSubslice(const size_t& distanceBestCandidate, const Point2D& currentPoint2D, const Vector2D& previousVector,
                             const Point2D& bestCandidatePoint2D, const Vector2D& startingVector) {
-    // Distance calculation between the starting point and the current point
-    size_t starting_point_dist = {};
+    // Distance calculation between the starting voxel and the current voxel
+    size_t startingVoxelDist = {};
     if (abs(startingVector.x) == 1 && abs(startingVector.y) == 1) {
-        starting_point_dist = 1;
-        // All points within the 3x3 square have the same score
+        startingVoxelDist = 1;
+        // All voxels within the 3x3 square have the same score
     } else {
-        starting_point_dist = startingVector.x * startingVector.x + startingVector.y * startingVector.y;
+        startingVoxelDist = startingVector.x * startingVector.x + startingVector.y * startingVector.y;
     }
 
-    assert(starting_point_dist != 0);  // starting point is current point (start of subslice) (already checked before)
+    assert(startingVoxelDist != 0);  // starting voxel is current voxel (start of subslice) (already checked before)
 
-    // If the starting point is closer than the candidate point, there is no need to compute the angle, and this is the end of the subslice
-    if (starting_point_dist < distanceBestCandidate) return true;
+    // If the starting voxel is closer than the candidate voxel, there is no need to compute the angle, and this is the end of the subslice
+    if (startingVoxelDist < distanceBestCandidate) return true;
 
-    // The best candidate is better than the starting point, it is not the end of the subslice
-    if (starting_point_dist > distanceBestCandidate) return false;
+    // The best candidate is better than the starting voxel, it is not the end of the subslice
+    if (startingVoxelDist > distanceBestCandidate) return false;
 
-    // starting_point_dist == distanceBestCandidate : need to compute the actual scores
+    // startingVoxelDist == distanceBestCandidate : need to compute the actual scores
     return compareBestCandidateAndStartingScores(bestCandidatePoint2D, currentPoint2D, previousVector, startingVector);
 }
 
@@ -379,17 +379,17 @@ template<typename indexType>
 void internalPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
 const std::vector<indexType>& childToParentX,
                          const std::vector<indexType>& childToParentY,
-                         const std::vector<indexType>& childToParentZ, std::vector<size_t>& pointPPIs) {
-    const size_t n = pointPPIs.size();
+                         const std::vector<indexType>& childToParentZ, std::vector<size_t>& voxelsPPIs) {
+    const size_t n = voxelsPPIs.size();
 
     for (indexType i = 0; i < n; ++i) {
-        size_t& ppi = pointPPIs[i];
+        size_t& ppi = voxelsPPIs[i];
 
         if (ppi < 6) continue;
 
-        const size_t y = pointPPIs[childToParentY[i]];
-        const size_t x = pointPPIs[childToParentX[i]];
-        const size_t z = pointPPIs[childToParentZ[i]];
+        const size_t y = voxelsPPIs[childToParentY[i]];
+        const size_t x = voxelsPPIs[childToParentX[i]];
+        const size_t z = voxelsPPIs[childToParentZ[i]];
 
         assert(x < 6 && y < 6 && z < 6);
 
@@ -404,8 +404,8 @@ const std::vector<indexType>& childToParentX,
 
 template <const std::array<size_t, 2>& axis>
 void createTempPointCloudForSlicingExportation(const std::shared_ptr<FrameContext>& frame,
-                                               const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry) {
-    std::vector<uvgutils::VectorN<uint8_t, 3>> attributes(pointsGeometry.size());
+                                               const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry) {
+    std::vector<uvgutils::VectorN<uint8_t, 3>> attributes(voxelsGeometry.size());
     typeGeometryInput currentAxisLevel = {};
     typeGeometryInput previousAxisLevel = std::numeric_limits<typeGeometryInput>::max();
     size_t countSubslicePerSlice = 0;
@@ -422,8 +422,8 @@ void createTempPointCloudForSlicingExportation(const std::shared_ptr<FrameContex
     }
     for (const auto& subslice : *frameSubslices) {
         assert(subslice.size() > 0);
-        // Take the first point of the subslice to determine the axis level.
-        currentAxisLevel = pointsGeometry[subslice[0]][axisIndex];
+        // Take the first voxel of the subslice to determine the axis level.
+        currentAxisLevel = voxelsGeometry[subslice[0]][axisIndex];
         if (currentAxisLevel == previousAxisLevel) {
             ++countSubslicePerSlice;
         } else {
@@ -438,14 +438,14 @@ void createTempPointCloudForSlicingExportation(const std::shared_ptr<FrameContex
 
         attributes[subslice[1]] = FileExport::ppiColors[1];
         for (size_t indexSubslice = 2; indexSubslice < subslice.size() - 1; ++indexSubslice) {
-            const size_t ptIndexPG = subslice[indexSubslice];
+            const size_t voxelIndex = subslice[indexSubslice];
             const uint8_t r = static_cast<uint8_t>(static_cast<size_t>((1.0 + static_cast<float>(countSubslicePerSlice) / 3.0) *
                                                    static_cast<float>(FileExport::ppiColors[3][0])) % 255);
             const uint8_t g = static_cast<uint8_t>(static_cast<size_t>((1.0 + static_cast<float>(countSubslicePerSlice) / 3.0) *
                                                    static_cast<float>(FileExport::ppiColors[3][1])) % 255);
             const uint8_t b = static_cast<uint8_t>(static_cast<size_t>((1.0 + static_cast<float>(countSubslicePerSlice) / 3.0) *
                                                    static_cast<float>(FileExport::ppiColors[3][2])) % 255);
-            attributes[ptIndexPG] = {r, g, b};
+            attributes[voxelIndex] = {r, g, b};
         }
         attributes[subslice[subslice.size() - 1]] = FileExport::ppiColors[4];
     }
@@ -454,14 +454,14 @@ void createTempPointCloudForSlicingExportation(const std::shared_ptr<FrameContex
     if constexpr (axis == axisX) axisStr = "X";
     if constexpr (axis == axisY) axisStr = "Y";
     if constexpr (axis == axisZ) axisStr = "Z";
-    FileExport::exportPointCloudSubslices(frame, pointsGeometry, attributes, axisStr);
+    FileExport::exportPointCloudSubslices(frame, voxelsGeometry, attributes, axisStr);
 }
 
 constexpr uint32_t INDEX_NA_U32 = std::numeric_limits<uint32_t>::max();
 
 template <const std::array<size_t, 2>& axis>
 struct MapSearch {
-    // Flat grid mapping 1D slice positions (pos1D) to slice point indices for points not in a subslice yet
+    // Flat grid mapping 1D slice positions (pos1D) to slice voxel indices for voxels not in a subslice yet
     // (replaces the old robin_hood::unordered_flat_map pos1DToIndexSlicePointsNotInASubsliceYet)
     std::vector<uint32_t>& grid;
     std::vector<size_t>& currentSubsliceChildPos1D;
@@ -471,13 +471,13 @@ struct MapSearch {
               std::vector<size_t>& sharedChildPos1D,
               const size_t gbdVox,
               const std::span<const uint32_t>& slice,
-              const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry)
+              const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry)
         : grid(sharedGrid), currentSubsliceChildPos1D(sharedChildPos1D), shiftY(gbdVox) {
         currentSubsliceChildPos1D.clear();
-        for (size_t pointIndexSlice = 0; pointIndexSlice < slice.size(); ++pointIndexSlice) {
-            const auto& pt = pointsGeometry[slice[pointIndexSlice]];
+        for (size_t voxelIndexSlice = 0; voxelIndexSlice < slice.size(); ++voxelIndexSlice) {
+            const auto& pt = voxelsGeometry[slice[voxelIndexSlice]];
             const size_t pos1D = static_cast<size_t>(pt[axis[0]]) + (static_cast<size_t>(pt[axis[1]]) << shiftY);
-            grid[pos1D] = static_cast<uint32_t>(pointIndexSlice);
+            grid[pos1D] = static_cast<uint32_t>(voxelIndexSlice);
         }
     }
 
@@ -492,7 +492,7 @@ struct MapSearch {
 
     inline void endOfSubslice() noexcept {
         // End subslice -> remove parents and childs of the current subslice from the slice
-        // Removal from the grid of the childs linked to the points in the subslice
+        // Removal from the grid of the childs linked to the voxels in the subslice
         // These childs will never be freed (they are not in the slice grid to be found again by the findNeighborIndexSlice method)
         for (const size_t childPos1D : currentSubsliceChildPos1D) {
             grid[childPos1D] = INDEX_NA_U32;
@@ -510,29 +510,29 @@ struct SlicingScratchBuffers {
     std::vector<uint32_t> sliceCounts;
     std::vector<uint32_t> sliceGrid;
     std::vector<size_t> currentSubsliceChildPos1D;
-    std::vector<uint8_t> isInASubslice;                        // Flags to track if a slice point is already assigned to a subslice
+    std::vector<uint8_t> isInASubslice;                        // Flags to track if a slice voxel is already assigned to a subslice
     std::vector<PPI> parentOrderedPPIs;                        // Ordered list of PPIs corresponding to parents
     std::vector<size_t> parentOrderedIndexPG;                  // Ordered list of parents (global indices)
     std::vector<size_t> subsliceOrderedIndexPGIntermediaryExportation;  // Stores indices of the current subslice for intermediate export
 };
 
 template <typename indexType, const std::array<size_t, 2>& axis>
-inline bool findNSetNextPoint(size_t& bestCandidateIndexSlice, size_t& distanceBestCandidate,
-                              std::vector<indexType>& childToParentAxis, const size_t& currentPointIndexPG,
+inline bool findNSetNextVoxel(size_t& bestCandidateIndexSlice, size_t& distanceBestCandidate,
+                              std::vector<indexType>& childToParentAxis, const size_t& currentVoxelIndex,
                               const std::span<const uint32_t>& slice, std::vector<uint8_t>& isInASubslice, MapSearch<axis>& mapSearch,
                               const Point2D& currentPoint2D, const Vector2D& previousVector, const int maxCoord, const size_t shiftY) {
-    // Select index of the right adjacent point list --> Need vector V in the function
+    // Select index of the right adjacent voxel list --> Need vector V in the function
     // Offset to transform [-3, 3] -> [0, 6]
     const size_t indexVectorTable = LookUpVectorSetHoleDist5[3 - previousVector.x][previousVector.y + 3];
     assert(indexVectorTable != NA);
 
-    const auto& shiftList = orderedAdjacentPointSearch2DDist5[indexVectorTable];
-    const size_t adjacentPointCount = orderedAdjacentPointSearch2DDist5Count[indexVectorTable];
+    const auto& shiftList = orderedAdjacentVoxelSearch2DDist5[indexVectorTable];
+    const size_t adjacentVoxelCount = orderedAdjacentVoxelSearch2DDist5Count[indexVectorTable];
 
     size_t shiftIndex = 0;
-    // The first loop finds the best candidate, that is the first neighbor point to exist (the shift list is ordered so that the first found
-    // neighboring point is the best candidate).
-    for (; shiftIndex < adjacentPointCount; ++shiftIndex) {
+    // The first loop finds the best candidate, that is the first neighbor voxel to exist (the shift list is ordered so that the first found
+    // neighboring voxel is the best candidate).
+    for (; shiftIndex < adjacentVoxelCount; ++shiftIndex) {
         const auto& shift = shiftList[shiftIndex];
         const Point2D adjPoint2D = currentPoint2D + shift;
         if (adjPoint2D.x < 0 || adjPoint2D.x > maxCoord || adjPoint2D.y < 0 || adjPoint2D.y > maxCoord) continue;
@@ -547,21 +547,21 @@ inline bool findNSetNextPoint(size_t& bestCandidateIndexSlice, size_t& distanceB
         }
     }
 
-    if (shiftIndex == adjacentPointCount) {
-        // No best candidate was found, so the current point has no neighbor.
+    if (shiftIndex == adjacentVoxelCount) {
+        // No best candidate was found, so the current voxel has no neighbor.
         return false;
     }
 
     ++shiftIndex;
 
-    // The second loop adds all found points (after the best candidate) whose distance is less than the best candidate distance + 1, and makes
+    // The second loop adds all found voxels (after the best candidate) whose distance is less than the best candidate distance + 1, and makes
     // them childs.
     const size_t distanceBestCandidateExtended = distanceBestCandidate + 1;
 
-    for (; shiftIndex < adjacentPointCount; ++shiftIndex) {
+    for (; shiftIndex < adjacentVoxelCount; ++shiftIndex) {
         const auto& shift = shiftList[shiftIndex];
 
-        // The best candidate has been found, so compute the distance of the potential next point, and consider it as a new child only if the
+        // The best candidate has been found, so compute the distance of the potential next voxel, and consider it as a new child only if the
         // distance is < or = to the distance of the best candidate
         if (distancesLUT[3 - shift.x][shift.y + 3] > distanceBestCandidateExtended) continue;
 
@@ -573,60 +573,60 @@ inline bool findNSetNextPoint(size_t& bestCandidateIndexSlice, size_t& distanceB
             if (isInASubslice[neighborIndexSlice]) continue;
             isInASubslice[neighborIndexSlice] = 1U;
             const indexType neighborIndexPG = static_cast<indexType>(slice[neighborIndexSlice]);
-            childToParentAxis[neighborIndexPG] = static_cast<indexType>(currentPointIndexPG);
+            childToParentAxis[neighborIndexPG] = static_cast<indexType>(currentVoxelIndex);
             mapSearch.addSubsliceChild(adjPos1D);
         }
     }
 
-    return true;  // The current point has neighbors
+    return true;  // The current voxel has neighbors
 }
 
 // Weaving of a single subslice
 template <typename indexType, const std::array<size_t, 2>& axis>
 void subsliceWeaving(
-    const size_t subsliceStartingPointIndexPG,  // Point geometry (global shared indexing) index of the starting point in the subslice
+    const size_t subsliceStartingVoxelIndex,  // Index in voxelsGeometry of the starting voxel of the subslice
     const Point2D& startingPoint2D,
-    const std::span<const uint32_t>& slice,     // Slice containing the point indices in PG
-    const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
+    const std::span<const uint32_t>& slice,     // Slice containing the indices of its voxels in voxelsGeometry
+    const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
     std::vector<indexType>& childToParentAxis,
-    std::vector<uint8_t>& isInASubslice,        // Flags to track which slice points are already in a subslice
+    std::vector<uint8_t>& isInASubslice,        // Flags to track which slice voxels are already in a subslice
     std::vector<size_t>& parentOrderedIndexPG,  // Ordered list of parents (global indices)
     std::vector<PPI>& parentOrderedPPIs,        // Ordered list of PPIs corresponding to parents
     std::vector<size_t>& subsliceOrderedIndexPGIntermediaryExportation,
     MapSearch<axis>& mapSearch, const size_t& frameId, const int maxCoord, const size_t shiftY) {
 
-    size_t currentPointIndexPG = subsliceStartingPointIndexPG;
+    size_t currentVoxelIndex = subsliceStartingVoxelIndex;
     Point2D currentPoint2D = startingPoint2D;
     Vector2D startingVector = {0, 0};  // start - current
     Vector2D previousVector = {1, 0};  // previousVector (also indicates which search matrix to use)
-    bool isStartPoint = true;
+    bool isStartVoxel = true;
 
-    // Point after point, create a subslice
+    // Voxel after voxel, create a subslice
     while (true) {
         /*--- Find the best candidate and its childs ---*/
         size_t distanceBestCandidate = {};
         size_t bestCandidateIndexSlice = {};
         const bool hasNeighbor =
-            findNSetNextPoint<indexType, axis>(bestCandidateIndexSlice, distanceBestCandidate, childToParentAxis, currentPointIndexPG, slice,
+            findNSetNextVoxel<indexType, axis>(bestCandidateIndexSlice, distanceBestCandidate, childToParentAxis, currentVoxelIndex, slice,
                                                isInASubslice, mapSearch, currentPoint2D, previousVector, maxCoord, shiftY);
         if (!hasNeighbor) {
             break;  // No new neighbors: end of subslice
         }
 
         const size_t bestCandidateIndexPG = slice[bestCandidateIndexSlice];
-        const Point2D bestCandidatePoint2D = {pointsGeometry[bestCandidateIndexPG][axis[0]], pointsGeometry[bestCandidateIndexPG][axis[1]]};
+        const Point2D bestCandidatePoint2D = {voxelsGeometry[bestCandidateIndexPG][axis[0]], voxelsGeometry[bestCandidateIndexPG][axis[1]]};
 
         /*--- Check if subslice should close (return to starting point) ---*/
-        if (!isStartPoint) {
+        if (!isStartVoxel) {
             const bool closeSubslice =
                 isEndOfSubslice<axis>(distanceBestCandidate, currentPoint2D, previousVector, bestCandidatePoint2D, startingVector);
             if (closeSubslice) {
                 if (!isInASubslice[bestCandidateIndexSlice]) {
-                    // Mark the best candidate as child of the current point
-                    childToParentAxis[bestCandidateIndexPG] = static_cast<indexType>(currentPointIndexPG);
+                    // Mark the best candidate as child of the current voxel
+                    childToParentAxis[bestCandidateIndexPG] = static_cast<indexType>(currentVoxelIndex);
                     isInASubslice[bestCandidateIndexSlice] = 1U;
                 }
-                break;  // Subslice ends by looping back to its starting point
+                break;  // Subslice ends by looping back to its starting voxel
             }
         }
 
@@ -634,18 +634,18 @@ void subsliceWeaving(
 
         // Update direction vector (between current and next)
         previousVector = {bestCandidatePoint2D.x - currentPoint2D.x, bestCandidatePoint2D.y - currentPoint2D.y};
-        if (isStartPoint) {
+        if (isStartVoxel) {
             parentOrderedPPIs.emplace_back(getPreviousPPI<axis>(previousVector));
         } else {
             if (abs(previousVector.x) == abs(previousVector.y)) {
-                // Diagonal points will get a PPI during PPI filling.
+                // Diagonal voxels will get a PPI during PPI filling.
                 parentOrderedPPIs.emplace_back(PPI::ppiBlank);
             } else {
                 parentOrderedPPIs.emplace_back(getPreviousPPI<axis>(previousVector));
             }
         }
         currentPoint2D = bestCandidatePoint2D;
-        currentPointIndexPG = bestCandidateIndexPG;
+        currentVoxelIndex = bestCandidateIndexPG;
         startingVector = {startingPoint2D.x - currentPoint2D.x, startingPoint2D.y - currentPoint2D.y};
 
         isInASubslice[bestCandidateIndexSlice] = 1U;
@@ -654,7 +654,7 @@ void subsliceWeaving(
             subsliceOrderedIndexPGIntermediaryExportation.emplace_back(bestCandidateIndexPG);
         }
         parentOrderedIndexPG.emplace_back(bestCandidateIndexPG);
-        isStartPoint = false;
+        isStartVoxel = false;
     }
 
     ////////////////////
@@ -668,12 +668,12 @@ void subsliceWeaving(
         if (axis == axisZ) exportIntermediateSubslices[frameId][2].emplace_back(subsliceOrderedIndexPGIntermediaryExportation);
     }
 
-    // PPI attribution for the last point in the subslice
-    if (isStartPoint) {  // Subslice made of only one point
+    // PPI attribution for the last voxel in the subslice
+    if (isStartVoxel) {  // Subslice made of only one voxel
         parentOrderedPPIs.emplace_back(PPI::ppi0);
     } else {
         if (parentOrderedPPIs.back() == PPI::ppiBlank) {
-            // If last point has a blank PPI, assign a PPI (create a bound for the filling PPI process)
+            // If last voxel has a blank PPI, assign a PPI (create a bound for the filling PPI process)
             const Vector2D previousVectorTemp = {startingPoint2D.x - currentPoint2D.x, startingPoint2D.y - currentPoint2D.y};
             parentOrderedPPIs.emplace_back(getPreviousPPI<axis>(previousVectorTemp));
         } else {
@@ -686,9 +686,9 @@ void subsliceWeaving(
 
 template <typename indexType, const std::array<size_t, 2>& axis>
 void sliceWeaving(const std::span<const uint32_t>& slice,
-                  const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
+                  const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                   std::vector<indexType>& childToParentAxis,
-                  std::vector<PPI>& pointPPIsAxis,
+                  std::vector<PPI>& voxelsPPIsAxis,
                   const size_t& frameId,
                   SlicingScratchBuffers& scratch,
                   const size_t gbdVox) {
@@ -702,34 +702,34 @@ void sliceWeaving(const std::span<const uint32_t>& slice,
     scratch.parentOrderedIndexPG.clear();
     scratch.parentOrderedIndexPG.reserve(sliceSize);
 
-    MapSearch<axis> mapSearch(scratch.sliceGrid, scratch.currentSubsliceChildPos1D, gbdVox, slice, pointsGeometry);
+    MapSearch<axis> mapSearch(scratch.sliceGrid, scratch.currentSubsliceChildPos1D, gbdVox, slice, voxelsGeometry);
     size_t searchIdx = 0;
 
-    // Slice weaving: process each subslice until there is no remaining point in the slice
+    // Slice weaving: process each subslice until there is no remaining voxel in the slice
     while (true) {
-        // Find first point not already in a subslice (slice points are ordered along axis[0])
+        // Find first voxel not already in a subslice (slice voxels are ordered along axis[0])
         while (searchIdx < sliceSize && scratch.isInASubslice[searchIdx] != 0U) {
             ++searchIdx;
         }
         if (searchIdx == sliceSize) {
-            break;  // All slice points are assigned, end of slice weaving
+            break;  // All slice voxels are assigned, end of slice weaving
         }
-        const size_t startingPointIndexSlice = searchIdx++;
+        const size_t startingVoxelIndexSlice = searchIdx++;
 
         // Initialize new subslice
-        const size_t startingPointIndexPG = slice[startingPointIndexSlice];  // Starting point of the subslice
-        const Point2D startingPoint2D = {pointsGeometry[startingPointIndexPG][axis[0]], pointsGeometry[startingPointIndexPG][axis[1]]};
+        const size_t startingVoxelIndex = slice[startingVoxelIndexSlice];  // Starting voxel of the subslice
+        const Point2D startingPoint2D = {voxelsGeometry[startingVoxelIndex][axis[0]], voxelsGeometry[startingVoxelIndex][axis[1]]};
         const size_t startingPos1D = static_cast<size_t>(startingPoint2D.x) + (static_cast<size_t>(startingPoint2D.y) << gbdVox);
         mapSearch.erase(startingPos1D);
-        scratch.parentOrderedIndexPG.emplace_back(startingPointIndexPG);
-        scratch.isInASubslice[startingPointIndexSlice] = 1U;
+        scratch.parentOrderedIndexPG.emplace_back(startingVoxelIndex);
+        scratch.isInASubslice[startingVoxelIndexSlice] = 1U;
 
         if (p_->exportIntermediateFiles) {
             scratch.subsliceOrderedIndexPGIntermediaryExportation.clear();
-            scratch.subsliceOrderedIndexPGIntermediaryExportation.emplace_back(startingPointIndexPG);
+            scratch.subsliceOrderedIndexPGIntermediaryExportation.emplace_back(startingVoxelIndex);
         }
 
-        subsliceWeaving<indexType, axis>(startingPointIndexPG, startingPoint2D, slice, pointsGeometry, childToParentAxis,
+        subsliceWeaving<indexType, axis>(startingVoxelIndex, startingPoint2D, slice, voxelsGeometry, childToParentAxis,
                                          scratch.isInASubslice, scratch.parentOrderedIndexPG, scratch.parentOrderedPPIs,
                                          scratch.subsliceOrderedIndexPGIntermediaryExportation, mapSearch, frameId, maxCoord, gbdVox);
     }
@@ -741,43 +741,43 @@ void sliceWeaving(const std::span<const uint32_t>& slice,
     // Smooth PPI and final PPI attribution for this axis
     slicePPISmoothing(scratch.parentOrderedPPIs);
     for (size_t orderedSliceIndex = 0; orderedSliceIndex < scratch.parentOrderedPPIs.size(); ++orderedSliceIndex) {
-        pointPPIsAxis[scratch.parentOrderedIndexPG[orderedSliceIndex]] = scratch.parentOrderedPPIs[orderedSliceIndex];
+        voxelsPPIsAxis[scratch.parentOrderedIndexPG[orderedSliceIndex]] = scratch.parentOrderedPPIs[orderedSliceIndex];
     }
 }
 
 template <const std::array<size_t, 2>& axis>
-inline void sortSlice(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::span<uint32_t> slice) {
+inline void sortSlice(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::span<uint32_t> slice) {
     std::sort(slice.begin(), slice.end(), [&](const uint32_t a, const uint32_t b) {
-        // if (pointsGeometry[a][axis[0]] == pointsGeometry[b][axis[0]]) {
+        // if (voxelsGeometry[a][axis[0]] == voxelsGeometry[b][axis[0]]) {
         // Allow consistency
-        //     return pointsGeometry[a][axis[1]] < pointsGeometry[b][axis[1]];
+        //     return voxelsGeometry[a][axis[1]] < voxelsGeometry[b][axis[1]];
         // }
         // with a runtime parameter, it slows down the execution. We would need compilation time parameters
-        return pointsGeometry[a][axis[0]] < pointsGeometry[b][axis[0]];
+        return voxelsGeometry[a][axis[0]] < voxelsGeometry[b][axis[0]];
     });
 }
 
 template <typename indexType, const std::array<size_t, 2>& axis>
-inline void axisSlicesWeaving(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
+inline void axisSlicesWeaving(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                               std::vector<indexType>& childToParent,
-                              std::vector<PPI>& pointPPIsAxis,
+                              std::vector<PPI>& voxelsPPIsAxis,
                               const size_t& frameId,
                               SlicingScratchBuffers& scratch,
                               const size_t gbdVox) {
     constexpr size_t sliceAxis = AxisIndex<axis>();
     const size_t nbMaxSlices = 1ULL << gbdVox;
-    const size_t nbPoints = pointsGeometry.size();
+    const size_t nbVoxels = voxelsGeometry.size();
 
     // Build contiguous 2D slices for this axis in two linear passes using FlatCSR (replaces old createSlices)
-    // Pass 1: Count the number of points per slice along sliceAxis
+    // Pass 1: Count the number of voxels per slice along sliceAxis
     scratch.sliceCounts.assign(nbMaxSlices, 0U);
-    for (size_t ptIndexPG = 0; ptIndexPG < nbPoints; ++ptIndexPG) {
-        ++scratch.sliceCounts[pointsGeometry[ptIndexPG][sliceAxis]];
+    for (size_t voxelIndex = 0; voxelIndex < nbVoxels; ++voxelIndex) {
+        ++scratch.sliceCounts[voxelsGeometry[voxelIndex][sliceAxis]];
     }
 
     // Compute prefix sums to set CSR offsets
     scratch.axisSlices.offsets.resize(nbMaxSlices + 1);
-    scratch.axisSlices.data.resize(nbPoints);
+    scratch.axisSlices.data.resize(nbVoxels);
     uint32_t runningOffset = 0;
     for (size_t s = 0; s < nbMaxSlices; ++s) {
         scratch.axisSlices.offsets[s] = runningOffset;
@@ -787,18 +787,18 @@ inline void axisSlicesWeaving(const std::vector<uvgutils::VectorN<typeGeometryIn
     }
     scratch.axisSlices.offsets[nbMaxSlices] = runningOffset;
 
-    // Pass 2: Populate slice point indices into contiguous CSR storage
-    for (uint32_t ptIndexPG = 0; ptIndexPG < static_cast<uint32_t>(nbPoints); ++ptIndexPG) {
-        const typeGeometryInput coord = pointsGeometry[ptIndexPG][sliceAxis];
-        scratch.axisSlices.data[scratch.sliceCounts[coord]++] = ptIndexPG;
+    // Pass 2: Populate slice voxel indices into contiguous CSR storage
+    for (uint32_t voxelIndex = 0; voxelIndex < static_cast<uint32_t>(nbVoxels); ++voxelIndex) {
+        const typeGeometryInput coord = voxelsGeometry[voxelIndex][sliceAxis];
+        scratch.axisSlices.data[scratch.sliceCounts[coord]++] = voxelIndex;
     }
 
     // Sort and weave each non-empty slice along the current axis
     for (size_t s = 0; s < nbMaxSlices; ++s) {
         std::span<uint32_t> slice = scratch.axisSlices[s];
         if (!slice.empty()) {
-            sortSlice<axis>(pointsGeometry, slice);
-            sliceWeaving<indexType, axis>(slice, pointsGeometry, childToParent, pointPPIsAxis, frameId, scratch, gbdVox);
+            sortSlice<axis>(voxelsGeometry, slice);
+            sliceWeaving<indexType, axis>(slice, voxelsGeometry, childToParent, voxelsPPIsAxis, frameId, scratch, gbdVox);
         }
     }
 }
@@ -807,7 +807,7 @@ inline void axisSlicesWeaving(const std::vector<uvgutils::VectorN<typeGeometryIn
 
 // TODO(lf): use PPI type everywhere
 
-// Set the normal for weighted points
+// Set the normal for weighted voxels
 inline uvgutils::VectorN<double, 3> ppiToNormal(const PPI& ppi) {
     switch (ppi) {
         case PPI::ppi0:
@@ -829,20 +829,23 @@ inline uvgutils::VectorN<double, 3> ppiToNormal(const PPI& ppi) {
     return {0.0, 0.0, 0.0};
 }
 
-inline size_t getParentPpi(const PPI& ppiX, const PPI& ppiY, const PPI& ppiZ, const size_t& nAttributions, bool& hasNormal) {
+// The refine segmentation weights its decision with the normal of each voxel. In TMC2, this normal comes from the normal computation
+// (estimated from the nearest neighbors). SBPA computes no normal: when two axes give the same PPI, the voxel takes the unit normal of
+// this projection plane (hasUnitNormal). Otherwise, it has no normal and only the PPIs of its neighbors decide its refined PPI.
+inline size_t getParentPpi(const PPI& ppiX, const PPI& ppiY, const PPI& ppiZ, const size_t& nAttributions, bool& hasUnitNormal) {
     if (nAttributions == 1) return UNDEFINED_PARENT_PPI;
 
-    // If two axes agree → choose that PPI and mark point as weighted (unity normal)
+    // If two axes agree → choose that PPI and mark voxel as weighted (unity normal)
     if (ppiX == ppiY || ppiZ == ppiY) {
-        hasNormal = true;
+        hasUnitNormal = true;
         return static_cast<size_t>(ppiY);
     }
     if (ppiX == ppiZ) {
-        hasNormal = true;
+        hasUnitNormal = true;
         return static_cast<size_t>(ppiX);
     }
     if (nAttributions == 3) {
-        // All axis ppi differ → pick Y-axis PPI, but point is not weighted (normal stays (0,0,0))
+        // All axis ppi differ → pick Y-axis PPI, but voxel is not weighted (normal stays (0,0,0))
         return static_cast<size_t>(ppiY);
     }
 
@@ -851,11 +854,11 @@ inline size_t getParentPpi(const PPI& ppiX, const PPI& ppiY, const PPI& ppiZ, co
 }
 
 template<typename indexType>
-inline size_t getUndefinedParentPpi(const std::vector<size_t>& pointPPIs, const PPI& ppiX, const PPI& ppiY, const PPI& ppiZ,
+inline size_t getUndefinedParentPpi(const std::vector<size_t>& voxelsPPIs, const PPI& ppiX, const PPI& ppiY, const PPI& ppiZ,
                                     const std::vector<indexType>& childToParentX,
                                     const std::vector<indexType>& childToParentY,
                                     const std::vector<indexType>& childToParentZ, const size_t& idx) {
-    // An undefined parent is a point with ambiguous or incomplete PPI attribution.
+    // An undefined parent is a voxel with ambiguous or incomplete PPI attribution.
     // Strategy:
     //  1) Try to inherit a valid PPI from its own parent along missing axes.
     //  2) If no valid inherited PPI, fall back to available axis PPIs.
@@ -863,7 +866,7 @@ inline size_t getUndefinedParentPpi(const std::vector<size_t>& pointPPIs, const 
 
     // Inherit from parent along Y-axis if this axis has no PPI
     if (ppiY == PPI::notAssigned) {
-        const size_t ppiParentY = pointPPIs[childToParentY[idx]];
+        const size_t ppiParentY = voxelsPPIs[childToParentY[idx]];
         if (ppiParentY < 6) {
             return ppiParentY;
         }
@@ -871,7 +874,7 @@ inline size_t getUndefinedParentPpi(const std::vector<size_t>& pointPPIs, const 
 
     // Inherit from parent along X-axis
     if (ppiX == PPI::notAssigned) {
-        const size_t ppiParentX = pointPPIs[childToParentX[idx]];
+        const size_t ppiParentX = voxelsPPIs[childToParentX[idx]];
         if (ppiParentX < 6) {
             return ppiParentX;
         }
@@ -879,7 +882,7 @@ inline size_t getUndefinedParentPpi(const std::vector<size_t>& pointPPIs, const 
 
     // Inherit from parent along Z-axis
     if (ppiZ == PPI::notAssigned) {
-        const size_t ppiParentZ = pointPPIs[childToParentZ[idx]];
+        const size_t ppiParentZ = voxelsPPIs[childToParentZ[idx]];
         if (ppiParentZ < 6) {
             return ppiParentZ;
         }
@@ -895,155 +898,154 @@ inline size_t getUndefinedParentPpi(const std::vector<size_t>& pointPPIs, const 
 // TODO(lf): in the end handle all memory swap etc...
 template<typename indexType>
 void finalPPIAttributionFastPreset(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-                                   const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                                   const std::vector<PPI>& pointPPIsX, const std::vector<PPI>& pointPPIsY, const std::vector<PPI>& pointPPIsZ,
+                                   const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
+                                   const std::vector<PPI>& voxelsPPIsX, const std::vector<PPI>& voxelsPPIsY, const std::vector<PPI>& voxelsPPIsZ,
                                    const std::vector<indexType>& childToParentX,
                                    const std::vector<indexType>& childToParentY,
-                                   const std::vector<indexType>& childToParentZ, std::vector<size_t>& pointPPIs,
-                                   std::vector<size_t>& parentPointsPPIs,
-                                   std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& parentPointsGeometry,
-                                   std::vector<bool>& normalBool,
-                                   std::vector<size_t>& parentPointsIndexInPG) {
-    const size_t nbPoints = pointsGeometry.size();
+                                   const std::vector<indexType>& childToParentZ, std::vector<size_t>& voxelsPPIs,
+                                   std::vector<size_t>& parentVoxelsPPIs,
+                                   std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& parentVoxelsGeometry,
+                                   std::vector<bool>& voxelsHaveUnitNormal,
+                                   std::vector<size_t>& parentVoxelIdToVoxelId) {
+    const size_t nbVoxels = voxelsGeometry.size();
 
-    // A parent point is a point with at least one temporary PPI
+    // A parent voxel is a voxel with at least one temporary PPI
     // (assigned during axisSlicesWeaving on X, Y, or Z axis).
-    // A child point is one that will later inherit its PPI from its parent.
+    // A child voxel is one that will later inherit its PPI from its parent.
     //
-    // Parent points can be:
+    // Parent voxels can be:
     //  - Weighted: at least two axes agree → unity normal (e.g., (1,0,0))
     //  - Non-weighted: no strong agreement or undefined PPI → normal (0,0,0)
-    // With fast preset, child points don't have a normal as they don't pass through refine segmentation.
+    // With fast preset, child voxels don't have a normal as they don't pass through refine segmentation.
     //
     // In the fast preset:
-    // 1) Only parent points are refined (need for temporary data structure).
+    // 1) Only parent voxels are refined (need for temporary data structure).
     // 2) After refinement, children inherit PPI from their parents.
 
-    // std::vector<size_t> parentPointsPPIs(nbPoints);
-    // std::vector<uvgutils::VectorN<typeGeometryInput, 3>> parentPointsGeometry(nbPoints);
-    // std::vector<bool> normalBool(nbPoints, false);
-    // std::vector<size_t> parentPointsIndexInPG(nbPoints);
+    // std::vector<size_t> parentVoxelsPPIs(nbVoxels);
+    // std::vector<uvgutils::VectorN<typeGeometryInput, 3>> parentVoxelsGeometry(nbVoxels);
+    // std::vector<bool> voxelsHaveUnitNormal(nbVoxels, false);
+    // std::vector<size_t> parentVoxelIdToVoxelId(nbVoxels);
 
-    bool hasNormal = false;
+    bool hasUnitNormal = false;
 
     size_t sizeParentSublist = 0;  // For refine segmentation parent sublist data structure creation
-    for (size_t ptIndexPG = 0; ptIndexPG < nbPoints; ++ptIndexPG) {
-        const PPI ppiX = pointPPIsX[ptIndexPG];
-        const PPI ppiY = pointPPIsY[ptIndexPG];
-        const PPI ppiZ = pointPPIsZ[ptIndexPG];
+    for (size_t voxelIndex = 0; voxelIndex < nbVoxels; ++voxelIndex) {
+        const PPI ppiX = voxelsPPIsX[voxelIndex];
+        const PPI ppiY = voxelsPPIsY[voxelIndex];
+        const PPI ppiZ = voxelsPPIsZ[voxelIndex];
 
         size_t nAttributions = 0;
         if (ppiX != PPI::notAssigned) ++nAttributions;
         if (ppiY != PPI::notAssigned) ++nAttributions;
         if (ppiZ != PPI::notAssigned) ++nAttributions;
 
-        // Skip non-parent points (no temporary PPI from any axis).
+        // Skip non-parent voxels (no temporary PPI from any axis).
         if (nAttributions == 0) continue;
 
         // Assign PPI and determine parent normal (weighted or non-weighted).
-        pointPPIs[ptIndexPG] = getParentPpi(ppiX, ppiY, ppiZ, nAttributions, hasNormal);
+        voxelsPPIs[voxelIndex] = getParentPpi(ppiX, ppiY, ppiZ, nAttributions, hasUnitNormal);
 
 
-        if (pointPPIs[ptIndexPG] == UNDEFINED_PARENT_PPI) {
+        if (voxelsPPIs[voxelIndex] == UNDEFINED_PARENT_PPI) {
             // Mark as undefined parent, will be resolved later.
             continue;
         }
 
         // If we are here, a normal can be "attributed" only if nAttribution != 3 (nAttribution = 3 means PPI, but not weighted by a normal)
-        normalBool[sizeParentSublist] = hasNormal;
+        voxelsHaveUnitNormal[sizeParentSublist] = hasUnitNormal;
 
         // Store defined parent in the sublist for refine segmentation.
-        pointPPIs[ptIndexPG] = pointPPIs[ptIndexPG];
-        parentPointsPPIs[sizeParentSublist] = pointPPIs[ptIndexPG];
-        parentPointsIndexInPG[sizeParentSublist] = ptIndexPG;
-        parentPointsGeometry[sizeParentSublist] = pointsGeometry[ptIndexPG];
+        voxelsPPIs[voxelIndex] = voxelsPPIs[voxelIndex];
+        parentVoxelsPPIs[sizeParentSublist] = voxelsPPIs[voxelIndex];
+        parentVoxelIdToVoxelId[sizeParentSublist] = voxelIndex;
+        parentVoxelsGeometry[sizeParentSublist] = voxelsGeometry[voxelIndex];
         ++sizeParentSublist;
-        hasNormal = false;
+        hasUnitNormal = false;
     }
 
     // Handle undefined parents (always considered non-weighted → normal (0,0,0)).
-    for (size_t ptIndexPG = 0; ptIndexPG < nbPoints; ++ptIndexPG) {
-        if (pointPPIs[ptIndexPG] != UNDEFINED_PARENT_PPI) continue;
-        const size_t parentPpi = getUndefinedParentPpi(pointPPIs, pointPPIsX[ptIndexPG], pointPPIsY[ptIndexPG], pointPPIsZ[ptIndexPG],
-                                                       childToParentX, childToParentY, childToParentZ, ptIndexPG);
+    for (size_t voxelIndex = 0; voxelIndex < nbVoxels; ++voxelIndex) {
+        if (voxelsPPIs[voxelIndex] != UNDEFINED_PARENT_PPI) continue;
+        const size_t parentPpi = getUndefinedParentPpi(voxelsPPIs, voxelsPPIsX[voxelIndex], voxelsPPIsY[voxelIndex], voxelsPPIsZ[voxelIndex],
+                                                       childToParentX, childToParentY, childToParentZ, voxelIndex);
 
         // Store undefined parent in the sublist for refine segmentation.
-        pointPPIs[ptIndexPG] = parentPpi;
-        parentPointsPPIs[sizeParentSublist] = parentPpi;
-        parentPointsIndexInPG[sizeParentSublist] = ptIndexPG;
-        parentPointsGeometry[sizeParentSublist] = pointsGeometry[ptIndexPG];
-        normalBool[sizeParentSublist] = false;
+        voxelsPPIs[voxelIndex] = parentPpi;
+        parentVoxelsPPIs[sizeParentSublist] = parentPpi;
+        parentVoxelIdToVoxelId[sizeParentSublist] = voxelIndex;
+        parentVoxelsGeometry[sizeParentSublist] = voxelsGeometry[voxelIndex];
+        voxelsHaveUnitNormal[sizeParentSublist] = false;
         ++sizeParentSublist;
     }
 
     if (p_->exportIntermediateFiles) {
-        FileExport::exportPointCloudPPIAttributionSlicing(frame, pointsGeometry, pointPPIs);
+        FileExport::exportPointCloudPPIAttributionSlicing(frame, voxelsGeometry, voxelsPPIs);
     }
 
     // Refine segmentation only on the parent sublist.
-    parentPointsGeometry.resize(sizeParentSublist);
-    normalBool.resize(sizeParentSublist);
-    parentPointsPPIs.resize(sizeParentSublist);
+    parentVoxelsGeometry.resize(sizeParentSublist);
+    voxelsHaveUnitNormal.resize(sizeParentSublist);
+    parentVoxelsPPIs.resize(sizeParentSublist);
 
     // Refine Segmentation is processed after this function
 }
 
 template<typename indexType>
 void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-                                   const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                                   const std::vector<PPI>& pointPPIsX, const std::vector<PPI>& pointPPIsY, const std::vector<PPI>& pointPPIsZ,
+                                   const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
+                                   const std::vector<PPI>& voxelsPPIsX, const std::vector<PPI>& voxelsPPIsY, const std::vector<PPI>& voxelsPPIsZ,
                                    const std::vector<indexType>& childToParentX,
                                    const std::vector<indexType>& childToParentY,
-                                   const std::vector<indexType>& childToParentZ, std::vector<size_t>& pointPPIs,
-                                   std::vector<bool>& normalBool) {
-    const size_t nbPoints = pointsGeometry.size();
+                                   const std::vector<indexType>& childToParentZ, std::vector<size_t>& voxelsPPIs,
+                                   std::vector<bool>& voxelsHaveUnitNormal) {
+    const size_t nbVoxels = voxelsGeometry.size();
 
-    // A parent point is a point with at least one temporary PPI
+    // A parent voxel is a voxel with at least one temporary PPI
     // (assigned during axisSlicesWeaving on X, Y, or Z axis).
-    // A child point is one that will inherit its PPI from a parent.
+    // A child voxel is one that will inherit its PPI from a parent.
     //
-    // Parent points can be:
+    // Parent voxels can be:
     //  - Weighted: at least two axes agree → unity normal (e.g., (1,0,0))
     //  - Non-weighted: no strong agreement or undefined PPI → normal (0,0,0)
-    // Child points always have normal (0,0,0).
+    // Child voxels always have normal (0,0,0).
 
-    bool hasNormal = {};
-    for (int ptIndexPG = 0; ptIndexPG < nbPoints; ++ptIndexPG) {
-        hasNormal = false;
-        const PPI ppiX = pointPPIsX[ptIndexPG];
-        const PPI ppiY = pointPPIsY[ptIndexPG];
-        const PPI ppiZ = pointPPIsZ[ptIndexPG];
+    bool hasUnitNormal = {};
+    for (int voxelIndex = 0; voxelIndex < nbVoxels; ++voxelIndex) {
+        hasUnitNormal = false;
+        const PPI ppiX = voxelsPPIsX[voxelIndex];
+        const PPI ppiY = voxelsPPIsY[voxelIndex];
+        const PPI ppiZ = voxelsPPIsZ[voxelIndex];
 
         size_t nAttributions = 0;
         if (ppiX != PPI::notAssigned) ++nAttributions;
         if (ppiY != PPI::notAssigned) ++nAttributions;
         if (ppiZ != PPI::notAssigned) ++nAttributions;
 
-        // Skip non-parent points (no temporary PPI from any axis).
+        // Skip non-parent voxels (no temporary PPI from any axis).
         if (nAttributions == 0) continue;
 
         // Assign parent PPI and compute its normal (weighted or non-weighted).
-        pointPPIs[ptIndexPG] = getParentPpi(ppiX, ppiY, ppiZ, nAttributions, hasNormal);
+        voxelsPPIs[voxelIndex] = getParentPpi(ppiX, ppiY, ppiZ, nAttributions, hasUnitNormal);
 
-        // Quelque chose
-        normalBool[ptIndexPG] = hasNormal; //TODO(lf): hasNormal should be rename no?
+        voxelsHaveUnitNormal[voxelIndex] = hasUnitNormal;
     }
 
-    // Handle undefined parent points (always considered non-weighted → normal (0,0,0)):
-    for (size_t ptIndexPG = 0; ptIndexPG < nbPoints; ++ptIndexPG) {
-        if (pointPPIs[ptIndexPG] != UNDEFINED_PARENT_PPI) continue;
-        pointPPIs[ptIndexPG] = getUndefinedParentPpi(pointPPIs, pointPPIsX[ptIndexPG], pointPPIsY[ptIndexPG], pointPPIsZ[ptIndexPG],
-                                                     childToParentX, childToParentY, childToParentZ, ptIndexPG);
+    // Handle undefined parent voxels (always considered non-weighted → normal (0,0,0)):
+    for (size_t voxelIndex = 0; voxelIndex < nbVoxels; ++voxelIndex) {
+        if (voxelsPPIs[voxelIndex] != UNDEFINED_PARENT_PPI) continue;
+        voxelsPPIs[voxelIndex] = getUndefinedParentPpi(voxelsPPIs, voxelsPPIsX[voxelIndex], voxelsPPIsY[voxelIndex], voxelsPPIsZ[voxelIndex],
+                                                     childToParentX, childToParentY, childToParentZ, voxelIndex);
     }
 
     if (p_->exportIntermediateFiles) {
-        FileExport::exportPointCloudPPIAttributionSlicing(frame, pointsGeometry, pointPPIs);
+        FileExport::exportPointCloudPPIAttributionSlicing(frame, voxelsGeometry, voxelsPPIs);
     }
 
     // Slow preset pipeline:
     // 1) First propagate PPI from parents to children
-    // 2) Then refine segmentation on all points
-    internalPPIAttribution<indexType>(frame,childToParentX, childToParentY, childToParentZ, pointPPIs);
+    // 2) Then refine segmentation on all voxels
+    internalPPIAttribution<indexType>(frame,childToParentX, childToParentY, childToParentZ, voxelsPPIs);
 }
 
 }  // anonymous namespace
@@ -1056,20 +1058,20 @@ void PatchGeneration::childPPIAttribution(const std::shared_ptr<uvgvpcc_enc::Fra
                                    const std::vector<indexType>& childToParentX,
                                    const std::vector<indexType>& childToParentY,
                                    const std::vector<indexType>& childToParentZ, 
-                         std::vector<size_t>& voxelPPIs) {
-    const size_t n = voxelPPIs.size();
+                         std::vector<size_t>& voxelsPPIs) {
+    const size_t n = voxelsPPIs.size();
     auto& voxChildIdToVoxParentId = *frame->voxChildIdToVoxParentId;
 
     for (indexType i = 0; i < n; ++i) {
         // i est l'indice de l'enfant
         // childToParentY.at(i) est l'indice du parent dans X
-        size_t& ppi = voxelPPIs[i];
+        size_t& ppi = voxelsPPIs[i];
 
         if (ppi < 6) continue;
 
-        const size_t yPPI = voxelPPIs[childToParentY.at(i)];
-        const size_t xPPI = voxelPPIs[childToParentX.at(i)];
-        const size_t zPPI = voxelPPIs[childToParentZ.at(i)];
+        const size_t yPPI = voxelsPPIs[childToParentY.at(i)];
+        const size_t xPPI = voxelsPPIs[childToParentX.at(i)];
+        const size_t zPPI = voxelsPPIs[childToParentZ.at(i)];
 
         assert(xPPI < 6 && yPPI < 6 && zPPI < 6);
 
@@ -1088,102 +1090,101 @@ void PatchGeneration::childPPIAttribution(const std::shared_ptr<uvgvpcc_enc::Fra
 }
 
 template<typename indexType>
-void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& voxelPPIs) {
+void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<size_t>& voxelsPPIs) {
     const size_t gbdVox = p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel;
     const size_t nbMaxSlices = 1ULL << gbdVox;
-    //TODO(lf): pointsGeometry renommer
     const size_t frameId = frame_->frameId;
     if (p_->exportIntermediateFiles) intermediateFileSlicingFrameInit(frameId);
 
-    const size_t nbPoints = pointsGeometry.size();
-    std::vector<PPI> pointPPIsX(nbPoints, PPI::notAssigned);
-    std::vector<PPI> pointPPIsY(nbPoints, PPI::notAssigned);
-    std::vector<PPI> pointPPIsZ(nbPoints, PPI::notAssigned);
-    std::vector<indexType> childToParentX(nbPoints);
-    std::vector<indexType> childToParentY(nbPoints);
-    std::vector<indexType> childToParentZ(nbPoints);
+    const size_t nbVoxels = voxelsGeometry.size();
+    std::vector<PPI> voxelsPPIsX(nbVoxels, PPI::notAssigned);
+    std::vector<PPI> voxelsPPIsY(nbVoxels, PPI::notAssigned);
+    std::vector<PPI> voxelsPPIsZ(nbVoxels, PPI::notAssigned);
+    std::vector<indexType> childToParentX(nbVoxels);
+    std::vector<indexType> childToParentY(nbVoxels);
+    std::vector<indexType> childToParentZ(nbVoxels);
     
     // Create the 2D slices for each axis and perform slice weaving:
-    // For each axis, set the PPI of the parent point and associate child points with parent points.
+    // For each axis, set the PPI of the parent voxel and associate child voxels with parent voxels.
     {
         SlicingScratchBuffers scratch;
         scratch.sliceGrid.assign(nbMaxSlices * nbMaxSlices, INDEX_NA_U32);
-        axisSlicesWeaving<indexType, axisX>(pointsGeometry, childToParentX, pointPPIsX, frameId, scratch, gbdVox);
-        axisSlicesWeaving<indexType, axisY>(pointsGeometry, childToParentY, pointPPIsY, frameId, scratch, gbdVox);
-        axisSlicesWeaving<indexType, axisZ>(pointsGeometry, childToParentZ, pointPPIsZ, frameId, scratch, gbdVox);
+        axisSlicesWeaving<indexType, axisX>(voxelsGeometry, childToParentX, voxelsPPIsX, frameId, scratch, gbdVox);
+        axisSlicesWeaving<indexType, axisY>(voxelsGeometry, childToParentY, voxelsPPIsY, frameId, scratch, gbdVox);
+        axisSlicesWeaving<indexType, axisZ>(voxelsGeometry, childToParentZ, voxelsPPIsZ, frameId, scratch, gbdVox);
     }
 
     if (p_->exportIntermediateFiles) {
-        createTempPointCloudForSlicingExportation<axisX>(frame_, pointsGeometry);
-        createTempPointCloudForSlicingExportation<axisY>(frame_, pointsGeometry);
-        createTempPointCloudForSlicingExportation<axisZ>(frame_, pointsGeometry);
+        createTempPointCloudForSlicingExportation<axisX>(frame_, voxelsGeometry);
+        createTempPointCloudForSlicingExportation<axisY>(frame_, voxelsGeometry);
+        createTempPointCloudForSlicingExportation<axisZ>(frame_, voxelsGeometry);
         const std::lock_guard<std::mutex> lock(exportMapMutex);
         exportIntermediateSubslices.erase(frameId);
     }
 
     // Final PPI attribution
     if (p_->applyRSOnInternalVoxels == false) {
-        std::vector<size_t> parentPointsPPIs(nbPoints);
-        std::vector<uvgutils::VectorN<typeGeometryInput, 3>> parentPointsGeometry(nbPoints);
-        std::vector<bool> normalBool(nbPoints, false);
-        auto& parentPointsIndexInPG = *frame->parentPointsIndexInPG;
-        parentPointsIndexInPG.resize(nbPoints);
+        std::vector<size_t> parentVoxelsPPIs(nbVoxels);
+        std::vector<uvgutils::VectorN<typeGeometryInput, 3>> parentVoxelsGeometry(nbVoxels);
+        std::vector<bool> voxelsHaveUnitNormal(nbVoxels, false);
+        auto& parentVoxelIdToVoxelId = *frame->parentVoxelIdToVoxelId;
+        parentVoxelIdToVoxelId.resize(nbVoxels);
 
-        finalPPIAttributionFastPreset<indexType>(frame_, pointsGeometry, pointPPIsX, pointPPIsY, pointPPIsZ, childToParentX, childToParentY,
-                                      childToParentZ, voxelPPIs, parentPointsPPIs, parentPointsGeometry, normalBool, parentPointsIndexInPG);
+        finalPPIAttributionFastPreset<indexType>(frame_, voxelsGeometry, voxelsPPIsX, voxelsPPIsY, voxelsPPIsZ, childToParentX, childToParentY,
+                                      childToParentZ, voxelsPPIs, parentVoxelsPPIs, parentVoxelsGeometry, voxelsHaveUnitNormal, parentVoxelIdToVoxelId);
         const size_t gbdrs = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
         if(3*gbdrs <= 16) {
-            PatchGeneration::refineSegmentation_SBPA<uint16_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint16_t>(parentVoxelsPPIs, voxelsHaveUnitNormal, parentVoxelsGeometry, frameId);
         } else if (3*gbdrs <= 32) {
-            PatchGeneration::refineSegmentation_SBPA<uint32_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint32_t>(parentVoxelsPPIs, voxelsHaveUnitNormal, parentVoxelsGeometry, frameId);
         } else if (3*gbdrs <= 64) {
-            PatchGeneration::refineSegmentation_SBPA<uint64_t>(parentPointsPPIs, normalBool, parentPointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint64_t>(parentVoxelsPPIs, voxelsHaveUnitNormal, parentVoxelsGeometry, frameId);
         } else {
             assert(false);
         }
 
-        // Copy refined PPI values back to the full list of points.
-        const size_t nbParentPoints = normalBool.size();
-        for (size_t ptIndexSublist = 0; ptIndexSublist < nbParentPoints ; ++ptIndexSublist) { // sizeParentSublist = parentPointsGeometry.size for example
-            const size_t parentPointIndexPG = parentPointsIndexInPG[ptIndexSublist];
-            voxelPPIs[parentPointIndexPG] = parentPointsPPIs[ptIndexSublist];
+        // Copy refined PPI values back to the full list of voxels.
+        const size_t nbParentVoxels = voxelsHaveUnitNormal.size();
+        for (size_t parentVoxelId = 0; parentVoxelId < nbParentVoxels ; ++parentVoxelId) { // sizeParentSublist = parentVoxelsGeometry.size for example
+            const size_t parentVoxelIndex = parentVoxelIdToVoxelId[parentVoxelId];
+            voxelsPPIs[parentVoxelIndex] = parentVoxelsPPIs[parentVoxelId];
         }
 
         
         if (p_->exportIntermediateFiles) {
-            FileExport::exportPointCloudRefineSegmentation(frame_, parentPointsGeometry, parentPointsPPIs); // Parent Geom + Parent PPI
+            FileExport::exportPointCloudRefineSegmentation(frame_, parentVoxelsGeometry, parentVoxelsPPIs); // Parent Geom + Parent PPI
         }
 
         if(!p_->discardInternalVoxels) {
             // Finally, propagate PPI from refined parents to their children.
             if(p_->useLPS) {
-                (*frame->voxChildIdToVoxParentId).resize(nbPoints, UNDEFINED_PARENT_VOXEL_ID);
+                (*frame->voxChildIdToVoxParentId).resize(nbVoxels, UNDEFINED_PARENT_VOXEL_ID);
             }
-            PatchGeneration::childPPIAttribution<indexType>(frame,childToParentX, childToParentY, childToParentZ, voxelPPIs); // OK
+            PatchGeneration::childPPIAttribution<indexType>(frame,childToParentX, childToParentY, childToParentZ, voxelsPPIs); // OK
         }
     } else {
-        std::vector<bool> normalBool(nbPoints, false);
-        finalPPIAttributionSlowPreset<indexType>(frame_, pointsGeometry, pointPPIsX, pointPPIsY, pointPPIsZ, childToParentX, childToParentY,
-                                      childToParentZ, voxelPPIs, normalBool);
+        std::vector<bool> voxelsHaveUnitNormal(nbVoxels, false);
+        finalPPIAttributionSlowPreset<indexType>(frame_, voxelsGeometry, voxelsPPIsX, voxelsPPIsY, voxelsPPIsZ, childToParentX, childToParentY,
+                                      childToParentZ, voxelsPPIs, voxelsHaveUnitNormal);
         // keyType is for location1D, which concatenate X, Y and Z coordinates in one number.
          const size_t gbdrs3 = 3*(p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
         if(gbdrs3 <= 16) {
-            PatchGeneration::refineSegmentation_SBPA<uint16_t>(voxelPPIs, normalBool, pointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint16_t>(voxelsPPIs, voxelsHaveUnitNormal, voxelsGeometry, frameId);
         } else if (gbdrs3 <= 32) {
-            PatchGeneration::refineSegmentation_SBPA<uint32_t>(voxelPPIs, normalBool, pointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint32_t>(voxelsPPIs, voxelsHaveUnitNormal, voxelsGeometry, frameId);
         } else if (gbdrs3 <= 64) {
-            PatchGeneration::refineSegmentation_SBPA<uint64_t>(voxelPPIs, normalBool, pointsGeometry, frameId);
+            PatchGeneration::refineSegmentation_SBPA<uint64_t>(voxelsPPIs, voxelsHaveUnitNormal, voxelsGeometry, frameId);
         } else {
             assert(false);
         }
 
         if (p_->exportIntermediateFiles) {
-            FileExport::exportPointCloudRefineSegmentation(frame_, pointsGeometry, voxelPPIs);
+            FileExport::exportPointCloudRefineSegmentation(frame_, voxelsGeometry, voxelsPPIs);
         }
 
     }
 }
 
-template void PatchGeneration::sliceBasedPPIAttribution<uint16_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
-template void PatchGeneration::sliceBasedPPIAttribution<uint32_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
-template void PatchGeneration::sliceBasedPPIAttribution<uint64_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& pointPPIs);
+template void PatchGeneration::sliceBasedPPIAttribution<uint16_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<size_t>& voxelsPPIs);
+template void PatchGeneration::sliceBasedPPIAttribution<uint32_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<size_t>& voxelsPPIs);
+template void PatchGeneration::sliceBasedPPIAttribution<uint64_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<size_t>& voxelsPPIs);

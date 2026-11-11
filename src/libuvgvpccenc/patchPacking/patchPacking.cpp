@@ -140,7 +140,7 @@ bool PatchPacking::findPatchLocation(const size_t& gridWidth, const size_t& grid
 void PatchPacking::writePatchOccupancy(const uvgvpcc_enc::Patch& patch,
                                        std::vector<uint8_t>& packingGrid,
                                        const size_t& gridWidth) {
-    const uint8_t* patchOccBlk = patch.patchOccupancyMap_.data();
+    const uint8_t* patchOccBlk = patch.ppBlockOccupancyMap_.data();
     for (size_t blkV = 0; blkV < patch.heightInPPBlk_; ++blkV) {
         const size_t rowOffset = blkV * patch.widthInPPBlk_;
         for (size_t blkU = 0; blkU < patch.widthInPPBlk_; ++blkU) {

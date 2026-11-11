@@ -67,21 +67,21 @@ enum class FrameType {
 
 
 // Refine segmentation structures needed for centralized memory
-enum class VoxClass : uint8_t {
+enum class RSVoxClass : uint8_t {
     NO_EDGE = 0x00,        // one ppi-vaue in a voxel
     INDIRECT_EDGE = 0x01,  // adjcent voxels of M_DIRECT_EDGE, S_DIRECT_EDGE
     M_DIRECT_EDGE = 0x10,  // multiple points && more than one ppi-value in a voxel
     S_DIRECT_EDGE = 0x11   // single-point in a voxel, considered as a direct edge-voxel
 };
 
-struct VoxelAttribute {
-    std::array<uint32_t, 6> voxScore_;
+struct RSVoxelAttribute {
+    std::array<uint32_t, 6> score_;
     // Voxel score is a PPI histogram : how many points inside the voxel is associated with each projection planes //
-    size_t voxPPI_;
-    VoxClass voxClass_;
+    size_t ppi_;
+    RSVoxClass class_;
 
-    VoxelAttribute():
-        voxScore_{0}, voxPPI_(0), voxClass_(VoxClass::NO_EDGE) {}
+    RSVoxelAttribute():
+        score_{0}, ppi_(0), class_(RSVoxClass::NO_EDGE) {}
 };
 
 // Compact descriptor sharing a single contiguous neighbor buffer across ADJ_List, IDEV_List, and ADJList4PS.
@@ -137,7 +137,7 @@ struct Patch {
 
     size_t sizeD_;  // while posD_ is the minimum 'depth', sizeD_ store the maximum depth.
 
-    std::vector<uint8_t> patchOccupancyMap_;  // Block-level patch occupancy map (size: widthInPPBlk_ * heightInPPBlk_) //TODO(lf): rename as it is not pixel level?
+    std::vector<uint8_t> ppBlockOccupancyMap_;  // Patch occupancy map at the patch packing block level (size: widthInPPBlk_ * heightInPPBlk_)
 
     size_t widthInPixel_ = 0;   // size for U  // width of the patch occupancy map (in pixels)
     size_t heightInPixel_ = 0;  // size for V  // height of the patch occupancy map (in pixels)
@@ -154,8 +154,8 @@ struct Patch {
     std::vector<typeGeometryInput> depthL2_;  // depth value Second layer
 
     // Index of the point in the PC for attribute retrieving during attribute map generation TODO(lf): use for Surface separation?
-    std::vector<typeVoxelId> depthPCidxL1_;
-    std::vector<typeVoxelId> depthPCidxL2_;
+    std::vector<typeVoxelId> depthPointIdxL1_;
+    std::vector<typeVoxelId> depthPointIdxL2_;
 
     // inter packing //
     PatchType patchType = PatchType::I_INTRA;
@@ -268,12 +268,12 @@ struct FrameContext {
 
     // ---- Centralized memory pointers (set by GOF::setFrameMemoryPtrs) ----
     std::vector<size_t>* voxChildIdToVoxParentId;        // Slicing --> PS       // Fast only //TODO(lf): update comments
-    std::vector<size_t>* parentPointsIndexInPG;          // Slicing --> PS       // Fast only
+    std::vector<size_t>* parentVoxelIdToVoxelId;          // Slicing --> PS       // Fast only
     FlatCSR* ADJList4PS;                                    // Fast & Slow
-    std::vector<VoxelAttribute>* RSvoxAttributeList;        // Fast & Slow    
-    FlatCSR* voxListInRSVoxels;                             // Fast & Slow
+    std::vector<RSVoxelAttribute>* rsVoxAttributeList;        // Fast & Slow    
+    FlatCSR* voxelsInRSVoxels;                             // Fast & Slow
     
-    std::vector<uvgutils::VectorN<typeGeometryInput, 3>>* voxelizedPointsGeometry;
+    std::vector<uvgutils::VectorN<typeGeometryInput, 3>>* voxelsGeometry;
     std::vector<typeVoxelId>* pointsIdToVoxelId;
     std::vector<size_t>* voxelsPPIs;
     std::vector<size_t>* pointsPPIs;
@@ -332,10 +332,10 @@ struct GOF {
     std::array<std::vector<size_t>, MAX_GOF_SIZE>* frameVoxChildIdToVoxParentIds;
     std::array<std::vector<size_t>, MAX_GOF_SIZE>* frameParentPointsIndexInPGs;
     std::array<FlatCSR, MAX_GOF_SIZE>* frameADJList4PSs;
-    std::array<std::vector<VoxelAttribute>, MAX_GOF_SIZE>* frameRSvoxAttributeLists;
-    std::array<FlatCSR, MAX_GOF_SIZE>* frameVoxListInRSVoxelss;
+    std::array<std::vector<RSVoxelAttribute>, MAX_GOF_SIZE>* frameRSVoxAttributeLists;
+    std::array<FlatCSR, MAX_GOF_SIZE>* frameVoxelsInRSVoxels;
 
-    std::array<std::vector<uvgutils::VectorN<typeGeometryInput, 3>>, MAX_GOF_SIZE>* frameVoxelizedPointsGeometry;
+    std::array<std::vector<uvgutils::VectorN<typeGeometryInput, 3>>, MAX_GOF_SIZE>* frameVoxelsGeometry;
     std::array<std::vector<typeVoxelId>, MAX_GOF_SIZE>* framePointsIdToVoxelId;
     std::array<std::vector<size_t>, MAX_GOF_SIZE>* frameVoxelsPPIs;
     std::array<std::vector<size_t>, MAX_GOF_SIZE>* framePointsPPIs;   

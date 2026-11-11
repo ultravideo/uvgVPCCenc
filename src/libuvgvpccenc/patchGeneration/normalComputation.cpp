@@ -53,10 +53,10 @@ using namespace uvgvpcc_enc;
 namespace {
 
 void computeCovMat(std::array<uvgutils::VectorN<double, 3>, 3>& covMat, const uvgutils::VectorN<double, 3>& bary, const size_t nnCount,
-                   const std::vector<size_t>& nnIndices, const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry) {
+                   const std::vector<size_t>& nnIndices, const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry) {
     uvgutils::VectorN<double, 3> pt;
     for (size_t i = 0; i < nnCount; ++i) {
-        pt = pointsGeometry[nnIndices[i]] - bary;
+        pt = voxelsGeometry[nnIndices[i]] - bary;
 
         covMat[0][0] += pt[0] * pt[0];
         covMat[1][1] += pt[1] * pt[1];
@@ -182,11 +182,11 @@ void diagonalize(const std::array<uvgutils::VectorN<double, 3>, 3>& A, std::arra
 }
 // NOLINTEND(cppcoreguidelines-init-variables)
 
-void computeNormal(uvgutils::VectorN<double, 3>& normal, const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                   const uvgutils::VectorN<typeGeometryInput, 3>& point, const std::vector<size_t>& pointNn, const size_t nnCount) {
+void computeNormal(uvgutils::VectorN<double, 3>& normal, const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
+                   const uvgutils::VectorN<typeGeometryInput, 3>& point, const std::vector<size_t>& voxelNn, const size_t nnCount) {
     uvgutils::VectorN<double, 3> bary{static_cast<double>(point[0]), static_cast<double>(point[1]), static_cast<double>(point[2])};
-    for (size_t i = 1; i < nnCount; ++i) {  // The first point return by the KNN is the query point. It is the initial value of bary.
-        bary += pointsGeometry[pointNn[i]];
+    for (size_t i = 1; i < nnCount; ++i) {  // The first voxel return by the KNN is the query voxel. It is the initial value of bary.
+        bary += voxelsGeometry[voxelNn[i]];
     }
     bary /= nnCount;
 
@@ -194,7 +194,7 @@ void computeNormal(uvgutils::VectorN<double, 3>& normal, const std::vector<uvgut
                                                           uvgutils::VectorN<double, 3>(0.0, 0.0, 0.0),
                                                           uvgutils::VectorN<double, 3>(0.0, 0.0, 0.0)};
 
-    computeCovMat(covMat, bary, nnCount, pointNn, pointsGeometry);
+    computeCovMat(covMat, bary, nnCount, voxelNn, voxelsGeometry);
 
     std::array<uvgutils::VectorN<double, 3>, 3> Q;
     std::array<uvgutils::VectorN<double, 3>, 3> D;
@@ -222,16 +222,16 @@ void computeNormal(uvgutils::VectorN<double, 3>& normal, const std::vector<uvgut
 }  // Anonymous namespace
 
 void PatchGeneration::computeNormals(std::vector<uvgutils::VectorN<double, 3>>& normals,
-                    const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                    const std::vector<std::vector<size_t>>& pointsNNList) {
+                    const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
+                    const std::vector<std::vector<size_t>>& voxelsNNList) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Compute normals of frame " + std::to_string(frame_->frameId) + "\n");
-    assert(p_->normalComputationKnnCount <= pointsGeometry.size());
+    assert(p_->normalComputationKnnCount <= voxelsGeometry.size());
 
-    for (size_t pointIdx = 0; pointIdx < pointsGeometry.size(); ++pointIdx) {
-        computeNormal(normals[pointIdx], pointsGeometry, pointsGeometry[pointIdx], pointsNNList[pointIdx], p_->normalComputationKnnCount);
+    for (size_t voxelIdx = 0; voxelIdx < voxelsGeometry.size(); ++voxelIdx) {
+        computeNormal(normals[voxelIdx], voxelsGeometry, voxelsGeometry[voxelIdx], voxelsNNList[voxelIdx], p_->normalComputationKnnCount);
     }
 
     if (p_->exportIntermediateFiles) {
-        FileExport::exportPointCloudNormalComputation(frame_, pointsGeometry, normals);
+        FileExport::exportPointCloudNormalComputation(frame_, voxelsGeometry, normals);
     }
 }

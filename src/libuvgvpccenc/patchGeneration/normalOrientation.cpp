@@ -68,12 +68,12 @@ struct WeightedEdge {
 
 namespace {
 void addNeighborsSeed(const std::vector<uvgutils::VectorN<double, 3>>& normals, const size_t currentIdx,
-                      const std::vector<std::vector<size_t>>& pointsNNList, uvgutils::VectorN<double, 3>& accumulatedNormals,
+                      const std::vector<std::vector<size_t>>& voxelsNNList, uvgutils::VectorN<double, 3>& accumulatedNormals,
                       size_t& numberOfNormals, const size_t nnCount, const std::vector<bool>& visited,
                       std::priority_queue<WeightedEdge>& edges) {
-    // warning : we use the hypothesis that the knn search always return the query point as the first indexed point (index=0). This query
-    // point is always visited at this moment. TODO(lf): this may change in the future
-    const auto& neighbors = pointsNNList[currentIdx];
+    // warning : we use the hypothesis that the knn search always return the query voxel as the first indexed voxel (index=0). This query
+    // voxel is always visited at this moment. TODO(lf): this may change in the future
+    const auto& neighbors = voxelsNNList[currentIdx];
     for (size_t i = 1; i < nnCount; ++i) {
         const size_t index = neighbors[i];
         if (visited[index]) {
@@ -86,12 +86,12 @@ void addNeighborsSeed(const std::vector<uvgutils::VectorN<double, 3>>& normals, 
 }
 
 void addNeighbors(const std::vector<uvgutils::VectorN<double, 3>>& normals, const size_t currentIdx,
-                  const std::vector<std::vector<size_t>>& pointsNNList, const size_t nnCount, const std::vector<bool>& visited,
+                  const std::vector<std::vector<size_t>>& voxelsNNList, const size_t nnCount, const std::vector<bool>& visited,
                   std::priority_queue<WeightedEdge>& edges) {
-    // warning : we use the hypothesis that the knn search always return the query point as the first indexed point (index=0). This query
-    // point is always visited when this function is called. TODO(lf): this may change in the future
+    // warning : we use the hypothesis that the knn search always return the query voxel as the first indexed voxel (index=0). This query
+    // voxel is always visited when this function is called. TODO(lf): this may change in the future
     for (size_t i = 1; i < nnCount; ++i) {
-        size_t const index = pointsNNList[currentIdx][i];
+        size_t const index = voxelsNNList[currentIdx][i];
         if (!visited[index]) {
             edges.emplace(fabs(dotProduct(normals[currentIdx], normals[index])), currentIdx, index);
         }
@@ -100,30 +100,30 @@ void addNeighbors(const std::vector<uvgutils::VectorN<double, 3>>& normals, cons
 }  // anonymous namespace
 
 void PatchGeneration::orientNormals(std::vector<uvgutils::VectorN<double, 3>>& normals,
-                   const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                   const std::vector<std::vector<size_t>>& pointsNNList) {
+                   const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
+                   const std::vector<std::vector<size_t>>& voxelsNNList) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",
                                                      "Normal orientation of frame " + std::to_string(frame_->frameId) + "\n");
 
-    std::vector<bool> visited(pointsGeometry.size());
+    std::vector<bool> visited(voxelsGeometry.size());
     std::fill(visited.begin(), visited.end(), false);
     std::priority_queue<WeightedEdge> edges;
     // TODO(lf): may or not be the best data structure for our case. Need some profiling.
 
-    for (size_t ptIndex = 0; ptIndex < pointsGeometry.size(); ++ptIndex) {
+    for (size_t ptIndex = 0; ptIndex < voxelsGeometry.size(); ++ptIndex) {
         if (visited[ptIndex]) {
             continue;
         }
         visited[ptIndex] = true;
         size_t numberOfNormals = 0;
         uvgutils::VectorN<double, 3> accumulatedNormals = {0.0, 0.0, 0.0};
-        addNeighborsSeed(normals, ptIndex, pointsNNList, accumulatedNormals, numberOfNormals, p_->normalOrientationKnnCount, visited, edges);
+        addNeighborsSeed(normals, ptIndex, voxelsNNList, accumulatedNormals, numberOfNormals, p_->normalOrientationKnnCount, visited, edges);
 
         if (numberOfNormals == 0U) {
-            // No already visited surrounding points. Serve as seed. Always the first point. Can also be other points when the whole point
+            // No already visited surrounding voxels. Serve as seed. Always the first voxel. Can also be other voxels when the whole point
             // cloud is discontinued (the basketball for example)
             const uvgutils::VectorN<double, 3> viewPoint{0, 0, 0};
-            accumulatedNormals = (viewPoint - pointsGeometry[ptIndex]);
+            accumulatedNormals = (viewPoint - voxelsGeometry[ptIndex]);
         }
 
         if (dotProduct(normals[ptIndex], accumulatedNormals) < 0.0) {
@@ -139,12 +139,12 @@ void PatchGeneration::orientNormals(std::vector<uvgutils::VectorN<double, 3>>& n
                 if (dotProduct(normals[edge.start_], normals[current]) < 0.0) {
                     normals[current] = -normals[current];
                 }
-                addNeighbors(normals, current, pointsNNList, p_->normalOrientationKnnCount, visited, edges);
+                addNeighbors(normals, current, voxelsNNList, p_->normalOrientationKnnCount, visited, edges);
             }
         }
     }
 
     if (p_->exportIntermediateFiles) {
-        FileExport::exportPointCloudNormalOrientation(frame_, pointsGeometry, normals);
+        FileExport::exportPointCloudNormalOrientation(frame_, voxelsGeometry, normals);
     }
 }

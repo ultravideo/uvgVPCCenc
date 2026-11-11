@@ -60,7 +60,7 @@ using namespace uvgvpcc_enc;
 namespace {
 
 // TODO(lf): nearestNeighborCount should be static
-void computePointsNNList(std::vector<std::vector<size_t>>& pointsNNList,
+void computePointsNNList(std::vector<std::vector<size_t>>& voxelsNNList,
                                           const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, const size_t& nnCount) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "computePointsNNList.\n");
 
@@ -68,10 +68,10 @@ void computePointsNNList(std::vector<std::vector<size_t>>& pointsNNList,
 
     // Iterate over all points and find their k Nearest Neighbors //
     // const size_t nearestNeighborCount = std::max(normalComputationKnnCount_, normalOrientationKnnCount_);
-    pointsNNList.resize(pointsGeometry.size(), std::vector<size_t>(nnCount));
+    voxelsNNList.resize(pointsGeometry.size(), std::vector<size_t>(nnCount));
 
     for (size_t ptIndex = 0; ptIndex < pointsGeometry.size(); ++ptIndex) {
-        kdTree.knn(pointsGeometry[ptIndex], nnCount, pointsNNList[ptIndex]);
+        kdTree.knn(pointsGeometry[ptIndex], nnCount, voxelsNNList[ptIndex]);
     }
 }
 
@@ -108,46 +108,46 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     auto& pointsIdToVoxelId = *frame->pointsIdToVoxelId;
     if (useVoxelization) {
         const size_t gbdVox = p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel;
-        voxelization(frame->pointsGeometry, *frame->voxelizedPointsGeometry, pointsIdToVoxelId, p_->geoBitDepthInput, gbdVox);
+        voxelization(frame->pointsGeometry, *frame->voxelsGeometry, pointsIdToVoxelId, p_->geoBitDepthInput, gbdVox);
     }
-    const auto& voxelizedPointsGeometry = useVoxelization ? *frame->voxelizedPointsGeometry : frame->pointsGeometry;
+    const auto& voxelsGeometry = useVoxelization ? *frame->voxelsGeometry : frame->pointsGeometry;
 
     if(p_->exportStatistics){
-        stats.collectData(frame->frameId, DataId::NumberOfVoxels, voxelizedPointsGeometry.size());
+        stats.collectData(frame->frameId, DataId::NumberOfVoxels, voxelsGeometry.size());
     }
 
     auto& voxelsPPIs = *frame->voxelsPPIs;
-    voxelsPPIs.resize(voxelizedPointsGeometry.size(),PPI_NON_ASSIGNED);
+    voxelsPPIs.resize(voxelsGeometry.size(),PPI_NON_ASSIGNED);
     if (p_->useSBPA) {
-        const size_t pointCount = voxelizedPointsGeometry.size();
+        const size_t pointCount = voxelsGeometry.size();
         if(pointCount <= std::numeric_limits<std::uint16_t>::max()) {
-            patchGenerator.sliceBasedPPIAttribution<uint16_t>(frame, voxelizedPointsGeometry, voxelsPPIs);
+            patchGenerator.sliceBasedPPIAttribution<uint16_t>(frame, voxelsGeometry, voxelsPPIs);
         } else if (pointCount <= std::numeric_limits<std::uint32_t>::max()) {
-            patchGenerator.sliceBasedPPIAttribution<uint32_t>(frame, voxelizedPointsGeometry, voxelsPPIs);
+            patchGenerator.sliceBasedPPIAttribution<uint32_t>(frame, voxelsGeometry, voxelsPPIs);
         } else if (pointCount <= std::numeric_limits<std::uint64_t>::max()) {
-            patchGenerator.sliceBasedPPIAttribution<uint64_t>(frame, voxelizedPointsGeometry, voxelsPPIs);
+            patchGenerator.sliceBasedPPIAttribution<uint64_t>(frame, voxelsGeometry, voxelsPPIs);
         } else {
             assert(false);
         }
     } else {
         // kdtree init and knn searches //
-        std::vector<std::vector<size_t>> pointsNNList;
-        computePointsNNList(pointsNNList, voxelizedPointsGeometry, std::max(p_->normalComputationKnnCount, p_->normalOrientationKnnCount));
+        std::vector<std::vector<size_t>> voxelsNNList;
+        computePointsNNList(voxelsNNList, voxelsGeometry, std::max(p_->normalComputationKnnCount, p_->normalOrientationKnnCount));
 
         // Normal computation & orientation //
-        std::vector<uvgutils::VectorN<double, 3>> pointsNormal(voxelizedPointsGeometry.size());
-        patchGenerator.computeNormals(pointsNormal, voxelizedPointsGeometry, pointsNNList);
-        patchGenerator.orientNormals(pointsNormal, voxelizedPointsGeometry, pointsNNList);
+        std::vector<uvgutils::VectorN<double, 3>> voxelsNormals(voxelsGeometry.size());
+        patchGenerator.computeNormals(voxelsNormals, voxelsGeometry, voxelsNNList);
+        patchGenerator.orientNormals(voxelsNormals, voxelsGeometry, voxelsNNList);
 
         // Projection Plane Index Segmentation //
-        patchGenerator.initialSegmentation(voxelsPPIs, pointsNormal, voxelizedPointsGeometry, frame->frameId);
+        patchGenerator.initialSegmentation(voxelsPPIs, voxelsNormals, voxelsGeometry, frame->frameId);
         const size_t gbdrs = p_->geoBitDepthInput - p_->geoBitDepthShiftRS;
         if(3*gbdrs <= 16) {
-            patchGenerator.refineSegmentation<uint16_t>(frame, voxelsPPIs, pointsNormal, voxelizedPointsGeometry, frame->frameId);
+            patchGenerator.refineSegmentation<uint16_t>(frame, voxelsPPIs, voxelsNormals, voxelsGeometry, frame->frameId);
         } else if (3*gbdrs <= 32) {
-            patchGenerator.refineSegmentation<uint32_t>(frame, voxelsPPIs, pointsNormal, voxelizedPointsGeometry, frame->frameId);
+            patchGenerator.refineSegmentation<uint32_t>(frame, voxelsPPIs, voxelsNormals, voxelsGeometry, frame->frameId);
         } else if (3*gbdrs <= 64) {
-            patchGenerator.refineSegmentation<uint64_t>(frame, voxelsPPIs, pointsNormal, voxelizedPointsGeometry, frame->frameId);
+            patchGenerator.refineSegmentation<uint64_t>(frame, voxelsPPIs, voxelsNormals, voxelsGeometry, frame->frameId);
         } else {
             assert(false);
         }
@@ -193,12 +193,12 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     std::vector<uvgutils::VectorN<typeGeometryInput, 3>>().swap(frame->pointsGeometry);
     std::vector<size_t>().swap(*frame->voxChildIdToVoxParentId);
 
-    std::vector<size_t>().swap(*frame->parentPointsIndexInPG);     
+    std::vector<size_t>().swap(*frame->parentVoxelIdToVoxelId);     
     frame->ADJList4PS->releaseMemory();
-    std::vector<VoxelAttribute>().swap(*frame->RSvoxAttributeList);
-    frame->voxListInRSVoxels->releaseMemory();
+    std::vector<RSVoxelAttribute>().swap(*frame->rsVoxAttributeList);
+    frame->voxelsInRSVoxels->releaseMemory();
 
-    std::vector<uvgutils::VectorN<typeGeometryInput, 3>>().swap(*frame->voxelizedPointsGeometry);
+    std::vector<uvgutils::VectorN<typeGeometryInput, 3>>().swap(*frame->voxelsGeometry);
     std::vector<typeVoxelId>().swap(*frame->pointsIdToVoxelId);
     std::vector<size_t>().swap(*frame->voxelsPPIs);
     std::vector<size_t>().swap(*frame->pointsPPIs);

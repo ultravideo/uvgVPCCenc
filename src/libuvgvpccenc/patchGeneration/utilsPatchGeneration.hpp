@@ -283,7 +283,7 @@ inline keyType location1DFromPoint(const uvgutils::VectorN<typeGeometryInput, 3>
 // -> A list of voxel PPI (vector of PPI (int))
 //
 // Example with a voxel index i:
-// voxelizedPointsGeometry[i] stores the coordinate of the voxel i
+// voxelsGeometry[i] stores the coordinate of the voxel i
 // voxelIdToPointsId[i] stores the index of the points inside the voxel i
 // voxelsPPIs[i] stores the PPI of the voxel i
 //
@@ -293,7 +293,7 @@ inline keyType location1DFromPoint(const uvgutils::VectorN<typeGeometryInput, 3>
 // This structure makes computation easier for the patch generation and for applying voxel data to points data.
 // To achieve this, we need a temporary map that interfaces the voxel coordinates with the voxel index in those three list.
 
-// voxelizedPointsGeometry -> list of the voxels. That is, a list of the coordinates of the voxels.
+// voxelsGeometry -> list of the voxels. That is, a list of the coordinates of the voxels.
 // voxelIdToPointsId -> For each voxel, stores the index of the points inside. A voxel is defined by a voxel index, that is given by the
 // filling order of the vector. Thus, the third voxel to be added to this structure will have a voxel index of 2.
 // voxelCoordToVoxelIndex -> Temporary structure. Associate a voxel to its index in 'voxelIdToPointsId' (its voxel index). This structure is a
@@ -308,11 +308,11 @@ inline keyType location1DFromPoint(const uvgutils::VectorN<typeGeometryInput, 3>
 //         Create a new item in the map 'voxelCoordToVoxelIndex'. This associates the voxel coordinates to its voxel index (the current size
 //         of the list of voxel === the index of this voxel in the list of voxel). Add a new voxel to 'voxelIdToPointsId'. This associates the
 //         voxel index (the current size of the list of voxel === the index of this voxel in the list of voxel) to an empty list of input
-//         point index. Create a new voxel by adding the voxel coordinates in the voxel list 'voxelizedPointsGeometry'. Add the current input
+//         point index. Create a new voxel by adding the voxel coordinates in the voxel list 'voxelsGeometry'. Add the current input
 //         point index to the list of points index of the new voxel. That is, add the current input point index to the list of points of the
 //         voxel in 'voxelIdToPointsId'
 
-// Notice that in the refined segmentation, the inputPointsGeometry can be the voxelizedPointsGeometry. Indeed, when the voxelization is
+// Notice that in the refined segmentation, the inputPointsGeometry can be the voxelsGeometry. Indeed, when the voxelization is
 // activated, the refined segmentation is applying a second voxelization step. The created voxelized point cloud is then the result of two
 // voxelizations.
 // The input points must be sorted in Morton order (see 'sortPointsInMortonOrder'), so that the points of a voxel are contiguous: a new
@@ -320,7 +320,7 @@ inline keyType location1DFromPoint(const uvgutils::VectorN<typeGeometryInput, 3>
 // appearance, as with the map described above, which is not needed anymore.
 inline void voxelization(
     const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& inputPointsGeometry,
-    std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelizedPointsGeometry,
+    std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
     std::vector<typeVoxelId>& pointsIdToVoxelId,
     const size_t inputBitResolution,
     const size_t outputBitResolution
@@ -345,7 +345,7 @@ inline void voxelization(
     const typeGeometryInput shift = static_cast<typeGeometryInput>(inputBitResolution - outputBitResolution);
 
     const size_t approximateVoxelCount = 1ULL << (outputBitResolution * 2U);
-    voxelizedPointsGeometry.reserve(approximateVoxelCount);
+    voxelsGeometry.reserve(approximateVoxelCount);
 
     typeVoxelId voxelIndex = 0;
     for (size_t inputPointIndex = 0; inputPointIndex < inputPointsGeometry.size(); ++inputPointIndex) {
@@ -353,9 +353,9 @@ inline void voxelization(
         const uvgutils::VectorN<typeGeometryInput, 3> voxel = {static_cast<typeGeometryInput>(inputPoint[0] >> shift),
                                                                static_cast<typeGeometryInput>(inputPoint[1] >> shift),
                                                                static_cast<typeGeometryInput>(inputPoint[2] >> shift)};
-        if (voxelizedPointsGeometry.empty() || voxelizedPointsGeometry.back() != voxel) {
-            voxelizedPointsGeometry.push_back(voxel);
-            voxelIndex = static_cast<typeVoxelId>(voxelizedPointsGeometry.size() - 1);
+        if (voxelsGeometry.empty() || voxelsGeometry.back() != voxel) {
+            voxelsGeometry.push_back(voxel);
+            voxelIndex = static_cast<typeVoxelId>(voxelsGeometry.size() - 1);
         }
         pointsIdToVoxelId[inputPointIndex] = voxelIndex;
     }

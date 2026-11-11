@@ -32,6 +32,37 @@
  ****************************************************************************/
 
 /// \file Entry point for the whole patch generation process.
+///
+/// \section patchGenerationNaming Points, voxels and rsVoxels
+/// Four different "voxelizations" appear between the input file and the patches. They must not be confused:
+/// 1. The input sequences are already voxelized: their coordinates are integers on geoBitDepthInput bits (the vox9, vox10 and vox11
+///    sequences for example).
+/// 2. uvgFormat can voxelize the loaded geometry (enableVoxelization, voxelMin, voxelMax), mostly for Gaussian splats, possibly for point
+///    clouds with real coordinates. Its output is the input of the encoder.
+/// 3. The patch generation can lower the geometry precision by geoBitDepthShiftVoxel bits (this step also exists in TMC2, where the CTC
+///    do not use it). The points sharing the same coarse coordinates form one voxel. Without this step (geoBitDepthShiftVoxel = 0), each
+///    voxel is one point.
+/// 4. The refine segmentation groups the voxels into a coarser grid, geoBitDepthShiftRS bits below the input precision. Each cell of this
+///    grid is an rsVoxel. The rsVoxels only drive the classification and the neighborhood scores of the refine segmentation: the PPIs stay
+///    attached to the voxels.
+///
+/// Steps 3 and 4 are not voxelizations of the output geometry, but mappings: point to voxel (pointsIdToVoxelId) and voxel to rsVoxel
+/// (voxelsInRSVoxels) to attribute the PPIs on fewer elements, then voxel to point to give each point the PPI of its voxel. The patches
+/// are built from the points.
+///
+/// Where the voxel to point mapping happens depends on the patch segmentation:
+/// - TMC2, and uvgVPCCenc with useLPS=false: the voxel to point mapping is done before the patch segmentation. The connected components
+///   are formed by propagation between points sharing the same PPI.
+/// - LPS (useLPS=true): the first connected components are formed at the voxel level by rsVoxelBasedConnectedComponentsCreation, which
+///   propagates the PPIs over the rsVoxels and uses their classification (from SBPA or from the reference refine segmentation): the
+///   voxels of an rsVoxel with a uniform PPI join the connected component together, those of an M_DIRECT_EDGE rsVoxel one by one.
+///   connectedComponentsFilling then maps the voxels to their points. The recursive part of patchCreationLPS, which forms new connected
+///   components from the points left out of a patch (pointBasedConnectedComponentsCreation), works at the point level.
+///
+/// Naming rule in the patch generation:
+/// - points: the input points of the encoder (after steps 1 and 2);
+/// - voxels: the voxels of step 3, which are the points themselves when geoBitDepthShiftVoxel is 0;
+/// - rsVoxels: the cells of step 4.
 
 #pragma once
 
@@ -50,24 +81,24 @@ class PatchGeneration {
    private:
    // Normal-based 
    void computeNormals(std::vector<uvgutils::VectorN<double, 3>>& normals,
-                    const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry,
-                    const std::vector<std::vector<size_t>>& pointsNNList);
+                    const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& voxelsGeometry,
+                    const std::vector<std::vector<size_t>>& voxelsNNList);
 
    void orientNormals(std::vector<uvgutils::VectorN<double, 3>>& normals,
-                   const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry,
-                   const std::vector<std::vector<size_t>>& pointsNNList);
+                   const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& voxelsGeometry,
+                   const std::vector<std::vector<size_t>>& voxelsNNList);
 
 
    // PPI Segmentation 
       // Normal-Based
-   void initialSegmentation(std::vector<size_t>& pointsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& pointsNormals, 
-                             const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry,const size_t& frameId);
+   void initialSegmentation(std::vector<size_t>& voxelsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals, 
+                             const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& voxelsGeometry,const size_t& frameId);
     
 
    // For Normal-based with and without LPS
    template<typename keyType>
-   void refineSegmentation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,std::vector<size_t>& pointsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& pointsNormals, 
-                            const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry, const size_t& frameId);
+   void refineSegmentation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,std::vector<size_t>& voxelsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals, 
+                            const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& voxelsGeometry, const size_t& frameId);
 
 
       // Slice-Based
@@ -76,17 +107,17 @@ class PatchGeneration {
                             const std::vector<indexType>& childToParentX,
                             const std::vector<indexType>& childToParentY,
                             const std::vector<indexType>& childToParentZ,
-                            std::vector<size_t>& pointPPIs);
+                            std::vector<size_t>& voxelsPPIs);
 
    template<typename indexType>
-   void sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& pointsGeometry, std::vector<size_t>& voxelPPIs);
+   void sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& voxelsGeometry, std::vector<size_t>& voxelsPPIs);
 
 
    // For SBPA with LPS
    template<typename keyType>
-   void refineSegmentation_SBPA(std::vector<size_t>& pointsPPIs,
-                                       const std::vector<bool>& normalExists,
-                                       const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
+   void refineSegmentation_SBPA(std::vector<size_t>& voxelsPPIs,
+                                       const std::vector<bool>& voxelsHaveUnitNormal,
+                                       const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                                        const size_t& frameId);
 
    // Patch segmentation
@@ -98,9 +129,9 @@ class PatchGeneration {
                                       size_t& CCidx,
                                       std::vector<size_t>& voxelIdToCCId,
                                       std::vector<size_t>& sharedFifo,
-                                      const std::vector<size_t>& parentPointIndexInPG,std::vector<size_t>& ccToPPI);
+                                      const std::vector<size_t>& parentVoxelIdToVoxelId,std::vector<size_t>& ccToPPI);
 
-   void connectedComponentsFilling(std::vector<ConnectedComponent>& connectedComponents, const std::vector<typeVoxelId>& pointsIdToVoxelId, const std::vector<size_t>& voxelIdToCCId, const std::vector<size_t>& voxelPPIs, const size_t pointCount, const bool useFastSBPA, const bool useVoxelization, const bool discardInternalVoxels);
+   void connectedComponentsFilling(std::vector<ConnectedComponent>& connectedComponents, const std::vector<typeVoxelId>& pointsIdToVoxelId, const std::vector<size_t>& voxelIdToCCId, const std::vector<size_t>& voxelsPPIs, const size_t pointCount, const bool useFastSBPA, const bool useVoxelization, const bool discardInternalVoxels);
 
    template<typename keyType>
    void patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<size_t>& voxelsPPIs, const std::vector<typeVoxelId>& pointsIdToVoxelId, const bool useVoxelization);

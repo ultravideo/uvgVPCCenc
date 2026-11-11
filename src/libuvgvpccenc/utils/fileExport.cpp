@@ -418,12 +418,12 @@ void exportPointCloudPatchSegmentationColor(const std::shared_ptr<FrameContext>&
                     }
                     continue;
                 }
-                const size_t ptIndexL1 = patch.depthPCidxL1_[pos];
+                const size_t ptIndexL1 = patch.depthPointIdxL1_[pos];
                 attributes[ptIndexL1] = color;
                 pointColored[ptIndexL1] = true;
 
                 if (!p_->doubleLayer) continue;
-                const size_t ptIndexL2 = patch.depthPCidxL2_[pos];
+                const size_t ptIndexL2 = patch.depthPointIdxL2_[pos];
                 if (ptIndexL1 == ptIndexL2) continue;
                 attributes[ptIndexL2] = color;
                 pointColored[ptIndexL2] = true;
@@ -488,12 +488,12 @@ void exportPointCloudPatchSegmentationBorder(const std::shared_ptr<FrameContext>
                 if (!isBorder) continue;
 
                 // Colorer uniquement les points de bordure
-                const size_t ptIndexL1 = patch.depthPCidxL1_[pos];
+                const size_t ptIndexL1 = patch.depthPointIdxL1_[pos];
                 attributes[ptIndexL1] = borderColor;
                 pointColored[ptIndexL1] = true;
 
                 if (p_->doubleLayer) {
-                    const size_t ptIndexL2 = patch.depthPCidxL2_[pos];
+                    const size_t ptIndexL2 = patch.depthPointIdxL2_[pos];
                     if (ptIndexL1 != ptIndexL2) {
                         attributes[ptIndexL2] = borderColor;
                         pointColored[ptIndexL2] = true;
@@ -560,12 +560,12 @@ void exportPointCloudPatchSegmentationBorderBlank(const std::shared_ptr<FrameCon
                 if (!isBorder) continue;
 
                 // Colorer uniquement les points de bordure
-                const size_t ptIndexL1 = patch.depthPCidxL1_[pos];
+                const size_t ptIndexL1 = patch.depthPointIdxL1_[pos];
                 attributes[ptIndexL1] = borderColor;
                 pointColored[ptIndexL1] = true;
 
                 if (p_->doubleLayer) {
-                    const size_t ptIndexL2 = patch.depthPCidxL2_[pos];
+                    const size_t ptIndexL2 = patch.depthPointIdxL2_[pos];
                     if (ptIndexL1 != ptIndexL2) {
                         attributes[ptIndexL2] = borderColor;
                         pointColored[ptIndexL2] = true;

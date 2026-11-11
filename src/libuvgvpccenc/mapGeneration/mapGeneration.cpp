@@ -129,9 +129,9 @@ void writePatchT(const uvgvpcc_enc::Patch& patch, const size_t& imageSize, const
     const size_t imageSize2 = 2 * imageSize;
 
     const auto* depthL1 = patch.depthL1_.data();
-    const auto* depthPCidxL1 = patch.depthPCidxL1_.data();
+    const auto* depthPCidxL1 = patch.depthPointIdxL1_.data();
     const auto* depthL2 = patch.depthL2_.data();
-    const auto* depthPCidxL2 = patch.depthPCidxL2_.data();
+    const auto* depthPCidxL2 = patch.depthPointIdxL2_.data();
     const auto& attributes = frame->pointsAttribute;
 
     auto* occMap = frame->occupancyMap->data();
@@ -210,9 +210,9 @@ void writePatches(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const
     for (uvgvpcc_enc::Patch& patch : *frame->patchList) {
         std::vector<typeGeometryInput>().swap(patch.depthL1_);
         std::vector<typeGeometryInput>().swap(patch.depthL2_);
-        std::vector<typeVoxelId>().swap(patch.depthPCidxL1_);
-        std::vector<typeVoxelId>().swap(patch.depthPCidxL2_);
-        std::vector<uint8_t>().swap(patch.patchOccupancyMap_);
+        std::vector<typeVoxelId>().swap(patch.depthPointIdxL1_);
+        std::vector<typeVoxelId>().swap(patch.depthPointIdxL2_);
+        std::vector<uint8_t>().swap(patch.ppBlockOccupancyMap_);
     }    
 }
 void allocateMaps(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const size_t& gofMapsHeight) {
