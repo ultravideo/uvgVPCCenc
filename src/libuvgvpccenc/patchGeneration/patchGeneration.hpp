@@ -45,7 +45,7 @@ class PatchGeneration {
    PatchGeneration(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frameInput);
 
    // Main function called by the job
-   static void generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameContext> frameInput); //TODO(lf): can it be const ?
+   static void generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameContext> frameInput);
    
    private:
    // Normal-based 

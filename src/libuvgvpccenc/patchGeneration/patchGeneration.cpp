@@ -93,7 +93,6 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
 
     PatchGeneration patchGenerator(frame);
 
-    // todo(mf): add the condition for export intermediates files
     if(p_->exportStatistics){
         // First occurence of the StatCollector for each frame
         stats.init(frame->frameId);
@@ -154,7 +153,7 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
         }
     }
 
-    // TODO(lf): Discard les points enfants ('asurer que rien n'itère à partir de voxelsPPIs size)
+    // TODO(lf): Discard the child points (make sure that nothing iterates up to the size of voxelsPPIs)
 
     // Patch segmentation //
     // keyType is for location1D, which concatenate X, Y and Z coordinates in one number.
@@ -211,7 +210,7 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     }
 
     // Sort patches //
-    // Sort patches from the biggest to the smallest // // TODO(lf): might be better to use area ?
+    // Sort patches from the biggest to the smallest //
     // Notice that after this sorting, the patch Id does not correspond to the position of the patch in the frame.patchList
     std::sort((*frame->patchList).begin(), (*frame->patchList).end(), [](const uvgvpcc_enc::Patch& patchA, const uvgvpcc_enc::Patch& patchB) {
         return std::max(patchA.widthInPixel_, patchA.heightInPixel_) > std::max(patchB.widthInPixel_, patchB.heightInPixel_);

@@ -608,7 +608,7 @@ inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::s
     constexpr size_t bitangentAxis = getPatchBitangentAxis<Ppi>();
     constexpr bool projectionMode = getPatchProjectionMode<Ppi>();
     
-    const size_t dsRes = p_->occupancyMapDSResolution; // TODO(lf) TODO(mf) One day, the peak per block filter will not be linked to occ ds but to something else (maybe constant). Temporary fix for om ds == 1 is to set this filter block size to 2x2.
+    const size_t dsRes = p_->occupancyMapDSResolution;
     const size_t width = cc.maxU - cc.minU;
     const size_t height = cc.maxV - cc.minV;
     
@@ -625,7 +625,8 @@ inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::s
     
     const size_t quantizerPatchSize = std::max(dsRes, std::max(ppbRes,p_->patchPackingBlockSize));
 
-    patch.widthInPixel_ = uvgutils::roundUp(width + 1, quantizerPatchSize); // TODO(lf) do we need the plus 1 ?
+    // The patch holds points at minU and at maxU: it is maxU - minU + 1 pixels wide (same for the height).
+    patch.widthInPixel_ = uvgutils::roundUp(width + 1, quantizerPatchSize);
     patch.heightInPixel_ = uvgutils::roundUp(height + 1, quantizerPatchSize);
 
     patch.widthInPPBlk_ = patch.widthInPixel_ / p_->patchPackingBlockSize; 
@@ -817,7 +818,8 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     // patch.heightInPixel_ = uvgutils::roundUp(height + 1, dsRes);
     // -----------
 
-    patch.widthInPixel_ = uvgutils::roundUp(width + 1, quantizerPatchSize); // TODO(lf) do we need the plus 1 ?
+    // The patch holds points at minU and at maxU: it is maxU - minU + 1 pixels wide (same for the height).
+    patch.widthInPixel_ = uvgutils::roundUp(width + 1, quantizerPatchSize);
     patch.heightInPixel_ = uvgutils::roundUp(height + 1, quantizerPatchSize);
     patch.widthInPPBlk_ = patch.widthInPixel_ / p_->patchPackingBlockSize; 
     patch.heightInPPBlk_ = patch.heightInPixel_ / p_->patchPackingBlockSize;
@@ -1086,7 +1088,7 @@ template void PatchGeneration::patchSegmentation<uint16_t>(
 ////////////////////////////////////////////////////////////////// NEW PATCH SEGMENTATION ////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-template <typename keyType, bool isFastPresetSBPA> // TODO(lf) rename to use applyRSOnInternalVoxels instead
+template <typename keyType, bool applyRSOnInternalVoxels>
 inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::vector<size_t>& voxelsPPIs,
                                       size_t& CCidx, // serve as CCCount at the end of this function
                                       std::vector<size_t>& voxelIdToCCId,
@@ -1116,7 +1118,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
             // Find a voxel inside that is not in a patch
             bool voxFound = false;
             for(size_t vox_idx : voxListInRSVoxels[seedRSVoxIndex]) {
-                if constexpr (isFastPresetSBPA) {vox_idx = parentVoxelIndexInPG[vox_idx];}
+                if constexpr (applyRSOnInternalVoxels) {vox_idx = parentVoxelIndexInPG[vox_idx];}
                 // If such a voxel is found, its PPI defines the CCppi
                 if(voxelIsInAPatch[vox_idx] == false && voxFound == false) {
                     ppiCC = voxelsPPIs[vox_idx];
@@ -1143,7 +1145,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
             ppiCC = RSvoxAttributeList[seedRSVoxIndex].voxPPI_;
             // For the voxels inside the RS voxel
             for(auto vox_idx : voxListInRSVoxels[seedRSVoxIndex]) {
-                if constexpr (isFastPresetSBPA) {vox_idx = parentVoxelIndexInPG[vox_idx];}
+                if constexpr (applyRSOnInternalVoxels) {vox_idx = parentVoxelIndexInPG[vox_idx];}
                 // the voxel is in a patch
                 voxelIsInAPatch[vox_idx] = true;
                 // Attribution to the CC
@@ -1166,7 +1168,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
                     bool hasAVoxPPI = false;
                     // For all voxels in the RS voxel
                     for(auto vox_idx : voxListInRSVoxels[adjRSVoxidx]) {
-                        if constexpr (isFastPresetSBPA) {vox_idx = parentVoxelIndexInPG[vox_idx];}
+                        if constexpr (applyRSOnInternalVoxels) {vox_idx = parentVoxelIndexInPG[vox_idx];}
                         // If the voxel's PPI is the same as the CCppi
                         if(voxelsPPIs[vox_idx] == ppiCC && voxelIsInAPatch[vox_idx] == false) {
                             // We put the voxel in the CC
@@ -1186,7 +1188,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
                         voxRSIsInAPatch[adjRSVoxidx] = true;
                         // We put all of its voxel in the patch
                         for(auto vox_idx : voxListInRSVoxels[adjRSVoxidx]) {
-                            if constexpr (isFastPresetSBPA) {vox_idx = parentVoxelIndexInPG[vox_idx];}
+                            if constexpr (applyRSOnInternalVoxels) {vox_idx = parentVoxelIndexInPG[vox_idx];}
                             voxelIsInAPatch[vox_idx] = true;
                             voxelIdToCCId[vox_idx] = CCidx;
                         }

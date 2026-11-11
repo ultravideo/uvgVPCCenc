@@ -80,7 +80,8 @@ atlas_tile_header atlas_context::create_atlas_tile_header(size_t frameIndex, siz
 }
 
 patch_data_unit atlas_context::create_patch_data_unit(const uvgvpcc_enc::Patch& patchUVG, const size_t& min_level) const {
-    const size_t level_of_detail_x = 1; // TODO why is it constant ?
+    // The encoder does not scale the patches (afps_lod_mode_enabled_flag is false), so the level of detail is always 1
+    const size_t level_of_detail_x = 1;
     const size_t level_of_detail_y = 1;
     
     patch_data_unit pdu;
@@ -146,8 +147,6 @@ atlas_tile_data_unit atlas_context::create_atlas_tile_data_unit(
     
     assert(ath.ath_type == ATH::I_TILE || ath.ath_type == ATH::P_TILE);
     atlas_tile_data_unit atdu;
-    const size_t level_of_detail_x = 1; // TODO why is it constant ?
-    const size_t level_of_detail_y = 1;
     const size_t min_level = static_cast<size_t>(std::pow(2., ath.ath_pos_min_d_quantizer));
 
     const auto& gof = frameUVG->gof.lock();

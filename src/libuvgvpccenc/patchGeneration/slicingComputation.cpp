@@ -1058,7 +1058,7 @@ void PatchGeneration::childPPIAttribution(const std::shared_ptr<uvgvpcc_enc::Fra
                                    const std::vector<indexType>& childToParentZ, 
                          std::vector<size_t>& voxelPPIs) {
     const size_t n = voxelPPIs.size();
-    auto& voxChildIdToVoxParentId = *frame->voxChildIdToVoxParentId; //TODO(lf): check if all those ref can be const
+    auto& voxChildIdToVoxParentId = *frame->voxChildIdToVoxParentId;
 
     for (indexType i = 0; i < n; ++i) {
         // i est l'indice de l'enfant

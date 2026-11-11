@@ -596,6 +596,8 @@ template void PatchGeneration::refineSegmentation<uint64_t>(const std::shared_pt
 // - Stopping the iterations once one changes nothing (exact): it never happens, some points change their PPI up to the last iteration.
 // - Stopping once the state alternates between two states (points switching between two PPIs, exact by keeping the state of the final
 //   parity): it never happens either, the changing points drift instead of alternating.
+// - Stopping once the number of points that changed their PPI in an iteration falls under a threshold (changes the bitstream): the bitstream
+//   grows and the encoding is barely faster, the iterations being a small part of the encoding time once spread over the threads.
 // - Iterating over the active voxels only: the scan of the inactive voxels is cheap compared with the sums over the neighbors, and an exact
 //   list of the active voxels must be updated within the iteration, as the classes of the neighbors change during it.
 // Kept: compact voxel attributes (32-bit scores) and the list of the refined voxels instead of a flag on every voxel, which make the

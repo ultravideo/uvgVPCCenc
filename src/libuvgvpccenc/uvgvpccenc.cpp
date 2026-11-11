@@ -594,7 +594,6 @@ void setMode() {
     }
 }
 
-// TODO(lf)check in debug mode for example if rate and occupancyMapDSResolution are both in the lib command line TODO(lf)a warning
 // The intermediate files, the statistics and the job timeline are all written in the intermediate files directory.
 bool usesIntermediateFilesDir() { return p_->exportIntermediateFiles || p_->exportStatistics || p_->timerLog; }
 

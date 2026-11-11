@@ -73,9 +73,9 @@ void addNeighborsSeed(const std::vector<uvgutils::VectorN<double, 3>>& normals, 
                       std::priority_queue<WeightedEdge>& edges) {
     // warning : we use the hypothesis that the knn search always return the query point as the first indexed point (index=0). This query
     // point is always visited at this moment. TODO(lf): this may change in the future
-    for (size_t i = 1; i < nnCount; ++i) {  // TODO(lf) use auto or other structure, as the "i" is not used
-        // size_t index = nnIndices[i];
-        size_t const index = pointsNNList[currentIdx][i];
+    const auto& neighbors = pointsNNList[currentIdx];
+    for (size_t i = 1; i < nnCount; ++i) {
+        const size_t index = neighbors[i];
         if (visited[index]) {
             accumulatedNormals += normals[index];
             ++numberOfNormals;
