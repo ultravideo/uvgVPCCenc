@@ -379,19 +379,19 @@ template<typename indexType>
 void internalPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
 const std::vector<indexType>& childToParentX,
                          const std::vector<indexType>& childToParentY,
-                         const std::vector<indexType>& childToParentZ, std::vector<size_t>& voxelsPPIs) {
+                         const std::vector<indexType>& childToParentZ, std::vector<PPI>& voxelsPPIs) {
     const size_t n = voxelsPPIs.size();
 
     for (indexType i = 0; i < n; ++i) {
-        size_t& ppi = voxelsPPIs[i];
+        PPI& ppi = voxelsPPIs[i];
 
-        if (ppi < 6) continue;
+        if (isProjectionPlane(ppi)) continue;
 
-        const size_t y = voxelsPPIs[childToParentY[i]];
-        const size_t x = voxelsPPIs[childToParentX[i]];
-        const size_t z = voxelsPPIs[childToParentZ[i]];
+        const PPI y = voxelsPPIs[childToParentY[i]];
+        const PPI x = voxelsPPIs[childToParentX[i]];
+        const PPI z = voxelsPPIs[childToParentZ[i]];
 
-        assert(x < 6 && y < 6 && z < 6);
+        assert(isProjectionPlane(x) && isProjectionPlane(y) && isProjectionPlane(z));
 
         if(x == y || x == z) {
             ppi = x;
@@ -805,7 +805,6 @@ inline void axisSlicesWeaving(const std::vector<uvgutils::VectorN<typeGeometryIn
 
 
 
-// TODO(lf): use PPI type everywhere
 
 // Set the normal for weighted voxels
 inline uvgutils::VectorN<double, 3> ppiToNormal(const PPI& ppi) {
@@ -832,29 +831,29 @@ inline uvgutils::VectorN<double, 3> ppiToNormal(const PPI& ppi) {
 // The refine segmentation weights its decision with the normal of each voxel. In TMC2, this normal comes from the normal computation
 // (estimated from the nearest neighbors). SBPA computes no normal: when two axes give the same PPI, the voxel takes the unit normal of
 // this projection plane (hasUnitNormal). Otherwise, it has no normal and only the PPIs of its neighbors decide its refined PPI.
-inline size_t getParentPpi(const PPI& ppiX, const PPI& ppiY, const PPI& ppiZ, const size_t& nAttributions, bool& hasUnitNormal) {
-    if (nAttributions == 1) return UNDEFINED_PARENT_PPI;
+inline PPI getParentPpi(const PPI& ppiX, const PPI& ppiY, const PPI& ppiZ, const size_t& nAttributions, bool& hasUnitNormal) {
+    if (nAttributions == 1) return PPI::undefinedParent;
 
     // If two axes agree → choose that PPI and mark voxel as weighted (unity normal)
     if (ppiX == ppiY || ppiZ == ppiY) {
         hasUnitNormal = true;
-        return static_cast<size_t>(ppiY);
+        return ppiY;
     }
     if (ppiX == ppiZ) {
         hasUnitNormal = true;
-        return static_cast<size_t>(ppiX);
+        return ppiX;
     }
     if (nAttributions == 3) {
         // All axis ppi differ → pick Y-axis PPI, but voxel is not weighted (normal stays (0,0,0))
-        return static_cast<size_t>(ppiY);
+        return ppiY;
     }
 
     // nAttributions==2 but the two temporary axis ppi differ → undefined parent
-    return UNDEFINED_PARENT_PPI;
+    return PPI::undefinedParent;
 }
 
 template<typename indexType>
-inline size_t getUndefinedParentPpi(const std::vector<size_t>& voxelsPPIs, const PPI& ppiX, const PPI& ppiY, const PPI& ppiZ,
+inline PPI getUndefinedParentPpi(const std::vector<PPI>& voxelsPPIs, const PPI& ppiX, const PPI& ppiY, const PPI& ppiZ,
                                     const std::vector<indexType>& childToParentX,
                                     const std::vector<indexType>& childToParentY,
                                     const std::vector<indexType>& childToParentZ, const size_t& idx) {
@@ -866,33 +865,33 @@ inline size_t getUndefinedParentPpi(const std::vector<size_t>& voxelsPPIs, const
 
     // Inherit from parent along Y-axis if this axis has no PPI
     if (ppiY == PPI::notAssigned) {
-        const size_t ppiParentY = voxelsPPIs[childToParentY[idx]];
-        if (ppiParentY < 6) {
+        const PPI ppiParentY = voxelsPPIs[childToParentY[idx]];
+        if (isProjectionPlane(ppiParentY)) {
             return ppiParentY;
         }
     }
 
     // Inherit from parent along X-axis
     if (ppiX == PPI::notAssigned) {
-        const size_t ppiParentX = voxelsPPIs[childToParentX[idx]];
-        if (ppiParentX < 6) {
+        const PPI ppiParentX = voxelsPPIs[childToParentX[idx]];
+        if (isProjectionPlane(ppiParentX)) {
             return ppiParentX;
         }
     }
 
     // Inherit from parent along Z-axis
     if (ppiZ == PPI::notAssigned) {
-        const size_t ppiParentZ = voxelsPPIs[childToParentZ[idx]];
-        if (ppiParentZ < 6) {
+        const PPI ppiParentZ = voxelsPPIs[childToParentZ[idx]];
+        if (isProjectionPlane(ppiParentZ)) {
             return ppiParentZ;
         }
     }
 
     // If no inheritance is possible → fallback to already assigned axis PPIs.
     // Axis priority: Y first, then X, then Z.
-    if (ppiY != PPI::notAssigned) return static_cast<size_t>(ppiY);
-    if (ppiX != PPI::notAssigned) return static_cast<size_t>(ppiX);
-    return static_cast<size_t>(ppiZ);
+    if (ppiY != PPI::notAssigned) return ppiY;
+    if (ppiX != PPI::notAssigned) return ppiX;
+    return ppiZ;
 }
 
 // TODO(lf): in the end handle all memory swap etc...
@@ -902,8 +901,8 @@ void finalPPIAttributionFastPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
                                    const std::vector<PPI>& voxelsPPIsX, const std::vector<PPI>& voxelsPPIsY, const std::vector<PPI>& voxelsPPIsZ,
                                    const std::vector<indexType>& childToParentX,
                                    const std::vector<indexType>& childToParentY,
-                                   const std::vector<indexType>& childToParentZ, std::vector<size_t>& voxelsPPIs,
-                                   std::vector<size_t>& parentVoxelsPPIs,
+                                   const std::vector<indexType>& childToParentZ, std::vector<PPI>& voxelsPPIs,
+                                   std::vector<PPI>& parentVoxelsPPIs,
                                    std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& parentVoxelsGeometry,
                                    std::vector<bool>& voxelsHaveUnitNormal,
                                    std::vector<size_t>& parentVoxelIdToVoxelId) {
@@ -922,7 +921,7 @@ void finalPPIAttributionFastPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
     // 1) Only parent voxels are refined (need for temporary data structure).
     // 2) After refinement, children inherit PPI from their parents.
 
-    // std::vector<size_t> parentVoxelsPPIs(nbVoxels);
+    // std::vector<PPI> parentVoxelsPPIs(nbVoxels);
     // std::vector<uvgutils::VectorN<typeGeometryInput, 3>> parentVoxelsGeometry(nbVoxels);
     // std::vector<bool> voxelsHaveUnitNormal(nbVoxels, false);
     // std::vector<size_t> parentVoxelIdToVoxelId(nbVoxels);
@@ -947,7 +946,7 @@ void finalPPIAttributionFastPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
         voxelsPPIs[voxelIndex] = getParentPpi(ppiX, ppiY, ppiZ, nAttributions, hasUnitNormal);
 
 
-        if (voxelsPPIs[voxelIndex] == UNDEFINED_PARENT_PPI) {
+        if (voxelsPPIs[voxelIndex] == PPI::undefinedParent) {
             // Mark as undefined parent, will be resolved later.
             continue;
         }
@@ -966,8 +965,8 @@ void finalPPIAttributionFastPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
 
     // Handle undefined parents (always considered non-weighted → normal (0,0,0)).
     for (size_t voxelIndex = 0; voxelIndex < nbVoxels; ++voxelIndex) {
-        if (voxelsPPIs[voxelIndex] != UNDEFINED_PARENT_PPI) continue;
-        const size_t parentPpi = getUndefinedParentPpi(voxelsPPIs, voxelsPPIsX[voxelIndex], voxelsPPIsY[voxelIndex], voxelsPPIsZ[voxelIndex],
+        if (voxelsPPIs[voxelIndex] != PPI::undefinedParent) continue;
+        const PPI parentPpi = getUndefinedParentPpi(voxelsPPIs, voxelsPPIsX[voxelIndex], voxelsPPIsY[voxelIndex], voxelsPPIsZ[voxelIndex],
                                                        childToParentX, childToParentY, childToParentZ, voxelIndex);
 
         // Store undefined parent in the sublist for refine segmentation.
@@ -997,7 +996,7 @@ void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
                                    const std::vector<PPI>& voxelsPPIsX, const std::vector<PPI>& voxelsPPIsY, const std::vector<PPI>& voxelsPPIsZ,
                                    const std::vector<indexType>& childToParentX,
                                    const std::vector<indexType>& childToParentY,
-                                   const std::vector<indexType>& childToParentZ, std::vector<size_t>& voxelsPPIs,
+                                   const std::vector<indexType>& childToParentZ, std::vector<PPI>& voxelsPPIs,
                                    std::vector<bool>& voxelsHaveUnitNormal) {
     const size_t nbVoxels = voxelsGeometry.size();
 
@@ -1033,7 +1032,7 @@ void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
 
     // Handle undefined parent voxels (always considered non-weighted → normal (0,0,0)):
     for (size_t voxelIndex = 0; voxelIndex < nbVoxels; ++voxelIndex) {
-        if (voxelsPPIs[voxelIndex] != UNDEFINED_PARENT_PPI) continue;
+        if (voxelsPPIs[voxelIndex] != PPI::undefinedParent) continue;
         voxelsPPIs[voxelIndex] = getUndefinedParentPpi(voxelsPPIs, voxelsPPIsX[voxelIndex], voxelsPPIsY[voxelIndex], voxelsPPIsZ[voxelIndex],
                                                      childToParentX, childToParentY, childToParentZ, voxelIndex);
     }
@@ -1058,22 +1057,22 @@ void PatchGeneration::childPPIAttribution(const std::shared_ptr<uvgvpcc_enc::Fra
                                    const std::vector<indexType>& childToParentX,
                                    const std::vector<indexType>& childToParentY,
                                    const std::vector<indexType>& childToParentZ, 
-                         std::vector<size_t>& voxelsPPIs) {
+                         std::vector<PPI>& voxelsPPIs) {
     const size_t n = voxelsPPIs.size();
     auto& voxChildIdToVoxParentId = *frame->voxChildIdToVoxParentId;
 
     for (indexType i = 0; i < n; ++i) {
         // i est l'indice de l'enfant
         // childToParentY.at(i) est l'indice du parent dans X
-        size_t& ppi = voxelsPPIs[i];
+        PPI& ppi = voxelsPPIs[i];
 
-        if (ppi < 6) continue;
+        if (isProjectionPlane(ppi)) continue;
 
-        const size_t yPPI = voxelsPPIs[childToParentY.at(i)];
-        const size_t xPPI = voxelsPPIs[childToParentX.at(i)];
-        const size_t zPPI = voxelsPPIs[childToParentZ.at(i)];
+        const PPI yPPI = voxelsPPIs[childToParentY.at(i)];
+        const PPI xPPI = voxelsPPIs[childToParentX.at(i)];
+        const PPI zPPI = voxelsPPIs[childToParentZ.at(i)];
 
-        assert(xPPI < 6 && yPPI < 6 && zPPI < 6);
+        assert(isProjectionPlane(xPPI) && isProjectionPlane(yPPI) && isProjectionPlane(zPPI));
 
         if(xPPI == yPPI || xPPI == zPPI) {
             ppi = xPPI;
@@ -1090,7 +1089,7 @@ void PatchGeneration::childPPIAttribution(const std::shared_ptr<uvgvpcc_enc::Fra
 }
 
 template<typename indexType>
-void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<size_t>& voxelsPPIs) {
+void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<PPI>& voxelsPPIs) {
     const size_t gbdVox = p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel;
     const size_t nbMaxSlices = 1ULL << gbdVox;
     const size_t frameId = frame_->frameId;
@@ -1124,7 +1123,7 @@ void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc
 
     // Final PPI attribution
     if (p_->applyRSOnInternalVoxels == false) {
-        std::vector<size_t> parentVoxelsPPIs(nbVoxels);
+        std::vector<PPI> parentVoxelsPPIs(nbVoxels);
         std::vector<uvgutils::VectorN<typeGeometryInput, 3>> parentVoxelsGeometry(nbVoxels);
         std::vector<bool> voxelsHaveUnitNormal(nbVoxels, false);
         auto& parentVoxelIdToVoxelId = *frame->parentVoxelIdToVoxelId;
@@ -1185,6 +1184,6 @@ void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc
     }
 }
 
-template void PatchGeneration::sliceBasedPPIAttribution<uint16_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<size_t>& voxelsPPIs);
-template void PatchGeneration::sliceBasedPPIAttribution<uint32_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<size_t>& voxelsPPIs);
-template void PatchGeneration::sliceBasedPPIAttribution<uint64_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<size_t>& voxelsPPIs);
+template void PatchGeneration::sliceBasedPPIAttribution<uint16_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<PPI>& voxelsPPIs);
+template void PatchGeneration::sliceBasedPPIAttribution<uint32_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<PPI>& voxelsPPIs);
+template void PatchGeneration::sliceBasedPPIAttribution<uint64_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<PPI>& voxelsPPIs);

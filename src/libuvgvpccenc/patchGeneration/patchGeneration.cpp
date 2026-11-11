@@ -75,7 +75,7 @@ void computePointsNNList(std::vector<std::vector<size_t>>& voxelsNNList,
     }
 }
 
-inline void applyVoxelsDataToPoints(const std::vector<size_t>& voxelsPPIs, std::vector<size_t>& pointsPPIs,
+inline void applyVoxelsDataToPoints(const std::vector<PPI>& voxelsPPIs, std::vector<PPI>& pointsPPIs,
                                     const std::vector<typeVoxelId>& pointsIdToVoxelId) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Apply voxel data to points.\n");    
     for (size_t pointIndex = 0; pointIndex < pointsIdToVoxelId.size(); ++pointIndex) {
@@ -117,7 +117,7 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     }
 
     auto& voxelsPPIs = *frame->voxelsPPIs;
-    voxelsPPIs.resize(voxelsGeometry.size(),PPI_NON_ASSIGNED);
+    voxelsPPIs.resize(voxelsGeometry.size(),PPI::notAssigned);
     if (p_->useSBPA) {
         const size_t pointCount = voxelsGeometry.size();
         if(pointCount <= std::numeric_limits<std::uint16_t>::max()) {
@@ -200,8 +200,8 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
 
     std::vector<uvgutils::VectorN<typeGeometryInput, 3>>().swap(*frame->voxelsGeometry);
     std::vector<typeVoxelId>().swap(*frame->pointsIdToVoxelId);
-    std::vector<size_t>().swap(*frame->voxelsPPIs);
-    std::vector<size_t>().swap(*frame->pointsPPIs);
+    std::vector<PPI>().swap(*frame->voxelsPPIs);
+    std::vector<PPI>().swap(*frame->pointsPPIs);
 
 
 

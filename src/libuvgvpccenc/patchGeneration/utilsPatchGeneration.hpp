@@ -210,7 +210,7 @@ struct ConnectedComponent {
     typeGeometryInput minV{g_infiniteDepth};
     typeGeometryInput maxU{0};
     typeGeometryInput maxV{0};    
-    size_t ppi;
+    PPI ppi;
     size_t tangentAxis;
     size_t bitangentAxis;
 
@@ -219,35 +219,35 @@ struct ConnectedComponent {
         points.reserve(p_->reserveCountCC);
     }
 
-    explicit ConnectedComponent(const size_t& ppi) {
+    explicit ConnectedComponent(const PPI ppi) {
         setPPI(ppi);
         points.reserve(p_->reserveCountCC);
     }
 
-    void setPPI(const size_t& ppi) {
+    void setPPI(const PPI ppi) {
         this->ppi = ppi;
         switch (ppi) {
-            case 0:
+            case PPI::ppi0:
                 tangentAxis = 2;
                 bitangentAxis = 1;
                 break;
-            case 1:
+            case PPI::ppi1:
                 tangentAxis = 2;
                 bitangentAxis = 0;
                 break;
-            case 2:
+            case PPI::ppi2:
                 tangentAxis = 0;
                 bitangentAxis = 1;
                 break;
-            case 3:
+            case PPI::ppi3:
                 tangentAxis = 2;
                 bitangentAxis = 1;
                 break;
-            case 4:
+            case PPI::ppi4:
                 tangentAxis = 2;
                 bitangentAxis = 0;
                 break;
-            case 5:
+            case PPI::ppi5:
                 tangentAxis = 0;
                 bitangentAxis = 1;
                 break;

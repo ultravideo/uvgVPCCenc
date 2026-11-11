@@ -199,32 +199,32 @@ inline void pointBasedConnectedComponentCreation(const std::shared_ptr<uvgvpcc_e
     }
 }
 
-template <size_t Ppi>
+template <PPI Ppi>
 constexpr size_t getPatchNormalAxis() {
-    assert(Ppi < 6);
-    if constexpr (Ppi == 0 || Ppi == 3) return 0;
-    if constexpr (Ppi == 1 || Ppi == 4) return 1;
+    assert(isProjectionPlane(Ppi));
+    if constexpr (Ppi == PPI::ppi0 || Ppi == PPI::ppi3) return 0;
+    if constexpr (Ppi == PPI::ppi1 || Ppi == PPI::ppi4) return 1;
     return 2;
 }
 
-template <size_t Ppi>
+template <PPI Ppi>
 constexpr size_t getPatchTangentAxis() {
-    assert(Ppi < 6);
-    if constexpr (Ppi == 2 || Ppi == 5) return 0;
+    assert(isProjectionPlane(Ppi));
+    if constexpr (Ppi == PPI::ppi2 || Ppi == PPI::ppi5) return 0;
     return 2;
 }
 
-template <size_t Ppi>
+template <PPI Ppi>
 constexpr size_t getPatchBitangentAxis() {
-    assert(Ppi < 6);
-    if constexpr (Ppi == 1 || Ppi == 4) return 0;
+    assert(isProjectionPlane(Ppi));
+    if constexpr (Ppi == PPI::ppi1 || Ppi == PPI::ppi4) return 0;
     return 1;
 }
 
-template <size_t Ppi>
+template <PPI Ppi>
 constexpr bool getPatchProjectionMode() {
-    assert(Ppi < 6);
-    if constexpr (Ppi == 0 || Ppi == 1 || Ppi == 2) return 0 ;
+    assert(isProjectionPlane(Ppi));
+    if constexpr (Ppi == PPI::ppi0 || Ppi == PPI::ppi1 || Ppi == PPI::ppi2) return 0 ;
     return 1;
 }
 
@@ -353,7 +353,7 @@ inline void setPatchL1(Patch& patch, const int& extremum_D, const std::vector<ty
     }
 }
 
-template <typename keyType, size_t Ppi, bool DoubleLayer>
+template <typename keyType, PPI Ppi, bool DoubleLayer>
 inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, Patch& patch,
                           robin_hood::unordered_map<keyType, size_t>& mapLocation1D, std::vector<bool>& pointIsInAPatch,
                           const typeGeometryInput& extremum_D, robin_hood::unordered_set<keyType>& resamplePointSetLocation1D) {
@@ -483,7 +483,7 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
     }
 }
 
-template <typename keyType, size_t Ppi, bool DoubleLayer>
+template <typename keyType, PPI Ppi, bool DoubleLayer>
 inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, Patch& patch,
                           std::vector<size_t>& recycledPointIndices,
                           const typeGeometryInput& extremum_D) {
@@ -597,7 +597,7 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
     }
 }
 
-template <typename keyType,size_t Ppi>
+template <typename keyType,PPI Ppi>
 inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                         std::vector<bool>& pointIsInAPatch, robin_hood::unordered_map<keyType, size_t>& mapLocation1D,
                         robin_hood::unordered_set<keyType>& resamplePointSetLocation1D,
@@ -680,7 +680,7 @@ template <typename keyType, bool FirstIteration>
 inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::vector<bool>& pointCanBeASeed,
                                       const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                                       const robin_hood::unordered_set<keyType>& resamplePointSetLocation1D,
-                                      const std::vector<size_t>& pointsPPIs,
+                                      const std::vector<PPI>& pointsPPIs,
                                       std::array<robin_hood::unordered_map<keyType, size_t>, 6>& mapList,
                                       std::vector<ConnectedComponent>& connectedComponents,
                                       std::vector<size_t>& sharedFifo) {
@@ -701,9 +701,9 @@ inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::v
         }
         // There is no neighboring point of this seed that is in the resample. It is then a correct seed.
         
-        const size_t ppiCC = pointsPPIs[seedIndex];
+        const PPI ppiCC = pointsPPIs[seedIndex];
         if(p_->discardInternalVoxels) {
-            if(ppiCC == PPI_NON_ASSIGNED) {
+            if(ppiCC == PPI::notAssigned) {
                 continue;
             }
         }
@@ -719,12 +719,12 @@ inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::v
 
 
         connectedComponents.emplace_back(ppiCC);
-        createConnectedComponent<keyType>(frame, seedIndex, pointIsInAPatch, connectedComponents.back(), mapList[ppiCC], ptSeed, sharedFifo);
+        createConnectedComponent<keyType>(frame, seedIndex, pointIsInAPatch, connectedComponents.back(), mapList[toIndex(ppiCC)], ptSeed, sharedFifo);
     }
 }
 template <typename keyType>
 inline void pointBasedConnectedComponentsCreation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-                                                  const size_t ppi,
+                                                  const PPI ppi,
                                                   robin_hood::unordered_map<keyType, size_t>& recycledPoints,
                                                   std::vector<ConnectedComponent>& connectedComponents,
                                                   std::vector<size_t>& sharedFifo) {
@@ -761,7 +761,7 @@ inline bool canReachMinNAP(const size_t pointCount, const size_t adjustedMinNAP)
     return (pointCount * (pointCount - 1)) > (4 * adjustedMinNAP);
 }
 
-template <typename keyType,size_t Ppi>
+template <typename keyType,PPI Ppi>
 inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                         std::vector<typeGeometryInput>& sharedPeakPerBlock,std::vector<size_t>& sharedFifo,std::vector<size_t>& sharedRecycledPointsIndices,
                     const size_t& quantizerPatchSize
@@ -933,7 +933,7 @@ void collectLostPoints(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, 
 }  // Anonymous namespace
 
 template<typename keyType>
-void PatchGeneration::patchSegmentation(const std::vector<size_t>& pointsPPIs) {
+void PatchGeneration::patchSegmentation(const std::vector<PPI>& pointsPPIs) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",
                                                      "Patch segmentation of frame " + std::to_string(frame_->frameId) + "\n");
 
@@ -955,13 +955,13 @@ void PatchGeneration::patchSegmentation(const std::vector<size_t>& pointsPPIs) {
     for (size_t ptIndex = 0; ptIndex < pointCount; ++ptIndex) {
         const keyType pointLocation1D = location1DFromPoint<keyType>(frame_->pointsGeometry[ptIndex],gbd,gbd2);
         if(p_->discardInternalVoxels) {
-            if (pointsPPIs[ptIndex] == PPI_NON_ASSIGNED) {
+            if (pointsPPIs[ptIndex] == PPI::notAssigned) {
                 continue;
             }
         } else {
-            assert(pointsPPIs[ptIndex] < 6);
+            assert(isProjectionPlane(pointsPPIs[ptIndex]));
         }
-        mapList[pointsPPIs[ptIndex]].emplace(pointLocation1D, ptIndex);
+        mapList[toIndex(pointsPPIs[ptIndex])].emplace(pointLocation1D, ptIndex);
     }
     
     robin_hood::unordered_set<keyType> resamplePointSetLocation1D;
@@ -993,23 +993,23 @@ void PatchGeneration::patchSegmentation(const std::vector<size_t>& pointsPPIs) {
             patch.patchIndex_ = patchList.size();
 
             switch (cc.ppi) {
-                case 0:
-                    createPatch<keyType,0>(patch, cc, frame_, pointIsInAPatch, mapList[0], resamplePointSetLocation1D, sharedPeakPerBlock);
+                case PPI::ppi0:
+                    createPatch<keyType, PPI::ppi0>(patch, cc, frame_, pointIsInAPatch, mapList[0], resamplePointSetLocation1D, sharedPeakPerBlock);
                     break;
-                case 1:
-                    createPatch<keyType,1>(patch, cc, frame_, pointIsInAPatch, mapList[1], resamplePointSetLocation1D, sharedPeakPerBlock);
+                case PPI::ppi1:
+                    createPatch<keyType, PPI::ppi1>(patch, cc, frame_, pointIsInAPatch, mapList[1], resamplePointSetLocation1D, sharedPeakPerBlock);
                     break;
-                case 2:
-                    createPatch<keyType,2>(patch, cc, frame_, pointIsInAPatch, mapList[2], resamplePointSetLocation1D, sharedPeakPerBlock);
+                case PPI::ppi2:
+                    createPatch<keyType, PPI::ppi2>(patch, cc, frame_, pointIsInAPatch, mapList[2], resamplePointSetLocation1D, sharedPeakPerBlock);
                     break;
-                case 3:
-                    createPatch<keyType,3>(patch, cc, frame_, pointIsInAPatch, mapList[3], resamplePointSetLocation1D, sharedPeakPerBlock);
+                case PPI::ppi3:
+                    createPatch<keyType, PPI::ppi3>(patch, cc, frame_, pointIsInAPatch, mapList[3], resamplePointSetLocation1D, sharedPeakPerBlock);
                     break;
-                case 4:
-                    createPatch<keyType,4>(patch, cc, frame_, pointIsInAPatch, mapList[4], resamplePointSetLocation1D, sharedPeakPerBlock);
+                case PPI::ppi4:
+                    createPatch<keyType, PPI::ppi4>(patch, cc, frame_, pointIsInAPatch, mapList[4], resamplePointSetLocation1D, sharedPeakPerBlock);
                     break;
-                case 5:
-                    createPatch<keyType,5>(patch, cc, frame_, pointIsInAPatch, mapList[5], resamplePointSetLocation1D, sharedPeakPerBlock);
+                case PPI::ppi5:
+                    createPatch<keyType, PPI::ppi5>(patch, cc, frame_, pointIsInAPatch, mapList[5], resamplePointSetLocation1D, sharedPeakPerBlock);
                     break;
                 default:
                     assert(false);
@@ -1069,16 +1069,16 @@ void PatchGeneration::patchSegmentation(const std::vector<size_t>& pointsPPIs) {
 }
 
 template void PatchGeneration::patchSegmentation<uint64_t>(
-    const std::vector<size_t>&
+    const std::vector<PPI>&
 );
 
 
 template void PatchGeneration::patchSegmentation<uint32_t>(
-    const std::vector<size_t>&
+    const std::vector<PPI>&
 );
 
 template void PatchGeneration::patchSegmentation<uint16_t>(
-    const std::vector<size_t>&
+    const std::vector<PPI>&
 );
 
 
@@ -1089,11 +1089,11 @@ template void PatchGeneration::patchSegmentation<uint16_t>(
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 template <typename keyType, bool applyRSOnInternalVoxels>
-inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::vector<size_t>& voxelsPPIs,
+inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::vector<PPI>& voxelsPPIs,
                                       size_t& CCidx, // serve as CCCount at the end of this function
                                       std::vector<size_t>& voxelIdToCCId,
                                       std::vector<size_t>& sharedFifo,
-                                      const std::vector<size_t>& parentVoxelIdToVoxelId,std::vector<size_t>& ccToPPI
+                                      const std::vector<size_t>& parentVoxelIdToVoxelId,std::vector<PPI>& ccToPPI
                                       ) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",
                                                      "Create connected components for frame " + std::to_string(frame_->frameId) + "\n");
@@ -1102,7 +1102,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
     auto& rsVoxAttributeList = *frame_->rsVoxAttributeList;
     std::vector<bool> rsVoxIsInAPatch(rsVoxAttributeList.size(), false);
 
-    size_t ppiCC = PPI_NON_ASSIGNED;
+    PPI ppiCC = PPI::notAssigned;
     auto& voxelsInRSVoxels = *frame_->voxelsInRSVoxels;
 
 
@@ -1112,7 +1112,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
         // If the big RS voxel is in a patch, we continue
         if(rsVoxIsInAPatch[seedRSVoxIndex] == true) continue;
         // Defaut value for patch detection
-        ppiCC = PPI_NON_ASSIGNED;
+        ppiCC = PPI::notAssigned;
         // If the RS voxel is not uniform
         if(rsVoxAttributeList[seedRSVoxIndex].class_ == RSVoxClass::M_DIRECT_EDGE) {
             // Find a voxel inside that is not in a patch
@@ -1205,7 +1205,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
     }
 }
 
-void PatchGeneration::connectedComponentsFilling(std::vector<ConnectedComponent>& connectedComponents, const std::vector<typeVoxelId>& pointsIdToVoxelId, const std::vector<size_t>& voxelIdToCCId, const std::vector<size_t>& voxelsPPIs, const size_t pointCount, const bool useFastSBPA, const bool useVoxelization, const bool discardInternalVoxels) {
+void PatchGeneration::connectedComponentsFilling(std::vector<ConnectedComponent>& connectedComponents, const std::vector<typeVoxelId>& pointsIdToVoxelId, const std::vector<size_t>& voxelIdToCCId, const std::vector<PPI>& voxelsPPIs, const size_t pointCount, const bool useFastSBPA, const bool useVoxelization, const bool discardInternalVoxels) {
     
     const auto& pointsGeometry = frame_->pointsGeometry;
     auto addPointToCC = [&](const size_t ccId, const size_t pointId) {
@@ -1248,7 +1248,7 @@ void PatchGeneration::connectedComponentsFilling(std::vector<ConnectedComponent>
         
         // Internal voxels are discarded //
         for(size_t pointId = 0 ; pointId < pointCount ; pointId++) {
-            if(voxelsPPIs[pointId] != PPI_NON_ASSIGNED) {                       
+            if(voxelsPPIs[pointId] != PPI::notAssigned) {                       
                 // External voxels only //
                 addPointToCC(voxelIdToCCId[pointId], pointId);
             }
@@ -1276,7 +1276,7 @@ void PatchGeneration::connectedComponentsFilling(std::vector<ConnectedComponent>
     // Internal voxels are discarded //
     for(size_t pointId = 0; pointId < pointCount; pointId++) {
         const size_t voxelId = pointsIdToVoxelId[pointId];
-        if(voxelsPPIs[voxelId] != PPI_NON_ASSIGNED) {
+        if(voxelsPPIs[voxelId] != PPI::notAssigned) {
             // External voxels only //
             addPointToCC(voxelIdToCCId[voxelId], pointId);
         }
@@ -1284,7 +1284,7 @@ void PatchGeneration::connectedComponentsFilling(std::vector<ConnectedComponent>
 }
 
 template<typename keyType>
-void PatchGeneration::patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<size_t>& voxelsPPIs, const std::vector<typeVoxelId>& pointsIdToVoxelId, const bool useVoxelization) {
+void PatchGeneration::patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<PPI>& voxelsPPIs, const std::vector<typeVoxelId>& pointsIdToVoxelId, const bool useVoxelization) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",
                                                      "Patch segmentation of frame " + std::to_string(frame_->frameId) + "\n");
 
@@ -1318,7 +1318,7 @@ void PatchGeneration::patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::Fr
     // Fast SBPA = external PPI Attribution
     // lf: internal voxels are put in the same patch as their parent
 
-    std::vector<size_t> ccToPPI;
+    std::vector<PPI> ccToPPI;
     ccToPPI.reserve(256);
 
 
@@ -1346,23 +1346,23 @@ void PatchGeneration::patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::Fr
 
     for(ConnectedComponent& cc : connectedComponents) {
         switch (cc.ppi) {
-            case 0:
-                patchCreationLPS<keyType, 0>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
+            case PPI::ppi0:
+                patchCreationLPS<keyType, PPI::ppi0>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
                 break;
-            case 1:
-                patchCreationLPS<keyType, 1>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
+            case PPI::ppi1:
+                patchCreationLPS<keyType, PPI::ppi1>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
                 break;
-            case 2:
-                patchCreationLPS<keyType, 2>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
+            case PPI::ppi2:
+                patchCreationLPS<keyType, PPI::ppi2>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
                 break;
-            case 3:
-                patchCreationLPS<keyType, 3>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
+            case PPI::ppi3:
+                patchCreationLPS<keyType, PPI::ppi3>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
                 break;
-            case 4:
-                patchCreationLPS<keyType, 4>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
+            case PPI::ppi4:
+                patchCreationLPS<keyType, PPI::ppi4>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
                 break;
-            case 5:
-                patchCreationLPS<keyType, 5>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
+            case PPI::ppi5:
+                patchCreationLPS<keyType, PPI::ppi5>(patchList, cc, frame_, sharedPeakPerBlock, sharedFifo,sharedRecycledPointsIndices, quantizerPatchSize);
                 break;
             default:
                 assert(false);
@@ -1383,19 +1383,19 @@ void PatchGeneration::patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::Fr
 
 template void PatchGeneration::patchSegmentationLPS<uint64_t>(
     const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-    const std::vector<size_t>& voxelsPPIs,
+    const std::vector<PPI>& voxelsPPIs,
     const std::vector<typeVoxelId>& pointsIdToVoxelId,
     const bool useVoxelization
 );
 template void PatchGeneration::patchSegmentationLPS<uint32_t>(
     const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-    const std::vector<size_t>& voxelsPPIs,
+    const std::vector<PPI>& voxelsPPIs,
     const std::vector<typeVoxelId>& pointsIdToVoxelId,
     const bool useVoxelization
 );
 template void PatchGeneration::patchSegmentationLPS<uint16_t>(
     const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-    const std::vector<size_t>& voxelsPPIs,
+    const std::vector<PPI>& voxelsPPIs,
     const std::vector<typeVoxelId>& pointsIdToVoxelId,
     const bool useVoxelization
 );

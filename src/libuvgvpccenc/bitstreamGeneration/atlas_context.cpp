@@ -96,9 +96,9 @@ patch_data_unit atlas_context::create_patch_data_unit(const uvgvpcc_enc::Patch& 
     pdu.pdu_3d_offset_d = (patchUVG.posD_ / min_level);
     pdu.pdu_3d_range_d = patchUVG.sizeD_ == 0 ? 0 : ((patchUVG.sizeD_ + 1) / min_level);
     if(uvgvpcc_enc::p_->swapPPI) {
-        pdu.pdu_projection_id = (patchUVG.patchPpi_ + 3) % 6;
+        pdu.pdu_projection_id = (toIndex(patchUVG.patchPpi_) + 3) % 6;
     } else {
-        pdu.pdu_projection_id = patchUVG.patchPpi_;
+        pdu.pdu_projection_id = toIndex(patchUVG.patchPpi_);
     }
     pdu.pdu_orientation_index = static_cast<size_t>(patchUVG.axisSwap_);
 

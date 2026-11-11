@@ -334,7 +334,7 @@ void exportPointCloudNormalOrientation(const std::shared_ptr<FrameContext>& fram
 
 void exportPointCloudInitialSegmentation(const std::shared_ptr<FrameContext>& frame,
                                          const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                                         const std::vector<size_t>& pointsPPIs) {
+                                         const std::vector<PPI>& pointsPPIs) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>(
         "EXPORT FILE", "Export intermediate point cloud after initial segmentation for frame " + std::to_string(frame->frameId) + ".\n");
 
@@ -343,7 +343,7 @@ void exportPointCloudInitialSegmentation(const std::shared_ptr<FrameContext>& fr
 
     std::vector<uvgutils::VectorN<uint8_t, 3>> attributes(pointsGeometry.size());
     for (size_t pointIndex = 0; pointIndex < pointsGeometry.size(); ++pointIndex) {
-        attributes[pointIndex] = ppiColors[pointsPPIs[pointIndex]];
+        attributes[pointIndex] = ppiColors[toIndex(pointsPPIs[pointIndex])];
     }
     exportPointCloud(outputPath, pointsGeometry, attributes);
 }
@@ -362,7 +362,7 @@ void exportPointCloudSubslices(const std::shared_ptr<FrameContext>& frame,
 
 void exportPointCloudPPIAttributionSlicing(const std::shared_ptr<FrameContext>& frame,
                                            const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                                           const std::vector<size_t>& pointsPPIs) {
+                                           const std::vector<PPI>& pointsPPIs) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>(
         "EXPORT FILE", "Export intermediate point cloud after refine segmentation for frame " + std::to_string(frame->frameId) + ".\n");
 
@@ -371,11 +371,11 @@ void exportPointCloudPPIAttributionSlicing(const std::shared_ptr<FrameContext>& 
 
     std::vector<uvgutils::VectorN<uint8_t, 3>> attributes(pointsGeometry.size());
     for (size_t pointIndex = 0; pointIndex < pointsGeometry.size(); ++pointIndex) {
-        assert(pointsPPIs[pointIndex] < ppiColors.size() || pointsPPIs[pointIndex] == PPI_NON_ASSIGNED);
-        if(pointsPPIs[pointIndex] == PPI_NON_ASSIGNED) {
+        assert(toIndex(pointsPPIs[pointIndex]) < ppiColors.size());
+        if(pointsPPIs[pointIndex] == PPI::notAssigned) {
             attributes[pointIndex] = ppiColors[6];
         } else {
-            attributes[pointIndex] = ppiColors[pointsPPIs[pointIndex]];
+            attributes[pointIndex] = ppiColors[toIndex(pointsPPIs[pointIndex])];
         }
     }
     exportPointCloud(outputPath, pointsGeometry, attributes);
@@ -383,7 +383,7 @@ void exportPointCloudPPIAttributionSlicing(const std::shared_ptr<FrameContext>& 
 
 void exportPointCloudRefineSegmentation(const std::shared_ptr<FrameContext>& frame,
                                         const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
-                                        const std::vector<size_t>& pointsPPIs) {
+                                        const std::vector<PPI>& pointsPPIs) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>(
         "EXPORT FILE", "Export intermediate point cloud after refine segmentation for frame " + std::to_string(frame->frameId) + ".\n");
 
@@ -392,7 +392,7 @@ void exportPointCloudRefineSegmentation(const std::shared_ptr<FrameContext>& fra
 
     std::vector<uvgutils::VectorN<uint8_t, 3>> attributes(pointsGeometry.size());
     for (size_t pointIndex = 0; pointIndex < pointsGeometry.size(); ++pointIndex) {
-        attributes[pointIndex] = ppiColors[pointsPPIs[pointIndex]];
+        attributes[pointIndex] = ppiColors[toIndex(pointsPPIs[pointIndex])];
     }
     exportPointCloud(outputPath, pointsGeometry, attributes);
 }

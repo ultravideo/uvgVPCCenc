@@ -91,13 +91,13 @@ class PatchGeneration {
 
    // PPI Segmentation 
       // Normal-Based
-   void initialSegmentation(std::vector<size_t>& voxelsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals, 
+   void initialSegmentation(std::vector<PPI>& voxelsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals, 
                              const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& voxelsGeometry,const size_t& frameId);
     
 
    // For Normal-based with and without LPS
    template<typename keyType>
-   void refineSegmentation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,std::vector<size_t>& voxelsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals, 
+   void refineSegmentation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,std::vector<PPI>& voxelsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals, 
                             const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& voxelsGeometry, const size_t& frameId);
 
 
@@ -107,34 +107,34 @@ class PatchGeneration {
                             const std::vector<indexType>& childToParentX,
                             const std::vector<indexType>& childToParentY,
                             const std::vector<indexType>& childToParentZ,
-                            std::vector<size_t>& voxelsPPIs);
+                            std::vector<PPI>& voxelsPPIs);
 
    template<typename indexType>
-   void sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& voxelsGeometry, std::vector<size_t>& voxelsPPIs);
+   void sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<uvgvpcc_enc::typeGeometryInput, 3>>& voxelsGeometry, std::vector<PPI>& voxelsPPIs);
 
 
    // For SBPA with LPS
    template<typename keyType>
-   void refineSegmentation_SBPA(std::vector<size_t>& voxelsPPIs,
+   void refineSegmentation_SBPA(std::vector<PPI>& voxelsPPIs,
                                        const std::vector<bool>& voxelsHaveUnitNormal,
                                        const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                                        const size_t& frameId);
 
    // Patch segmentation
    template<typename keyType>
-   void patchSegmentation(const std::vector<size_t>& pointsPPIs);
+   void patchSegmentation(const std::vector<PPI>& pointsPPIs);
 
    template <typename keyType, bool isFastPreset>
-   inline void rsVoxelBasedConnectedComponentsCreation(const std::vector<size_t>& voxelsPPIs,
+   inline void rsVoxelBasedConnectedComponentsCreation(const std::vector<PPI>& voxelsPPIs,
                                       size_t& CCidx,
                                       std::vector<size_t>& voxelIdToCCId,
                                       std::vector<size_t>& sharedFifo,
-                                      const std::vector<size_t>& parentVoxelIdToVoxelId,std::vector<size_t>& ccToPPI);
+                                      const std::vector<size_t>& parentVoxelIdToVoxelId,std::vector<PPI>& ccToPPI);
 
-   void connectedComponentsFilling(std::vector<ConnectedComponent>& connectedComponents, const std::vector<typeVoxelId>& pointsIdToVoxelId, const std::vector<size_t>& voxelIdToCCId, const std::vector<size_t>& voxelsPPIs, const size_t pointCount, const bool useFastSBPA, const bool useVoxelization, const bool discardInternalVoxels);
+   void connectedComponentsFilling(std::vector<ConnectedComponent>& connectedComponents, const std::vector<typeVoxelId>& pointsIdToVoxelId, const std::vector<size_t>& voxelIdToCCId, const std::vector<PPI>& voxelsPPIs, const size_t pointCount, const bool useFastSBPA, const bool useVoxelization, const bool discardInternalVoxels);
 
    template<typename keyType>
-   void patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<size_t>& voxelsPPIs, const std::vector<typeVoxelId>& pointsIdToVoxelId, const bool useVoxelization);
+   void patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<PPI>& voxelsPPIs, const std::vector<typeVoxelId>& pointsIdToVoxelId, const bool useVoxelization);
    
 
    const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame_;

@@ -77,11 +77,11 @@ enum class RSVoxClass : uint8_t {
 struct RSVoxelAttribute {
     std::array<uint32_t, 6> score_;
     // Voxel score is a PPI histogram : how many points inside the voxel is associated with each projection planes //
-    size_t ppi_;
+    PPI ppi_;
     RSVoxClass class_;
 
     RSVoxelAttribute():
-        score_{0}, ppi_(0), class_(RSVoxClass::NO_EDGE) {}
+        score_{0}, ppi_(PPI::ppi0), class_(RSVoxClass::NO_EDGE) {}
 };
 
 // Compact descriptor sharing a single contiguous neighbor buffer across ADJ_List, IDEV_List, and ADJList4PS.
@@ -123,7 +123,7 @@ struct GOF;
 // A patch is a 3D object. Though, the word 'patch' can refer to the "2D version" of this patch
 struct Patch {
     size_t patchIndex_;
-    size_t patchPpi_;  // viewId
+    PPI patchPpi_;  // viewId
 
     size_t normalAxis_;     // x
     size_t tangentAxis_;    // y
@@ -182,30 +182,30 @@ struct Patch {
         projectionMode_ = projectionMode;  // TODO(lf): projection mode optimization per patch
     }
 
-    inline void setPatchPpiAndAxis(size_t patchPpi) {
+    inline void setPatchPpiAndAxis(const PPI patchPpi) {
         patchPpi_ = patchPpi;
         // now set the other variables according to the viewId
         switch (patchPpi_) {
-            case 0:
+            case PPI::ppi0:
                 setAxis(0, 2, 1, 0);
                 break;
-            case 1:
+            case PPI::ppi1:
                 setAxis(1, 2, 0, 0);
                 break;
-            case 2:
+            case PPI::ppi2:
                 setAxis(2, 0, 1, 0);
                 break;
-            case 3:
+            case PPI::ppi3:
                 setAxis(0, 2, 1, 1);
                 break;
-            case 4:
+            case PPI::ppi4:
                 setAxis(1, 2, 0, 1);
                 break;
-            case 5:
+            case PPI::ppi5:
                 setAxis(2, 0, 1, 1);
                 break;
             default:
-                throw std::runtime_error("ViewId (" + std::to_string(patchPpi) + ") not allowed... exiting");
+                throw std::runtime_error("ViewId (" + std::to_string(toIndex(patchPpi)) + ") not allowed... exiting");
                 break;
         }
     }
@@ -213,7 +213,7 @@ struct Patch {
     std::string toString() const {
         std::stringstream str;
         str << "patchIndex=" << patchIndex_;
-        str << ", patchPpi=" << patchPpi_;
+        str << ", patchPpi=" << toIndex(patchPpi_);
         str << ", normalAxis=" << normalAxis_;
         str << ", tangentAxis=" << tangentAxis_;
         str << ", bitangentAxis=" << bitangentAxis_;
@@ -275,8 +275,8 @@ struct FrameContext {
     
     std::vector<uvgutils::VectorN<typeGeometryInput, 3>>* voxelsGeometry;
     std::vector<typeVoxelId>* pointsIdToVoxelId;
-    std::vector<size_t>* voxelsPPIs;
-    std::vector<size_t>* pointsPPIs;
+    std::vector<PPI>* voxelsPPIs;
+    std::vector<PPI>* pointsPPIs;
 
     std::vector<Patch>* patchList;
     std::vector<uint8_t>* occupancyMap;
@@ -337,8 +337,8 @@ struct GOF {
 
     std::array<std::vector<uvgutils::VectorN<typeGeometryInput, 3>>, MAX_GOF_SIZE>* frameVoxelsGeometry;
     std::array<std::vector<typeVoxelId>, MAX_GOF_SIZE>* framePointsIdToVoxelId;
-    std::array<std::vector<size_t>, MAX_GOF_SIZE>* frameVoxelsPPIs;
-    std::array<std::vector<size_t>, MAX_GOF_SIZE>* framePointsPPIs;   
+    std::array<std::vector<PPI>, MAX_GOF_SIZE>* frameVoxelsPPIs;
+    std::array<std::vector<PPI>, MAX_GOF_SIZE>* framePointsPPIs;   
 
     std::array<std::vector<Patch>, MAX_GOF_SIZE>* framePatches;
     std::array<std::vector<uint8_t>, MAX_GOF_SIZE>* frameOccupancyMaps;

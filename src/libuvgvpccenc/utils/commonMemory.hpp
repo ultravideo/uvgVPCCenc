@@ -56,8 +56,8 @@ class CommonMemory {
 
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<uvgutils::VectorN<typeGeometryInput, 3>>, MAX_GOF_SIZE>>> mapFrameVoxelsGeometry;
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<typeVoxelId>, MAX_GOF_SIZE>>> mapFramePointsIdToVoxelId;
-    robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<size_t>, MAX_GOF_SIZE>>> mapFrameVoxelsPPIs;
-    robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<size_t>, MAX_GOF_SIZE>>> mapFramePointsPPIs;
+    robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<PPI>, MAX_GOF_SIZE>>> mapFrameVoxelsPPIs;
+    robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<PPI>, MAX_GOF_SIZE>>> mapFramePointsPPIs;
 
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<Patch>, MAX_GOF_SIZE>>> mapFramePatches;
     
@@ -78,8 +78,8 @@ class CommonMemory {
 
     std::array<std::vector<uvgutils::VectorN<typeGeometryInput, 3>>, MAX_GOF_SIZE>* getOrCreateFrameVoxelsGeometry(size_t gofId) {return getOrCreate(mapFrameVoxelsGeometry,gofId);}
     std::array<std::vector<typeVoxelId>, MAX_GOF_SIZE>*                                  getOrCreateFramePointsIdToVoxelId      (size_t gofId) {return getOrCreate(mapFramePointsIdToVoxelId,      gofId);}
-    std::array<std::vector<size_t>, MAX_GOF_SIZE>*                                  getOrCreateFrameVoxelsPPIs             (size_t gofId) {return getOrCreate(mapFrameVoxelsPPIs,             gofId);}
-    std::array<std::vector<size_t>, MAX_GOF_SIZE>*                                  getOrCreateFramePointsPPIs             (size_t gofId) {return getOrCreate(mapFramePointsPPIs,             gofId);}
+    std::array<std::vector<PPI>, MAX_GOF_SIZE>*                                  getOrCreateFrameVoxelsPPIs             (size_t gofId) {return getOrCreate(mapFrameVoxelsPPIs,             gofId);}
+    std::array<std::vector<PPI>, MAX_GOF_SIZE>*                                  getOrCreateFramePointsPPIs             (size_t gofId) {return getOrCreate(mapFramePointsPPIs,             gofId);}
 
     std::array<std::vector<Patch>,    MAX_GOF_SIZE>* getOrCreateFramePatches            (size_t gofId) { return getOrCreate(mapFramePatches,           gofId); }
     std::array<std::vector<uint8_t>,  MAX_GOF_SIZE>* getOrCreateFrameOccupancyMaps      (size_t gofId) { return getOrCreate(mapFrameOccupancyMaps,     gofId); }

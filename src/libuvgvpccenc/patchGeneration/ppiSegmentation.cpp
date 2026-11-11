@@ -60,19 +60,19 @@ namespace {
 // End-offsets for squared distances 0..8 in adjacentPointsSearchFlat (size 122)
 constexpr std::array<size_t, 10> rsDistanceFlatBounds = {0, 6, 18, 26, 32, 56, 80, 80, 92, 122};
 inline void updateRSVoxelAttribute(RSVoxelAttribute& rsVoxAttribute, const std::span<const uint32_t> voxelsInRSVox,
-                                 const std::vector<size_t>& voxelsPPIs) {
+                                 const std::vector<PPI>& voxelsPPIs) {
     auto& rsVoxScore = rsVoxAttribute.score_;
     // Single Direct Edge rsVoxel : One voxel in the rsVoxel //
     if (rsVoxAttribute.class_ == RSVoxClass::S_DIRECT_EDGE) {
         rsVoxAttribute.ppi_ = voxelsPPIs[voxelsInRSVox[0]];
-        rsVoxScore[rsVoxAttribute.ppi_] = 1;
+        rsVoxScore[toIndex(rsVoxAttribute.ppi_)] = 1;
         return;
     }
     // No Edge rsVoxel or Multiple Direct Edge rsVoxel //
     for (const uint32_t voxelIndex : voxelsInRSVox) {
-        ++rsVoxScore[voxelsPPIs[voxelIndex]];  // histogram of the ppis inside the rsVoxel
+        ++rsVoxScore[toIndex(voxelsPPIs[voxelIndex])];  // histogram of the ppis inside the rsVoxel
     }
-    if (rsVoxScore[voxelsPPIs[voxelsInRSVox[0]]] == voxelsInRSVox.size()) {
+    if (rsVoxScore[toIndex(voxelsPPIs[voxelsInRSVox[0]])] == voxelsInRSVox.size()) {
         // No Edge rsVoxel : All voxels within the rsVoxel have the same PPI //
         rsVoxAttribute.class_ = RSVoxClass::NO_EDGE;
         rsVoxAttribute.ppi_ = voxelsPPIs[voxelsInRSVox[0]];
@@ -82,7 +82,7 @@ inline void updateRSVoxelAttribute(RSVoxelAttribute& rsVoxAttribute, const std::
     rsVoxAttribute.class_ = RSVoxClass::M_DIRECT_EDGE;
     // The rsVoxel PPI is the most represented PPI among the voxels inside it //
     const auto& maxScore = std::max_element(rsVoxScore.begin(), rsVoxScore.end());
-    rsVoxAttribute.ppi_ = static_cast<size_t>(std::distance(rsVoxScore.begin(), maxScore));
+    rsVoxAttribute.ppi_ = toPPI(static_cast<size_t>(std::distance(rsVoxScore.begin(), maxScore)));
 }
 inline void computeExtendedScore(std::array<size_t, 6>& rsVoxExtendedScore, const std::span<const uint32_t> adjList,
                                  const std::vector<RSVoxelAttribute>& rsVoxAttributeList) {
@@ -97,7 +97,7 @@ inline void computeExtendedScore(std::array<size_t, 6>& rsVoxExtendedScore, cons
 inline void updateAdjacentRSVoxelsClass(std::vector<RSVoxelAttribute>& rsVoxAttributeList, const std::array<size_t, 6>& rsVoxExtendedScore,
                                       const std::span<const uint32_t> idevList) {
     const auto& maxScoreSmooth = std::max_element(rsVoxExtendedScore.begin(), rsVoxExtendedScore.end());
-    const size_t ppiOfScoreSmooth = static_cast<size_t>(std::distance(rsVoxExtendedScore.begin(), maxScoreSmooth));
+    const PPI ppiOfScoreSmooth = toPPI(static_cast<size_t>(std::distance(rsVoxExtendedScore.begin(), maxScoreSmooth)));
     for (const uint32_t rsVoxIdx : idevList) {
         RSVoxelAttribute& adjRSVoxAttribute = rsVoxAttributeList[rsVoxIdx];
         if (adjRSVoxAttribute.class_ == RSVoxClass::NO_EDGE && adjRSVoxAttribute.ppi_ != ppiOfScoreSmooth) {
@@ -105,7 +105,7 @@ inline void updateAdjacentRSVoxelsClass(std::vector<RSVoxelAttribute>& rsVoxAttr
         }
     }
 }
-inline bool checkNEV(const RSVoxClass rsVoxClass, const size_t rsVoxPPI, const std::array<size_t, 6>& rsVoxExtendedScore) {
+inline bool checkNEV(const RSVoxClass rsVoxClass, const PPI rsVoxPPI, const std::array<size_t, 6>& rsVoxExtendedScore) {
     if (rsVoxClass == RSVoxClass::M_DIRECT_EDGE) {
         return false;
     }
@@ -113,7 +113,7 @@ inline bool checkNEV(const RSVoxClass rsVoxClass, const size_t rsVoxPPI, const s
     if (validNumOfScores != 1) {
         return false;
     }
-    return rsVoxExtendedScore[rsVoxPPI] != 0;
+    return rsVoxExtendedScore[toIndex(rsVoxPPI)] != 0;
 }
 template <typename keyType>
 void rsVoxelizationWithBitArray(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
@@ -178,7 +178,7 @@ void rsVoxelizationWithBitArray(const std::vector<uvgutils::VectorN<typeGeometry
         voxelsInRSVoxels.data[rsVoxVoxelCounts[v]++] = voxelIdx;
     }
 }
-inline void refineVoxelsPPIs(std::vector<size_t>& voxelsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals,
+inline void refineVoxelsPPIs(std::vector<PPI>& voxelsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals,
                              const std::span<const uint32_t> voxelsIndices, const double weight,
                              const std::array<size_t, 6>& rsVoxExtendedScore) {
     std::array<double, 6> weightedScoreSmooth{0};
@@ -196,10 +196,10 @@ inline void refineVoxelsPPIs(std::vector<size_t>& voxelsPPIs, const std::vector<
                 PPIscoreMax = k;
             }
         }
-        voxelsPPIs[voxelIndex] = PPIscoreMax;
+        voxelsPPIs[voxelIndex] = toPPI(PPIscoreMax);
     }
 }
-inline void refineVoxelsPPIs_SBPA(std::vector<size_t>& voxelsPPIs, const std::vector<size_t>& voxelsPPIs_origin,
+inline void refineVoxelsPPIs_SBPA(std::vector<PPI>& voxelsPPIs, const std::vector<PPI>& voxelsPPIs_origin,
                                   const std::span<const uint32_t> voxelsIndices, const std::vector<bool>& voxelsHaveUnitNormal,
                                   const std::array<size_t, 6>& rsVoxExtendedScore, const size_t nnVoxelCount) {
     // Single precision is enough: a score is lambda times a voxel count plus a voxel count times a dot product in {-1, 0, 1}, and the
@@ -211,7 +211,7 @@ inline void refineVoxelsPPIs_SBPA(std::vector<size_t>& voxelsPPIs, const std::ve
     }
     const float nnCountF = static_cast<float>(nnVoxelCount);
     for (const uint32_t voxelIndex : voxelsIndices) {
-        const auto& dotProductList = normalsDotProducts[voxelsPPIs_origin[voxelIndex]];
+        const auto& dotProductList = normalsDotProducts[toIndex(voxelsPPIs_origin[voxelIndex])];
         // The unit normal of SBPA plays the role of the TMC2 normal (see getParentPpi): its dot products are -1, 0 or 1
         const float normalWeight = voxelsHaveUnitNormal[voxelIndex] ? nnCountF : 0.0F;
         float scoreMax2 = weightedScoreSmooth[0] + normalWeight * static_cast<float>(dotProductList[0]);
@@ -223,7 +223,7 @@ inline void refineVoxelsPPIs_SBPA(std::vector<size_t>& voxelsPPIs, const std::ve
                 PPIscoreMax = k;
             }
         }
-        voxelsPPIs[voxelIndex] = PPIscoreMax;
+        voxelsPPIs[voxelIndex] = toPPI(PPIscoreMax);
     }
 }
 // Unified neighbor and adjacency list builder for both Normal-Based and SBPA Refine Segmentation.
@@ -338,7 +338,7 @@ void buildRSNeighborLists(const std::vector<keyType>& filledRSVoxels, const std:
 
 // TODO(lf): check if the initial segmentation can be done inside the precomputation of the refineSegmentation
 // TODO(lf): use auto& : ... everywhere instead of for loop (and try avoiding using pointCount or size())
-void PatchGeneration::initialSegmentation(std::vector<size_t>& voxelsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals,
+void PatchGeneration::initialSegmentation(std::vector<PPI>& voxelsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals,
                                           const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, const size_t& frameId) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Initial segmentation of frame " + std::to_string(frameId) + "\n");
     for (size_t voxelIndex = 0; voxelIndex < voxelsPPIs.size(); ++voxelIndex) {
@@ -353,7 +353,7 @@ void PatchGeneration::initialSegmentation(std::vector<size_t>& voxelsPPIs, const
                 ppi = ppIndex;
             }
         }
-        voxelsPPIs[voxelIndex] = ppi;
+        voxelsPPIs[voxelIndex] = toPPI(ppi);
     }
 
     if (p_->exportIntermediateFiles) {
@@ -400,7 +400,7 @@ It performs exactly the same as the reference Refine Segmentation but now produc
 // TODO(lf): use two flags, compute one time the flag for S or M instead of checking it like the other classification
 // TODO(lf): the refine segmentation voxelization (rsVoxel dim etc..) should depend on geometry bit, not on the max range
 template <typename keyType>
-void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, std::vector<size_t>& voxelsPPIs,
+void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, std::vector<PPI>& voxelsPPIs,
                                          const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals,
                                          const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, const size_t& frameId) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Refine segmentation of frame " + std::to_string(frameId) + "\n");
@@ -501,7 +501,7 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
             if (p_->exportStatistics) {
                 // The refinement only changes the PPIs of the voxels of this rsVoxel: only they are compared.
                 const std::span<const uint32_t> voxelsInRSVox = voxelsInRSVoxels[rsVoxIdx];
-                std::vector<size_t> previousVoxelsPPI;
+                std::vector<PPI> previousVoxelsPPI;
                 previousVoxelsPPI.reserve(voxelsInRSVox.size());
                 for (const uint32_t voxelIndex : voxelsInRSVox) {
                     previousVoxelsPPI.push_back(voxelsPPIs[voxelIndex]);
@@ -573,19 +573,19 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
 }
 
 template void PatchGeneration::refineSegmentation<uint16_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-                                                            std::vector<size_t>& voxelsPPIs,
+                                                            std::vector<PPI>& voxelsPPIs,
                                                             const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals,
                                                             const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                                                             const size_t& frameId);
 
 template void PatchGeneration::refineSegmentation<uint32_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-                                                            std::vector<size_t>& voxelsPPIs,
+                                                            std::vector<PPI>& voxelsPPIs,
                                                             const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals,
                                                             const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                                                             const size_t& frameId);
 
 template void PatchGeneration::refineSegmentation<uint64_t>(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-                                                            std::vector<size_t>& voxelsPPIs,
+                                                            std::vector<PPI>& voxelsPPIs,
                                                             const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals,
                                                             const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                                                             const size_t& frameId);
@@ -605,7 +605,7 @@ template void PatchGeneration::refineSegmentation<uint64_t>(const std::shared_pt
 // Kept: compact rsVoxel attributes (32-bit scores) and the list of the refined rsVoxels instead of a flag on every rsVoxel, which make the
 // iterations faster.
 template <typename keyType>
-void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& voxelsPPIs, const std::vector<bool>& voxelsHaveUnitNormal,
+void PatchGeneration::refineSegmentation_SBPA(std::vector<PPI>& voxelsPPIs, const std::vector<bool>& voxelsHaveUnitNormal,
                                               const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                                               const size_t& frameId) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Refine segmentation of frame " + std::to_string(frameId) + "\n");
@@ -648,12 +648,12 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& voxelsPPIs, c
         updateRSVoxelAttribute(rsVoxAttribute, voxelsInRSVoxels[rsVoxIdx], voxelsPPIs);
     }
 
-    // const std::vector<size_t> voxelsPPIs_O = voxelsPPIs;
+    // const std::vector<PPI> voxelsPPIs_O = voxelsPPIs;
     // std::vector<std::vector<size_t>> ADJ_List(rsVoxCount);  // large    // This is rsVoxNeighborsList
 
 
 
-    const std::vector<size_t> voxelsPPIs_O = voxelsPPIs;
+    const std::vector<PPI> voxelsPPIs_O = voxelsPPIs;
     auto& ADJList4PS = *frame_->ADJList4PS;
     std::vector<uint32_t> flatNeighbors;
     std::vector<RSVoxelNeighborSpan> neighborSpans;
@@ -713,7 +713,7 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& voxelsPPIs, c
             if (p_->exportStatistics) {
                 // The refinement only changes the PPIs of the voxels of this rsVoxel: only they are compared.
                 const std::span<const uint32_t> voxelsInRSVox = voxelsInRSVoxels[rsVoxIdx];
-                std::vector<size_t> previousVoxelsPPI;
+                std::vector<PPI> previousVoxelsPPI;
                 previousVoxelsPPI.reserve(voxelsInRSVox.size());
                 for (const uint32_t voxelIndex : voxelsInRSVox) {
                     previousVoxelsPPI.push_back(voxelsPPIs[voxelIndex]);
@@ -786,14 +786,14 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<size_t>& voxelsPPIs, c
     }
 }
 
-template void PatchGeneration::refineSegmentation_SBPA<uint16_t>(std::vector<size_t>& voxelsPPIs, const std::vector<bool>& voxelsHaveUnitNormal,
+template void PatchGeneration::refineSegmentation_SBPA<uint16_t>(std::vector<PPI>& voxelsPPIs, const std::vector<bool>& voxelsHaveUnitNormal,
                                                                  const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                                                                  const size_t& frameId);
 
-template void PatchGeneration::refineSegmentation_SBPA<uint32_t>(std::vector<size_t>& voxelsPPIs, const std::vector<bool>& voxelsHaveUnitNormal,
+template void PatchGeneration::refineSegmentation_SBPA<uint32_t>(std::vector<PPI>& voxelsPPIs, const std::vector<bool>& voxelsHaveUnitNormal,
                                                                  const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                                                                  const size_t& frameId);
 
-template void PatchGeneration::refineSegmentation_SBPA<uint64_t>(std::vector<size_t>& voxelsPPIs, const std::vector<bool>& voxelsHaveUnitNormal,
+template void PatchGeneration::refineSegmentation_SBPA<uint64_t>(std::vector<PPI>& voxelsPPIs, const std::vector<bool>& voxelsHaveUnitNormal,
                                                                  const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                                                                  const size_t& frameId);

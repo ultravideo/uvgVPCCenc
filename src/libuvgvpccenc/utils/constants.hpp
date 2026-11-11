@@ -55,12 +55,17 @@ const typeVoxelId g_infinitePointIndex = (std::numeric_limits<typeVoxelId>::max)
 const size_t g_valueNotSet = (std::numeric_limits<size_t>::max)();
 
 constexpr size_t INVALID_PATCH_INDEX = std::numeric_limits<size_t>::max();
-constexpr size_t PPI_NON_ASSIGNED = std::numeric_limits<size_t>::max();
-constexpr size_t UNDEFINED_PARENT_PPI = std::numeric_limits<size_t>::max() - 1;  // TODO(lf) temp
 constexpr size_t UNDEFINED_PARENT_VOXEL_ID = std::numeric_limits<size_t>::max();
 
-// Projection Plan Index, 0-5 -> one of the six bounding box plan. 6+ -> used for slicing ppi attribution
-enum class PPI : uint8_t { ppi0, ppi1, ppi2, ppi3, ppi4, ppi5, ppiBlank, notAssigned};
+// Projection Plane Index. ppi0 to ppi5 are the six planes of the bounding box. The other values mark an element without a projection plane:
+// ppiBlank is used by the slice weaving, notAssigned marks an element without PPI, and undefinedParent a parent voxel of the slice-based
+// PPI attribution whose PPI is decided after the other parents.
+enum class PPI : uint8_t { ppi0, ppi1, ppi2, ppi3, ppi4, ppi5, ppiBlank, notAssigned, undefinedParent };
+
+// Index of a projection plane in the arrays holding one element per plane
+constexpr size_t toIndex(const PPI ppi) { return static_cast<size_t>(ppi); }
+constexpr PPI toPPI(const size_t index) { return static_cast<PPI>(index); }
+constexpr bool isProjectionPlane(const PPI ppi) { return toIndex(ppi) < 6; }
 
 // lf: centralized memory handling //
 constexpr size_t MAX_GOF_SIZE = 16; 
