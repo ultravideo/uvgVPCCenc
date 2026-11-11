@@ -123,20 +123,21 @@ bool PatchPacking::findPatchLocation(const size_t& gridWidth, const size_t& grid
             if (topRow[posOMu] != 0) {
                 continue;
             }
-            if (checkLocation(gridWidth, gridHeight, posOMu, posOMv, patch.widthInPPBlk_, patch.heightInPPBlk_, maxPatchHeightBlk, patch, packingGrid)) {
-                patch.axisSwap_ = false;
-                return true;
-            }
-            if (checkLocation(gridWidth, gridHeight, posOMu, posOMv, patch.heightInPPBlk_, patch.widthInPPBlk_, maxPatchHeightBlk, patch, packingGrid)) {
-                patch.axisSwap_ = true;
-                return true;
+            // The flatter orientation is tried first: a patch lying on its longest side keeps the map lower
+            const bool swapFirst = patch.heightInPPBlk_ > patch.widthInPPBlk_;
+            for (const bool swap : {swapFirst, !swapFirst}) {
+                const size_t w = swap ? patch.heightInPPBlk_ : patch.widthInPPBlk_;
+                const size_t h = swap ? patch.widthInPPBlk_ : patch.heightInPPBlk_;
+                if (checkLocation(gridWidth, gridHeight, posOMu, posOMv, w, h, maxPatchHeightBlk, patch, packingGrid)) {
+                    patch.axisSwap_ = swap;
+                    return true;
+                }
             }
         }
     }
     return false;
 }
 
-// TODO(lf): First test swap patch rotation mode if this minimize hypothetic resulting map height
 void PatchPacking::writePatchOccupancy(const uvgvpcc_enc::Patch& patch,
                                        std::vector<uint8_t>& packingGrid,
                                        const size_t& gridWidth) {
