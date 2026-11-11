@@ -713,7 +713,7 @@ void parseUvgvpccParameters() {
         setParameterValue("intermediateFilesDir", dir + oss.str(), false);
     }    
 
-    if (p_->attributeBgFill == "bbpe") {
+    if (p_->attributeBgFill == AttributeBgFill::BBPE) {
         const size_t gqp = p_->geometryEncodingQp;
         const size_t aqp = p_->attributeEncodingQp;
         const size_t oqp = p_->occupancyMapDSResolution;

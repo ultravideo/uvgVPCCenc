@@ -70,6 +70,15 @@ inline std::string toString(PresetName presetName) {
     return std::string(toStringView(presetName));
 }
 
+enum class AttributeBgFill { None, PatchExtension, BBPE, PushPull };
+
+inline constexpr std::array<std::pair<std::string_view, AttributeBgFill>, 4> attributeBgFillTable{{
+    {"none", AttributeBgFill::None},
+    {"patchExtension", AttributeBgFill::PatchExtension},
+    {"bbpe", AttributeBgFill::BBPE},
+    {"pushPull", AttributeBgFill::PushPull},
+}};
+
 inline std::ostream& operator<<(std::ostream& os, PresetName presetName) {
     return os << toStringView(presetName);
 }
@@ -161,7 +170,7 @@ struct Parameters {
     // ___ Map generation ___ //
     size_t mapGenerationBackgroundValueAttribute = 128;
     size_t mapGenerationBackgroundValueGeometry = 128;
-    std::string attributeBgFill = "bbpe";
+    AttributeBgFill attributeBgFill = AttributeBgFill::BBPE;
     size_t blockSizeBBPE = 0;       // 0 means an automatic selection based on the chosen rate (BBPE+)
     bool useDirectAttributeMapConversion = true;
     bool dynamicMapHeight = true;

@@ -589,16 +589,18 @@ void attributeBgFillBBPE(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>&
 
 
 void bgFillAttribute(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>& attributeMap) {
-    // TODO(lf): make an enum and use a switch
-    if (p_->attributeBgFill == "patchExtension") {
-        bgFillAttributePatchExtension(*frame.occupancyMap, *frame.occupancyMapDS, frame.mapHeight, attributeMap);
-    } else if (p_->attributeBgFill == "bbpe") {
-        attributeBgFillBBPE(frame, attributeMap);
-    } else if (p_->attributeBgFill == "pushPull") {
-        bgFillAttributePushPull(*frame.occupancyMap, frame.mapHeight, attributeMap);
-    } else if (p_->attributeBgFill == "none") {
-        // Skip attribute map background filling
-    } else {
-        throw std::runtime_error("Unknown p_->attributeBgFill: " + p_->attributeBgFill);
+    switch (p_->attributeBgFill) {
+        case AttributeBgFill::PatchExtension:
+            bgFillAttributePatchExtension(*frame.occupancyMap, *frame.occupancyMapDS, frame.mapHeight, attributeMap);
+            break;
+        case AttributeBgFill::BBPE:
+            attributeBgFillBBPE(frame, attributeMap);
+            break;
+        case AttributeBgFill::PushPull:
+            bgFillAttributePushPull(*frame.occupancyMap, frame.mapHeight, attributeMap);
+            break;
+        case AttributeBgFill::None:
+            // Skip attribute map background filling
+            break;
     }
 }
