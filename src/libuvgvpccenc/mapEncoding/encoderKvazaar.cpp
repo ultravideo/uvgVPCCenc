@@ -42,6 +42,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstdlib>
+#include <cstring>
 #include <functional>
 #include <memory>
 #include <stdexcept>
@@ -109,6 +110,7 @@ void setMaskList(const std::shared_ptr<uvgvpcc_enc::GOF>& gof, std::vector<const
 
 // The decoder upsamples the downscaled occupancy map and reconstructs a point from every pixel of an occupied block, so exactly the
 // pixels covered by occupied blocks matter. Other pixels are marked to be ignored by Kvazaar (0 in kvz_picture::data_mask).
+// The first row of each block is expanded, the other rows are copies of it.
 void setOccupancyMask(const std::vector<uint8_t>& occupancyMapDS, uint8_t* mask, const size_t width, const size_t height,
                       const size_t stride) {
     const size_t blockSize = p_->occupancyMapDSResolution;
@@ -116,11 +118,14 @@ void setOccupancyMask(const std::vector<uint8_t>& occupancyMapDS, uint8_t* mask,
     assert(width % blockSize == 0 && height % blockSize == 0);
     assert(occupancyMapDS.size() >= widthDS * (height / blockSize));
 
-    for (size_t y = 0; y < height; ++y) {
+    for (size_t y = 0; y < height; y += blockSize) {
         const uint8_t* rowDS = &occupancyMapDS[(y / blockSize) * widthDS];
         uint8_t* row = &mask[y * stride];
-        for (size_t x = 0; x < width; ++x) {
-            row[x] = rowDS[x / blockSize] != 0U ? 1U : 0U;
+        for (size_t xDS = 0; xDS < widthDS; ++xDS) {
+            std::memset(row + xDS * blockSize, rowDS[xDS] != 0U ? 1 : 0, blockSize);
+        }
+        for (size_t dy = 1; dy < blockSize; ++dy) {
+            std::memcpy(row + dy * stride, row, width);
         }
     }
 }
