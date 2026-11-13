@@ -126,6 +126,12 @@ std::vector<uint8_t>& getBitstream(const std::shared_ptr<uvgvpcc_enc::GOF>& gof,
     }
 }
 
+// The Kvazaar presets up to "slow" use a mode search complexity ("rd") below 2.
+bool isPresetRdBelow2(const std::string& preset) {
+    return preset == "ultrafast" || preset == "superfast" || preset == "veryfast" || preset == "faster" || preset == "fast" ||
+           preset == "medium" || preset == "slow";
+}
+
 // Kvazaar config_parse returns 0 for an unknown option or an invalid value. The options and their values are set by uvgVPCCenc from
 // parameters already validated by verifyConfig, so a failure is a programming error.
 void setKvazaarOption(kvz_api* api, kvz_config* config, const char* name, const std::string& value) {
@@ -214,15 +220,7 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
             }
 
             // lf : advice from Joose (lossless relevant if at least rd 2) //TODO(lf) test it for occupancy map
-            if (p_->geometryEncodingIsLossless && (
-                    p_->geometryEncodingPreset == "ultrafast" ||
-                    p_->geometryEncodingPreset == "superfast" ||
-                    p_->geometryEncodingPreset == "veryfast" ||
-                    p_->geometryEncodingPreset == "faster" ||
-                    p_->geometryEncodingPreset == "fast" ||
-                    p_->geometryEncodingPreset == "medium" ||
-                    p_->geometryEncodingPreset == "slow"
-                )) {
+            if (p_->geometryEncodingIsLossless && isPresetRdBelow2(p_->geometryEncodingPreset)) {
                 setKvazaarOption(api, config, "rd", "2");
             }
 
@@ -267,15 +265,7 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
             }
             
             // lf : advice from Joose (lossless relevant if at least rd 2) //TODO(lf) test it for occupancy map
-            if (p_->attributeEncodingIsLossless && (
-                    p_->attributeEncodingPreset == "ultrafast" ||
-                    p_->attributeEncodingPreset == "superfast" ||
-                    p_->attributeEncodingPreset == "veryfast" ||
-                    p_->attributeEncodingPreset == "faster" ||
-                    p_->attributeEncodingPreset == "fast" ||
-                    p_->attributeEncodingPreset == "medium" ||
-                    p_->attributeEncodingPreset == "slow"
-                )) {
+            if (p_->attributeEncodingIsLossless && isPresetRdBelow2(p_->attributeEncodingPreset)) {
                 setKvazaarOption(api, config, "rd", "2");
             }
 
