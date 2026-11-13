@@ -548,7 +548,10 @@ void MapGeneration::initGOFMapGeneration(const std::shared_ptr<uvgvpcc_enc::GOF>
     for (const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame : gof->frames) {
         gof->mapHeightDSGOF = std::max(gof->mapHeightDSGOF, frame->mapHeightDS);
     }
-    gof->mapHeightDSGOF = uvgutils::roundUp(gof->mapHeightDSGOF, static_cast<size_t>(8));
+    // The downscaled occupancy map height is a multiple of 8 (no padding in Kvazaar) and the full map height is a multiple of the patch
+    // packing block size (ISO/IEC 23090-5 tile partition). Both are powers of two, so the largest one is a multiple of the other.
+    const size_t heightAlignmentDS = std::max(static_cast<size_t>(8), p_->patchPackingBlockSize / p_->occupancyMapDSResolution);
+    gof->mapHeightDSGOF = uvgutils::roundUp(gof->mapHeightDSGOF, heightAlignmentDS);
     gof->mapHeightGOF = gof->mapHeightDSGOF * p_->occupancyMapDSResolution;
     for (const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame : gof->frames) {
         frame->mapHeightDS = gof->mapHeightDSGOF;

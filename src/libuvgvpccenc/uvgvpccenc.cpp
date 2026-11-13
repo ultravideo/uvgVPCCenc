@@ -207,10 +207,14 @@ void verifyConfig() {
             "The occupancy maps should not be encoded in lossy mode. (At least, this is a very dangerous things to try.)");
     }
 
-    const size_t requiredAlignment = 8 * p_->occupancyMapDSResolution;
+    // The map dimensions are multiples of the patch packing block size because the single atlas tile must be (ISO/IEC 23090-5, tile
+    // partition). Both values are powers of two, so the largest one is a multiple of the other.
+    const size_t requiredAlignment = std::max(8 * p_->occupancyMapDSResolution, p_->patchPackingBlockSize);
     auto validateMapDimension = [&](const std::string& paramName, size_t value) {
-        if (value == 0) {
-            throw std::invalid_argument("The parameter '" + paramName + "' can't be 0.");
+        // ISO/IEC 23090-5: the atlas tile partitions are at least 64 samples wide and high, and the atlas is a single tile.
+        if (value < 64) {
+            throw std::invalid_argument("The parameter '" + paramName + "' (" + std::to_string(value) +
+                                        ") must be at least 64, the smallest atlas tile dimension allowed by ISO/IEC 23090-5.");
         }
         // Kvazaar crashes when a picture dimension is larger than 65536 (tested with this version). HEVC levels allow at most 16888.
         if (value > 65536) {
@@ -226,9 +230,10 @@ void verifyConfig() {
             const size_t nextValidValue = uvgutils::roundUp(value, requiredAlignment);
             throw std::runtime_error(
                 "Invalid " + paramName + " (" + std::to_string(value) + "). "
-                "To avoid padding in Kvazaar, all map dimensions (including the downscaled occupancy map) must be multiples of 8. "
-                "With occupancyMapDSResolution set to " + std::to_string(p_->occupancyMapDSResolution) + ", " +
-                paramName + " must be a multiple of " + std::to_string(requiredAlignment) + 
+                "To avoid padding in Kvazaar, all map dimensions (including the downscaled occupancy map) must be multiples of 8, "
+                "and ISO/IEC 23090-5 requires multiples of the patchPackingBlockSize. With occupancyMapDSResolution set to " +
+                std::to_string(p_->occupancyMapDSResolution) + " and patchPackingBlockSize set to " +
+                std::to_string(p_->patchPackingBlockSize) + ", " + paramName + " must be a multiple of " + std::to_string(requiredAlignment) + 
                 " (next valid value: " + std::to_string(nextValidValue) + ")."
             );
         }
@@ -361,6 +366,11 @@ void verifyConfig() {
     if (p_->patchPackingBlockSize == 1) {
         throw std::runtime_error("The patchPackingBlockSize (" + std::to_string(p_->patchPackingBlockSize) + ") can't be 1.\n");         
     }   
+    // ISO/IEC 23090-5: asps_log2_patch_packing_block_size is coded on 3 bits.
+    if (p_->patchPackingBlockSize > 128) {
+        throw std::runtime_error("The patchPackingBlockSize (" + std::to_string(p_->patchPackingBlockSize) +
+                                 ") must be at most 128: its log2 is coded on 3 bits (ISO/IEC 23090-5).\n");
+    }
     if (!isPowerOfTwo(p_->patchPackingBlockSize)) {
         throw std::runtime_error("The patchPackingBlockSize (" + std::to_string(p_->patchPackingBlockSize) + ") must be a power of 2.\n");         
     }          
