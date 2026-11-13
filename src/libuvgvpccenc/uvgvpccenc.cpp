@@ -196,12 +196,6 @@ void verifyConfig() {
             "the inter patch packing. ('interPatchPacking=false')\n");
     }
 
-    if (p_->occupancyEncodingFormat == "YUV400" || p_->geometryEncodingFormat == "YUV400" || p_->attributeEncodingFormat == "YUV400") {
-        throw std::runtime_error(
-            "You choose the format 'YUV400' for at least one of the 2D encoder. Currently, this format is not supported. The V3C bitstream "
-            "and the TMC2 decoder can't handle YUV400 video.");
-    }
-
     if (p_->occupancyEncodingIsLossless == 0) {
         throw std::runtime_error(
             "The occupancy maps should not be encoded in lossy mode. (At least, this is a very dangerous things to try.)");
