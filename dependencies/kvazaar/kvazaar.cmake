@@ -1,8 +1,8 @@
 include(ExternalProject)
 
 function(uvgvpcc_add_kvazaar_external target_name stdio_header output_header output_library)
-    if(NOT EXISTS "${CMAKE_SOURCE_DIR}/dependencies/kvazaar/multilib.patch")
-        message(FATAL_ERROR "multilib.patch not found at ${CMAKE_SOURCE_DIR}/dependencies/kvazaar/multilib.patch")
+    if(NOT EXISTS "${CMAKE_SOURCE_DIR}/dependencies/kvazaar/chroma420_buffers.patch")
+        message(FATAL_ERROR "chroma420_buffers.patch not found at ${CMAKE_SOURCE_DIR}/dependencies/kvazaar/chroma420_buffers.patch")
     endif()
 
     get_filename_component(output_header_dir "${output_header}" DIRECTORY)
@@ -14,9 +14,15 @@ function(uvgvpcc_add_kvazaar_external target_name stdio_header output_header out
         GIT_REPOSITORY ${KVAZAAR_REPO_URL}
         GIT_TAG ${KVAZAAR_REPO_TAGS}
         PATCH_COMMAND ${CMAKE_COMMAND}
-            -Dpatch_file=${CMAKE_SOURCE_DIR}/dependencies/kvazaar/multilib.patch
+            -Dpatch_file=${CMAKE_SOURCE_DIR}/dependencies/kvazaar/chroma420_buffers.patch
             -Dsource_dir=<SOURCE_DIR>
-            -P ${CMAKE_SOURCE_DIR}/dependencies/kvazaar/kvazaar_apply_multilib_patch.cmake
+            -P ${CMAKE_SOURCE_DIR}/dependencies/kvazaar/kvazaar_apply_patch.cmake
+        # multilib.patch (8-bit and 10-bit Kvazaar in one library, with COMPILE_10BIT=ON) does not apply on the neon_2026 branch, so it is
+        # disabled until Kvazaar supports both bit depths natively or the patch is ported. uvgVPCCenc currently uses only the 8-bit API.
+        # COMMAND ${CMAKE_COMMAND}
+        #     -Dpatch_file=${CMAKE_SOURCE_DIR}/dependencies/kvazaar/multilib.patch
+        #     -Dsource_dir=<SOURCE_DIR>
+        #     -P ${CMAKE_SOURCE_DIR}/dependencies/kvazaar/kvazaar_apply_patch.cmake
         BUILD_COMMAND ${CMAKE_COMMAND} -E copy "${stdio_header}" "<SOURCE_DIR>/src/stdio.h"
                       COMMAND ${CMAKE_COMMAND} --build . --target kvazaar
         INSTALL_COMMAND ${CMAKE_COMMAND} -E make_directory "${output_header_dir}"
@@ -29,7 +35,7 @@ function(uvgvpcc_add_kvazaar_external target_name stdio_header output_header out
             -DBUILD_SHARED_LIBS=OFF
             -DCMAKE_POSITION_INDEPENDENT_CODE=ON  # Force kvazaar to be built with -fPIC
             -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
-            -DCOMPILE_10BIT=ON
+            -DCOMPILE_10BIT=OFF  # ON with multilib.patch
             -DBUILD_TESTS=OFF
             -DCMAKE_C_FLAGS=-fPIC
             -DCMAKE_CXX_FLAGS=-fPIC

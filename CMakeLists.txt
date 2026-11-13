@@ -8,8 +8,10 @@ set(uvgVPCCenc_VER 1.2.0)
 set(uvgVPCCenc_DESCR "uvgVPCCenc is an open-source real-time V-PCC encoder library written in C++ from scratch.")
 set(uvgVPCCenc_URL "https://github.com/ultravideo/uvgVPCCenc")
 
-set(KVAZAAR_REPO_URL "https://github.com/ultravideo/kvazaar.git")
-set(KVAZAAR_REPO_TAGS "32fb3462eb97fdf07aeb41fbf0b311678419d659")
+# Kvazaar branch neon_2026 of the Ultra Video Group GitLab, ahead of the public master. dependencies/kvazaar/chroma420_buffers.patch
+# is applied on top of it.
+set(KVAZAAR_REPO_URL "git@gitlab.tuni.fi:cs/ultravideo/kvazaar.git")
+set(KVAZAAR_REPO_TAGS "d7a82b3648fd81ed494476603cb6d61e17634d7c")
 
 # Third-party header-only / lightweight dependencies
 # miniply has no versioned tags; pin to a specific commit for reproducibility.
