@@ -176,8 +176,11 @@ struct Parameters {
     bool dynamicMapHeight = true;
     
     // ___ 2D encoding parameters ___ //
-    size_t intraFramePeriod = 64;  // Effective only when smaller than the GOF size: a new 2D encoder is created for each GOF. Must be a
-                                   // multiple of sizeGOP2DEncoding. (64 is the default Kvazaar value.)
+    // Intra period of the 2D encoder in RA mode, in video frames (ignored in AI mode). A new 2D encoder is created for each GOF, so it is
+    // effective only when smaller than the number of video frames of a GOF: sizeGOF for the occupancy map, and 2 * sizeGOF for the
+    // geometry and attribute maps in double layer. 0 means only the first frame of each GOF. Must be a multiple of sizeGOP2DEncoding.
+    // (64 is the default Kvazaar value.)
+    size_t intraFramePeriod = 64;
     bool encoderInfoSEI = false;
 
     // Occupancy map

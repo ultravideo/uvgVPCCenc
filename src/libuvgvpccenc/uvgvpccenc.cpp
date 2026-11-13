@@ -248,7 +248,8 @@ void verifyConfig() {
             "VERIFY CONFIG",
             "It seems that you are modifying the parameter 'intraFramePeriod'. Currently, one Kvazaar instance is spawn for each uvgVPCCenc "
             "GOF. Thus, the intraFramePeriod parameter is indirectly constrained and will have no impact if set to a value higher than the "
-            "GOF size.\n");
+            "number of video frames of a GOF (sizeGOF, or 2 * sizeGOF for the geometry and attribute maps in double layer). It is ignored in "
+            "AI mode.\n");
     }
 
     if (p_->intraFramePeriod % p_->sizeGOP2DEncoding != 0) {
