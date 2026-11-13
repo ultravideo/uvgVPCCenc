@@ -242,10 +242,6 @@ struct Parameters {
 
     //// Constant accross presets and input voxel sizes ////
     size_t minLevel = 1;   
-    size_t log2QuantizerSizeX = 4;
-    size_t log2QuantizerSizeY = 4;
-    size_t quantizerSizeX = static_cast<size_t>(1) << log2QuantizerSizeX; //TODO(lf): why is it in parameters?
-    size_t quantizerSizeY = static_cast<size_t>(1) << log2QuantizerSizeY;
     size_t surfaceThickness = 4;
     size_t patchPackingBlockSize = 8;  // link in the bitsream to asps.asps_log2_patch_packing_block_size
     size_t spacePatchPacking = 0;

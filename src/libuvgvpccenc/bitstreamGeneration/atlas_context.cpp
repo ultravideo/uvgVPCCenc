@@ -61,10 +61,6 @@ atlas_tile_header atlas_context::create_atlas_tile_header(size_t frameIndex, siz
                 ath.ath_pos_delta_max_d_quantizer = static_cast<uint8_t>(std::log2(uvgvpcc_enc::p_->minLevel));
             }
         }
-        if (asps_.asps_patch_size_quantizer_present_flag) {
-            ath.ath_patch_size_x_info_quantizer = uvgvpcc_enc::p_->log2QuantizerSizeX;
-            ath.ath_patch_size_y_info_quantizer = uvgvpcc_enc::p_->log2QuantizerSizeY;
-        }
         const size_t geometry_nominal_2d_bitdepth = 8;
         if (afps_.afps_raw_3d_offset_bit_count_explicit_mode_flag) {
             ath.ath_raw_3d_offset_axis_bit_count_minus1 = uvgvpcc_enc::p_->geoBitDepthInput + 1 - geometry_nominal_2d_bitdepth - 1;
@@ -284,6 +280,7 @@ atlas_sequence_parameter_set atlas_context::create_atlas_sequence_parameter_set(
     asps.asps_patch_precedence_order_flag = false;
     // asps.asps_log2_patch_packing_block_size = static_cast<uint8_t>(std::log2(uvgvpcc_enc::p_->occupancyMapDSResolution));
     asps.asps_log2_patch_packing_block_size = static_cast<uint8_t>(std::log2(uvgvpcc_enc::p_->patchPackingBlockSize));
+    // The patch sizes are written in patch packing blocks, without the patch size quantizer of the atlas tile header.
     asps.asps_patch_size_quantizer_present_flag = false;
     asps.asps_map_count_minus1 = uvgvpcc_enc::p_->doubleLayer ? 1 : 0;
     asps.asps_pixel_deinterleaving_enabled_flag = false;
