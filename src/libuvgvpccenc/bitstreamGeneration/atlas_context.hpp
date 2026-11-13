@@ -35,6 +35,9 @@
 
 /// \file Handle atlas information based on TMC2 implementation.
 
+#include <cstdint>
+#include <vector>
+
 #include "utils/parameters.hpp"
 #include "utils/types.hpp"
 #include "v3cbitstream.hpp"
@@ -55,12 +58,14 @@ class atlas_context : public uvgv3cbitstream::AtlasContext {
     uvgv3cbitstream::atlas_frame_tile_information create_atlas_frame_tile_information() const;
     uvgv3cbitstream::atlas_tile_header create_atlas_tile_header(size_t frameIndex, size_t tileIndex, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frameUVG) const;
     uvgv3cbitstream::atlas_tile_data_unit create_atlas_tile_data_unit(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frameUVG,
-                                                                      uvgv3cbitstream::atlas_tile_header& ath) const;
+                                                                      uvgv3cbitstream::atlas_tile_header& ath,
+                                                                      std::vector<std::vector<int64_t>>& decodedRangeD) const;
     uvgv3cbitstream::atlas_tile_layer_rbsp create_atlas_tile_layer_rbsp(size_t frameIndex, size_t tileIndex,
-                                                                        const std::shared_ptr<uvgvpcc_enc::FrameContext>& frameUVG);
+                                                                        const std::shared_ptr<uvgvpcc_enc::FrameContext>& frameUVG,
+                                                                        std::vector<std::vector<int64_t>>& decodedRangeD);
    
    uvgv3cbitstream::patch_data_unit create_patch_data_unit(const uvgvpcc_enc::Patch& patchUVG, const size_t& min_level) const;
-   uvgv3cbitstream::inter_patch_data_unit create_inter_patch_data_unit(const uvgvpcc_enc::Patch& patchUVG, const uvgvpcc_enc::Patch& refPatchUVG, const size_t& min_level,uvgv3cbitstream::atlas_tile_header& ath, const size_t& actualRefIdx, const size_t& predictorIdx) const;
+   uvgv3cbitstream::inter_patch_data_unit create_inter_patch_data_unit(const uvgvpcc_enc::Patch& patchUVG, const uvgvpcc_enc::Patch& refPatchUVG, const size_t& min_level,uvgv3cbitstream::atlas_tile_header& ath, const size_t& actualRefIdx, const size_t& predictorIdx, const int64_t& refDecodedRangeD, int64_t& decodedRangeDOut) const;
 
 
 

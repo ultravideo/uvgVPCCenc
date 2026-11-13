@@ -89,6 +89,11 @@ size_t quantizedRangeD(const size_t& sizeD, const size_t& minLevel) {
     return std::min((sizeD + 1) / minLevel, maxRangeD);
 }
 
+// Depth range of a patch as reconstructed by the decoder from a signalled value (ISO/IEC 23090-5, Pdu3dRangeD derivation).
+int64_t decodedRangeDFromSignalled(const int64_t& signalledRangeD, const size_t& minLevel) {
+    return signalledRangeD == 0 ? 0 : signalledRangeD * static_cast<int64_t>(minLevel) - 1;
+}
+
 }  // namespace
 
 patch_data_unit atlas_context::create_patch_data_unit(const uvgvpcc_enc::Patch& patchUVG, const size_t& min_level) const {
@@ -124,7 +129,7 @@ patch_data_unit atlas_context::create_patch_data_unit(const uvgvpcc_enc::Patch& 
     return pdu;
 }
 
-inter_patch_data_unit atlas_context::create_inter_patch_data_unit(const uvgvpcc_enc::Patch& patchUVG, const uvgvpcc_enc::Patch& refPatchUVG, const size_t& min_level,atlas_tile_header& ath, const size_t& actualRefIdx, const size_t& predictorIdx) const {
+inter_patch_data_unit atlas_context::create_inter_patch_data_unit(const uvgvpcc_enc::Patch& patchUVG, const uvgvpcc_enc::Patch& refPatchUVG, const size_t& min_level,atlas_tile_header& ath, const size_t& actualRefIdx, const size_t& predictorIdx, const int64_t& refDecodedRangeD, int64_t& decodedRangeDOut) const {
     inter_patch_data_unit ipdu;
 
     if (ath.ath_num_ref_idx_active_override_flag) {
@@ -145,9 +150,13 @@ inter_patch_data_unit atlas_context::create_inter_patch_data_unit(const uvgvpcc_
     ipdu.ipdu_3d_offset_d = currentPosD - refPosD;
 
     if (asps_.asps_normal_axis_max_delta_value_enabled_flag) {
-        const auto currentSizeD = static_cast<int64_t>(quantizedRangeD(patchUVG.sizeD_, min_level));
-        const auto refSizeD = static_cast<int64_t>(quantizedRangeD(refPatchUVG.sizeD_, min_level));
-        ipdu.ipdu_3d_range_d = currentSizeD - refSizeD;
+        // The decoder adds (ipdu_3d_range_d * minLevel - 1), or 0 when ipdu_3d_range_d is 0, to the depth range it reconstructed for the
+        // reference patch (ISO/IEC 23090-5). As in TMC2, the delta is computed from that reconstructed range, not from the encoder one, so
+        // that the rounding does not accumulate along the GOF.
+        const int64_t targetRangeD = decodedRangeDFromSignalled(static_cast<int64_t>(quantizedRangeD(patchUVG.sizeD_, min_level)), min_level);
+        const int64_t diff = targetRangeD - refDecodedRangeD;
+        ipdu.ipdu_3d_range_d = diff == 0 ? 0 : (diff + 1) / static_cast<int64_t>(min_level);
+        decodedRangeDOut = refDecodedRangeD + decodedRangeDFromSignalled(ipdu.ipdu_3d_range_d, min_level);
     }
 
     return ipdu;
@@ -155,7 +164,8 @@ inter_patch_data_unit atlas_context::create_inter_patch_data_unit(const uvgvpcc_
 
 atlas_tile_data_unit atlas_context::create_atlas_tile_data_unit(
     const std::shared_ptr<uvgvpcc_enc::FrameContext>& frameUVG,
-    atlas_tile_header& ath) const {
+    atlas_tile_header& ath,
+    std::vector<std::vector<int64_t>>& decodedRangeD) const {
     
     assert(ath.ath_type == ATH::I_TILE || ath.ath_type == ATH::P_TILE);
     atlas_tile_data_unit atdu;
@@ -167,6 +177,8 @@ atlas_tile_data_unit atlas_context::create_atlas_tile_data_unit(
         (currentFrameIndex > 0) ? gof->frames[currentFrameIndex - 1] : gof->frames[0];
     
     int64_t predictorIdx = 0; 
+    assert(decodedRangeD.size() == currentFrameIndex);
+    std::vector<int64_t>& frameDecodedRangeD = decodedRangeD.emplace_back((*frameUVG->patchList).size(), 0);
     for (size_t patch_index = 0; patch_index < (*frameUVG->patchList).size(); ++patch_index) {
         const uvgvpcc_enc::Patch& patchUVG = (*frameUVG->patchList)[patch_index];
         patch_information_data pid;
@@ -182,12 +194,15 @@ atlas_tile_data_unit atlas_context::create_atlas_tile_data_unit(
         if (pid.patchMode == static_cast<uint8_t>(APM::I_INTRA) || 
             pid.patchMode == static_cast<uint8_t>(APM::P_INTRA)) {
             pid.patch_data_unit_ = create_patch_data_unit(patchUVG,min_level);
+            frameDecodedRangeD[patch_index] = decodedRangeDFromSignalled(static_cast<int64_t>(pid.patch_data_unit_.pdu_3d_range_d), min_level);
         } else if (pid.patchMode == static_cast<uint8_t>(APM::P_INTER)) {
             // FIXED: Because patchPacking reorders the patches, bestMatchIdx is stale. TODO(lf): remove bestMatchIdx and improve coherence in inter patch packing
             // The reference patch is actually sitting at the exact same index as the current patch.
             size_t actualRefIdx = patch_index;
             const uvgvpcc_enc::Patch& refPatchUVG = (*refFrameUVG->patchList)[actualRefIdx];
-            pid.inter_patch_data_unit_ = create_inter_patch_data_unit(patchUVG,refPatchUVG,min_level,ath,actualRefIdx,predictorIdx);
+            pid.inter_patch_data_unit_ = create_inter_patch_data_unit(patchUVG, refPatchUVG, min_level, ath, actualRefIdx, predictorIdx,
+                                                                      decodedRangeD[currentFrameIndex - 1][actualRefIdx],
+                                                                      frameDecodedRangeD[patch_index]);
             predictorIdx = actualRefIdx + 1; 
         }
         atdu.patch_information_data_.push_back(pid);
@@ -207,10 +222,11 @@ atlas_tile_data_unit atlas_context::create_atlas_tile_data_unit(
 
 
 atlas_tile_layer_rbsp atlas_context::create_atlas_tile_layer_rbsp(size_t frameIndex, size_t tileIndex,
-                                                                  const std::shared_ptr<uvgvpcc_enc::FrameContext>& frameUVG) {
+                                                                  const std::shared_ptr<uvgvpcc_enc::FrameContext>& frameUVG,
+                                                                  std::vector<std::vector<int64_t>>& decodedRangeD) {
     atlas_tile_layer_rbsp rbsp;
     rbsp.ath_ = create_atlas_tile_header(frameIndex, tileIndex, frameUVG);
-    rbsp.atdu_ = create_atlas_tile_data_unit(frameUVG, rbsp.ath_);
+    rbsp.atdu_ = create_atlas_tile_data_unit(frameUVG, rbsp.ath_, decodedRangeD);
     return rbsp;
 }
 
@@ -316,10 +332,12 @@ void atlas_context::initialize_atlas_context(const std::shared_ptr<uvgvpcc_enc::
     gof_id_ = gofUVG->gofId;
     asps_ = create_atlas_sequence_parameter_set(gofUVG);
     afps_ = create_atlas_frame_parameter_set();
+    // Depth range of each patch of each frame as the decoder reconstructs it, the reference of the inter patch depth ranges.
+    std::vector<std::vector<int64_t>> decodedRangeD;
     for (size_t frame_index = 0; frame_index < gofUVG->nbFrames; ++frame_index) {
         auto& frameUVG = gofUVG->frames[frame_index];
         const size_t tile_index = 0;
-        atlas_data_.push_back(create_atlas_tile_layer_rbsp(frame_index, tile_index, frameUVG));
+        atlas_data_.push_back(create_atlas_tile_layer_rbsp(frame_index, tile_index, frameUVG, decodedRangeD));
     }
     // NAL unit types, as in TMC2. The first atlas frame of the GOF is an IDR: it refers to no other frame, and its frame order count is 0
     // (ISO/IEC 23090-5, A.6.1). The other frames are not IRAP frames, because an IRAP frame cannot use inter patches. A frame is TRAIL_R
