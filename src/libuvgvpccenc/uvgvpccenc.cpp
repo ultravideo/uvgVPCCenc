@@ -427,6 +427,13 @@ void verifyConfig() {
                                     ") must be a power of two smaller than 2^geoBitDepthInput (geoBitDepthInput = " +
                                     std::to_string(p_->geoBitDepthInput) + ").");
     }
+    // ISO/IEC 23090-5: pdu_3d_range_d is coded on (rangeDBitDepth - ath_pos_delta_max_d_quantizer) bits, with rangeDBitDepth the
+    // smallest of the 2D and 3D geometry bit depths, and the quantizer is log2(minLevel). The geometry maps are 8-bit.
+    if (std::countr_zero(p_->minLevel) > 8) {
+        throw std::invalid_argument("The minLevel (" + std::to_string(p_->minLevel) +
+                                    ") must be at most 256: the patch depth range is coded on (8 - log2(minLevel)) bits with 8-bit "
+                                    "geometry maps (ISO/IEC 23090-5, pdu_3d_range_d).");
+    }
 
     const size_t hardwareThreads = std::thread::hardware_concurrency();
     for (const auto& [name, value] : {std::pair<std::string, size_t>{"nbThreads", p_->nbThreads},
