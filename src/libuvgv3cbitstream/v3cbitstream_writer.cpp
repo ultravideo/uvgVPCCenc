@@ -119,7 +119,7 @@ void write_atlas_tile_header(bitstream_t* stream, const AtlasContext& atlas, NAL
     const auto& asps = atlas.asps_;
     const auto& afps = atlas.afps_;
 
-    if (nalu_t >= NAL_GBLA_W_LP && nalu_t <= NAL_RSV_IRAP_ACL_29) {
+    if (nalu_t >= NAL_BLA_W_LP && nalu_t <= NAL_RSV_IRAP_ACL_29) {  // IRAP atlas frame
         put_u(stream, ath.ath_no_output_of_prior_atlas_frames_flag, 1);
     }
     put_ue(stream, ath.ath_atlas_frame_parameter_set_id);
@@ -399,8 +399,8 @@ void prepareAtlasContext(AtlasContext& atlas) {
     previous_bitstream_size = current_bitstream_size;
 
     for (size_t i = 0; i < atlas.atlas_data_.size(); ++i) {
-        write_nal_hdr(&temp_bitstream, NAL_IDR_N_LP, 0, 1);
-        write_atlas_tile_layer_rbsp(&temp_bitstream, atlas, NAL_IDR_N_LP, atlas.atlas_data_.at(i));
+        write_nal_hdr(&temp_bitstream, atlas.atlas_data_.at(i).nal_unit_type_, 0, 1);
+        write_atlas_tile_layer_rbsp(&temp_bitstream, atlas, atlas.atlas_data_.at(i).nal_unit_type_, atlas.atlas_data_.at(i));
         current_bitstream_size = uvg_bitstream_tell(&temp_bitstream) / 8;
         current_nal_size = current_bitstream_size - previous_bitstream_size;
         atlas.ad_nal_sizes_.push_back(current_nal_size);
@@ -429,8 +429,8 @@ void writeAtlasSubBitstream(bitstream_t* stream, const AtlasContext& atlas) {
     write_atlas_frame_parameter_set(stream, atlas);
     for (size_t i = 0; i < atlas.atlas_data_.size(); ++i) {
         uvg_bitstream_put(stream, static_cast<uint32_t>(atlas.ad_nal_sizes_.at(i + 2)), nal_precision_in_bits);
-        write_nal_hdr(stream, NAL_IDR_N_LP, 0, 1);
-        write_atlas_tile_layer_rbsp(stream, atlas, NAL_IDR_N_LP, atlas.atlas_data_.at(i));
+        write_nal_hdr(stream, atlas.atlas_data_.at(i).nal_unit_type_, 0, 1);
+        write_atlas_tile_layer_rbsp(stream, atlas, atlas.atlas_data_.at(i).nal_unit_type_, atlas.atlas_data_.at(i));
     }
     uvg_bitstream_put(stream, 2, nal_precision_in_bits);
     write_nal_hdr(stream, NAL_EOB, 0, 1);
@@ -449,8 +449,8 @@ void writeAtlasParameterSetNals(bitstream_t* stream, const AtlasContext& atlas) 
 void writeAtlasNal(bitstream_t* stream, const AtlasContext& atlas, size_t index) {
     const uint32_t nal_precision_in_bits = atlas.ad_nal_precision_ * 8;
     uvg_bitstream_put(stream, static_cast<uint32_t>(atlas.ad_nal_sizes_.at(index + 2)), nal_precision_in_bits);
-    write_nal_hdr(stream, NAL_IDR_N_LP, 0, 1);
-    write_atlas_tile_layer_rbsp(stream, atlas, NAL_IDR_N_LP, atlas.atlas_data_.at(index));
+    write_nal_hdr(stream, atlas.atlas_data_.at(index).nal_unit_type_, 0, 1);
+    write_atlas_tile_layer_rbsp(stream, atlas, atlas.atlas_data_.at(index).nal_unit_type_, atlas.atlas_data_.at(index));
 }
 
 void writeAtlasEob(bitstream_t* stream, const AtlasContext& atlas) {

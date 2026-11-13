@@ -321,6 +321,13 @@ void atlas_context::initialize_atlas_context(const std::shared_ptr<uvgvpcc_enc::
         const size_t tile_index = 0;
         atlas_data_.push_back(create_atlas_tile_layer_rbsp(frame_index, tile_index, frameUVG));
     }
+    // NAL unit types, as in TMC2. The first atlas frame of the GOF is an IDR: it refers to no other frame, and its frame order count is 0
+    // (ISO/IEC 23090-5, A.6.1). The other frames are not IRAP frames, because an IRAP frame cannot use inter patches. A frame is TRAIL_R
+    // when the next frame refers to it (P tile, whose inter patches refer to the previous frame), and TRAIL_N otherwise.
+    for (size_t frame_index = 1; frame_index < atlas_data_.size(); ++frame_index) {
+        const bool isReferenced = frame_index + 1 < atlas_data_.size() && atlas_data_[frame_index + 1].ath_.ath_type == ATH::P_TILE;
+        atlas_data_[frame_index].nal_unit_type_ = isReferenced ? NAL_TRAIL_R : NAL_TRAIL_N;
+    }
     prepareAtlasContext(*this);
 }
 

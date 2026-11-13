@@ -97,6 +97,7 @@ struct atlas_tile_data_unit {
 struct atlas_tile_layer_rbsp {
     atlas_tile_header ath_;
     atlas_tile_data_unit atdu_;
+    NAL nal_unit_type_ = NAL_IDR_N_LP;  // NAL unit type of the atlas tile layer
 };
 
 struct atlas_frame_tile_information {
