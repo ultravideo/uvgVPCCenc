@@ -134,11 +134,9 @@ void uvg_bitstream_add_rbsp_trailing_bits(bitstream_t* const stream) {
     }
 }
 
-void uvg_bitstream_align(bitstream_t* const stream) {
-    if ((stream->cur_bit & 7U) != 0) {
-        uvg_bitstream_add_rbsp_trailing_bits(stream);
-    }
-}
+// byte_alignment() of ISO/IEC 23090-5: a bit equal to 1, then bits equal to 0 up to the byte boundary. The bit equal to 1 is written even
+// when the stream is already byte aligned, as in rbsp_trailing_bits(): the decoder always reads it.
+void uvg_bitstream_align(bitstream_t* const stream) { uvg_bitstream_add_rbsp_trailing_bits(stream); }
 
 void uvg_bitstream_move(bitstream_t* const dst, bitstream_t* const src) {
     assert(dst->cur_bit == 0);
