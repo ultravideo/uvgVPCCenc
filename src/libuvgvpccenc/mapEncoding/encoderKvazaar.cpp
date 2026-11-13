@@ -164,6 +164,12 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
             setKvazaarOption(api, config, "preset", p_->occupancyEncodingPreset);
             if (p_->occupancyEncodingIsLossless) {
                 setKvazaarOption(api, config, "lossless", "1");
+                // In lossless coding the distortion is zero for every mode, so the best mode is the one that costs the fewest bits. Below
+                // rd 2, Kvazaar chooses the modes with SATD, a distortion-based estimate that does not follow the coded size in lossless.
+                // rd 2 refines the choice with SSE and the estimated bit cost, as for the lossless geometry and attribute maps below.
+                if (isPresetRdBelow2(p_->occupancyEncodingPreset)) {
+                    setKvazaarOption(api, config, "rd", "2");
+                }
             } else {
                 throw std::runtime_error("Kvazaar encoder : uvgVPCCenc currently supports only lossless encoding for the occupancy map.\n");
             }
@@ -219,7 +225,7 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
                                          ". Only AI and RA are currently available.");
             }
 
-            // lf : advice from Joose (lossless relevant if at least rd 2) //TODO(lf) test it for occupancy map
+            // lf : advice from Joose (lossless relevant if at least rd 2)
             if (p_->geometryEncodingIsLossless && isPresetRdBelow2(p_->geometryEncodingPreset)) {
                 setKvazaarOption(api, config, "rd", "2");
             }
@@ -264,7 +270,7 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
                 setKvazaarOption(api, config, "intra-chroma-search", "1");
             }
             
-            // lf : advice from Joose (lossless relevant if at least rd 2) //TODO(lf) test it for occupancy map
+            // lf : advice from Joose (lossless relevant if at least rd 2)
             if (p_->attributeEncodingIsLossless && isPresetRdBelow2(p_->attributeEncodingPreset)) {
                 setKvazaarOption(api, config, "rd", "2");
             }
