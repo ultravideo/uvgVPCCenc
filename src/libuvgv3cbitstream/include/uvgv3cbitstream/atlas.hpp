@@ -172,6 +172,14 @@ struct atlas_sequence_parameter_set {
 };
 
 struct AtlasContext {
+    // Virtual destructor: the encoder derives from this structure and deletes the derived object through a pointer to this base.
+    AtlasContext() = default;
+    AtlasContext(const AtlasContext&) = default;
+    AtlasContext(AtlasContext&&) = default;
+    AtlasContext& operator=(const AtlasContext&) = default;
+    AtlasContext& operator=(AtlasContext&&) = default;
+    virtual ~AtlasContext() = default;
+
     atlas_sequence_parameter_set asps_;
     atlas_frame_parameter_set afps_;
     std::vector<atlas_tile_layer_rbsp> atlas_data_;

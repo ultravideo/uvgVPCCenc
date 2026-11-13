@@ -78,6 +78,14 @@ struct attribute_information {
 };
 
 struct Vps {
+    // Virtual destructor: the encoder derives from this structure and deletes the derived object through a pointer to this base.
+    Vps() = default;
+    Vps(const Vps&) = default;
+    Vps(Vps&&) = default;
+    Vps& operator=(const Vps&) = default;
+    Vps& operator=(Vps&&) = default;
+    virtual ~Vps() = default;
+
     size_t gofId = 0;
     size_t vps_length_bytes_ = 0;
     uint8_t codec_group_ = 0;
