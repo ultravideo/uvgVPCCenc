@@ -5,6 +5,7 @@
 #include "atlas_context.hpp"
 
 #include <algorithm>
+#include <bit>
 #include <cassert>
 #include <cmath>
 #include <cstddef>
@@ -75,6 +76,21 @@ atlas_tile_header atlas_context::create_atlas_tile_header(size_t frameIndex, siz
     return ath;
 }
 
+namespace {
+
+// Quantized depth range of a patch, as signalled in pdu_3d_range_d. ISO/IEC 23090-5 codes it on (rangeDBitDepth -
+// ath_pos_delta_max_d_quantizer) bits, with rangeDBitDepth = 8 for the 8-bit geometry maps. A patch whose depths span the whole 0..255
+// range would need 256, so the value is clamped to the largest codable one, as TMC2 does.
+size_t quantizedRangeD(const size_t& sizeD, const size_t& minLevel) {
+    if (sizeD == 0) {
+        return 0;
+    }
+    const size_t maxRangeD = (static_cast<size_t>(1) << (8 - std::countr_zero(minLevel))) - 1;
+    return std::min((sizeD + 1) / minLevel, maxRangeD);
+}
+
+}  // namespace
+
 patch_data_unit atlas_context::create_patch_data_unit(const uvgvpcc_enc::Patch& patchUVG, const size_t& min_level) const {
     // The encoder does not scale the patches (afps_lod_mode_enabled_flag is false), so the level of detail is always 1
     const size_t level_of_detail_x = 1;
@@ -90,7 +106,7 @@ patch_data_unit atlas_context::create_patch_data_unit(const uvgvpcc_enc::Patch& 
     pdu.pdu_3d_offset_u = patchUVG.posU_;
     pdu.pdu_3d_offset_v = patchUVG.posV_;
     pdu.pdu_3d_offset_d = (patchUVG.posD_ / min_level);
-    pdu.pdu_3d_range_d = patchUVG.sizeD_ == 0 ? 0 : ((patchUVG.sizeD_ + 1) / min_level);
+    pdu.pdu_3d_range_d = quantizedRangeD(patchUVG.sizeD_, min_level);
     if(uvgvpcc_enc::p_->swapPPI) {
         pdu.pdu_projection_id = (toIndex(patchUVG.patchPpi_) + 3) % 6;
     } else {
@@ -129,8 +145,8 @@ inter_patch_data_unit atlas_context::create_inter_patch_data_unit(const uvgvpcc_
     ipdu.ipdu_3d_offset_d = currentPosD - refPosD;
 
     if (asps_.asps_normal_axis_max_delta_value_enabled_flag) {
-        int64_t currentSizeD = patchUVG.sizeD_ == 0 ? 0 : ((patchUVG.sizeD_ + 1) / min_level);
-        int64_t refSizeD = refPatchUVG.sizeD_ == 0 ? 0 : ((refPatchUVG.sizeD_ + 1) / min_level);
+        const auto currentSizeD = static_cast<int64_t>(quantizedRangeD(patchUVG.sizeD_, min_level));
+        const auto refSizeD = static_cast<int64_t>(quantizedRangeD(refPatchUVG.sizeD_, min_level));
         ipdu.ipdu_3d_range_d = currentSizeD - refSizeD;
     }
 
