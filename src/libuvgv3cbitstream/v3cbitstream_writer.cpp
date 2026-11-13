@@ -413,7 +413,6 @@ void prepareAtlasContext(AtlasContext& atlas) {
         static_cast<uint32_t>(std::min(std::max(static_cast<int>(std::ceil(static_cast<double>(ceilLog2(nal_max_size + 1)) / 8.0)), 1), 8) - 1);
     atlas.ad_nal_precision_ = nal_precision_minus1 + 1;
     atlas.atlas_sub_size_ += 2 * atlas.ad_nal_precision_ + atlas.atlas_data_.size() * atlas.ad_nal_precision_;
-    atlas.atlas_sub_size_ += atlas.ad_nal_precision_ + 2;
     uvg_bitstream_clear(&temp_bitstream);
 }
 
@@ -432,8 +431,8 @@ void writeAtlasSubBitstream(bitstream_t* stream, const AtlasContext& atlas) {
         write_nal_hdr(stream, atlas.atlas_data_.at(i).nal_unit_type_, 0, 1);
         write_atlas_tile_layer_rbsp(stream, atlas, atlas.atlas_data_.at(i).nal_unit_type_, atlas.atlas_data_.at(i));
     }
-    uvg_bitstream_put(stream, 2, nal_precision_in_bits);
-    write_nal_hdr(stream, NAL_EOB, 0, 1);
+    // No end of bitstream NAL unit: no NAL unit may follow it in the atlas sub-bitstream (ISO/IEC 23090-5, 8.4.6.7), while the atlas
+    // sub-bitstream continues with the next GOF. TMC2 does not write it either.
 }
 
 void writeAtlasParameterSetNals(bitstream_t* stream, const AtlasContext& atlas) {
@@ -451,12 +450,6 @@ void writeAtlasNal(bitstream_t* stream, const AtlasContext& atlas, size_t index)
     uvg_bitstream_put(stream, static_cast<uint32_t>(atlas.ad_nal_sizes_.at(index + 2)), nal_precision_in_bits);
     write_nal_hdr(stream, atlas.atlas_data_.at(index).nal_unit_type_, 0, 1);
     write_atlas_tile_layer_rbsp(stream, atlas, atlas.atlas_data_.at(index).nal_unit_type_, atlas.atlas_data_.at(index));
-}
-
-void writeAtlasEob(bitstream_t* stream, const AtlasContext& atlas) {
-    const uint32_t nal_precision_in_bits = atlas.ad_nal_precision_ * 8;
-    uvg_bitstream_put(stream, 2, nal_precision_in_bits);
-    write_nal_hdr(stream, NAL_EOB, 0, 1);
 }
 
 std::vector<SerializedUnit> writeV3cUnits(const V3cGof& gof) {
@@ -516,7 +509,6 @@ std::vector<SerializedUnit> writeV3cLdUnits(const V3cGof& gof, const std::vector
                 writeAtlasParameterSetNals(stream, *gof.atlas);
             }
             writeAtlasNal(stream, *gof.atlas, k);
-            writeAtlasEob(stream, *gof.atlas);
         }));
         units.push_back(create_unit(uvgv3cbitstream::V3C_OVD, [&](bitstream_t* stream) {
             write_common_v3c_header(stream, VUT::V3C_OVD, vps_id);

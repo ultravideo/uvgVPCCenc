@@ -134,7 +134,6 @@ bool writeVps(bitstream_t* stream, const Vps& vps);
 void writeAtlasSubBitstream(bitstream_t* stream, const AtlasContext& atlas);
 void writeAtlasParameterSetNals(bitstream_t* stream, const AtlasContext& atlas);
 void writeAtlasNal(bitstream_t* stream, const AtlasContext& atlas, size_t index);
-void writeAtlasEob(bitstream_t* stream, const AtlasContext& atlas);
 std::vector<SerializedUnit> writeV3cUnits(const V3cGof& gof);
 std::vector<SerializedUnit> writeV3cLdUnits(const V3cGof& gof, const std::vector<nal_info>& ovd_nals, const std::vector<nal_info>& gvd_nals,
                                             const std::vector<nal_info>& avd_nals, bool double_layer);
