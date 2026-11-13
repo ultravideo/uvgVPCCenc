@@ -385,6 +385,27 @@ void verifyConfig() {
             std::to_string(p_->occupancyMapDSResolution) + "). The peak per block filtering works on blocks smaller or equal to the occupancy map downscaling blocks.");            
     }
 
+    // The decoder assigns each patch packing block to one patch. A downscaled occupancy block spanning several patch packing blocks would
+    // mark pixels of a neighbouring patch as occupied.
+    if (p_->occupancyMapDSResolution > p_->patchPackingBlockSize) {
+        throw std::runtime_error("The occupancyMapDSResolution (" + std::to_string(p_->occupancyMapDSResolution) +
+                                 ") is greater than the patchPackingBlockSize (" + std::to_string(p_->patchPackingBlockSize) +
+                                 "). An occupancy block must lie in a single patch packing block.");
+    }
+
+    // The geometry maps are 8-bit: the second layer, up to surfaceThickness above the first one, must stay below 256.
+    if (p_->surfaceThickness > 254) {
+        throw std::runtime_error("The surfaceThickness (" + std::to_string(p_->surfaceThickness) +
+                                 ") must be at most 254, the geometry maps being 8-bit.");
+    }
+
+    // The maps are 8-bit.
+    if (p_->mapGenerationBackgroundValueGeometry > 255 || p_->mapGenerationBackgroundValueAttribute > 255) {
+        throw std::runtime_error("The background values of the geometry (" + std::to_string(p_->mapGenerationBackgroundValueGeometry) +
+                                 ") and attribute (" + std::to_string(p_->mapGenerationBackgroundValueAttribute) +
+                                 ") maps must be at most 255, the maps being 8-bit.");
+    }
+
     if (p_->presetName == PresetName::Nearlossless && p_->occupancyMapDSResolution != 1) {
         throw std::runtime_error("The presetName (" +
             toString(p_->presetName) +
