@@ -46,5 +46,5 @@ class vps : public uvgv3cbitstream::Vps {
 
    private:
     /* Fill the PTL values in VPS */
-    uvgv3cbitstream::profile_tier_level fill_ptl(size_t& len) const;
+    uvgv3cbitstream::profile_tier_level fill_ptl(size_t& len, uint8_t levelIdc) const;
 };

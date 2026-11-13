@@ -4,13 +4,67 @@
 
 #include "vps.hpp"
 
+#include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
 #include <stdexcept>
+#include <string>
+
+#include "uvgutils/log.hpp"
 
 using namespace uvgv3cbitstream;
+
+namespace {
+
+// Lowest level of ISO/IEC 23090-5 Tables A-5 and A-6 whose atlas limits hold for every frame of the GOF: atlas size, projected patches
+// per atlas and projected points per atlas. The projected points are bounded by the occupied patch packing blocks of every map. The
+// per-second limits are not checked, the encoder not knowing the frame rate. The other limits (one atlas tile, one attribute of three
+// dimensions, at most two maps) hold at every level.
+// Unlike TMC2, where the level is a user parameter (levelIdc, level 1.0 by default whatever the content), uvgVPCCenc derives it from the
+// content of each GOF, so the signalled level can change from one GOF to the next.
+uint8_t computeLevelIdc(const uvgvpcc_enc::GOF& gof) {
+    struct LevelLimits {
+        uint8_t levelIdc;
+        size_t maxAtlasSize;
+        size_t maxNumProjPatches;
+        size_t maxNumProjPoints;
+    };
+    static constexpr std::array<LevelLimits, 6> levels = {{{30, 2228224, 2048, 1000000},
+                                                           {45, 2228224, 4096, 2000000},
+                                                           {60, 8912896, 16384, 4000000},
+                                                           {75, 8912896, 32384, 8000000},
+                                                           {90, 35651584, 65536, 16000000},
+                                                           {105, 35651584, 65536, 32000000}}};
+
+    const size_t atlasSize = uvgvpcc_enc::p_->mapWidth * gof.mapHeightGOF;
+    const size_t mapCount = uvgvpcc_enc::p_->doubleLayer ? 2 : 1;
+    const size_t ppBlockArea = uvgvpcc_enc::p_->patchPackingBlockSize * uvgvpcc_enc::p_->patchPackingBlockSize;
+    size_t maxNumPatches = 0;
+    size_t maxNumPoints = 0;
+    for (const auto& frame : gof.frames) {
+        size_t nbOccupiedBlocks = 0;
+        for (const auto& patch : *frame->patchList) {
+            nbOccupiedBlocks += static_cast<size_t>(std::count_if(patch.ppBlockOccupancyMap_.begin(), patch.ppBlockOccupancyMap_.end(),
+                                                                  [](uint8_t occupied) { return occupied != 0; }));
+        }
+        maxNumPatches = std::max(maxNumPatches, frame->patchList->size());
+        maxNumPoints = std::max(maxNumPoints, nbOccupiedBlocks * ppBlockArea * mapCount);
+    }
+
+    for (const auto& level : levels) {
+        if (atlasSize <= level.maxAtlasSize && maxNumPatches <= level.maxNumProjPatches && maxNumPoints <= level.maxNumProjPoints) {
+            return level.levelIdc;
+        }
+    }
+    uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
+        "BITSTREAM GENERATION", "GOF " + std::to_string(gof.gofId) + " exceeds the atlas limits of the highest level, level 3.5 is signalled.\n");
+    return levels.back().levelIdc;
+}
+
+}  // namespace
 
 vps::vps(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG) {
     if (uvgvpcc_enc::p_->occupancyEncoderName == "Kvazaar" && uvgvpcc_enc::p_->geometryEncoderName == "Kvazaar" &&
@@ -26,7 +80,7 @@ vps::vps(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG) {
     }
 
     size_t vps_length_bits = 0;
-    ptl_ = fill_ptl(vps_length_bits);
+    ptl_ = fill_ptl(vps_length_bits, computeLevelIdc(*gofUVG));
     gofId = gofUVG->gofId;
     vps_v3c_parameter_set_id_ = gofUVG->gofId % 16;
     vps_atlas_count_minus1_ = 0;
@@ -113,14 +167,14 @@ vps::vps(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG) {
     vps_extension_data_byte_ = 0;
 }
 
-profile_tier_level vps::fill_ptl(size_t& len) const {
+profile_tier_level vps::fill_ptl(size_t& len, uint8_t levelIdc) const {
     profile_tier_level ptl;
     ptl.ptl_tier_flag = false;
     ptl.ptl_profile_codec_group_idc = codec_group_;
     ptl.ptl_profile_toolset_idc = 1;
     ptl.ptl_profile_reconstruction_idc = 1;
     ptl.ptl_max_decodes_idc = 15;
-    ptl.ptl_level_idc = 30;
+    ptl.ptl_level_idc = levelIdc;
     ptl.ptl_num_sub_profiles = 0;
     ptl.ptl_extended_sub_profile_flag = false;
     ptl.ptl_toolset_constraints_present_flag = false;
