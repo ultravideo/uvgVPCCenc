@@ -252,6 +252,31 @@ void verifyConfig() {
                                  "). C.f. Kvazaar configuration.");
     }
 
+    // In RA mode, each GOF is encoded by a new 2D encoder instance, so each video starts with an intra frame followed by hierarchical GOPs
+    // of sizeGOP2DEncoding frames. When the remaining frames are not a multiple of the GOP size, the last GOP of each GOF is cut: its
+    // frames keep the QP offsets and references of the GOP table, without the GOP anchor frame.
+    const auto logGOPFit = [&](const std::string& mapName, const std::string& mode, size_t nbVideoFrames) {
+        if (mode != "RA") {
+            return;
+        }
+        const size_t nbFramesAfterIntra = nbVideoFrames - 1;
+        const std::string frameCount = std::to_string(nbVideoFrames) + (nbVideoFrames == 1 ? " frame" : " frames");
+        if (nbFramesAfterIntra < p_->sizeGOP2DEncoding) {
+            uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>(
+                "VERIFY CONFIG", "The " + mapName + " video of a GOF holds " + frameCount + ": not even one complete 2D encoding GOP of " + std::to_string(p_->sizeGOP2DEncoding) +
+                                     " frames after the intra frame.\n");
+        } else if (nbFramesAfterIntra % p_->sizeGOP2DEncoding != 0) {
+            uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>(
+                "VERIFY CONFIG", "The " + mapName + " video of a GOF holds " + frameCount + ": the last 2D encoding GOP of " +
+                                     std::to_string(p_->sizeGOP2DEncoding) + " frames is cut to " +
+                                     std::to_string(nbFramesAfterIntra % p_->sizeGOP2DEncoding) + " frames.\n");
+        }
+    };
+    const size_t nbLayers = p_->doubleLayer ? 2 : 1;
+    logGOPFit("occupancy", p_->occupancyEncodingMode, p_->sizeGOF);
+    logGOPFit("geometry", p_->geometryEncodingMode, nbLayers * p_->sizeGOF);
+    logGOPFit("attribute", p_->attributeEncodingMode, nbLayers * p_->sizeGOF);
+
     if (p_->exportIntermediateFiles && p_->intermediateFilesDir.empty()) {
         throw std::runtime_error(
             "Intermediate files need to be exported (exportIntermediateFiles=true) but no intermediate files directory has been set "
