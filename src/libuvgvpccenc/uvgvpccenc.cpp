@@ -329,6 +329,14 @@ void verifyConfig() {
                                  std::to_string(MAX_GOF_SIZE) + ").");        
     }
 
+    // The per-GOF buffers have MAX_GOF_SIZE entries per frame type: a large compilation constant inflates them and slows down the encoding.
+    if constexpr (MAX_GOF_SIZE >= 64) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
+            "VERIFY CONFIG", "The compilation constant MAX_GOF_SIZE (" + std::to_string(MAX_GOF_SIZE) +
+                                 ") is large: the per-GOF buffers are sized for it, which increases the memory use and slows down the "
+                                 "encoding. Keep it close to the largest sizeGOF actually used.\n");
+    }
+
     if (p_->PSmaxAllowedDist2RawPointsDetection >= adjacentPointsSearchFlatOffsets.size()) {
     throw std::runtime_error("The PSmaxAllowedDist2RawPointsDetection (" +
         std::to_string(p_->PSmaxAllowedDist2RawPointsDetection) +
