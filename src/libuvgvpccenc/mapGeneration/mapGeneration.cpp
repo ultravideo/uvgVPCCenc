@@ -477,8 +477,8 @@ void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameCo
     } else if (p_->occupancyMapDSResolution == 4) {
         occupancyMapDownscaling<4>(frame->mapHeight, *frame->occupancyMap, *frame->occupancyMapDS);
     } else if (p_->occupancyMapDSResolution == 1) {
-        // No downscaling
-        *frame->occupancyMapDS = *frame->occupancyMap;  // deep copy
+        // No downscaling: copy the luma plane only, the occupancy video frame keeps its chroma planes.
+        std::copy(frame->occupancyMap->begin(), frame->occupancyMap->end(), frame->occupancyMapDS->begin());
     } else {
         assert(false && "Unsupported downscaling factor for occupancy map.");
     }
