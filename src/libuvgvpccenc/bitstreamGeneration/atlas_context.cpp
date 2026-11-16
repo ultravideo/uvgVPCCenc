@@ -172,7 +172,8 @@ atlas_tile_data_unit atlas_context::create_atlas_tile_data_unit(
     const size_t min_level = static_cast<size_t>(std::pow(2., ath.ath_pos_min_d_quantizer));
 
     const auto& gof = frameUVG->gof.lock();
-    size_t currentFrameIndex = frameUVG->frameId % gof->nbFrames;
+    // Position of the frame in its GOF. A GOF starts at a multiple of sizeGOF, and the last GOF of a sequence can hold fewer frames.
+    const size_t currentFrameIndex = frameUVG->frameId % uvgvpcc_enc::p_->sizeGOF;
     const std::shared_ptr<uvgvpcc_enc::FrameContext>& refFrameUVG = 
         (currentFrameIndex > 0) ? gof->frames[currentFrameIndex - 1] : gof->frames[0];
     
