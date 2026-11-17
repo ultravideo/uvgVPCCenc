@@ -327,7 +327,9 @@ void buildRSNeighborLists(const std::vector<keyType>& filledRSVoxels, const std:
         if constexpr (isSBPA) {
             (*nnVoxelCountList)[rsVoxIdx] = nbNNVoxels;
         } else {
-            (*rsVoxWeightList)[rsVoxIdx] = p_->refineSegmentationLambda / static_cast<double>(nbNNVoxels);
+            // An isolated rsVoxel has no neighbor, hence no smoothing term: its voxels keep the PPI of their normal. Dividing by zero
+            // gave an infinite weight, and infinity times a zero score is NaN, so every score compared false and the PPI became 0.
+            (*rsVoxWeightList)[rsVoxIdx] = nbNNVoxels == 0 ? 0.0 : p_->refineSegmentationLambda / static_cast<double>(nbNNVoxels);
         }
     }
     if (useLPS) {
