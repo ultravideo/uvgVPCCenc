@@ -79,7 +79,7 @@ void write_atlas_seq_parameter_set(bitstream_t* stream, const AtlasContext& atla
         put_u(stream, asps.asps_eom_fix_bit_count_minus1, 4);
     }
     if (asps.asps_raw_patch_enabled_flag || asps.asps_eom_patch_enabled_flag) {
-        put_u(stream, asps.asps_auxiliary_video_enabled_flag, 4);
+        put_u(stream, asps.asps_auxiliary_video_enabled_flag, 1);
     }
     put_u(stream, asps.asps_plr_enabled_flag, 1);
     put_u(stream, asps.asps_vui_parameters_present_flag, 1);
