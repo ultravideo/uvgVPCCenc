@@ -366,14 +366,14 @@ bool writeVps(bitstream_t* stream, const Vps& vps) {
                 put_u(stream, static_cast<uint32_t>(vps.attribute_info_.at(j).ai_attribute_MSB_align_flag.at(i)), 1);
             }
         }
-        put_u(stream, vps.vps_extension_present_flag_, 1);
-        if (vps.vps_extension_present_flag_) {
-            put_u(stream, vps.vps_packing_information_present_flag_, 1);
-            put_u(stream, vps.vps_miv_extension_present_flag_, 1);
-            put_u(stream, vps.vps_extension_6bits_, 6);
-        }
-        uvg_bitstream_align(stream);
     }
+    put_u(stream, vps.vps_extension_present_flag_, 1);
+    if (vps.vps_extension_present_flag_) {
+        put_u(stream, vps.vps_packing_information_present_flag_, 1);
+        put_u(stream, vps.vps_miv_extension_present_flag_, 1);
+        put_u(stream, vps.vps_extension_6bits_, 6);
+    }
+    uvg_bitstream_align(stream);
     return true;
 }
 
