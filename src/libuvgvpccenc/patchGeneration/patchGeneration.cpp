@@ -63,6 +63,10 @@ namespace {
 void computePointsNNList(std::vector<std::vector<size_t>>& voxelsNNList,
                                           const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, const size_t& nnCount) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "computePointsNNList.\n");
+    if (pointsGeometry.empty()) {
+        // The kd-tree adaptor reads the first point to build the tree: an empty frame has no neighbor list to compute.
+        return;
+    }
 
     KdTree const kdTree(p_->kdTreeMaxLeafSize, pointsGeometry);
 
