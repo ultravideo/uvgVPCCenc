@@ -69,7 +69,7 @@ void write_atlas_seq_parameter_set(bitstream_t* stream, const AtlasContext& atla
     put_u(stream, asps.asps_map_count_minus1, 4);
     put_u(stream, asps.asps_pixel_deinterleaving_enabled_flag, 1);
     if (asps.asps_pixel_deinterleaving_enabled_flag) {
-        for (size_t j = 0; j < asps.asps_map_count_minus1; ++j) {
+        for (size_t j = 0; j <= asps.asps_map_count_minus1; ++j) {
             put_u(stream, static_cast<uint32_t>(asps.asps_map_pixel_deinterleaving_flag.at(j)), 1);
         }
     }
