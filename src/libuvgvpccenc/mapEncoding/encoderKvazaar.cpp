@@ -139,6 +139,9 @@ void setKvazaarOption(kvz_api* api, kvz_config* config, const char* name, const 
     assert(parsed != 0 && "Kvazaar config_parse failed: unknown option or invalid value.");
 }
 
+// Tried: in AI mode with double layer, coding the attribute far layer frames (inter frames between the intra frames of period 2) 3 QP
+// higher than the near layer, as TMC2 does, with qp = attributeEncodingQp + 3 and intra-qp-offset = -3. Not valid: with gop 0, Kvazaar
+// applies the intra QP offset to all the frames, so both layers stay at the same QP. Another mechanism (per-frame QP) is needed.
 void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, const size_t& height, const ENCODER_TYPE& encoderType) {
     // Kvazaar bug: config_parse is not thread-safe. In src/cfg.c, parse_pu_depth_list() and parse_array() split their argument with strtok(),
     // whose position is shared by all the threads of the process. When several encoders parse their configuration at the same time (the three
