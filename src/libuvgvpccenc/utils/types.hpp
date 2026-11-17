@@ -267,16 +267,16 @@ struct FrameContext {
     size_t mapHeightDS;
 
     // ---- Centralized memory pointers (set by GOF::setFrameMemoryPtrs) ----
-    std::vector<size_t>* voxChildIdToVoxParentId;        // Slicing --> PS       // Fast only //TODO(lf): update comments
-    std::vector<size_t>* parentVoxelIdToVoxelId;          // Slicing --> PS       // Fast only
-    FlatCSR* ADJList4PS;                                    // Fast & Slow
-    std::vector<RSVoxelAttribute>* rsVoxAttributeList;        // Fast & Slow    
-    FlatCSR* voxelsInRSVoxels;                             // Fast & Slow
+    std::vector<size_t>* voxChildIdToVoxParentId = nullptr;        // Slicing --> PS       // Fast only //TODO(lf): update comments
+    std::vector<size_t>* parentVoxelIdToVoxelId = nullptr;          // Slicing --> PS       // Fast only
+    FlatCSR* ADJList4PS = nullptr;                                    // Fast & Slow
+    std::vector<RSVoxelAttribute>* rsVoxAttributeList = nullptr;        // Fast & Slow    
+    FlatCSR* voxelsInRSVoxels = nullptr;                             // Fast & Slow
     
-    std::vector<uvgutils::VectorN<typeGeometryInput, 3>>* voxelsGeometry;
-    std::vector<typeVoxelId>* pointsIdToVoxelId;
-    std::vector<PPI>* voxelsPPIs;
-    std::vector<PPI>* pointsPPIs;
+    std::vector<uvgutils::VectorN<typeGeometryInput, 3>>* voxelsGeometry = nullptr;
+    std::vector<typeVoxelId>* pointsIdToVoxelId = nullptr;
+    std::vector<PPI>* voxelsPPIs = nullptr;
+    std::vector<PPI>* pointsPPIs = nullptr;
 
     std::vector<Patch>* patchList;
     std::vector<uint8_t>* occupancyMap;
