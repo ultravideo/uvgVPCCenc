@@ -183,7 +183,13 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
                 setKvazaarOption(api, config, "gop", "0");
             } else if (p_->occupancyEncodingMode == "RA") {
                 setKvazaarOption(api, config, "period", std::to_string(p_->intraFramePeriod));
-                setKvazaarOption(api, config, "gop", std::to_string(p_->sizeGOP2DEncoding));
+                // Low-delay structure: each frame is predicted from previous frames only. The lossless occupancy map changes little from one
+                // frame to the next, so the previous frames predict it better than the distant references of a hierarchical B structure.
+                // As bipred is on in every Kvazaar preset, the inter frames are B slices whose two reference lists hold the same previous
+                // frames; their number is the "ref" of the Kvazaar preset. In "lp-g8d4t1", d4 is the number of QP layers, without effect in
+                // lossless. TMC2 also codes the occupancy map in low delay in random access (CTC condition ctc-random-access.cfg, HM config
+                // hm/ctc-hm-occupancy-map-ld-main10.cfg: GOPSize 1, IntraPeriod -1, each P frame referring to the previous frame only).
+                setKvazaarOption(api, config, "gop", "lp-g8d4t1");
             } else {
                 throw std::runtime_error("EncoderKvazaar: This occupancy map encoding mode is unknown : " + p_->occupancyEncodingMode +
                                          ". Only AI and RA are currently available.");
