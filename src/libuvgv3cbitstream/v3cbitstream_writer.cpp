@@ -241,12 +241,14 @@ void write_atlas_tile_data_unit(bitstream_t* stream, const AtlasContext& atlas, 
             break;
         }
         const patch_information_data& pid = atdu.patch_information_data_.at(pu_count);
-        if(pid.patchMode == I_INTRA || pid.patchMode == P_INTRA) {
+        // The patch mode values depend on the tile type: in a P tile, 0 is P_SKIP and not I_INTRA.
+        const bool isIntraPatch = ath.ath_type == ATH::I_TILE ? pid.patchMode == I_INTRA : pid.patchMode == P_INTRA;
+        if (isIntraPatch) {
             write_patch_data_unit(stream, atlas, pid.patch_data_unit_, ath);
-        } else if (pid.patchMode == P_INTER) {
+        } else if (ath.ath_type == ATH::P_TILE && pid.patchMode == P_INTER) {
             write_inter_patch_data_unit(stream, atlas, pid.inter_patch_data_unit_, ath);
         } else {
-            assert(false);
+            assert(false && "Patch mode not supported by the writer");
         }
     }
 }
