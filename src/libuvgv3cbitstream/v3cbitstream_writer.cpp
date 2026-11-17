@@ -354,9 +354,12 @@ bool writeVps(bitstream_t* stream, const Vps& vps) {
                     m = vps.attribute_info_.at(j).ai_attribute_dimension_partitions_minus1.at(i);
                     put_u(stream, m, 6);
                 }
+                // The channel count of a partition is not written when the remaining partitions have one channel each.
                 for (uint8_t k = 0; k < m; k++) {
                     const uint16_t n = vps.attribute_info_.at(j).ai_attribute_partition_channels_minus1.at(i).at(k);
-                    put_ue(stream, n);
+                    if (m - k != d) {
+                        put_ue(stream, n);
+                    }
                     d -= n + 1;
                 }
                 put_u(stream, vps.attribute_info_.at(j).ai_attribute_2d_bit_depth_minus1.at(i), 5);
