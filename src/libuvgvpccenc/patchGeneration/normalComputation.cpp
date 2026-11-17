@@ -162,6 +162,7 @@ void diagonalize(const std::array<uvgutils::VectorN<double, 3>, 3>& A, std::arra
         if (c == 1.0) {
             break;  // no room for improvement - reached machine precision.
         }
+        jr = {0.0, 0.0, 0.0, 0.0};
         jr[k0] = sgn * sqrt((1.0 - c) / 2.0);  // using 1/2 angle identity sin(a/2)
                                                // = sqrt((1-cos(a))/2)
         jr[k0] *= -1.0;                        // since our quat-to-matrix convention was for v*M instead of M*v

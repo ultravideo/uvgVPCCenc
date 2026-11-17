@@ -232,9 +232,9 @@ struct Parameters {
     // 2D encoder in the futur.
 
     //// Normal computation (TMC2-based algorithm), not used by default ////
-    size_t normalComputationKnnCount = 12; 
-    size_t normalComputationMaxDiagonalStep = 8;
-    size_t normalOrientationKnnCount = 4;
+    size_t normalComputationKnnCount = 16;
+    size_t normalComputationMaxDiagonalStep = 24;
+    size_t normalOrientationKnnCount = 16;
     size_t kdTreeMaxLeafSize = 10;
 
 
