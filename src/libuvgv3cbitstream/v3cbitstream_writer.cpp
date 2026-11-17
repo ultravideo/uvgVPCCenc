@@ -163,7 +163,7 @@ void write_atlas_tile_header(bitstream_t* stream, const AtlasContext& atlas, NAL
             const size_t bit_len = std::floor(std::log2(asps.asps_geometry_3d_bit_depth_minus1 + 1));
             put_u(stream, ath.ath_raw_3d_offset_axis_bit_count_minus1, static_cast<uint8_t>(bit_len));
         }
-        if (ath.ath_type == ATH::P_TILE && num_ltr_atlas_frm_entries > 1) {
+        if (ath.ath_type == ATH::P_TILE && asps.ref_lists.at(ath.ath_ref_atlas_frame_list_idx).num_ref_entries > 1) {
             put_u(stream, ath.ath_num_ref_idx_active_override_flag, 1);
             if (ath.ath_num_ref_idx_active_override_flag) {
                 put_ue(stream, ath.ath_num_ref_idx_active_minus1);
