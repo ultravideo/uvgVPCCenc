@@ -44,7 +44,6 @@
 #include <cstdlib>
 #include <functional>
 #include <memory>
-#include <mutex>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -143,13 +142,6 @@ void setKvazaarOption(kvz_api* api, kvz_config* config, const char* name, const 
 // higher than the near layer, as TMC2 does, with qp = attributeEncodingQp + 3 and intra-qp-offset = -3. Not valid: with gop 0, Kvazaar
 // applies the intra QP offset to all the frames, so both layers stay at the same QP. Another mechanism (per-frame QP) is needed.
 void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, const size_t& height, const ENCODER_TYPE& encoderType) {
-    // Kvazaar bug: config_parse is not thread-safe. In src/cfg.c, parse_pu_depth_list() and parse_array() split their argument with strtok(),
-    // whose position is shared by all the threads of the process. When several encoders parse their configuration at the same time (the three
-    // map encoders of a GOF run in parallel), the PU depth ranges set by the preset can be corrupted, e.g. pu_depth_intra.min = {2, 7, ...}.
-    // No prediction is then searched at depth 3, and search_cu() splits the CU forever until a stack overflow (segfault).
-    // Fixed upstream by Kvazaar commit d7d2818 (strtok_r), which is not in the pinned commit. Remove this mutex once the pinned commit has it.
-    static std::mutex configMutex;
-    const std::lock_guard<std::mutex> lock(configMutex);
     // Basic config
     setKvazaarOption(api, config, "enable-logging", "1");
     setKvazaarOption(api, config, "psnr", "0");
