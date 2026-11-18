@@ -69,6 +69,13 @@ ctest --preset=Release-long
 
 Each test encodes a few frames of a CI sequence and checks the bitstream MD5 against a reference, to detect a bitstream change after a modification that was not supposed to make one. The quick tests take a few seconds and cover the main tools and modes; the long tests cover every maintained feature and run from the shortest to the longest. After an intended bitstream change, update the references with `tests/convertTestLogInListMD5.sh` (see [tests/CMakeLists.txt](tests/CMakeLists.txt)).
 
+The quick tests also run under the sanitizers, as in the GitLab CI:
+```
+cmake --preset=asan && cmake --build --preset=asan && ctest --preset=asan-quick
+cmake --preset=ubsan && cmake --build --preset=ubsan && ctest --preset=ubsan-quick
+cmake --preset=tsan && cmake --build --preset=tsan && setarch x86_64 -R ctest --preset=tsan-quick
+```
+
 ### Compile documentation
 To generate the doxygen documentation, please use the following:
 ```

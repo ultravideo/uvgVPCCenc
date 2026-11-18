@@ -3,6 +3,7 @@ image: ultravideo/uvgvpccenc-ci-base
 stages:
   - build
   - test
+  - test-sanitizers
 
 # Build uvgVPCCenc
 build:
@@ -93,3 +94,28 @@ test-v3crtp:
     CONFIGURE_PRESET: CI
     CONFIGURE_OPTIONS: -DENABLE_V3CRTP=ON
     TEST_PRESET: CI-v3crtp
+
+# The quick tests under the sanitizers, as the Kvazaar CI does. The sanitizers do not change the encoder output, so the MD5 tests still
+# apply. Kvazaar itself is not instrumented.
+test-asan:
+  <<: *test-template
+  stage: test-sanitizers
+  variables:
+    CONFIGURE_PRESET: asan
+    TEST_PRESET: asan-quick
+
+test-ubsan:
+  <<: *test-template
+  stage: test-sanitizers
+  variables:
+    CONFIGURE_PRESET: ubsan
+    TEST_PRESET: ubsan-quick
+
+# ThreadSanitizer fails to map its shadow memory with a high ASLR entropy: the tests run with the address randomization disabled.
+test-tsan:
+  <<: *test-template
+  stage: test-sanitizers
+  variables:
+    CONFIGURE_PRESET: tsan
+    TEST_PRESET: tsan-quick
+    CTEST_LAUNCHER: setarch x86_64 -R

@@ -82,6 +82,33 @@
          "cacheVariables": {
             "CMAKE_BUILD_TYPE": "RelWithDebInfo"
          }
+      },
+      {
+         "name": "asan",
+         "inherits": "Release",
+         "cacheVariables": {
+            "CMAKE_CXX_FLAGS": "-fsanitize=address -fno-omit-frame-pointer",
+            "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address",
+            "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=address"
+         }
+      },
+      {
+         "name": "ubsan",
+         "inherits": "Release",
+         "cacheVariables": {
+            "CMAKE_CXX_FLAGS": "-fsanitize=undefined -fno-sanitize-recover=all -fno-omit-frame-pointer",
+            "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=undefined",
+            "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=undefined"
+         }
+      },
+      {
+         "name": "tsan",
+         "inherits": "Release",
+         "cacheVariables": {
+            "CMAKE_CXX_FLAGS": "-fsanitize=thread",
+            "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=thread",
+            "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=thread"
+         }
       }
    ],
    "buildPresets": [
@@ -111,6 +138,18 @@
          "targets": [
             "docs"
          ]
+      },
+      {
+         "name": "asan",
+         "configurePreset": "asan"
+      },
+      {
+         "name": "ubsan",
+         "configurePreset": "ubsan"
+      },
+      {
+         "name": "tsan",
+         "configurePreset": "tsan"
       }
    ],
    "testPresets": [
@@ -202,6 +241,45 @@
             "include": {
                "name": "^v3crtp_"
             }
+         }
+      },
+      {
+         "name": "asan-quick",
+         "inherits": "base-test",
+         "configurePreset": "asan",
+         "filter": {
+            "include": {
+               "name": "^quick_"
+            }
+         },
+         "environment": {
+            "ASAN_OPTIONS": "detect_leaks=0"
+         }
+      },
+      {
+         "name": "ubsan-quick",
+         "inherits": "base-test",
+         "configurePreset": "ubsan",
+         "filter": {
+            "include": {
+               "name": "^quick_"
+            }
+         },
+         "environment": {
+            "UBSAN_OPTIONS": "print_stacktrace=1"
+         }
+      },
+      {
+         "name": "tsan-quick",
+         "inherits": "base-test",
+         "configurePreset": "tsan",
+         "filter": {
+            "include": {
+               "name": "^quick_"
+            }
+         },
+         "environment": {
+            "TSAN_OPTIONS": "halt_on_error=1"
          }
       }
    ]
