@@ -501,20 +501,19 @@ void verifyConfig() {
         }        
     }
 
-    if(p_->minLevel == 0) {
-       throw std::runtime_error("The minLevel is set to 0. This is intended to disable minLevel processing, but this is not supported by uvgVPCCenc yet. Setting minLevel to 1 would very likely result in the same decoded point with only negligeable difference in bitrate and bitstream structure.");            
-    }
-    // The bitstream signals log2(minLevel), and the depth of a point is quantized by minLevel.
-    if (!std::has_single_bit(p_->minLevel) || static_cast<size_t>(std::countr_zero(p_->minLevel)) >= p_->geoBitDepthInput) {
-        throw std::invalid_argument("The minLevel (" + std::to_string(p_->minLevel) +
-                                    ") must be a power of two smaller than 2^geoBitDepthInput (geoBitDepthInput = " +
-                                    std::to_string(p_->geoBitDepthInput) + ").");
-    }
-    // The patch depth offset is quantized by minLevel, and the depths are coded relative to it in 8-bit geometry maps: a quantization step
-    // larger than the 256 values of a map would leave depths that the maps cannot hold.
-    if (std::countr_zero(p_->minLevel) > 8) {
-        throw std::invalid_argument("The minLevel (" + std::to_string(p_->minLevel) +
-                                    ") must be at most 256, the depth range of the 8-bit geometry maps.");
+    // minLevel 0 disables the depth quantization. Otherwise the bitstream signals log2(minLevel), and the patch depth offset is quantized
+    // by minLevel; the depths are coded relative to it in 8-bit geometry maps, so a step larger than the 256 values of a map would leave
+    // depths that the maps cannot hold.
+    if (p_->minLevel != 0) {
+        if (!std::has_single_bit(p_->minLevel) || static_cast<size_t>(std::countr_zero(p_->minLevel)) >= p_->geoBitDepthInput) {
+            throw std::invalid_argument("The minLevel (" + std::to_string(p_->minLevel) +
+                                        ") must be 0 (no depth quantization) or a power of two smaller than 2^geoBitDepthInput "
+                                        "(geoBitDepthInput = " + std::to_string(p_->geoBitDepthInput) + ").");
+        }
+        if (std::countr_zero(p_->minLevel) > 8) {
+            throw std::invalid_argument("The minLevel (" + std::to_string(p_->minLevel) +
+                                        ") must be at most 256, the depth range of the 8-bit geometry maps.");
+        }
     }
 
     const size_t hardwareThreads = std::thread::hardware_concurrency();

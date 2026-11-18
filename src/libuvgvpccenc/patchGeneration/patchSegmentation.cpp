@@ -694,7 +694,9 @@ inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::s
         setInitialPatchL1<false>(patch, cc, sharedPeakPerBlock, frame, extremum_D);
     }
 
-    extremum_D = patch.projectionMode_ ? static_cast<int>(uvgutils::roundUp(extremum_D, p_->minLevel)) :  static_cast<int>((extremum_D/p_->minLevel)*p_->minLevel);
+    if (p_->minLevel != 0) {
+        extremum_D = patch.projectionMode_ ? static_cast<int>(uvgutils::roundUp(extremum_D, p_->minLevel)) :  static_cast<int>((extremum_D/p_->minLevel)*p_->minLevel);
+    }
     patch.posD_ = static_cast<size_t>(extremum_D);
 
     if(patch.projectionMode_) {
@@ -906,7 +908,9 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
         setInitialPatchL1<false>(patch, cc, sharedPeakPerBlock, frame, extremum_D);
     }
 
-    extremum_D = patch.projectionMode_ ? static_cast<int>(uvgutils::roundUp(extremum_D, p_->minLevel)) :  static_cast<int>((extremum_D/p_->minLevel)*p_->minLevel);
+    if (p_->minLevel != 0) {
+        extremum_D = patch.projectionMode_ ? static_cast<int>(uvgutils::roundUp(extremum_D, p_->minLevel)) :  static_cast<int>((extremum_D/p_->minLevel)*p_->minLevel);
+    }
     patch.posD_ = static_cast<size_t>(extremum_D);
 
     if(patch.projectionMode_) {

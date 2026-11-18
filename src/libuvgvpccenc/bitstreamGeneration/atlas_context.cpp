@@ -282,7 +282,8 @@ atlas_sequence_parameter_set atlas_context::create_atlas_sequence_parameter_set(
 
     asps.asps_use_eight_orientations_flag = false;
     asps.asps_extended_projection_enabled_flag = false;
-    asps.asps_normal_axis_limits_quantization_enabled_flag = true;
+    // minLevel 0 disables the depth quantization: the atlas tile headers then carry no quantizer, inferred as 0 by the decoder.
+    asps.asps_normal_axis_limits_quantization_enabled_flag = uvgvpcc_enc::p_->minLevel != 0;
     // The patch depth range (pdu_3d_range_d) is not used by the reconstruction (ISO/IEC 23090-5 uses it only in the atlas hash SEI;
     // TMC2 and uvgVPCCdec read it without using it), so it is not written.
     asps.asps_normal_axis_max_delta_value_enabled_flag = false;

@@ -385,7 +385,12 @@ struct Parameters {
 
 
     //// Constant accross presets and input voxel sizes ////
-    size_t minLevel = 1;   
+    /// Depth quantization step of the patch depth offset (D1). 0 disables the quantization: D1 is not rounded and the atlas
+    /// carries no quantizer (asps_normal_axis_limits_quantization_enabled_flag = 0). A power of two rounds D1 to a multiple of minLevel and
+    /// writes ath_pos_min_d_quantizer = log2(minLevel). The patch depth range is not signalled (asps_normal_axis_max_delta_value_enabled_flag
+    /// = 0).
+    /// TMC2 equivalent: minLevel_ (not a command-line parameter, fixed to 64).
+    size_t minLevel = 0;
     /// Maximum depth difference (inclusive) between the near and the far layer of a pixel.
     /// TMC2 equivalent: surfaceThickness (CTC 4), same inclusive test (deltaD <= surfaceThickness).
     size_t surfaceThickness = 4;
