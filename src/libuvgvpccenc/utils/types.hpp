@@ -35,6 +35,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cassert>
 #include <cstddef>
@@ -235,6 +236,23 @@ struct Patch {
         return str.str();
     }
 };
+
+/// Packing order of two patches, as TMC2 PCCPatch::gt: the larger maximum dimension first, then the larger minimum dimension, then the
+/// lower patch index. The index makes the order total, so patches of equal size keep the same order whatever the sort implementation.
+inline bool isPackedBefore(const size_t widthA, const size_t heightA, const size_t indexA, const size_t widthB, const size_t heightB,
+                           const size_t indexB) {
+    const size_t maxA = std::max(widthA, heightA);
+    const size_t maxB = std::max(widthB, heightB);
+    if (maxA != maxB) {
+        return maxA > maxB;
+    }
+    const size_t minA = std::min(widthA, heightA);
+    const size_t minB = std::min(widthB, heightB);
+    if (minA != minB) {
+        return minA > minB;
+    }
+    return indexA < indexB;
+}
 
 
 

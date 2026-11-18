@@ -473,7 +473,8 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
 
     // Sort the union patches by size
     std::sort(unionPatches.begin(), unionPatches.end(), [](const uvgvpcc_enc::Patch& patchA, const uvgvpcc_enc::Patch& patchB) {
-        return std::max(patchA.widthInPPBlk_, patchA.heightInPPBlk_) > std::max(patchB.widthInPPBlk_, patchB.heightInPPBlk_);
+        return uvgvpcc_enc::isPackedBefore(patchA.widthInPPBlk_, patchA.heightInPPBlk_, patchA.patchIndex_,
+                                           patchB.widthInPPBlk_, patchB.heightInPPBlk_, patchB.patchIndex_);
     });
 
     // Pack the union patches (use the first frame of the GOF as support) //

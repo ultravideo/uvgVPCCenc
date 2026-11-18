@@ -226,7 +226,8 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
     // Sort patches from the biggest to the smallest //
     // Notice that after this sorting, the patch Id does not correspond to the position of the patch in the frame.patchList
     std::sort((*frame->patchList).begin(), (*frame->patchList).end(), [](const uvgvpcc_enc::Patch& patchA, const uvgvpcc_enc::Patch& patchB) {
-        return std::max(patchA.widthInPixel_, patchA.heightInPixel_) > std::max(patchB.widthInPixel_, patchB.heightInPixel_);
+        return uvgvpcc_enc::isPackedBefore(patchA.widthInPixel_, patchA.heightInPixel_, patchA.patchIndex_,
+                                           patchB.widthInPixel_, patchB.heightInPixel_, patchB.patchIndex_);
     });
 
 
