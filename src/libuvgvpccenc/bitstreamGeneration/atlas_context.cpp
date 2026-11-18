@@ -105,11 +105,22 @@ patch_data_unit atlas_context::create_patch_data_unit(const uvgvpcc_enc::Patch& 
     pdu.pdu_2d_pos_x = patchUVG.omPPPosX_;
     pdu.pdu_2d_pos_y = patchUVG.omPPPosY_;
 
+    // Patch size of a swapped patch (pdu_orientation_index 1, the patch is rotated by 90 degrees on the map): size x is the width of the
+    // patch along its own tangent axis U (widthInPPBlk_), before the rotation, so on the map it is the height of the patch. TMC2 does the
+    // same: its encoder writes sizeU0 (PCCEncoder.cpp) and its decoder places the patch with the swap (PCCPatch::patch2Canvas), as does
+    // uvgVPCCdec. ISO/IEC 23090-5 describes TilePatch2dSizeX as the width of the patch bounding box in the atlas, and uses it along the
+    // atlas x axis in the block to patch map and in the constraint PosX + SizeX <= horizontal limit. A decoder following this text
+    // literally would see a transposed bounding box for the swapped patches. Open question, shared with TMC2.
     pdu.pdu_2d_size_x_minus1 = patchUVG.widthInPPBlk_ - 1;
     pdu.pdu_2d_size_y_minus1 = patchUVG.heightInPPBlk_ - 1;
 
     pdu.pdu_3d_offset_u = patchUVG.posU_;
     pdu.pdu_3d_offset_v = patchUVG.posV_;
+    // Suspicious: for a far projection (projection_id 3 to 5, projectionMode_ 1), posD_ is the maximum depth of the patch and is written
+    // as is, as TMC2 does (offset D1 / minLevel, the decoder computes D1 = offset * minLevel for every projection). The ISO/IEC
+    // 23090-5 text available (2020 edition, eq. 32) instead derives the offset of these projections as
+    // (Max3DCoordinate - pdu_3d_offset_d) << ath_pos_delta_max_d_quantizer. TMC2 and uvgVPCCdec ignore it. To check against the published
+    // edition before any change: following eq. 32 would break the decoding by TMC2.
     pdu.pdu_3d_offset_d = (patchUVG.posD_ / min_level);
     pdu.pdu_3d_range_d = quantizedRangeD(patchUVG.sizeD_, min_level);
     if(uvgvpcc_enc::p_->swapPPI) {
