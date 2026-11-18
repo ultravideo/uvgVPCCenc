@@ -126,7 +126,7 @@ inter_patch_data_unit atlas_context::create_inter_patch_data_unit(const uvgvpcc_
     if (ath.ath_num_ref_idx_active_override_flag) {
         ipdu.ipdu_ref_index = 0; 
     }
-    ipdu.ipdu_patch_index = actualRefIdx - predictorIdx;
+    ipdu.ipdu_patch_index = static_cast<int64_t>(actualRefIdx) - static_cast<int64_t>(predictorIdx);
 
     ipdu.ipdu_2d_pos_x = static_cast<int64_t>(patchUVG.omPPPosX_) - static_cast<int64_t>(refPatchUVG.omPPPosX_);
     ipdu.ipdu_2d_pos_y = static_cast<int64_t>(patchUVG.omPPPosY_) - static_cast<int64_t>(refPatchUVG.omPPPosY_);
@@ -157,29 +157,53 @@ atlas_tile_data_unit atlas_context::create_atlas_tile_data_unit(
     const std::shared_ptr<uvgvpcc_enc::FrameContext>& refFrameUVG = 
         (currentFrameIndex > 0) ? gof->frames[currentFrameIndex - 1] : gof->frames[0];
     
-    int64_t predictorIdx = 0; 
+    // Final position, in the patch list of the previous frame, of each patch position at matching time (Patch::matchingIndex_): the
+    // packing reorders the lists after the matching and the discarded patches are removed, so bestMatchIdx is a matching-time position.
+    std::vector<size_t> refIdxOfMatchingIdx;
+    if (ath.ath_type == ATH::P_TILE) {
+        for (size_t refIdx = 0; refIdx < refFrameUVG->patchList->size(); ++refIdx) {
+            const size_t matchingIdx = (*refFrameUVG->patchList)[refIdx].matchingIndex_;
+            if (matchingIdx == uvgvpcc_enc::INVALID_PATCH_INDEX) {
+                continue;
+            }
+            if (matchingIdx >= refIdxOfMatchingIdx.size()) {
+                refIdxOfMatchingIdx.resize(matchingIdx + 1, uvgvpcc_enc::INVALID_PATCH_INDEX);
+            }
+            refIdxOfMatchingIdx[matchingIdx] = refIdx;
+        }
+    }
+
+    int64_t predictorIdx = 0;
     for (size_t patch_index = 0; patch_index < (*frameUVG->patchList).size(); ++patch_index) {
         const uvgvpcc_enc::Patch& patchUVG = (*frameUVG->patchList)[patch_index];
         patch_information_data pid;
+
+        // A patch of a P tile matched with a patch of the previous frame is coded as an inter patch, as in TMC2: the patches of the
+        // chains spanning the GOF (P_INTER) and the other matched patches, packed intra. An inter patch takes the projection and the
+        // orientation of its reference, so a matched patch packed with another orientation stays intra.
+        size_t refIdx = uvgvpcc_enc::INVALID_PATCH_INDEX;
+        if (patchUVG.patchType != uvgvpcc_enc::PatchType::I_INTRA && patchUVG.bestMatchIdx < refIdxOfMatchingIdx.size()) {
+            refIdx = refIdxOfMatchingIdx[patchUVG.bestMatchIdx];
+            if (refIdx != uvgvpcc_enc::INVALID_PATCH_INDEX) {
+                const uvgvpcc_enc::Patch& refPatchUVG = (*refFrameUVG->patchList)[refIdx];
+                if (refPatchUVG.patchPpi_ != patchUVG.patchPpi_ || refPatchUVG.axisSwap_ != patchUVG.axisSwap_) {
+                    refIdx = uvgvpcc_enc::INVALID_PATCH_INDEX;
+                }
+            }
+        }
+        assert(patchUVG.patchType != uvgvpcc_enc::PatchType::P_INTER || refIdx != uvgvpcc_enc::INVALID_PATCH_INDEX);
+
         if (patchUVG.patchType == uvgvpcc_enc::PatchType::I_INTRA) {
             pid.patchMode = static_cast<uint8_t>(APM::I_INTRA);
-        } else if(patchUVG.patchType == uvgvpcc_enc::PatchType::P_INTRA) {
+            pid.patch_data_unit_ = create_patch_data_unit(patchUVG, min_level);
+        } else if (refIdx == uvgvpcc_enc::INVALID_PATCH_INDEX) {
             pid.patchMode = static_cast<uint8_t>(APM::P_INTRA);
-        } else if(patchUVG.patchType == uvgvpcc_enc::PatchType::P_INTER) {
-            pid.patchMode = static_cast<uint8_t>(APM::P_INTER);
+            pid.patch_data_unit_ = create_patch_data_unit(patchUVG, min_level);
         } else {
-            assert(false);
-        }
-        if (pid.patchMode == static_cast<uint8_t>(APM::I_INTRA) || 
-            pid.patchMode == static_cast<uint8_t>(APM::P_INTRA)) {
-            pid.patch_data_unit_ = create_patch_data_unit(patchUVG,min_level);
-        } else if (pid.patchMode == static_cast<uint8_t>(APM::P_INTER)) {
-            // FIXED: Because patchPacking reorders the patches, bestMatchIdx is stale. TODO(lf): remove bestMatchIdx and improve coherence in inter patch packing
-            // The reference patch is actually sitting at the exact same index as the current patch.
-            size_t actualRefIdx = patch_index;
-            const uvgvpcc_enc::Patch& refPatchUVG = (*refFrameUVG->patchList)[actualRefIdx];
-            pid.inter_patch_data_unit_ = create_inter_patch_data_unit(patchUVG, refPatchUVG, min_level, ath, actualRefIdx, predictorIdx);
-            predictorIdx = actualRefIdx + 1; 
+            pid.patchMode = static_cast<uint8_t>(APM::P_INTER);
+            const uvgvpcc_enc::Patch& refPatchUVG = (*refFrameUVG->patchList)[refIdx];
+            pid.inter_patch_data_unit_ = create_inter_patch_data_unit(patchUVG, refPatchUVG, min_level, ath, refIdx, predictorIdx);
+            predictorIdx = static_cast<int64_t>(refIdx) + 1;
         }
         atdu.patch_information_data_.push_back(pid);
     }

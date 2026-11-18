@@ -170,6 +170,9 @@ struct Patch {
     // Store not the id but the position in the list of patch of the best reference patch in the previous frame. Notice that even if
     // the current patch is not matched, a reference patch id is still found. Then, this reference id will be used to check if the
     // iou treshold is respected or not, then indicating if this patch is matched or not.
+    // Position of the patch in its frame patch list when the patches of the GOF are matched: the bestMatchIdx of the next frame refers to
+    // this position, while the packing reorders the list afterwards.
+    size_t matchingIndex_ = INVALID_PATCH_INDEX;
     bool isLinkToAMegaPatch = false;
     size_t unionPatchReferenceIdx = INVALID_PATCH_INDEX;
 

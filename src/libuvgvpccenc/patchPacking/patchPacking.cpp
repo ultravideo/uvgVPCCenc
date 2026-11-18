@@ -397,8 +397,8 @@ void PatchPacking::patchMatchingBetweenTwoFrames(const std::shared_ptr<uvgvpcc_e
 /// unionPatchGenerationAndPacking, performGPAPacking and updatePatchInformation.
 /// Differences from TMC2: the sub-context is the fixed GOF (no adaptive termination). A union patch is the full bounding
 /// rectangle, TMC2 uses the union of the block occupancies. Unions are packed in largest-dimension order, TMC2 in track
-/// order. Patches not in a full chain are packed as P_INTRA, TMC2 keeps their previous-frame match and codes them as
-/// inter. As in TMC2, the reference of the matched patch i of a frame is the patch i of the previous frame.
+/// order. Patches not in a full chain are packed intra; as in TMC2, they are still coded as inter patches when they are matched with a
+/// patch of the previous frame (atlas_context::create_atlas_tile_data_unit).
 void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING", "Inter pack patches of GOF " + std::to_string(gof->gofId) + ".\n");
 
@@ -419,6 +419,12 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     // Assign a value different than uvgvpcc_enc::INVALID_PATCH_INDEX
     for (uvgvpcc_enc::Patch& patch : *firstFrame->patchList) {
         patch.bestMatchIdx = 0;
+    }
+
+    for (auto& frame : gof->frames) {
+        for (size_t patchIdx = 0; patchIdx < frame->patchList->size(); ++patchIdx) {
+            (*frame->patchList)[patchIdx].matchingIndex_ = patchIdx;
+        }
     }
 
     // Iterate over all frames and compute the patch IoU between each of them to match the patches if possible
