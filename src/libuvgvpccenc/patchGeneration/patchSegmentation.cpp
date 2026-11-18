@@ -276,21 +276,6 @@ inline void setInitialPatchL1(Patch& patch, const ConnectedComponent& cc, std::v
     }
 }
 
-// Not used anymore
-template <bool ProjectionMode>
-inline int getMinD(const std::vector<typeGeometryInput>& peakPerBlock) {
-    const size_t minLevel = p_->minLevel;
-    if constexpr (ProjectionMode) {
-        auto maxIt = std::max_element(peakPerBlock.begin(), peakPerBlock.end());
-        const typeGeometryInput maxVal = (maxIt != peakPerBlock.end()) ? *maxIt : 0;
-        return static_cast<int>(uvgutils::roundUp(maxVal, minLevel));
-    } else {
-        auto minIt = std::min_element(peakPerBlock.begin(), peakPerBlock.end());
-        const typeGeometryInput minVal = (minIt != peakPerBlock.end()) ? *minIt : g_infiniteDepth;
-        return static_cast<int>((minVal / minLevel) * minLevel);
-    }
-}
-
 template <bool ProjectionMode>
 inline void setPatchL1(Patch& patch, const int& extremum_D, const std::vector<typeGeometryInput>& peakPerBlock) {
     const size_t valueOverflowCheck =
