@@ -57,8 +57,6 @@
 using namespace uvgvpcc_enc;
 
 namespace {
-// End-offsets for squared distances 0..8 in adjacentPointsSearchFlat (size 122)
-constexpr std::array<size_t, 10> rsDistanceFlatBounds = {0, 6, 18, 26, 32, 56, 80, 80, 92, 122};
 /// Recomputes the PPI histogram, the class (S_DIRECT_EDGE, NO_EDGE or M_DIRECT_EDGE) and the PPI (most frequent) of an rsVoxel.
 /// TMC2 equivalent: AttributeOfGridCell::updateScores and updateVoxelTypeWithScores (PCCPatchSegmenter.h).
 inline void updateRSVoxelAttribute(RSVoxelAttribute& rsVoxAttribute, const std::span<const uint32_t> voxelsInRSVox,
@@ -277,14 +275,14 @@ void buildRSNeighborLists(const std::vector<keyType>& filledRSVoxels, const std:
     const size_t rsVoxCount = filledRSVoxels.size();
     neighborSpans.resize(rsVoxCount);
     // Estimate average neighbors per rsVoxel to allocate flatNeighbors in a single call
-    const size_t maxShiftsChecked = rsDistanceFlatBounds[maxDist + 1];
+    const size_t maxShiftsChecked = adjacentPointsSearchFlatOffsets[maxDist];
     const size_t estNeighborsPerRSVox = std::min<size_t>(maxShiftsChecked, std::max<size_t>(8U, maxShiftsChecked / 2U));
     flatNeighbors.clear();
     flatNeighbors.reserve(rsVoxCount * estNeighborsPerRSVox);
     if (useLPS) {
         ADJList4PS.offsets.resize(rsVoxCount + 1);
         ADJList4PS.data.clear();
-        const size_t maxPSShifts = rsDistanceFlatBounds[psRange + 1];
+        const size_t maxPSShifts = adjacentPointsSearchFlatOffsets[psRange];
         ADJList4PS.data.reserve(rsVoxCount * std::min<size_t>(maxPSShifts, std::max<size_t>(6U, maxPSShifts / 2U)));
     }
     constexpr typeGeometryInput margin = 3;
@@ -304,9 +302,10 @@ void buildRSNeighborLists(const std::vector<keyType>& filledRSVoxels, const std:
         uint8_t psCount = 0;
         const bool isInterior = (gridMaxAxisValue >= 2 * margin) && (x >= margin && x <= safeMax) && (y >= margin && y <= safeMax) &&
                                 (z >= margin && z <= safeMax);
-        for (size_t dist = 0; dist <= maxDist; ++dist) {
-            const size_t sBegin = rsDistanceFlatBounds[dist];
-            const size_t sEnd = rsDistanceFlatBounds[dist + 1];
+        // Neighbours by increasing squared distance: the shifts at squared distance d are [offsets[d - 1], offsets[d]).
+        for (size_t dist = 1; dist <= maxDist; ++dist) {
+            const size_t sBegin = adjacentPointsSearchFlatOffsets[dist - 1];
+            const size_t sEnd = adjacentPointsSearchFlatOffsets[dist];
             if (isInterior) {
                 for (size_t s = sBegin; s < sEnd; ++s) {
                     const size_t adjLocation1D = static_cast<size_t>(static_cast<ptrdiff_t>(cur_pos_1D) + shift1DOffsets[s]);

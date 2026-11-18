@@ -85,7 +85,7 @@ struct RSVoxelAttribute {
 };
 
 // Compact descriptor sharing a single contiguous neighbor buffer across ADJ_List, IDEV_List, and ADJList4PS.
-// Since adjacentPointsSearch has at most 122 shifts, each neighbor count fits in a uint8_t.
+// Since adjacentPointsSearchFlat has at most 122 shifts, each neighbor count fits in a uint8_t.
 struct RSVoxelNeighborSpan {
     uint32_t offset = 0;
     uint8_t adjCount = 0;

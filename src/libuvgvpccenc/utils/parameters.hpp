@@ -152,8 +152,8 @@ struct Parameters {
     bool applyRSOnInternalVoxels = false;
     /// SBPA only: internal voxels (no PPI from the slices) are not projected.
     bool discardInternalVoxels = false;
-    /// Neighbourhood of an rsVoxel in the refine segmentation. LUT index: the neighbours are the rsVoxels at a squared distance
-    /// <= value + 1 (0 = 6 face neighbours, maximum 8 = squared distance 9). The rsVoxel itself is not part of its neighbourhood.
+    /// Neighbourhood of an rsVoxel in the refine segmentation: the rsVoxels at a squared distance <= value (1 = 6 face neighbours,
+    /// maximum 9). The rsVoxel itself is not part of its neighbourhood.
     /// TMC2 equivalent: searchRadiusRefineSegmentation (CTC 192) with maxNNCountRefineSegmentation (CTC 1024).
     /// Differences from TMC2: TMC2 searches a squared radius of searchRadius >> log2(voxDim) (48 rsVoxel units with the CTC) with a
     /// kd-tree, includes the cell itself, and stops adding neighbours once their point count reaches maxNNCount; uvg has no count cap.
@@ -166,8 +166,8 @@ struct Parameters {
     /// Number of iterations of the refine segmentation.
     /// TMC2 equivalent: iterationCountRefineSegmentation (10 in ctc-common.cfg, 50 or 20 in some sequence cfgs).
     size_t refineSegmentationIterationCount;
-    /// Neighbourhood used to mark indirect edge rsVoxels (IDEV). Same LUT index convention as refineSegmentationMaxNNVoxelDistanceLUT
-    /// (0 = 6 face neighbours).
+    /// Neighbourhood used to mark indirect edge rsVoxels (IDEV): squared distance, as refineSegmentationMaxNNVoxelDistanceLUT (1 = 6 face
+    /// neighbours).
     /// Closest TMC2 equivalent: idvSearchRange, hard-coded to (voxDim >= 4 ? 1 : 2) in refineSegmentationGridBased, a cube (Chebyshev)
     /// range: 26 neighbours with the CTC voxDim 4.
     size_t refineSegmentationIDEVDist;
@@ -191,7 +191,7 @@ struct Parameters {
     bool useLosslessPS = false;      // used in both PS and LPS
 
     /// Connectivity of the point-level connected component propagation. True squared distance (inclusive) in the
-    /// adjacentPointsSearchFlatOffsets LUT: 1 = 6 face neighbours, 0 = no neighbour (unlike the LUT-index parameters above).
+    /// adjacentPointsSearchFlatOffsets LUT: 1 = 6 face neighbours, 0 = no neighbour.
     /// Closest TMC2 equivalent: maxNNCountPatchSegmentation (CTC 16).
     /// Differences from TMC2: TMC2 links each point to its maxNNCountPatchSegmentation nearest neighbours (kd-tree, no distance limit);
     /// uvg links the points at a squared distance <= PSMaxPropagationDistance on the integer grid.
@@ -205,9 +205,9 @@ struct Parameters {
     size_t LPSminNAPValuePerCC;      // used only in LPS
     /// LPS: scaling of LPSminNAPValuePerCC with the input voxel size (set by the voxel overlay of the presets).
     double LPSNAPValueFactorGeoBitDepthInput;     // used only in LPS
-    /// LPS: rsVoxel neighbourhood of the voxel-based connected components. Same LUT index convention as
-    /// refineSegmentationMaxNNVoxelDistanceLUT (0 = 6 face neighbours).
-    size_t LPSRSVoxelDistancePropagation = 0; // used only in LPS   // if 0, it means 6 adjacent faces of the RS-voxel
+    /// LPS: rsVoxel neighbourhood of the voxel-based connected components: squared distance, as
+    /// refineSegmentationMaxNNVoxelDistanceLUT (1 = 6 face neighbours).
+    size_t LPSRSVoxelDistancePropagation = 1; // used only in LPS
     /// Initial capacity of the point list of a connected component (memory only).
     size_t reserveCountCC = 64;      // used in both PS and LPS
 

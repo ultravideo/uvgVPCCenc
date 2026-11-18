@@ -306,11 +306,18 @@ void verifyConfig() {
             "(intermediateFilesDir parameter is empty).");
     }    
 
-    if (p_->refineSegmentationMaxNNVoxelDistanceLUT >= adjacentPointsSearch.size()) {
-        throw std::runtime_error("The refineSegmentationMaxNNVoxelDistanceLUT (" +
-                                 std::to_string(p_->refineSegmentationMaxNNVoxelDistanceLUT) +
-                                 ") needs to be smaller than the size of the adjacentPointsSearch array (" +
-                                 std::to_string(adjacentPointsSearch.size()) + ").");
+    // The refine segmentation neighbourhoods are squared distances (inclusive) in adjacentPointsSearchFlatOffsets, at least 1 (the 6 face
+    // neighbours).
+    const auto verifyRSNeighbourhood = [](const std::string& name, const size_t squaredDistance) {
+        if (squaredDistance == 0 || squaredDistance >= adjacentPointsSearchFlatOffsets.size()) {
+            throw std::runtime_error("The " + name + " (" + std::to_string(squaredDistance) + ") is a squared distance between 1 and " +
+                                     std::to_string(adjacentPointsSearchFlatOffsets.size() - 1) + ".");
+        }
+    };
+    verifyRSNeighbourhood("refineSegmentationMaxNNVoxelDistanceLUT", p_->refineSegmentationMaxNNVoxelDistanceLUT);
+    verifyRSNeighbourhood("refineSegmentationIDEVDist", p_->refineSegmentationIDEVDist);
+    if (p_->useLPS) {
+        verifyRSNeighbourhood("LPSRSVoxelDistancePropagation", p_->LPSRSVoxelDistancePropagation);
     }
 
     if (p_->refineSegmentationIDEVDist > p_->refineSegmentationMaxNNVoxelDistanceLUT) {
@@ -388,13 +395,13 @@ void verifyConfig() {
     }
 
     if (p_->geoBitDepthShiftVoxel == p_->geoBitDepthShiftRS) {
-        if(p_->useLPS && p_->LPSRSVoxelDistancePropagation == 0) {
+        if(p_->useLPS && p_->LPSRSVoxelDistancePropagation == 1) {
             uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
                                                                "The geoBitDepthShiftVoxel (" +
                 std::to_string(p_->geoBitDepthShiftVoxel) +
                 ") is equal to the geoBitDepthShiftRS (" +
                 std::to_string(p_->geoBitDepthShiftRS) + "). Refine segmentation voxels are the core of the refine segmentation. Currently, the algorithm works on the point level (or the grid-based voxel level) not on RS voxels. Expect lower coding efficiency.\n" +
-                "In this situation with active LPS, LPSRSVoxelDistancePropagation (0) might be higher than 0 for better performances.\n");          
+                "In this situation with active LPS, LPSRSVoxelDistancePropagation (1) might be higher than 1 for better performances.\n");          
         }
         else {
             uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",

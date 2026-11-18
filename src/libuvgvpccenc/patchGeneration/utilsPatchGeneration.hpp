@@ -63,58 +63,6 @@ using namespace uvgvpcc_enc;
 static const std::array<uvgutils::VectorN<double, 3>, 6> projectionPlaneOrientations = {
     {{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}, {-1.0, 0.0, 0.0}, {0.0, -1.0, 0.0}, {0.0, 0.0, -1.0}}};
 
-// TODO(lf): how to handle this type of lut table variable ?
-// NOLINTNEXTLINE(cert-err58-cpp)
-static const std::array<std::vector<std::array<int, 3>>, 9> adjacentPointsSearch = {{
-    // Adjacent shift for squared distance 1
-    {{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}},
-    // Adjacent shift for squared distance 2
-    {{1, 1, 0},
-     {1, -1, 0},
-     {-1, 1, 0},
-     {-1, -1, 0},
-     {0, 1, 1},
-     {0, 1, -1},
-     {0, -1, 1},
-     {0, -1, -1},
-     {1, 0, 1},
-     {-1, 0, 1},
-     {1, 0, -1},
-     {-1, 0, -1}},
-    // Adjacent shift for squared distance 3
-    {{1, 1, 1}, {1, 1, -1}, {1, -1, 1}, {1, -1, -1}, {-1, 1, 1}, {-1, 1, -1}, {-1, -1, 1}, {-1, -1, -1}},
-    // Adjacent shift for squared distance 4
-    {{2, 0, 0}, {-2, 0, 0}, {0, 2, 0}, {0, -2, 0}, {0, 0, 2}, {0, 0, -2}},
-    // Adjacent shift for squared distance 5
-    {{2, 1, 0}, {2, -1, 0}, {1, 2, 0}, {1, -2, 0}, {-1, 2, 0}, {-1, -2, 0}, {-2, 1, 0}, {-2, -1, 0},
-     {0, 2, 1}, {0, 2, -1}, {0, 1, 2}, {0, 1, -2}, {0, -1, 2}, {0, -1, -2}, {0, -2, 1}, {0, -2, -1},
-     {1, 0, 2}, {-1, 0, 2}, {2, 0, 1}, {-2, 0, 1}, {2, 0, -1}, {-2, 0, -1}, {1, 0, -2}, {-1, 0, -2}},
-    // Adjacent shift for squared distance 6
-    {{2, 1, 1},   {2, 1, -1},   {2, -1, 1},  {2, -1, -1},  {1, 2, 1},  {1, 2, -1},  {1, 1, 2},   {1, 1, -2},
-     {1, -1, 2},  {1, -1, -2},  {1, -2, 1},  {1, -2, -1},  {-1, 2, 1}, {-1, 2, -1}, {-1, 1, 2},  {-1, 1, -2},
-     {-1, -1, 2}, {-1, -1, -2}, {-1, -2, 1}, {-1, -2, -1}, {-2, 1, 1}, {-2, 1, -1}, {-2, -1, 1}, {-2, -1, -1}},
-    // Adjacent shift for squared distance 7 (does not exist in an integer grid)
-    {},
-    // Adjacent shift for squared distance 8
-    {{2, 2, 0},
-     {2, -2, 0},
-     {-2, 2, 0},
-     {-2, -2, 0},
-     {0, 2, 2},
-     {0, 2, -2},
-     {0, -2, 2},
-     {0, -2, -2},
-     {2, 0, 2},
-     {-2, 0, 2},
-     {2, 0, -2},
-     {-2, 0, -2}},
-    // Adjacent shift for squared distance 9
-    {{3, 0, 0},   {-3, 0, 0},   {0, 3, 0},  {0, -3, 0},  {0, 0, 3},  {0, 0, -3},  {2, 2, 1},   {2, 2, -1},   {2, 1, 2},   {2, 1, -2},
-     {2, -1, 2},  {2, -1, -2},  {2, -2, 1}, {2, -2, -1}, {1, 2, 2},  {1, 2, -2},  {1, -2, 2},  {1, -2, -2},  {-1, 2, 2},  {-1, 2, -2},
-     {-1, -2, 2}, {-1, -2, -2}, {-2, 2, 1}, {-2, 2, -1}, {-2, 1, 2}, {-2, 1, -2}, {-2, -1, 2}, {-2, -1, -2}, {-2, -2, 1}, {-2, -2, -1}},
-}};
-
-
 // All 122 shift vectors stored in a single contiguous block of memory
 static constexpr std::array<std::array<int, 3>, 122> adjacentPointsSearchFlat = {{
     // Adjacent shift for squared distance 1 (Offset 0, Size 6)
@@ -153,6 +101,7 @@ static constexpr std::array<std::array<int, 3>, 122> adjacentPointsSearchFlat = 
     {-1, -2, 2}, {-1, -2, -2}, {-2, 2, 1}, {-2, 2, -1}, {-2, 1, 2}, {-2, 1, -2}, {-2, -1, 2}, {-2, -1, -2}, {-2, -2, 1}, {-2, -2, -1}
 }};
 
+/// Number of shifts of adjacentPointsSearchFlat at a squared distance <= d, for d = 0 to 9 (squared distance 7 does not exist).
 static constexpr std::array<size_t, 10> adjacentPointsSearchFlatOffsets = {
  0,
  6,
