@@ -370,10 +370,10 @@ inline void setPatchL1(Patch& patch, const int& extremum_D, const std::vector<ty
 /// recycled (put back in the PPI map for the next iteration); coded positions are added to the resampled set used by the seed test.
 /// TMC2 equivalent: D1 computation of PCCPatchSegmenter3::segmentPatches, PCCPatchSegmenter3::resampledPointcloud and the raw point
 /// selection (distance to the resampled cloud above maxAllowedDist2RawPointsSelection) (PCCPatchSegmenter.cpp).
-/// Differences from TMC2: no reconstruction: depth rules decide instead of the distance to the resampled cloud. Points between the two
-/// layers and points beyond the surface thickness by at most PSmaxAllowedDist2RawPointsDetection (a squared distance compared with a
-/// depth difference) are dropped, farther points are recycled; points of filtered L1 pixels are always recycled; no colour similarity
-/// test for L2.
+/// Differences from TMC2: no reconstruction: an uncoded point is dropped when a coded point (the resampled set of this and the previous
+/// patches) lies within the squared distance PSmaxAllowedDist2RawPointsDetection, the TMC2 maxAllowedDist2RawPointsDetection test,
+/// otherwise recycled; points of filtered L1 pixels are always recycled; no colour similarity test for L2; in single layer, TMC2 without
+/// EOM still adds D1 to its resampled cloud, uvg only the first layer.
 template <typename keyType, PPI Ppi, bool DoubleLayer>
 inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, Patch& patch,
                           robin_hood::unordered_map<keyType, size_t>& mapLocation1D, std::vector<bool>& pointIsInAPatch,
@@ -392,6 +392,9 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
 
     const size_t gbd = p_->geoBitDepthInput;
     const size_t gbd2 = p_->geoBitDepthInput * 2;
+
+    // Points of the connected component that are not coded in this patch. Their fate is decided once the two layers are final.
+    std::vector<size_t> uncodedPoints;
 
     for (const size_t& pointIndex : cc.points) {
         const auto& point = frame->pointsGeometry[pointIndex];
@@ -428,10 +431,7 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
         assert(d > patchDL1);
         const typeGeometryInput deltaD = d - patchDL1;   
         if constexpr (!DoubleLayer) { // Single layer
-            if (deltaD >= p_->surfaceThickness || p_->useLosslessPS) {
-                pointIsInAPatch[pointIndex] = false;
-                mapLocation1D.emplace(loc1D, pointIndex);
-            }
+            uncodedPoints.push_back(pointIndex);
             continue;
         }
                 
@@ -454,10 +454,7 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
             //  d_L1 = a / d_L2 = a-2 
             //  d = a-1 --> d > d_L2  
             //  
-            if (p_->useLosslessPS) {
-                pointIsInAPatch[pointIndex] = false;
-                mapLocation1D.emplace(loc1D, pointIndex);
-            }
+            uncodedPoints.push_back(pointIndex);
             continue;
         }
         // [1]
@@ -468,14 +465,11 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
                 const auto& overwrittenPt = frame->pointsGeometry[overwrittenIdx];
                 const keyType overwrittenLoc1D = location1DFromPoint<keyType>(overwrittenPt,gbd,gbd2);
                 resamplePointSetLocation1D.erase(overwrittenLoc1D);
-                // The overwritten point is between the two layers, it is discarded.
+                // The overwritten point is now between the two layers, it is no longer coded.
                 //        L1  L2   |       L1  L2    |       L1    L2
                 //  [1]:  v   v    |  [2]: v - v *   |  [3]: v     v
                 //        X - X    |       X - X X   |       X - - X
-                if (p_->useLosslessPS) {
-                    pointIsInAPatch[overwrittenIdx] = false;
-                    mapLocation1D.emplace(overwrittenLoc1D, overwrittenIdx);
-                }
+                uncodedPoints.push_back(overwrittenIdx);
             }
             patch.depthL2_[p] = d; // [3]
             patch.depthPointIdxL2_[p] = pointIndex; // [3]
@@ -483,22 +477,19 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
             patch.sizeD_ = std::max<size_t>(patch.sizeD_, static_cast<size_t>(patch.depthL2_[p]));
             continue;
         }
-        if (deltaD <= p_->PSmaxAllowedDist2RawPointsDetection) {
-            // If we are here: 
-                // deltaD > p_->surfaceThickness = 4
-                // deltaD <= p_->PSmaxAllowedDist2RawPointsDetection = 5 ==> deltaD = 5
-                // So, if the point if too close to the surface thickness border, the point is discarded... 
-                //      X - - X - X - - - - - - X 
-                //      ^     ^   ^
-                //      L1    L2| C 
-                //      0 1 2 3 4 5 
-            if (p_->useLosslessPS) {
-                pointIsInAPatch[pointIndex] = false;
-                mapLocation1D.emplace(loc1D, pointIndex);
-            }
+        uncodedPoints.push_back(pointIndex);
+    }
+
+    // As in TMC2, an uncoded point is dropped when a coded point (first or second layer of this patch or of a previous one) lies within
+    // the squared distance PSmaxAllowedDist2RawPointsDetection: the reconstruction represents it well enough. Otherwise it goes back to
+    // the PPI map and seeds a new connected component. With useLosslessPS, every uncoded point goes back.
+    // The neighbour search starts at squared distance 1, so a point at the exact position of a coded one is checked first.
+    for (const size_t& pointIndex : uncodedPoints) {
+        const auto& point = frame->pointsGeometry[pointIndex];
+        const keyType loc1D = location1DFromPoint<keyType>(point, gbd, gbd2);
+        if (!p_->useLosslessPS && (resamplePointSetLocation1D.contains(loc1D) || findNeighborSeed(point, resamplePointSetLocation1D))) {
             continue;
         }
-
         pointIsInAPatch[pointIndex] = false;
         mapLocation1D.emplace(loc1D, pointIndex);
     }
