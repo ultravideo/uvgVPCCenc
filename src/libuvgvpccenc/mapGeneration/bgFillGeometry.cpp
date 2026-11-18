@@ -191,6 +191,7 @@ void bgFillGeometryPatchExtension(const std::vector<uint8_t>& occupancyMap, cons
 
 /// Fill the unoccupied pixels of one geometry map (luma plane).
 /// TMC2 equivalent: the PCCEncoder::dilate3DPadding call of PCCEncoder::generateGeometryVideo (PCCEncoder.cpp).
+/// The two layers are padded independently; the group dilation (groupDilation parameter) is applied afterwards in mapGeneration.cpp.
 void bgFillGeometry(const std::vector<uint8_t>& occupancyMap, const std::vector<uint8_t>& occupancyMapDS,
     const size_t gofMapsHeight,
     std::vector<uint8_t>& geometryMap) {

@@ -263,6 +263,12 @@ struct Parameters {
     /// patches that do not fit.
     /// TMC2 packFlexible always doubles its canvas height when a patch does not fit, then keeps the used height.
     bool dynamicMapHeight = true;
+    /// Double layer only: after the background filling, the pixels that the decoder does not reconstruct (unoccupied in the downscaled
+    /// occupancy map) take the same value in both layers, the rounded mean of the two layers, for the geometry and the attribute maps.
+    /// The far layer is predicted from the near layer, so identical backgrounds cost nothing.
+    /// TMC2 equivalent: groupDilation (true in the CTC), dilateGroupGeometryVideo and the attribute group dilation, with the same
+    /// (a + b + 1) >> 1 rule.
+    bool groupDilation = false;
     
     // ___ 2D encoding parameters ___ //
     // Intra period of the 2D encoder in RA and LD modes, in video frames (ignored in AI mode). A new 2D encoder is created for each GOF, so

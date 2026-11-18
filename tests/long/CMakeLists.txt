@@ -16,6 +16,7 @@ uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,attr
 uvg_add_ci_test(long ReadyForWinter 9 "presetName=veryfast,mode=LD,rate=32-42-4,sizeGOF=4,maxConcurrentFrames=4")                  # several GOFs, the last one shorter
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,swapPPI=false")                                        # first layer as the internal hull (swapPPI off)
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,blockSizeBBPE=4")                                      # fixed BBPE block size
+uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,groupDilation=true")                                   # group dilation of the two layers
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,interPatchPacking=false")                              # RA without inter patch packing
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-2")                                                      # occupancy map downscaled by 2
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,encoderInfoSEI=true")                                  # encoder information SEI
@@ -65,6 +66,7 @@ uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-2")       
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4")                                                          # preset slow, RA
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,minLevel=8")                                               # depth quantization (minLevel 8)
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,swapPPI=false")                                            # first layer as the internal hull (swapPPI off)
+uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,groupDilation=true")                                       # group dilation of the two layers
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,attributeBgFill=patchExtension")                           # attribute background filled by patch extension
 uvg_add_ci_test(long CasualSquat 2 "presetName=medium,mode=RA,rate=32-42-4")                                                       # vox11, preset medium, RA
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=AI,rate=32-42-4")                                                          # preset slow, AI

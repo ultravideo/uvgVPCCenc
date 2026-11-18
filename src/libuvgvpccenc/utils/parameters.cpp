@@ -145,6 +145,7 @@ void initializeParameterMap(Parameters& param) {
         {"blockSizeBBPE", {UINT, "0,1,2,4,8,16,32,64,128", &param.blockSizeBBPE}},
         {"useDirectAttributeMapConversion", {BOOL, "", &param.useDirectAttributeMapConversion}},
         {"dynamicMapHeight", {BOOL, "", &param.dynamicMapHeight}},
+        {"groupDilation", {BOOL, "", &param.groupDilation}},
 
         // ___ 2D encoding parameters ___ //
         {"sizeGOP2DEncoding", {UINT, "8,16", &param.sizeGOP2DEncoding}},

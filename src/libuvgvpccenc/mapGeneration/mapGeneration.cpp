@@ -494,6 +494,45 @@ void RGB444toYUV420TMC2(std::vector<uint8_t>& img, const std::size_t& width, con
 
 }  // Anonymous namespace
 
+namespace {
+
+/// Group dilation of the two layers: each pixel unoccupied in the downscaled occupancy map, i.e. not reconstructed by the decoder, takes
+/// the rounded mean of its two layer values in both layers, for the geometry map and the three planes of the RGB attribute map.
+/// TMC2 equivalent: PCCEncoder::dilateGroupGeometryVideo and the attribute group dilation of PCCEncoder::encode (PCCEncoder.cpp).
+/// Differences from TMC2: applied once per frame after the background filling, on the RGB attribute maps before the YUV conversion.
+void groupDilation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame) {
+    const size_t width = p_->mapWidth;
+    const size_t height = frame->mapHeight;
+    const size_t ds = p_->occupancyMapDSResolution;
+    const size_t widthDS = width / ds;
+    const size_t planeSize = width * height;
+    const std::vector<uint8_t>& occupancyDS = *frame->occupancyMapDS;
+    std::vector<uint8_t>& geometryL1 = *frame->geometryMapL1;
+    std::vector<uint8_t>& geometryL2 = *frame->geometryMapL2;
+    std::vector<uint8_t>& attributeL1 = *frame->attributeMapL1;
+    std::vector<uint8_t>& attributeL2 = *frame->attributeMapL2;
+    for (size_t y = 0; y < height; ++y) {
+        const size_t rowDS = (y / ds) * widthDS;
+        for (size_t x = 0; x < width; ++x) {
+            if (occupancyDS[rowDS + x / ds] != 0) {
+                continue;
+            }
+            const size_t i = y * width + x;
+            const auto geometryMean = static_cast<uint8_t>((geometryL1[i] + geometryL2[i] + 1) >> 1U);
+            geometryL1[i] = geometryMean;
+            geometryL2[i] = geometryMean;
+            for (size_t c = 0; c < 3; ++c) {
+                const size_t j = i + c * planeSize;
+                const auto attributeMean = static_cast<uint8_t>((attributeL1[j] + attributeL2[j] + 1) >> 1U);
+                attributeL1[j] = attributeMean;
+                attributeL2[j] = attributeMean;
+            }
+        }
+    }
+}
+
+}  // anonymous namespace
+
 /// Generate the occupancy (full resolution and downscaled), geometry and attribute maps of a frame, apply the background filling and
 /// convert the attribute maps to YUV420.
 /// TMC2 equivalent: the map generation part of PCCEncoder::encode (PCCEncoder.cpp): generateOccupancyMap, generateOccupancyMapVideo,
@@ -540,6 +579,10 @@ void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameCo
     bgFillAttribute(*frame, *frame->attributeMapL1);
     if (p_->doubleLayer) {
         bgFillAttribute(*frame, *frame->attributeMapL2);
+    }
+
+    if (p_->doubleLayer && p_->groupDilation) {
+        groupDilation(frame);
     }
 
     if (p_->exportIntermediateFiles) {
