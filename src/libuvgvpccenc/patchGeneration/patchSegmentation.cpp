@@ -497,9 +497,9 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
 
 /// LPS version of finalizePatch: same layers, but no resampled set and no distance test; the recycled points are returned in
 /// recycledPointIndices for the recursive connected component creation. The points of filtered first layer pixels are recycled. The
-/// other uncoded points follow depth rules (all recycled with useLosslessPS). Single layer: dropped when closer than surfaceThickness
-/// to the first layer, recycled otherwise. Double layer: dropped when between the two layers or replaced in the second layer; points
-/// beyond the surface thickness are recycled.
+/// other uncoded points follow depth rules (all recycled with useLosslessPS): points beyond the surface thickness of the first layer
+/// (deltaD > surfaceThickness) are recycled. Within it, single layer drops them; double layer drops the points between the two layers
+/// or replaced in the second layer.
 /// TMC2 equivalent: D1 computation and raw point selection of PCCPatchSegmenter3::segmentPatches (PCCPatchSegmenter.cpp).
 template <typename keyType, PPI Ppi, bool DoubleLayer>
 inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, Patch& patch,
@@ -547,7 +547,7 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
         assert(d > patchDL1);
         const typeGeometryInput deltaD = d - patchDL1;      
         if constexpr (!DoubleLayer) { // Single layer
-            if (deltaD >= p_->surfaceThickness || p_->useLosslessPS) {
+            if (deltaD > p_->surfaceThickness || p_->useLosslessPS) {
                 recycledPointIndices.push_back(pointIndex);
             }
             continue;
