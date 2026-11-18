@@ -230,9 +230,11 @@ void pushPullFill(std::vector<uint8_t>& image, const size_t& width, const size_t
 
 /// Attribute map padding by push-pull: mip levels down to a width or height of 4, then refill with 4 to 16 smoothing iterations.
 /// TMC2 equivalent: PCCEncoder::dilateSmoothedPushPull (PCCEncoder.cpp), attributeBGFill = 1.
-/// Differences from TMC2: uvgVPCCenc has no reconstruction, so the pixels added by the occupancy map downscaling cannot be recoloured:
-/// they are padded, using the full-resolution occupancy map of the patches. TMC2 recolours them from the reconstructed point cloud and
-/// pads with the upscaled decoded occupancy map.
+/// Differences from TMC2: the padding uses the full-resolution occupancy map of the patches, TMC2 the upscaled decoded occupancy map.
+/// The pixels that the occupancy map downscaling adds hold no projected point, yet the decoder reconstructs points from them. TMC2
+/// gives them the colour of the nearest input point to their reconstructed position. uvgVPCCenc has no reconstructed point cloud, so
+/// it treats them as empty pixels: they take the padded value, interpolated from the neighbouring occupied pixels, which is the best
+/// colour available without reconstruction.
 void bgFillAttributePushPull(const std::vector<uint8_t>& occupancyMap, const size_t& gofMapsHeight, std::vector<uint8_t>& attributeMap) {
     // Algorithm from TMC2 (dilateSmoothedPushPull), slight modifications in the implementation //
 
@@ -310,8 +312,8 @@ void bgFillAttributePushPull(const std::vector<uint8_t>& occupancyMap, const siz
 /// last row of its top block), a partially occupied block is filled by iterative 4-neighbour averaging inside the block.
 /// TMC2 equivalent: PCCEncoder::dilate (PCCEncoder.cpp), attributeBGFill = 0.
 /// Differences from TMC2: blocks of occupancyMapDSResolution pixels (TMC2: occupancyResolution, the patch packing block size); the
-/// pixels added by the occupancy map downscaling are padded, as in bgFillAttributePushPull; block (0, 0) keeps the background value
-/// (TMC2: 0).
+/// pixels added by the occupancy map downscaling take the padded value, as no reconstructed point cloud gives them a colour (see
+/// bgFillAttributePushPull); block (0, 0) keeps the background value (TMC2: 0).
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic,google-readability-casting,bugprone-narrowing-conversions,cppcoreguidelines-narrowing-conversions,readability-qualified-auto)
 // In libuvgvpccenc/mapGeneration/bgFillAttribute.cpp:
 // Replace the signature of bgFillAttributePatchExtension (around line 168):
