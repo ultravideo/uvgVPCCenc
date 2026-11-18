@@ -498,9 +498,8 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
 /// LPS version of finalizePatch: same layers, but no resampled set and no distance test; the recycled points are returned in
 /// recycledPointIndices for the recursive connected component creation. The points of filtered first layer pixels are recycled. The
 /// other uncoded points follow depth rules (all recycled with useLosslessPS). Single layer: dropped when closer than surfaceThickness
-/// to the first layer, recycled otherwise. Double layer: dropped when between the two layers, replaced in the second layer, or beyond the
-/// surface thickness by at most PSmaxAllowedDist2RawPointsDetection (a squared distance compared with a depth difference); farther
-/// points are recycled.
+/// to the first layer, recycled otherwise. Double layer: dropped when between the two layers or replaced in the second layer; points
+/// beyond the surface thickness are recycled.
 /// TMC2 equivalent: D1 computation and raw point selection of PCCPatchSegmenter3::segmentPatches (PCCPatchSegmenter.cpp).
 template <typename keyType, PPI Ppi, bool DoubleLayer>
 inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, Patch& patch,
@@ -594,22 +593,6 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
             patch.depthL2_[p] = d; // [3]
             patch.depthPointIdxL2_[p] = pointIndex; // [3]
             patch.sizeD_ = std::max<size_t>(patch.sizeD_, static_cast<size_t>(patch.depthL2_[p]));
-            continue;
-        }
-        if (deltaD <= p_->PSmaxAllowedDist2RawPointsDetection) {
-            // lf: this condition should not exist for LPS
-            // Out of range: 5
-            // If we are here: 
-                // deltaD > p_->surfaceThickness = 4
-                // deltaD <= p_->PSmaxAllowedDist2RawPointsDetection = 5 ==> deltaD = 5
-                // So, if the point if too close to the surface thickness border, the point is discarded... 
-                //      X - - X - X - - - - - - X 
-                //      ^     ^   ^
-                //      L1    L2| C 
-                //      0 1 2 3 4 5 
-            if (p_->useLosslessPS) {
-                recycledPointIndices.push_back(pointIndex);
-            }
             continue;
         }
         recycledPointIndices.push_back(pointIndex);

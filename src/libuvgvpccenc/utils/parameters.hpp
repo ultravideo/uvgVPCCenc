@@ -378,12 +378,10 @@ struct Parameters {
 
 
     //// Patch segmentation (TMC-based algorithm), not used by default ////
-    /// Reference patch segmentation: an uncoded point is dropped, and is not a seed, if a coded point lies at a squared distance <= value
-    /// (findNeighborSeed). finalizePatchLPS reads it as a linear depth difference (deltaD <= value), so it affects the default LPS path
-    /// too.
+    /// Reference patch segmentation only: an uncoded point is dropped, and is not a seed, if a coded point lies at a squared distance
+    /// <= value (findNeighborSeed).
     /// TMC2 equivalent: maxAllowedDist2RawPointsDetection (CTC 9): a point seeds a connected component only if its squared distance to
-    /// the reconstructed points is > value. Differences from TMC2: uvg tests the coded points instead of a reconstruction; TMC2 has no
-    /// linear-depth use of it.
+    /// the reconstructed points is > value. Difference from TMC2: uvg tests the coded points instead of a reconstruction.
     size_t PSmaxAllowedDist2RawPointsDetection = 5; // used only in PS. Squared distance (inclusive) of the seed neighbor search
     /// Connected components with fewer points are discarded (strict test, as in TMC2). Also discards a whole PPI with fewer points.
     /// TMC2 equivalent: minPointCountPerCCPatchSegmentation (CTC 16).
