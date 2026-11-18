@@ -634,6 +634,8 @@ inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::s
     const size_t quantizerPatchSize = std::max(dsRes, std::max(ppbRes,p_->patchPackingBlockSize));
 
     // The patch holds points at minU and at maxU: it is maxU - minU + 1 pixels wide (same for the height).
+    patch.exactWidthInPixel_ = width + 1;
+    patch.exactHeightInPixel_ = height + 1;
     patch.widthInPixel_ = uvgutils::roundUp(width + 1, quantizerPatchSize);
     patch.heightInPixel_ = uvgutils::roundUp(height + 1, quantizerPatchSize);
 
@@ -646,7 +648,7 @@ inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::s
     const size_t patchSize = patch.widthInPixel_ * patch.heightInPixel_;
     patch.ppBlockOccupancyMap_.resize(patch.widthInPPBlk_ * patch.heightInPPBlk_, 0U);
     
-    patch.area_ = patchSize;    
+    patch.area_ = patch.exactWidthInPixel_ * patch.exactHeightInPixel_;
     patch.depthL1_.assign(patchSize, g_infiniteDepth);
     patch.depthPointIdxL1_.assign(patchSize, g_infinitePointIndex);
     sharedPeakPerBlock.assign(widthPeakPerBlockBlk * heightPeakPerBlockBlk, !patch.projectionMode_ ? g_infiniteDepth : 0);
@@ -844,6 +846,8 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     // -----------
 
     // The patch holds points at minU and at maxU: it is maxU - minU + 1 pixels wide (same for the height).
+    patch.exactWidthInPixel_ = width + 1;
+    patch.exactHeightInPixel_ = height + 1;
     patch.widthInPixel_ = uvgutils::roundUp(width + 1, quantizerPatchSize);
     patch.heightInPixel_ = uvgutils::roundUp(height + 1, quantizerPatchSize);
     patch.widthInPPBlk_ = patch.widthInPixel_ / p_->patchPackingBlockSize; 
@@ -854,7 +858,7 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     const size_t patchSize = patch.widthInPixel_ * patch.heightInPixel_;
     patch.ppBlockOccupancyMap_.resize(patch.widthInPPBlk_ * patch.heightInPPBlk_, 0U);    
 
-    patch.area_ = patchSize;
+    patch.area_ = patch.exactWidthInPixel_ * patch.exactHeightInPixel_;
 
     // assert(patch.widthInPPBlk_ == patch.widthInPixel_ / dsRes && patch.heightInPPBlk_ == patch.heightInPixel_ / dsRes);
 

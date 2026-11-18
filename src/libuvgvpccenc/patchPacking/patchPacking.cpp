@@ -314,19 +314,19 @@ void PatchPacking::frameInterPatchPacking(const std::vector<uvgvpcc_enc::Patch>&
 
 /// Intersection over union of the 3D projected bounding boxes (posU_, posV_, size) of two patches.
 /// TMC2 equivalent: pcc::computeIOU (PCCPatchSegmenter.cpp) on Rect(u1, v1, sizeU, sizeV).
-/// Differences from TMC2: the patch sizes are rounded up to the patch quantization size, TMC2 uses the exact pixel extent.
+/// Same as TMC2: exact pixel extent of the patches (not the rounded widthInPixel_ and heightInPixel_), strict threshold.
 //TODO(lf) use only area and/or PPblock scale or OMDS scale ?
 float PatchPacking::computeIoU(const uvgvpcc_enc::Patch& currentPatch, const uvgvpcc_enc::Patch& previousPatch) {
     // Compute the intersection of the space in the 3D world, from the point of view of the projection plan (both patch have the same
     // projection axis).
 
     // Calculate the edges of the current patch
-    const size_t currentRight = currentPatch.posU_ + currentPatch.widthInPixel_;
-    const size_t currentBottom = currentPatch.posV_ + currentPatch.heightInPixel_;
+    const size_t currentRight = currentPatch.posU_ + currentPatch.exactWidthInPixel_;
+    const size_t currentBottom = currentPatch.posV_ + currentPatch.exactHeightInPixel_;
 
     // Calculate the edges of the previous patch
-    const size_t previousRight = previousPatch.posU_ + previousPatch.widthInPixel_;
-    const size_t previousBottom = previousPatch.posV_ + previousPatch.heightInPixel_;
+    const size_t previousRight = previousPatch.posU_ + previousPatch.exactWidthInPixel_;
+    const size_t previousBottom = previousPatch.posV_ + previousPatch.exactHeightInPixel_;
 
     // Calculate the edges of the intersection rectangle
     const size_t intersectLeft = std::max(currentPatch.posU_, previousPatch.posU_);

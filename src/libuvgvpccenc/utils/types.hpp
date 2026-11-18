@@ -142,6 +142,8 @@ struct Patch {
 
     size_t widthInPixel_ = 0;   // size for U  // width of the patch occupancy map (in pixels)
     size_t heightInPixel_ = 0;  // size for V  // height of the patch occupancy map (in pixels)
+    size_t exactWidthInPixel_ = 0;   // maxU - minU + 1, before the rounding of widthInPixel_ (TMC2 sizeU)
+    size_t exactHeightInPixel_ = 0;  // maxV - minV + 1, before the rounding of heightInPixel_ (TMC2 sizeV)
 
     size_t widthInPPBlk_;  // sizeU0_   Width in term of patch packing block (not related to the occupancy map downscaling factor)
     size_t heightInPPBlk_;  // sizeV0_  Height in term of patch packing block (not related to the occupancy map downscaling factor)
@@ -160,7 +162,7 @@ struct Patch {
 
     // inter packing //
     PatchType patchType = PatchType::I_INTRA;
-    size_t area_ = 0;
+    size_t area_ = 0;  // exactWidthInPixel_ * exactHeightInPixel_
 
     size_t referencePatchId_ = g_infinitenumber;
     // Store the id of the best reference patch in the previous frame. Notice that even if the current patch is not
