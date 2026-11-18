@@ -202,9 +202,11 @@ void setFFmpegConfig(const AVCodec* codec, AVCodecContext* codec_ctx, const size
                 codec_ctx->gop_size = 0;
             } else if (p_->occupancyEncodingMode == "RA") {
                 codec_ctx->gop_size = p_->sizeGOP2DEncoding;
+            } else if (p_->occupancyEncodingMode == "LD") {
+                codec_ctx->gop_size = static_cast<int>(p_->intraFramePeriod);
             } else {
                 throw std::runtime_error("EncoderFFmpeg: This occupancy map encoding mode is unknown : " + p_->occupancyEncodingMode +
-                                         ". Only AI and RA are currently available.");
+                                         ". Only AI, RA and LD are currently available.");
             }
             break;
 
@@ -226,9 +228,11 @@ void setFFmpegConfig(const AVCodec* codec, AVCodecContext* codec_ctx, const size
                 codec_ctx->gop_size = 0;
             } else if (p_->geometryEncodingMode == "RA") {
                 codec_ctx->gop_size = p_->sizeGOP2DEncoding;
+            } else if (p_->geometryEncodingMode == "LD") {
+                codec_ctx->gop_size = static_cast<int>(p_->intraFramePeriod);
             } else {
                 throw std::runtime_error("EncoderFFmpeg: This geometry map encoding mode is unknown : " + p_->geometryEncodingMode +
-                                         ". Only AI and RA are currently available.");
+                                         ". Only AI, RA and LD are currently available.");
             }
             break;
 
@@ -251,9 +255,11 @@ void setFFmpegConfig(const AVCodec* codec, AVCodecContext* codec_ctx, const size
                 codec_ctx->gop_size = 0;
             } else if (p_->attributeEncodingMode == "RA") {
                 codec_ctx->gop_size = p_->sizeGOP2DEncoding;
+            } else if (p_->attributeEncodingMode == "LD") {
+                codec_ctx->gop_size = static_cast<int>(p_->intraFramePeriod);
             } else {
                 throw std::runtime_error("EncoderFFmpeg: This attribute map encoding mode is unknown : " + p_->attributeEncodingMode +
-                                         ". Only AI and RA are currently available.");
+                                         ". Only AI, RA and LD are currently available.");
             }
 
             break;

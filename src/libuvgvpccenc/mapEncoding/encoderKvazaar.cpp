@@ -131,6 +131,15 @@ bool isPresetRdBelow2(const std::string& preset) {
            preset == "medium" || preset == "slow";
 }
 
+// Low-delay GOP of the geometry and attribute videos in LD mode: each picture refers to previous pictures only. In double layer, the
+// near and far layers of a frame are consecutive pictures; "lp-g2d2t2" makes each near layer refer to the previous near layer and each far
+// layer refer to its own near layer, the far layers being non-reference pictures with a higher QP, the TMC2 LD structure
+// (hm/ctc-hm-geometry-ld.cfg and hm/ctc-hm-attribute-ld.cfg: GOPSize 2, references -1 and -2). In single layer, "lp-g8d4t1" is a P chain
+// with four QP layers.
+std::string lowDelayGOP() {
+    return p_->doubleLayer ? "lp-g2d2t2" : "lp-g8d4t1";
+}
+
 // Kvazaar config_parse returns 0 for an unknown option or an invalid value. The options and their values are set by uvgVPCCenc from
 // parameters already validated by verifyConfig, so a failure is a programming error.
 void setKvazaarOption(kvz_api* api, kvz_config* config, const char* name, const std::string& value) {
@@ -181,9 +190,9 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
             if (p_->occupancyEncodingMode == "AI") {
                 setKvazaarOption(api, config, "period", "1");
                 setKvazaarOption(api, config, "gop", "0");
-            } else if (p_->occupancyEncodingMode == "RA") {
+            } else if (p_->occupancyEncodingMode == "RA" || p_->occupancyEncodingMode == "LD") {
                 setKvazaarOption(api, config, "period", std::to_string(p_->intraFramePeriod));
-                // Low-delay structure: each frame is predicted from previous frames only. The lossless occupancy map changes little from one
+                // Low-delay structure, in RA and LD: each frame is predicted from previous frames only. The lossless occupancy map changes little from one
                 // frame to the next, so the previous frames predict it better than the distant references of a hierarchical B structure.
                 // As bipred is on in every Kvazaar preset, the inter frames are B slices whose two reference lists hold the same previous
                 // frames; their number is the "ref" of the Kvazaar preset. In "lp-g8d4t1", d4 is the number of QP layers, without effect in
@@ -192,7 +201,7 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
                 setKvazaarOption(api, config, "gop", "lp-g8d4t1");
             } else {
                 throw std::runtime_error("EncoderKvazaar: This occupancy map encoding mode is unknown : " + p_->occupancyEncodingMode +
-                                         ". Only AI and RA are currently available.");
+                                         ". Only AI, RA and LD are currently available.");
             }
             break;
 
@@ -221,9 +230,12 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
             } else if (p_->geometryEncodingMode == "RA") {
                 setKvazaarOption(api, config, "period", std::to_string(p_->intraFramePeriod));
                 setKvazaarOption(api, config, "gop", std::to_string(p_->sizeGOP2DEncoding));
+            } else if (p_->geometryEncodingMode == "LD") {
+                setKvazaarOption(api, config, "period", std::to_string(p_->intraFramePeriod));
+                setKvazaarOption(api, config, "gop", lowDelayGOP());
             } else {
                 throw std::runtime_error("EncoderKvazaar: This geometry map encoding mode is unknown : " + p_->geometryEncodingMode +
-                                         ". Only AI and RA are currently available.");
+                                         ". Only AI, RA and LD are currently available.");
             }
 
             // lf : advice from Joose (lossless relevant if at least rd 2)
@@ -259,9 +271,12 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
             } else if (p_->attributeEncodingMode == "RA") {
                 setKvazaarOption(api, config, "period", std::to_string(p_->intraFramePeriod));
                 setKvazaarOption(api, config, "gop", std::to_string(p_->sizeGOP2DEncoding));
+            } else if (p_->attributeEncodingMode == "LD") {
+                setKvazaarOption(api, config, "period", std::to_string(p_->intraFramePeriod));
+                setKvazaarOption(api, config, "gop", lowDelayGOP());
             } else {
                 throw std::runtime_error("EncoderKvazaar: This attribute map encoding mode is unknown : " + p_->attributeEncodingMode +
-                                         ". Only AI and RA are currently available.");
+                                         ". Only AI, RA and LD are currently available.");
             }
 
             // lf : advice from Joose

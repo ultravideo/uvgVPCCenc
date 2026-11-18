@@ -235,7 +235,7 @@ struct Parameters {
     // TODO(lf): lf : As Joose explain to me, in theory, it would be the height which is constant and equals to 64*nbThreads
     
     /// Inter-frame patch packing: patches matched with the previous frame of the GOF are packed at consistent positions (P frames).
-    /// Set by mode (RA = true, AI = false).
+    /// Set by mode (RA = true, AI and LD = false: packing a GOF needs its future frames, so LD packs each frame on its own).
     /// TMC2 equivalent: globalPatchAllocation (CTC RA 1, AI 0) together with constrainedPack (CTC AI 0).
     bool interPatchPacking;
     /// Patch matching between frames: a patch matches the previous-frame patch of highest IoU if that IoU > value (exclusive).
@@ -281,8 +281,8 @@ struct Parameters {
     /// Closest TMC2 equivalent: the CTC occupancy HM cfgs, which are lossless (TransquantBypassEnable 1, CostMode
     /// sequence_level_lossless).
     bool occupancyEncodingIsLossless = true;
-    /// Set by mode. AI: intra only; RA: low-delay P structure (fixed Kvazaar GOP lp-g8d4t1, sizeGOP2DEncoding is not used).
-    /// TMC2 equivalent: occupancyMapConfig (CTC AI hm/ctc-hm-occupancy-map-ai-main10.cfg, RA hm/ctc-hm-occupancy-map-ld-main10.cfg).
+    /// Set by mode. AI: intra only; RA and LD: low-delay structure (fixed Kvazaar GOP lp-g8d4t1, sizeGOP2DEncoding is not used).
+    /// TMC2 equivalent: occupancyMapConfig (CTC AI hm/ctc-hm-occupancy-map-ai-main10.cfg, RA and LD hm/ctc-hm-occupancy-map-ld-main10.cfg).
     std::string occupancyEncodingMode;
     /// Only YUV420 is accepted.
     std::string occupancyEncodingFormat = "YUV420";
@@ -306,8 +306,9 @@ struct Parameters {
     /// Lossless 2D encoding of the geometry maps.
     /// Closest TMC2 equivalent: the lossless HM cfgs (cfg/hm, file names containing 'lossless').
     bool geometryEncodingIsLossless = false;
-    /// Set by mode. AI: I/P pairs in double layer (period 2, gop 0), intra only otherwise; RA: hierarchical GOP of sizeGOP2DEncoding.
-    /// TMC2 equivalent: geometryConfig (CTC AI hm/ctc-hm-geometry-ai.cfg, RA hm/ctc-hm-geometry-ra.cfg).
+    /// Set by mode. AI: I/P pairs in double layer (period 2, gop 0), intra only otherwise; RA: hierarchical GOP of sizeGOP2DEncoding;
+    /// LD: low-delay GOP (lp-g2d2t2 in double layer, lp-g8d4t1 otherwise).
+    /// TMC2 equivalent: geometryConfig (CTC AI hm/ctc-hm-geometry-ai.cfg, RA hm/ctc-hm-geometry-ra.cfg, LD hm/ctc-hm-geometry-ld.cfg).
     std::string geometryEncodingMode;
     /// Only YUV420 is accepted.
     std::string geometryEncodingFormat = "YUV420";

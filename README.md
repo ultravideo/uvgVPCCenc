@@ -151,7 +151,7 @@ Here are a selection of common uvgVPCCenc parameters:
 ```
     presetName          Preset name, i.g. slow or fast
     rate                V-PCC rate, i.g. 16-22-2
-    mode                Encoding mode, i.g. AI or RA
+    mode                Encoding mode: AI, RA or LD
     logLevel            Level of logging, i.g. TRACE
 ```
 ---

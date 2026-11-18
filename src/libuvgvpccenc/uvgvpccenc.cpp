@@ -189,6 +189,23 @@ void verifyConfig() {
                                  "within the encoderKvazaar.cpp file directly.");
     }
 
+    if ((p_->geometryEncodingMode == "LD" || p_->attributeEncodingMode == "LD") && p_->interPatchPacking) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
+            "VERIFY CONFIG",
+            "You choose to encode the geometry or attribute maps in low-delay mode (LD), but the inter patch packing is on "
+            "('interPatchPacking=true'). It packs the patches of a GOF using all its frames, so the encoder waits for the whole GOF.\n");
+    }
+
+    // The low-delay GOP of the double layer ("lp-g2d2t2") skips a reference picture. Kvazaar hangs when such a GOP meets an intra picture
+    // inside the video, so each GOF video must hold only its first intra picture.
+    const bool kvazaarLowDelayDoubleLayer = p_->doubleLayer && ((p_->geometryEncodingMode == "LD" && p_->geometryEncoderName == "Kvazaar") ||
+                                                                (p_->attributeEncodingMode == "LD" && p_->attributeEncoderName == "Kvazaar"));
+    if (kvazaarLowDelayDoubleLayer && p_->intraFramePeriod < 2 * p_->sizeGOF) {
+        throw std::runtime_error("In LD mode with double layer, Kvazaar does not support an intra picture inside the GOF video: the "
+                                 "intraFramePeriod (" + std::to_string(p_->intraFramePeriod) +
+                                 ") must be greater or equal to 2 * sizeGOF (" + std::to_string(2 * p_->sizeGOF) + ").");
+    }
+
     if ((p_->geometryEncodingMode == "RA" || p_->attributeEncodingMode == "RA") && !p_->interPatchPacking) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
             "VERIFY CONFIG",
@@ -624,10 +641,10 @@ void setMode() {
     auto modeIt = apiInputParameters.find("mode");
     if (modeIt != apiInputParameters.end()) {  // mode has been defined by the application
         modeValue = modeIt->second;
-        if (modeValue != "RA" && modeValue != "AI") {
+        if (modeValue != "RA" && modeValue != "AI" && modeValue != "LD") {
             throw std::invalid_argument(
                 "The value assigned to the parameter 'mode' does not have a correct format. Here is the given value: '" + modeValue +
-                "'. The expected values are: [AI,RA].\n");
+                "'. The expected values are: [AI,RA,LD].\n");
         }
 
         try {

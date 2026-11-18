@@ -158,7 +158,7 @@ void initializeParameterMap(Parameters& param) {
         {"occupancyEncoderName", {STRING, "Kvazaar", &param.occupancyEncoderName}},
 #endif
         {"occupancyEncodingIsLossless", {BOOL, "", &param.occupancyEncodingIsLossless}},
-        {"occupancyEncodingMode", {STRING, "AI,RA", &param.occupancyEncodingMode}},
+        {"occupancyEncodingMode", {STRING, "AI,RA,LD", &param.occupancyEncodingMode}},
         {"occupancyEncodingFormat", {STRING, "YUV420", &param.occupancyEncodingFormat}},
         {"occupancyEncodingNbThread", {UINT, "", &param.occupancyEncodingNbThread}},
         {"occupancyMapDSResolution", {UINT, "1,2,4", &param.occupancyMapDSResolution}},
@@ -177,7 +177,7 @@ void initializeParameterMap(Parameters& param) {
         {"geometryEncoderName", {STRING, "Kvazaar", &param.geometryEncoderName}},
 #endif
         {"geometryEncodingIsLossless", {BOOL, "", &param.geometryEncodingIsLossless}},
-        {"geometryEncodingMode", {STRING, "AI,RA", &param.geometryEncodingMode}},
+        {"geometryEncodingMode", {STRING, "AI,RA,LD", &param.geometryEncodingMode}},
         {"geometryEncodingFormat", {STRING, "YUV420", &param.geometryEncodingFormat}},
         {"geometryEncodingNbThread", {UINT, "", &param.geometryEncodingNbThread}},
         {"geometryEncodingQp", {UINT, "", &param.geometryEncodingQp}},
@@ -196,7 +196,7 @@ void initializeParameterMap(Parameters& param) {
         {"attributeEncoderName", {STRING, "Kvazaar", &param.attributeEncoderName}},
 #endif
         {"attributeEncodingIsLossless", {BOOL, "", &param.attributeEncodingIsLossless}},
-        {"attributeEncodingMode", {STRING, "AI,RA", &param.attributeEncodingMode}},
+        {"attributeEncodingMode", {STRING, "AI,RA,LD", &param.attributeEncodingMode}},
         {"attributeEncodingFormat", {STRING, "YUV420", &param.attributeEncodingFormat}},
         {"attributeEncodingNbThread", {UINT, "", &param.attributeEncodingNbThread}},
         {"attributeEncodingQp", {UINT, "", &param.attributeEncodingQp}},
