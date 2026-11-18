@@ -87,6 +87,7 @@ inline void updateRSVoxelAttribute(RSVoxelAttribute& rsVoxAttribute, const std::
 /// Sums the PPI histograms of the neighbor rsVoxels (smoothing score).
 /// TMC2 equivalent: scoreSmooth accumulation in PCCPatchSegmenter3::refineSegmentationGridBased (PCCPatchSegmenter.cpp).
 /// Differences from TMC2: the neighbor list does not contain the rsVoxel itself, while the TMC2 radius search returns the cell itself.
+/// refineSegmentation_SBPA uses the rsVoxel itself only when it has no neighbor.
 inline void computeExtendedScore(std::array<size_t, 6>& rsVoxExtendedScore, const std::span<const uint32_t> adjList,
                                  const std::vector<RSVoxelAttribute>& rsVoxAttributeList) {
     rsVoxExtendedScore.fill(0);
@@ -738,8 +739,19 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<PPI>& voxelsPPIs, cons
             const RSVoxelNeighborSpan span = neighborSpans[rsVoxIdx];
             const std::span<const uint32_t> adjSpan(flatNeighbors.data() + span.offset, span.adjCount);
             const std::span<const uint32_t> idevSpan(flatNeighbors.data() + span.offset, span.idevCount);
-            computeExtendedScore(rsVoxExtendedScore, adjSpan, rsVoxAttributeList);
+            // TMC2 includes the rsVoxel itself in its neighbourhood: an rsVoxel without any neighbour is smoothed with its own voxels,
+            // and keeps its PPIs when they all agree. With an empty neighbourhood, every score would be 0 and its voxels would take the
+            // first PPI.
+            const bool isolated = adjSpan.empty();
+            if (isolated) {
+                for (size_t k = 0; k < 6; ++k) {
+                    rsVoxExtendedScore[k] = rsVoxAttributeList[rsVoxIdx].score_[k];
+                }
+            } else {
+                computeExtendedScore(rsVoxExtendedScore, adjSpan, rsVoxAttributeList);
+            }
             updateAdjacentRSVoxelsClass(rsVoxAttributeList, rsVoxExtendedScore, idevSpan);
+            const size_t nnVoxelCount = isolated ? voxelsInRSVoxels[rsVoxIdx].size() : nnVoxelCountList[rsVoxIdx];
 
 
 
@@ -756,7 +768,7 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<PPI>& voxelsPPIs, cons
                 for (const uint32_t voxelIndex : voxelsInRSVox) {
                     previousVoxelsPPI.push_back(voxelsPPIs[voxelIndex]);
                 }
-                refineVoxelsPPIs_SBPA(voxelsPPIs, voxelsPPIs_O, voxelsInRSVox, voxelsHaveUnitNormal, rsVoxExtendedScore, nnVoxelCountList[rsVoxIdx]);
+                refineVoxelsPPIs_SBPA(voxelsPPIs, voxelsPPIs_O, voxelsInRSVox, voxelsHaveUnitNormal, rsVoxExtendedScore, nnVoxelCount);
                 updatedRSVoxels.push_back(static_cast<uint32_t>(rsVoxIdx));
                 for (size_t i = 0; i < voxelsInRSVox.size(); ++i) {
                     if (previousVoxelsPPI[i] != voxelsPPIs[voxelsInRSVox[i]]) {
@@ -765,7 +777,7 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<PPI>& voxelsPPIs, cons
                 }
             } else {
                 refineVoxelsPPIs_SBPA(voxelsPPIs, voxelsPPIs_O, voxelsInRSVoxels[rsVoxIdx], voxelsHaveUnitNormal, rsVoxExtendedScore,
-                                      nnVoxelCountList[rsVoxIdx]);
+                                      nnVoxelCount);
                 updatedRSVoxels.push_back(static_cast<uint32_t>(rsVoxIdx));
             }
 
