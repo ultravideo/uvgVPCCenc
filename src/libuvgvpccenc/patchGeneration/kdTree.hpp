@@ -45,6 +45,9 @@ using namespace uvgvpcc_enc;
 using nanoflannAdaptorType =
     KDTreeVectorOfVectorsAdaptor<std::vector<uvgutils::VectorN<typeGeometryInput, 3>>, double, 3, nanoflann::metric_L2_Simple, size_t>;
 
+/// nanoflann kd-tree over the voxel geometry, used for the kNN searches of the normal computation and orientation.
+/// TMC2 equivalent: PCCKdTree (PccLibCommon/source/PCCKdTree.cpp).
+/// Differences from TMC2: double distances instead of float; no radius search. The leaf size is kdTreeMaxLeafSize (TMC2 hard-codes 10).
 class KdTree {
    public:
     KdTree(const size_t& kdTreeMaxLeafSize, const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry);

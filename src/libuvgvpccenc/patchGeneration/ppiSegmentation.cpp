@@ -59,6 +59,8 @@ using namespace uvgvpcc_enc;
 namespace {
 // End-offsets for squared distances 0..8 in adjacentPointsSearchFlat (size 122)
 constexpr std::array<size_t, 10> rsDistanceFlatBounds = {0, 6, 18, 26, 32, 56, 80, 80, 92, 122};
+/// Recomputes the PPI histogram, the class (S_DIRECT_EDGE, NO_EDGE or M_DIRECT_EDGE) and the PPI (most frequent) of an rsVoxel.
+/// TMC2 equivalent: AttributeOfGridCell::updateScores and updateVoxelTypeWithScores (PCCPatchSegmenter.h).
 inline void updateRSVoxelAttribute(RSVoxelAttribute& rsVoxAttribute, const std::span<const uint32_t> voxelsInRSVox,
                                  const std::vector<PPI>& voxelsPPIs) {
     auto& rsVoxScore = rsVoxAttribute.score_;
@@ -84,6 +86,9 @@ inline void updateRSVoxelAttribute(RSVoxelAttribute& rsVoxAttribute, const std::
     const auto& maxScore = std::max_element(rsVoxScore.begin(), rsVoxScore.end());
     rsVoxAttribute.ppi_ = toPPI(static_cast<size_t>(std::distance(rsVoxScore.begin(), maxScore)));
 }
+/// Sums the PPI histograms of the neighbor rsVoxels (smoothing score).
+/// TMC2 equivalent: scoreSmooth accumulation in PCCPatchSegmenter3::refineSegmentationGridBased (PCCPatchSegmenter.cpp).
+/// Differences from TMC2: the neighbor list does not contain the rsVoxel itself, while the TMC2 radius search returns the cell itself.
 inline void computeExtendedScore(std::array<size_t, 6>& rsVoxExtendedScore, const std::span<const uint32_t> adjList,
                                  const std::vector<RSVoxelAttribute>& rsVoxAttributeList) {
     rsVoxExtendedScore.fill(0);
@@ -94,6 +99,10 @@ inline void computeExtendedScore(std::array<size_t, 6>& rsVoxExtendedScore, cons
         }
     }
 }
+/// Second classification: a NO_EDGE neighbor whose PPI differs from the dominant PPI of the smoothing score becomes INDIRECT_EDGE.
+/// TMC2 equivalent: "2nd voxel classification" loop over adjDEV in PCCPatchSegmenter3::refineSegmentationGridBased.
+/// Differences from TMC2: the candidates are the rsVoxels up to the refineSegmentationIDEVDist LUT entry (squared distance
+/// refineSegmentationIDEVDist + 1); TMC2 uses the cells at Chebyshev distance <= 1 (voxDim >= 4) or <= 2.
 inline void updateAdjacentRSVoxelsClass(std::vector<RSVoxelAttribute>& rsVoxAttributeList, const std::array<size_t, 6>& rsVoxExtendedScore,
                                       const std::span<const uint32_t> idevList) {
     const auto& maxScoreSmooth = std::max_element(rsVoxExtendedScore.begin(), rsVoxExtendedScore.end());
@@ -105,6 +114,8 @@ inline void updateAdjacentRSVoxelsClass(std::vector<RSVoxelAttribute>& rsVoxAttr
         }
     }
 }
+/// Returns true when a non M_DIRECT_EDGE rsVoxel only sees its own PPI in the smoothing score, so its voxels are not refined.
+/// TMC2 equivalent: validNumOfScores test in PCCPatchSegmenter3::refineSegmentationGridBased.
 inline bool checkNEV(const RSVoxClass rsVoxClass, const PPI rsVoxPPI, const std::array<size_t, 6>& rsVoxExtendedScore) {
     if (rsVoxClass == RSVoxClass::M_DIRECT_EDGE) {
         return false;
@@ -115,6 +126,10 @@ inline bool checkNEV(const RSVoxClass rsVoxClass, const PPI rsVoxPPI, const std:
     }
     return rsVoxExtendedScore[toIndex(rsVoxPPI)] != 0;
 }
+/// Groups the voxels into rsVoxels (grid geoBitDepthShiftRS bits below the input precision) in first-appearance order.
+/// TMC2 equivalent: grid construction (gridCenters, gridWithPointIndices) in PCCPatchSegmenter3::refineSegmentationGridBased.
+/// Differences from TMC2: the rsVoxel index uses floor division (voxel >> shift), TMC2 rounds to the nearest cell
+/// ((pos + voxDim / 2) >> voxDimShift).
 template <typename keyType>
 void rsVoxelizationWithBitArray(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                                 std::vector<bool>& occFlagArray, robin_hood::unordered_flat_map<keyType, uint32_t>& rsVoxIdxMap,
@@ -178,6 +193,8 @@ void rsVoxelizationWithBitArray(const std::vector<uvgutils::VectorN<typeGeometry
         voxelsInRSVoxels.data[rsVoxVoxelCounts[v]++] = voxelIdx;
     }
 }
+/// Refined PPI of each voxel of an rsVoxel: argmax over the planes of normal . orientation + weight * smoothing score.
+/// TMC2 equivalent: per-point score loop in PCCPatchSegmenter3::refineSegmentationGridBased (same formula, first maximum wins).
 inline void refineVoxelsPPIs(std::vector<PPI>& voxelsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals,
                              const std::span<const uint32_t> voxelsIndices, const double weight,
                              const std::array<size_t, 6>& rsVoxExtendedScore) {
@@ -199,6 +216,8 @@ inline void refineVoxelsPPIs(std::vector<PPI>& voxelsPPIs, const std::vector<uvg
         voxelsPPIs[voxelIndex] = toPPI(PPIscoreMax);
     }
 }
+/// Refined PPI of each voxel of an rsVoxel for SBPA, with the unit normal of the SBPA PPI instead of an estimated normal.
+/// TMC2 equivalent: none (SBPA variant of the per-point score loop of PCCPatchSegmenter3::refineSegmentationGridBased).
 inline void refineVoxelsPPIs_SBPA(std::vector<PPI>& voxelsPPIs, const std::vector<PPI>& voxelsPPIs_origin,
                                   const std::span<const uint32_t> voxelsIndices, const std::vector<bool>& voxelsHaveUnitNormal,
                                   const std::array<size_t, 6>& rsVoxExtendedScore, const size_t nnVoxelCount) {
@@ -226,6 +245,12 @@ inline void refineVoxelsPPIs_SBPA(std::vector<PPI>& voxelsPPIs, const std::vecto
         voxelsPPIs[voxelIndex] = toPPI(PPIscoreMax);
     }
 }
+/// Builds, for each rsVoxel, its neighbor rsVoxels (smoothing), IDEV candidates and LPS propagation neighbors, and the weight
+/// lambda / number of neighbor voxels.
+/// TMC2 equivalent: computeAdjacencyInfoInRadius and the weight / adjDEV pre-processing of PCCPatchSegmenter3::refineSegmentationGridBased.
+/// Differences from TMC2: neighbors come from a squared-distance LUT (index d = squared distance d + 1, the rsVoxel itself excluded)
+/// up to refineSegmentationMaxNNVoxelDistanceLUT, with no cap on the voxel count; TMC2 uses a radius search with the squared radius
+/// searchRadiusRefineSegmentation >> voxDimShift (cell itself included), truncated once maxNNCountRefineSegmentation points are reached.
 // Unified neighbor and adjacency list builder for both Normal-Based and SBPA Refine Segmentation.
 // Builds a single flat neighbor buffer with prefix counts for ADJ_List, IDEV_List, and optionally ADJList4PS.
 template <typename keyType, bool isSBPA>
@@ -338,6 +363,9 @@ void buildRSNeighborLists(const std::vector<keyType>& filledRSVoxels, const std:
 }
 }  // end anonymous namespace
 
+/// Initial PPI of each voxel: the projection plane whose orientation has the largest dot product with the voxel normal.
+/// TMC2 equivalent: PCCPatchSegmenter3::initialSegmentation (PCCPatchSegmenter.cpp).
+/// uvgVPCCenc does not implement TMC2 enhancedPP (enhanced projection plane weights).
 // TODO(lf): check if the initial segmentation can be done inside the precomputation of the refineSegmentation
 // TODO(lf): use auto& : ... everywhere instead of for loop (and try avoiding using pointCount or size())
 void PatchGeneration::initialSegmentation(std::vector<PPI>& voxelsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals,
@@ -398,6 +426,13 @@ It performs exactly the same as the reference Refine Segmentation but now produc
 
 */
 
+/// Grid-based refine segmentation of the voxel PPIs, with the edge rsVoxel classification. Also produces the rsVoxel data used by LPS.
+/// TMC2 equivalent: PCCPatchSegmenter3::refineSegmentationGridBased (PCCPatchSegmenter.cpp), gridBasedRefineSegmentation = 1.
+/// Differences from TMC2: rsVoxel size 2^(geoBitDepthShiftRS - geoBitDepthShiftVoxel) instead of voxelDimensionRefineSegmentation; the
+/// rsVoxel index uses floor division instead of rounding (see rsVoxelizationWithBitArray); neighborhood from a squared-distance LUT,
+/// without the rsVoxel itself and without the maxNNCountRefineSegmentation cap (see buildRSNeighborLists); IDEV range set by
+/// refineSegmentationIDEVDist (see updateAdjacentRSVoxelsClass). Lambda and iteration count: refineSegmentationLambda and
+/// refineSegmentationIterationCount (TMC2 lambdaRefineSegmentation and iterationCountRefineSegmentation).
 // See refineSegmentation_SBPA for the optimizations tried on the iterations.
 // TODO(lf): use two flags, compute one time the flag for S or M instead of checking it like the other classification
 // TODO(lf): the refine segmentation voxelization (rsVoxel dim etc..) should depend on geometry bit, not on the max range
@@ -596,6 +631,8 @@ template void PatchGeneration::refineSegmentation<uint64_t>(const std::shared_pt
 ///// REFINE SEGMENTATION FOR SLICING /////
 ///////////////////////////////////////////
 
+/// Refine segmentation of the SBPA voxel PPIs, without estimated normals.
+/// TMC2 equivalent: none (SBPA variant of PCCPatchSegmenter3::refineSegmentationGridBased).
 // Tried for both refine segmentations, not kept:
 // - Stopping the iterations once one changes nothing (exact): it never happens, some voxels change their PPI up to the last iteration.
 // - Stopping once the state alternates between two states (voxels switching between two PPIs, exact by keeping the state of the final

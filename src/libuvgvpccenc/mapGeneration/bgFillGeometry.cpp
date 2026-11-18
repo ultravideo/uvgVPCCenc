@@ -51,6 +51,12 @@ using namespace uvgvpcc_enc;
 namespace {
 
 //NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic,bugprone-narrowing-conversions,cppcoreguidelines-narrowing-conversions)
+/// Geometry map padding on blocks of BlockSize (occupancyMapDSResolution) pixels: an empty block copies the last column of its left
+/// block (or the last row of its top block), a partially occupied block is filled by iterative 4-neighbour averaging inside the block.
+/// TMC2 equivalent: PCCEncoder::dilate3DPadding (PCCEncoder.cpp) with geometryPadding = 0, which is the PCCEncoder::dilate algorithm.
+/// Differences from TMC2: blocks of occupancyMapDSResolution pixels (TMC2: occupancyResolution, the patch packing block size), so an
+/// empty downscaled block inside a patch packing block is copied from its left neighbour instead of being dilated; block (0, 0) keeps
+/// the background value (TMC2: 0).
 template<size_t BlockSize>
 void bgFillGeometryPatchExtension(const std::vector<uint8_t>& occupancyMap, const std::vector<uint8_t>& occupancyMapDS,
                                                  const size_t gofMapsHeight,
@@ -183,6 +189,8 @@ void bgFillGeometryPatchExtension(const std::vector<uint8_t>& occupancyMap, cons
 
 } // anonymous namespace
 
+/// Fill the unoccupied pixels of one geometry map (luma plane).
+/// TMC2 equivalent: the PCCEncoder::dilate3DPadding call of PCCEncoder::generateGeometryVideo (PCCEncoder.cpp).
 void bgFillGeometry(const std::vector<uint8_t>& occupancyMap, const std::vector<uint8_t>& occupancyMapDS,
     const size_t gofMapsHeight,
     std::vector<uint8_t>& geometryMap) {

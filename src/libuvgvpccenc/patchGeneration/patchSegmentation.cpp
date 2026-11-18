@@ -60,6 +60,11 @@ using namespace uvgvpcc_enc;
 
 namespace {
 
+/// Return true if a resampled (L1 or L2) point lies within squared distance PSmaxAllowedDist2RawPointsDetection of the seed candidate.
+/// TMC2 equivalent: seed test `rawPointsDistance[i] > maxAllowedDist2RawPointsDetection` in PCCPatchSegmenter3::segmentPatches
+/// (PCCPatchSegmenter.cpp).
+/// Differences from TMC2: integer-offset search in a hash set of the resampled positions instead of a kd-tree nearest-neighbour search
+/// on the resampled point cloud.
 template<typename keyType>
 inline bool findNeighborSeed(const uvgutils::VectorN<typeGeometryInput, 3>& ptSeed,
                              const robin_hood::unordered_set<keyType>& resamplePointSetLocation1D) {
@@ -86,6 +91,11 @@ inline bool findNeighborSeed(const uvgutils::VectorN<typeGeometryInput, 3>& ptSe
     return false;
 }
 
+/// Grow one connected component from a seed point over the unassigned points of the same PPI, and compute its 2D bounding box.
+/// TMC2 equivalent: connected component extraction loop in PCCPatchSegmenter3::segmentPatches (PCCPatchSegmenter.cpp).
+/// Differences from TMC2: neighbours are the integer offsets within squared distance PSMaxPropagationDistance (breadth-first) instead of
+/// the maxNNCountPatchSegmentation nearest neighbours of PCCPatchSegmenter3::computeAdjacencyInfo (depth-first); the points are marked
+/// as in a patch even if the component is later discarded by PSminPointCountPerCC, whereas TMC2 keeps them as raw points.
 template <typename keyType>
 inline void createConnectedComponent(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const size_t& seedIndex,
                                      std::vector<bool>& pointIsInAPatch, ConnectedComponent& cc,
@@ -148,6 +158,8 @@ inline void createConnectedComponent(const std::shared_ptr<uvgvpcc_enc::FrameCon
         }
     }
 }
+/// LPS: grow one connected component over the recycled points of a patch (same PPI), with the PSMaxPropagationDistance neighbourhood.
+/// TMC2 equivalent: none (LPS recursion; TMC2 re-segments the raw points in the next iteration of PCCPatchSegmenter3::segmentPatches).
 template <typename keyType>
 inline void pointBasedConnectedComponentCreation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                                                  typename robin_hood::unordered_map<keyType, size_t>::iterator seedIt,
@@ -199,6 +211,7 @@ inline void pointBasedConnectedComponentCreation(const std::shared_ptr<uvgvpcc_e
     }
 }
 
+/// Normal axis of a PPI: 0 (x) for PPI 0/3, 1 (y) for PPI 1/4, 2 (z) for PPI 2/5.
 template <PPI Ppi>
 constexpr size_t getPatchNormalAxis() {
     assert(isProjectionPlane(Ppi));
@@ -207,6 +220,7 @@ constexpr size_t getPatchNormalAxis() {
     return 2;
 }
 
+/// Tangent (u) axis of a PPI: 0 (x) for PPI 2/5, 2 (z) otherwise.
 template <PPI Ppi>
 constexpr size_t getPatchTangentAxis() {
     assert(isProjectionPlane(Ppi));
@@ -214,6 +228,7 @@ constexpr size_t getPatchTangentAxis() {
     return 2;
 }
 
+/// Bitangent (v) axis of a PPI: 0 (x) for PPI 1/4, 1 (y) otherwise.
 template <PPI Ppi>
 constexpr size_t getPatchBitangentAxis() {
     assert(isProjectionPlane(Ppi));
@@ -221,6 +236,8 @@ constexpr size_t getPatchBitangentAxis() {
     return 1;
 }
 
+/// Projection mode of a PPI as in TMC2: 0 for PPI 0/1/2, 1 for PPI 3/4/5. The patch projection mode is this value flipped when swapPPI
+/// is true, so that the near layer is the outer surface of the object (see swapPPI in parameters.hpp).
 template <PPI Ppi>
 constexpr bool getPatchProjectionMode() {
     assert(isProjectionPlane(Ppi));
@@ -228,6 +245,11 @@ constexpr bool getPatchProjectionMode() {
     return 1;
 }
 
+/// Fill the first layer with one point per pixel (minimum depth for projection mode 0, maximum for mode 1), and compute the per-block
+/// depth peaks and the depth extremum of the patch.
+/// TMC2 equivalent: depth0 loop and peakPerBlock loop ("filter depth") of PCCPatchSegmenter3::segmentPatches (PCCPatchSegmenter.cpp).
+/// Differences from TMC2: the peaks are computed in the same pass, over all the points, on blocks of peakPerBlockBlockSize pixels
+/// instead of occupancyResolution pixels.
 template <bool ProjectionMode>
 inline void setInitialPatchL1(Patch& patch, const ConnectedComponent& cc, std::vector<typeGeometryInput>& peakPerBlock,
                               const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, int& extremum_D) {
@@ -276,6 +298,12 @@ inline void setInitialPatchL1(Patch& patch, const ConnectedComponent& cc, std::v
     }
 }
 
+/// Remove the first layer pixels whose depth does not fit the 8-bit geometry map or is farther than distanceFiltering from the block
+/// peak, mark the occupied patch packing blocks, and convert the depths to depths relative to the patch D1 (extremum_D).
+/// TMC2 equivalent: depth filter (tmp_a > 32 || tmp_b > tmp_c) of PCCPatchSegmenter3::segmentPatches, plus the relative depth conversion
+/// and occupancy setting of PCCPatchSegmenter3::resampledPointcloud (PCCPatchSegmenter.cpp).
+/// Differences from TMC2: maxAllowedDepth fixed to 255 instead of (1 << geometryNominal2dBitdepth) - 1; the distance threshold is the
+/// distanceFiltering parameter (TMC2 hard-codes 32); peaks on peakPerBlockBlockSize blocks.
 template <bool ProjectionMode>
 inline void setPatchL1(Patch& patch, const int& extremum_D, const std::vector<typeGeometryInput>& peakPerBlock) {
     const size_t valueOverflowCheck =
@@ -338,6 +366,14 @@ inline void setPatchL1(Patch& patch, const int& extremum_D, const std::vector<ty
     }
 }
 
+/// Build the second layer (double layer) and decide, for each point of the connected component, whether it is coded, dropped or
+/// recycled (put back in the PPI map for the next iteration); coded positions are added to the resampled set used by the seed test.
+/// TMC2 equivalent: D1 computation of PCCPatchSegmenter3::segmentPatches, PCCPatchSegmenter3::resampledPointcloud and the raw point
+/// selection (distance to the resampled cloud above maxAllowedDist2RawPointsSelection) (PCCPatchSegmenter.cpp).
+/// Differences from TMC2: no reconstruction: depth rules decide instead of the distance to the resampled cloud. Points between the two
+/// layers and points beyond the surface thickness by at most PSmaxAllowedDist2RawPointsDetection (a squared distance compared with a
+/// depth difference) are dropped, farther points are recycled; points of filtered L1 pixels are always recycled; no colour similarity
+/// test for L2.
 template <typename keyType, PPI Ppi, bool DoubleLayer>
 inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, Patch& patch,
                           robin_hood::unordered_map<keyType, size_t>& mapLocation1D, std::vector<bool>& pointIsInAPatch,
@@ -468,6 +504,13 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
     }
 }
 
+/// LPS version of finalizePatch: same layers, but no resampled set and no distance test; the recycled points are returned in
+/// recycledPointIndices for the recursive connected component creation. The points of filtered first layer pixels are recycled. The
+/// other uncoded points follow depth rules (all recycled with useLosslessPS). Single layer: dropped when closer than surfaceThickness
+/// to the first layer, recycled otherwise. Double layer: dropped when between the two layers, replaced in the second layer, or beyond the
+/// surface thickness by at most PSmaxAllowedDist2RawPointsDetection (a squared distance compared with a depth difference); farther
+/// points are recycled.
+/// TMC2 equivalent: D1 computation and raw point selection of PCCPatchSegmenter3::segmentPatches (PCCPatchSegmenter.cpp).
 template <typename keyType, PPI Ppi, bool DoubleLayer>
 inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, Patch& patch,
                           std::vector<size_t>& recycledPointIndices,
@@ -582,6 +625,12 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
     }
 }
 
+/// Create a patch from a connected component: axes, projection mode, 2D bounding box, D1 (posD_), first and second layers.
+/// TMC2 equivalent: patch creation in the connected component loop of PCCPatchSegmenter3::segmentPatches (PCCPatchSegmenter.cpp).
+/// Differences from TMC2: width and height are the connected component bounding box rounded up to max(occupancyMapDSResolution,
+/// peakPerBlockBlockSize, patchPackingBlockSize) (TMC2: maximum u/v of the D0 points, in occupancyResolution blocks); the projection
+/// mode is flipped when swapPPI is true (see swapPPI in parameters.hpp). uvgVPCCenc does not split large patches (TMC2 maxPatchSize,
+/// 1024 by default and in the CTC).
 template <typename keyType,PPI Ppi>
 inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                         std::vector<bool>& pointIsInAPatch, robin_hood::unordered_map<keyType, size_t>& mapLocation1D,
@@ -661,6 +710,11 @@ inline void createPatch(Patch& patch, const ConnectedComponent& cc, const std::s
     }
 }
 
+/// Create the connected components of one iteration: every unassigned point (first iteration) or every recycled point that passes the
+/// seed test (later iterations) starts a component.
+/// TMC2 equivalent: connected component extraction in the raw point loop of PCCPatchSegmenter3::segmentPatches (PCCPatchSegmenter.cpp).
+/// Differences from TMC2: the points of a PPI with fewer than PSminPointCountPerCC points are discarded upfront; the size filter is
+/// applied in patchSegmentation; the seed test is skipped with useLosslessPS.
 template <typename keyType, bool FirstIteration>
 inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::vector<bool>& pointCanBeASeed,
                                       const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
@@ -707,6 +761,8 @@ inline void createConnectedComponents(std::vector<bool>& pointIsInAPatch, std::v
         createConnectedComponent<keyType>(frame, seedIndex, pointIsInAPatch, connectedComponents.back(), mapList[toIndex(ppiCC)], ptSeed, sharedFifo);
     }
 }
+/// LPS: split the recycled points of a patch into connected components.
+/// TMC2 equivalent: none (LPS recursion; TMC2 re-segments the raw points in the next iteration of PCCPatchSegmenter3::segmentPatches).
 template <typename keyType>
 inline void pointBasedConnectedComponentsCreation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                                                   const PPI ppi,
@@ -723,6 +779,7 @@ inline void pointBasedConnectedComponentsCreation(const std::shared_ptr<uvgvpcc_
     }
 }
 
+/// LPS: false when pointCount points cannot reach the minimum NAP value even in the best case, so they can be discarded early.
 // Theoritical maximun NAP value according to the number of recycled points
 // In the best case scenario in which the N recycled point produce the maximum NAP value,
 //    it can remain smaller than the LPSminNAPValuePerCC, and those points can be early discarded
@@ -746,6 +803,13 @@ inline bool canReachMinNAP(const size_t pointCount, const size_t adjustedMinNAP)
     return (pointCount * (pointCount - 1)) > (4 * adjustedMinNAP);
 }
 
+/// LPS: create a patch from a connected component if it passes the NAP filter, then recurse on the connected components formed by its
+/// recycled points.
+/// TMC2 equivalent: patch creation of PCCPatchSegmenter3::segmentPatches (PCCPatchSegmenter.cpp); the recursion replaces the TMC2 raw
+/// point iterations.
+/// Differences from TMC2: the connected component filter is the NAP value (point count x area / perimeter of the bounding box against
+/// LPSminNAPValuePerCC x LPSNAPValueFactorGeoBitDepthInput) instead of minPointCountPerCCPatchSegmentation; components with a zero-area
+/// bounding box are skipped unless useLosslessPS; other differences as createPatch.
 template <typename keyType,PPI Ppi>
 inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& cc, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                         std::vector<typeGeometryInput>& sharedPeakPerBlock,std::vector<size_t>& sharedFifo,std::vector<size_t>& sharedRecycledPointsIndices,
@@ -881,6 +945,7 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     }
 }
 
+/// Count the points that are in no patch layer (statistics only).
 void collectLostPoints(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const std::vector<uvgvpcc_enc::Patch>& patchList) {
     size_t numberOfLostPointPS = 0;
     std::vector<bool> pointColored(frame->pointsGeometry.size(), false);
@@ -917,6 +982,14 @@ void collectLostPoints(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, 
 
 }  // Anonymous namespace
 
+/// Reference patch segmentation (useLPS=false): alternate connected component creation and patch creation until no new connected
+/// component is created.
+/// TMC2 equivalent: PCCPatchSegmenter3::segmentPatches (PCCPatchSegmenter.cpp).
+/// Differences from TMC2: no reconstruction, the points to re-segment are chosen by finalizePatch from the coded points; the loop stops
+/// when no connected component is created (TMC2: no raw point left, or no component above the size filter).
+/// uvgVPCCenc does not split large patches (TMC2 maxPatchSize, 1024 by default and in the CTC). The other TMC2 options of this stage
+/// that are off in the lossy CTC (EOM, surface separation, high-gradient separation, patch expansion, point cloud partitioning,
+/// additional projection planes) are not implemented.
 template<typename keyType>
 void PatchGeneration::patchSegmentation(const std::vector<PPI>& pointsPPIs) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",
@@ -1073,6 +1146,8 @@ template void PatchGeneration::patchSegmentation<uint16_t>(
 ////////////////////////////////////////////////////////////////// NEW PATCH SEGMENTATION ////////////////////////////////////////////////////////////////////
 /////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
+/// LPS: create the connected components at the voxel level by propagation over the rsVoxels (see patchGeneration.hpp).
+/// TMC2 equivalent: none (replaces the point-level connected component extraction of PCCPatchSegmenter3::segmentPatches).
 template <typename keyType, bool applyRSOnInternalVoxels>
 inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::vector<PPI>& voxelsPPIs,
                                       size_t& CCidx, // serve as CCCount at the end of this function
@@ -1190,6 +1265,9 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
     }
 }
 
+/// LPS: fill the voxel-level connected components with their points and bounding boxes; with fast SBPA, the internal voxels join the
+/// connected component of their parent voxel, or are skipped with discardInternalVoxels.
+/// TMC2 equivalent: none (TMC2 builds the connected components directly on points in PCCPatchSegmenter3::segmentPatches).
 void PatchGeneration::connectedComponentsFilling(std::vector<ConnectedComponent>& connectedComponents, const std::vector<typeVoxelId>& pointsIdToVoxelId, const std::vector<size_t>& voxelIdToCCId, const std::vector<PPI>& voxelsPPIs, const size_t pointCount, const bool useFastSBPA, const bool useVoxelization, const bool discardInternalVoxels) {
     
     const auto& pointsGeometry = frame_->pointsGeometry;
@@ -1268,6 +1346,9 @@ void PatchGeneration::connectedComponentsFilling(std::vector<ConnectedComponent>
     }
 }
 
+/// LPS patch segmentation (useLPS=true): voxel-level connected components, filled with their points, then recursive patch creation
+/// with the NAP filter (patchCreationLPS).
+/// TMC2 equivalent: none as an algorithm; replaces PCCPatchSegmenter3::segmentPatches (PCCPatchSegmenter.cpp).
 template<typename keyType>
 void PatchGeneration::patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<PPI>& voxelsPPIs, const std::vector<typeVoxelId>& pointsIdToVoxelId, const bool useVoxelization) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",

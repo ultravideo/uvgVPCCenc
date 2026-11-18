@@ -59,6 +59,8 @@ using namespace uvgvpcc_enc;
 // voxel coords and finding the voxel PPI through a map(voxelCoord, voxelPPI)
 namespace {
 
+/// kNN list of every voxel (query voxel first), shared by the normal computation and the normal orientation.
+/// TMC2 equivalent: PCCKdTree::search calls inside PCCNormalsGenerator3::computeNormal and addNeighbors (PCCNormalsGenerator.cpp).
 // TODO(lf): nearestNeighborCount should be static
 void computePointsNNList(std::vector<std::vector<size_t>>& voxelsNNList,
                                           const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, const size_t& nnCount) {
@@ -79,6 +81,8 @@ void computePointsNNList(std::vector<std::vector<size_t>>& voxelsNNList,
     }
 }
 
+/// Gives each point the PPI of its voxel.
+/// TMC2 equivalent: PCCPatchSegmenter3::applyVoxelsDataToPoints (PCCPatchSegmenter.cpp), used when gridBasedSegmentation = 1.
 inline void applyVoxelsDataToPoints(const std::vector<PPI>& voxelsPPIs, std::vector<PPI>& pointsPPIs,
                                     const std::vector<typeVoxelId>& pointsIdToVoxelId) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Apply voxel data to points.\n");    
@@ -90,6 +94,11 @@ inline void applyVoxelsDataToPoints(const std::vector<PPI>& voxelsPPIs, std::vec
 
 PatchGeneration::PatchGeneration(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frameInput) : frame_(frameInput) {}
 
+/// Patch generation of one frame: Morton sort, voxelization, PPI attribution (SBPA or normals + initial + refine segmentation) and
+/// patch segmentation (LPS or reference), then patch sorting by size.
+/// TMC2 equivalent: PCCEncoder::generateSegments / PCCPatchSegmenter3::compute (PCCPatchSegmenter.cpp).
+/// Differences from TMC2: the points are sorted in Morton order first; SBPA and LPS have no TMC2 equivalent. uvgVPCCenc does not
+/// implement TMC2 enhancedPP (enhanced projection plane weights).
 // NOLINTNEXTLINE(performance-unnecessary-value-param) : lf Need copy for shared pointer
 void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameContext> frame) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION",

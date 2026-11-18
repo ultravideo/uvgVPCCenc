@@ -38,4 +38,6 @@
 
 using namespace uvgvpcc_enc;
 
+/// Fill the unoccupied pixels of one attribute map (attributeBgFill: patch extension, BBPE, push-pull or none).
+/// TMC2 equivalent: the attributeBGFill switch of PCCEncoder::encode (PCCEncoder.cpp); see bgFillAttribute.cpp.
 void bgFillAttribute(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>& attributeMap);

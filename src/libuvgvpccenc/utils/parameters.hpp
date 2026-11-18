@@ -86,18 +86,32 @@ inline std::ostream& operator<<(std::ostream& os, PresetName presetName) {
 // Configuration of the encoder, only const variable //
 // Value here are default values non defined in presets. It is strongly NON-recommended to modify the values here. Use 'setParameter' or
 // 'setParameters' function in the application instead.
+//
+// A field with a TMC2 equivalent names the TMC2 command-line parameter (PCCEncoderParameters.cpp) and, when relevant, its CTC value
+// (cfg/common/ctc-common.cfg, cfg/condition, cfg/rate, cfg/sequence).
 struct Parameters {
     // ___ General parameters __ //
+    /// Bit depth of the input geometry coordinates (voxel size of the input, e.g. 10 for vox10). Selects the voxel overlay of the presets.
+    /// TMC2 equivalent: geometry3dCoordinatesBitdepth (CTC 10 or 11 from the sequence cfg). Signalled like TMC2:
+    /// gi_geometry_3d_coordinates_bit_depth_minus1 = geoBitDepthInput.
     size_t geoBitDepthInput; // number of bit used to store the input point cloud geometry coordinates
+    /// Encoder preset (ultrafast to nearlossless), applied before the user parameters.
     PresetName presetName;
+    /// Thread budget, split between the point cloud part (nbThreadPCPart) and the 2D encoders.
+    /// TMC2 equivalent: nbThread.
     size_t nbThreads = 0;            // Thread budget of uvgVPCCenc. 0 means the actual number of detected threads
+    /// Number of threads of the job queue (patch generation, packing, map generation).
     size_t nbThreadPCPart = 0;       // 0 means half of nbThreads (at least 1)
+    /// Maximum number of frames in flight in the pipeline (semaphore). Must be >= sizeGOF.
     size_t maxConcurrentFrames = 0;  // 0 means the actual value is set to the max(nbThreads,sizeGOF)
+    /// Two geometry and attribute maps (near and far layers) per frame instead of one.
+    /// TMC2 equivalent: mapCountMinus1: doubleLayer = true is mapCountMinus1 = 1 (the CTC value).
     bool doubleLayer = true;
     std::string logLevel = "INFO";
     bool errorsAreFatal = true;
     
     // ___ Debug parameters ___ //
+    /// Closest TMC2 equivalent: keepIntermediateFiles.
     bool exportIntermediateFiles = false;
     bool exportStatistics = false;
     bool intermediateFilesDirTimeStamp = true;
@@ -105,35 +119,73 @@ struct Parameters {
     bool timerLog = false;  // Write the ready, start and end times of every job to jobTimeline.csv (intermediateFilesDir)
     
     // ___ Activate or not some features ___ //
+    /// Experimental low-delay V3C output (writeV3cLdUnits), needs encoderInfoSEI. Not decodable by TMC2.
+    /// TMC2 lowDelayEncoding is unrelated (a patch packing option).
     bool lowDelayBitstream = false;
     
     
+    /// Number of frames per GOF: one VPS/atlas sequence and one 2D encoder instance per GOF. At most MAX_GOF_SIZE (16).
+    /// TMC2 equivalent: groupOfFramesSize (CTC 32).
     size_t sizeGOF;
     
     // ___ Voxelization ___ //       (grid-based segmentation)
+    /// Voxelization before the PPI attribution: the points sharing the same coordinates >> geoBitDepthShiftVoxel form one voxel.
+    /// TMC2 equivalent: gridBasedSegmentation + voxelDimensionGridBasedSegmentation (off in the CTC).
+    /// Differences from TMC2: uvg gives a bit shift (voxel edge = 2^shift), TMC2 gives the voxel edge length; 0 disables it in uvg. The
+    /// voxel index uses floor division (coordinate >> shift), TMC2 rounds to the nearest voxel ((coordinate + voxDim / 2) >> shift).
     size_t geoBitDepthShiftVoxel;  // number of bit to substract from the geoBitDepthInput to obtain the voxelized geometry bit depth. 
 
     
 
 
     // PPI segmentation //
+    /// The six projection plane normals, indexed by PPI.
+    /// TMC2 equivalent: orientations6 (PCCPatchSegmenter.h), same order. Not a user parameter (not in parameterMap).
     const std::vector<uvgutils::VectorN<double, 3>> projectionPlaneOrientations = {
         {{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}, {-1.0, 0.0, 0.0}, {0.0, -1.0, 0.0}, {0.0, 0.0, -1.0}}};
+    /// TMC2 equivalent: orientationCount (6 without additional projection planes). Not a user parameter.
     const size_t projectionPlaneCount = 6;  // TODO(lf): move out from parameters ?
 
     // ___ Refine segmentation  ___  //    (fast grid-based refine segmentation)
+    /// Size of the refine segmentation grid: an rsVoxel groups the voxels sharing the same coordinates >> geoBitDepthShiftRS.
+    /// TMC2 equivalent: voxelDimensionRefineSegmentation (CTC 4, i.e. a shift of 2).
+    /// Differences from TMC2: uvg gives a bit shift relative to the input coordinates, TMC2 the cell edge length. The rsVoxel index uses
+    /// floor division (coordinate >> shift), TMC2 rounds to the nearest cell ((coordinate + voxDim / 2) >> shift).
     size_t geoBitDepthShiftRS;  // number of bit to substract from the geoBitDepthInput to obtain the refine segmentation geometry bit depth. 
     
+    /// Slice-based PPI attribution (SBPA) instead of the normal-based path (kNN, normals, orientation, initial segmentation, refinement).
+    /// Replaces the TMC2 PCCNormalsGenerator3::compute, initialSegmentation and refineSegmentationGridBased.
     bool useSBPA = true;
+    /// SBPA only: also refine the PPIs of the voxels inside the point cloud, not only those found by the slices.
     bool applyRSOnInternalVoxels = false;
+    /// SBPA only: internal voxels (no PPI from the slices) are not projected.
     bool discardInternalVoxels = false;
+    /// Neighbourhood of an rsVoxel in the refine segmentation. LUT index: the neighbours are the rsVoxels at a squared distance
+    /// <= value + 1 (0 = 6 face neighbours, maximum 8 = squared distance 9). The rsVoxel itself is not part of its neighbourhood.
+    /// TMC2 equivalent: searchRadiusRefineSegmentation (CTC 192) with maxNNCountRefineSegmentation (CTC 1024).
+    /// Differences from TMC2: TMC2 searches a squared radius of searchRadius >> log2(voxDim) (48 rsVoxel units with the CTC) with a
+    /// kd-tree, includes the cell itself, and stops adding neighbours once their point count reaches maxNNCount; uvg has no count cap.
     size_t refineSegmentationMaxNNVoxelDistanceLUT;
+    /// Weight of the neighbourhood score against the normal score in the refine segmentation: weight = lambda / neighbour count.
+    /// TMC2 equivalent: lambdaRefineSegmentation (CTC 3).
+    /// Differences from TMC2: the count is the number of voxels of the neighbouring rsVoxels (TMC2: points of the neighbouring cells,
+    /// the cell itself included).
     double refineSegmentationLambda;
+    /// Number of iterations of the refine segmentation.
+    /// TMC2 equivalent: iterationCountRefineSegmentation (10 in ctc-common.cfg, 50 or 20 in some sequence cfgs).
     size_t refineSegmentationIterationCount;
+    /// Neighbourhood used to mark indirect edge rsVoxels (IDEV). Same LUT index convention as refineSegmentationMaxNNVoxelDistanceLUT
+    /// (0 = 6 face neighbours).
+    /// Closest TMC2 equivalent: idvSearchRange, hard-coded to (voxDim >= 4 ? 1 : 2) in refineSegmentationGridBased, a cube (Chebyshev)
+    /// range: 26 neighbours with the CTC voxDim 4.
     size_t refineSegmentationIDEVDist;
 
     // ___ Patch generation ___ //   (patch segmentation)
 
+    /// Flips the projection mode of every patch. With the TMC2 projection mode (fixed by the PPI), the near and far layers are in the
+    /// wrong order as seen from outside the object. In practical encoding this gives a strong subjective quality degradation in complex
+    /// parts such as the hands. It is not visible at TMC2 high-end rates, and 3D metrics such as PCQM do not capture it. uvgVPCCenc
+    /// flips the projection mode when swapPPI is true (default).
     bool swapPPI = true; // swapPPI allows the Patch segmentation to create the 1st layer as the external hull of the point cloud
                          // When enabled, the projection mode is reversed :
                             // swapPPI = false : PPI(0,1,2) -> ProjectionMode = 0
@@ -142,37 +194,82 @@ struct Parameters {
                             //                   PPI(3,4,5) -> ProjectionMode = 0
                          // The PPI value is modulated (+3 % 6) in the bistsream to have the correct Projection Mode in the decoder
 
+    /// Lossless patch segmentation: every point not projected is fed back as a candidate for a new patch, no seed rejection.
+    /// TMC2 lossless cfgs (ctc-common-lossless-geometry*.cfg) send the remaining points in a raw points patch (rawPointsPatch 1) instead.
     bool useLosslessPS = false;      // used in both PS and LPS
 
+    /// Connectivity of the point-level connected component propagation. True squared distance (inclusive) in the
+    /// adjacentPointsSearchFlatOffsets LUT: 1 = 6 face neighbours, 0 = no neighbour (unlike the LUT-index parameters above).
+    /// Closest TMC2 equivalent: maxNNCountPatchSegmentation (CTC 16).
+    /// Differences from TMC2: TMC2 links each point to its maxNNCountPatchSegmentation nearest neighbours (kd-tree, no distance limit);
+    /// uvg links the points at a squared distance <= PSMaxPropagationDistance on the integer grid.
     size_t PSMaxPropagationDistance; // used in  both PS and LPS
      
+    /// LPS patch segmentation (VB3C + FPC + NAP filter) instead of the TMC2-like point-level segmentation.
+    /// Replaces the connected component extraction and patch creation of the TMC2 PCCPatchSegmenter3::segmentPatches.
     bool useLPS = true;
+    /// LPS: minimum NAP value (area / perimeter ratio times point count) for a connected component to become a patch.
+    /// Closest TMC2 equivalent: minPointCountPerCCPatchSegmentation.
     size_t LPSminNAPValuePerCC;      // used only in LPS
+    /// LPS: scaling of LPSminNAPValuePerCC with the input voxel size (set by the voxel overlay of the presets).
     double LPSNAPValueFactorGeoBitDepthInput;     // used only in LPS
+    /// LPS: rsVoxel neighbourhood of the voxel-based connected components. Same LUT index convention as
+    /// refineSegmentationMaxNNVoxelDistanceLUT (0 = 6 face neighbours).
     size_t LPSRSVoxelDistancePropagation = 0; // used only in LPS   // if 0, it means 6 adjacent faces of the RS-voxel
+    /// Initial capacity of the point list of a connected component (memory only).
     size_t reserveCountCC = 64;      // used in both PS and LPS
 
     // TODO(lf)there is a mix with patchPackingBlockSize // TODO(lf)rename it as blocSizeOccupancyMap or something like this
     // Must be a power of 2 (checked in verifyConfig). This might be related to the different available positions of the projection plane of
     // each patch. TODO(lf): give the power of two and do only shifting, no division
 
+    /// Depth filter of the near layer: a pixel is dropped when |depth - depth peak of its peakPerBlockBlockSize block| > value
+    /// (exclusive). Used in PS and LPS.
+    /// Closest TMC2 equivalent: the same test with a hard-coded 32 (tmp_a > 32) in PCCPatchSegmenter3::segmentPatches.
     size_t distanceFiltering = 32; 
+    /// Block size of the depth filter above, in pixels.
+    /// Must not exceed occupancyMapDSResolution.
+    /// Closest TMC2 equivalent: occupancyResolution (CTC 16), the block size of the TMC2 peakPerBlock.
     size_t peakPerBlockBlockSize = 2; // peak per block filtering size (1 means deactivated) (separate nearby patch)
 
     // ___ Patch packing ___ //
+    /// Width of the maps, in pixels. The width is constant, the height grows to fit the patches.
+    /// TMC2 equivalent: minimumImageWidth (1280 in ctc-common.cfg). TMC2 also keeps the width constant and grows the height; it widens
+    /// the canvas only when a patch is wider than it.
     size_t mapWidth;
+    /// Height of the maps in pixels; a minimum when dynamicMapHeight is true.
+    /// TMC2 equivalent: minimumImageHeight (1280 in ctc-common.cfg).
     size_t minimumMapHeight;
     // TODO(lf): lf : As Joose explain to me, in theory, it would be the height which is constant and equals to 64*nbThreads
     
+    /// Inter-frame patch packing: patches matched with the previous frame of the GOF are packed at consistent positions (P frames).
+    /// Set by mode (RA = true, AI = false).
+    /// TMC2 equivalent: globalPatchAllocation (CTC RA 1, AI 0) together with constrainedPack (CTC AI 0).
     bool interPatchPacking;
+    /// Patch matching between frames: a patch matches the previous-frame patch of highest IoU if that IoU > value (exclusive).
+    /// Closest TMC2 equivalent: thresholdIOU, hard-coded to 0.2 with the same strict test (PCCEncoder.cpp patch matching).
     double gpaTresholdIoU = 0.3;  // global patch allocation threshold for the intersection over union process
 
     // ___ Map generation ___ //
+    /// Initial value of the unoccupied attribute map pixels (before the background fill).
     size_t mapGenerationBackgroundValueAttribute = 128;
+    /// Value of the unoccupied geometry map pixels before the geometry background fill.
     size_t mapGenerationBackgroundValueGeometry = 128;
+    /// Background fill of the attribute maps: none, patchExtension, bbpe or pushPull. bbpe (block-based padding) fills the unoccupied
+    /// pixels of the occupied blocks of blockSizeBBPE pixels by breadth-first 4-neighbour averaging and leaves the empty blocks untouched.
+    /// TMC2 equivalent: attributeBGFill. patchExtension follows TMC2 dilate (attributeBGFill 0), on blocks of occupancyMapDSResolution
+    /// pixels instead of occupancyResolution; pushPull follows TMC2 dilateSmoothedPushPull (attributeBGFill 1, the lossy CTC value). The
+    /// TMC2 lossless cfgs use attributeBGFill 3 (no padding).
     AttributeBgFill attributeBgFill = AttributeBgFill::BBPE;
+    /// BBPE block size in pixels.
     size_t blockSizeBBPE = 0;       // 0 means an automatic selection based on the chosen rate (BBPE+)
+    /// RGB to YUV420 conversion of the attribute maps computed per 2x2 block ("Direct") instead of a full-frame filtered downsampling.
+    /// When false, the conversion reproduces the TMC2 internal converter (PCCInternalColorConverter, DF_GS chroma filter), which TMC2
+    /// uses when colorSpaceConversionPath is empty; otherwise TMC2 calls HDRTools with colorSpaceConversionConfig.
     bool useDirectAttributeMapConversion = true;
+    /// Map height grows per GOF to fit the patches (multiple of the required alignment); false keeps minimumMapHeight and discards the
+    /// patches that do not fit.
+    /// TMC2 packFlexible always doubles its canvas height when a patch does not fit, then keeps the used height.
     bool dynamicMapHeight = true;
     
     // ___ 2D encoding parameters ___ //
@@ -180,46 +277,80 @@ struct Parameters {
     // effective only when smaller than the number of video frames of a GOF: sizeGOF for the occupancy map, and 2 * sizeGOF for the
     // geometry and attribute maps in double layer. 0 means only the first frame of each GOF. Must be a multiple of sizeGOP2DEncoding.
     // (64 is the default Kvazaar value.)
+    /// Closest TMC2 equivalent: HM IntraPeriod in the cfg/hm files (-1 = only the first frame, in RA and LD).
     size_t intraFramePeriod = 64;
+    /// Kvazaar encoder information SEI in the 2D bitstreams.
     bool encoderInfoSEI = false;
 
     // Occupancy map
+    /// TMC2 equivalent: videoEncoderOccupancyCodecId (HM in the CTC).
     std::string occupancyEncoderName = "Kvazaar";
+    /// Must be true (refused otherwise).
+    /// Closest TMC2 equivalent: the CTC occupancy HM cfgs, which are lossless (TransquantBypassEnable 1, CostMode
+    /// sequence_level_lossless).
     bool occupancyEncodingIsLossless = true;
+    /// Set by mode. AI: intra only; RA: low-delay P structure (fixed Kvazaar GOP lp-g8d4t1, sizeGOP2DEncoding is not used).
+    /// TMC2 equivalent: occupancyMapConfig (CTC AI hm/ctc-hm-occupancy-map-ai-main10.cfg, RA hm/ctc-hm-occupancy-map-ld-main10.cfg).
     std::string occupancyEncodingMode;
+    /// Only YUV420 is accepted.
     std::string occupancyEncodingFormat = "YUV420";
     size_t occupancyEncodingNbThread =
         0;  // 0 by default means that this variable will have for value during execution a third of nbThreads (rounded up)
+    /// Occupancy map downscaling factor (precision), in pixels per occupancy sample: 1, 2 or 4. Set by the third value of rate. Not a QP.
+    /// TMC2 equivalent: occupancyPrecision (CTC 4 for r1-r4, 2 for r5, 1 in lossless).
     size_t occupancyMapDSResolution;  // 'Rate' or 'qp' for the occupancy map (downscalling factor)
+    /// Kvazaar preset.
     std::string occupancyEncodingPreset;
     // size_t omRefinementTreshold2; // lf not supported yet
     // size_t omRefinementTreshold4; // lf not supported yet
+    /// FFmpeg encoder (experimental).
     std::string occupancyFFmpegCodecName;  // Name of the codec as specified in ffmpeg documentation
     std::string occupancyFFmpegCodecOptions;
     std::string occupancyFFmpegCodecParams;
 
     // Geometry map
+    /// TMC2 equivalent: videoEncoderGeometryCodecId (HM in the CTC).
     std::string geometryEncoderName = "Kvazaar";
+    /// Lossless 2D encoding of the geometry maps.
+    /// Closest TMC2 equivalent: the lossless HM cfgs (cfg/hm, file names containing 'lossless').
     bool geometryEncodingIsLossless = false;
+    /// Set by mode. AI: I/P pairs in double layer (period 2, gop 0), intra only otherwise; RA: hierarchical GOP of sizeGOP2DEncoding.
+    /// TMC2 equivalent: geometryConfig (CTC AI hm/ctc-hm-geometry-ai.cfg, RA hm/ctc-hm-geometry-ra.cfg).
     std::string geometryEncodingMode;
+    /// Only YUV420 is accepted.
     std::string geometryEncodingFormat = "YUV420";
     size_t geometryEncodingNbThread =
         0;  // 0 by default means that this variable will have for value during execution a third of nbThreads (rounded up)
+    /// Set by the first value of rate.
+    /// TMC2 equivalent: geometryQP (CTC r1-r5: 32, 28, 24, 20, 16).
     size_t geometryEncodingQp;
+    /// Kvazaar preset.
     std::string geometryEncodingPreset;
+    /// FFmpeg encoder (experimental).
     std::string geometryFFmpegCodecName;  // Name of the codec as specified in ffmpeg documentation
     std::string geometryFFmpegCodecOptions;
     std::string geometryFFmpegCodecParams;
 
     // Attribute map
+    /// TMC2 equivalent: videoEncoderAttributeCodecId (HM in the CTC).
     std::string attributeEncoderName = "Kvazaar";
+    /// Lossless 2D encoding of the attribute maps.
+    /// Closest TMC2 equivalent: the lossless HM cfgs (cfg/hm, file names containing 'lossless').
     bool attributeEncodingIsLossless = false;
+    /// Set by mode, same structures as geometryEncodingMode.
+    /// TMC2 equivalent: attributeConfig (CTC AI hm/ctc-hm-attribute-ai.cfg, RA hm/ctc-hm-attribute-ra.cfg).
     std::string attributeEncodingMode;
+    /// Only YUV420 is accepted.
+    /// TMC2 equivalent: attributeVideo444 = 0 (lossy CTC; the lossless cfgs use 1).
     std::string attributeEncodingFormat = "YUV420";
     size_t attributeEncodingNbThread =
         0;  // 0 by default means that this variable will have for value during execution a third of nbThreads (rounded up)
+    /// Set by the second value of rate.
+    /// TMC2 equivalent: attributeQP (CTC r1-r5: 42, 37, 32, 27, 22).
     size_t attributeEncodingQp;
+    /// Kvazaar preset.
     std::string attributeEncodingPreset;
+    /// FFmpeg encoder (experimental).
     std::string attributeFFmpegCodecName;  // Name of the codec as specified in ffmpeg documentation
     std::string attributeFFmpegCodecOptions;
     std::string attributeFFmpegCodecParams;
@@ -232,22 +363,49 @@ struct Parameters {
     // 2D encoder in the futur.
 
     //// Normal computation (TMC2-based algorithm), not used by default ////
+    /// Number of nearest neighbours of the normal estimation (PCA). Reference path only (useSBPA = false).
+    /// TMC2 equivalent: nnNormalEstimation.
     size_t normalComputationKnnCount = 16;
+    /// Maximum number of Jacobi iterations of the 3x3 covariance diagonalisation.
+    /// Closest TMC2 equivalent: maxsteps, hard-coded to 24 in PCCDiagonalize (PCCMath.h).
     size_t normalComputationMaxDiagonalStep = 24;
+    /// Number of nearest neighbours used by the spanning-tree normal orientation. Reference path only.
+    /// TMC2 equivalent: nnNormalEstimation, which TMC2 uses for both the normal estimation and the spanning-tree orientation
+    /// (normalOrientation 1).
     size_t normalOrientationKnnCount = 16;
+    /// Maximum leaf size of the nanoflann kd-tree used for the kNN of the reference path.
+    /// Closest TMC2 equivalent: the leaf size hard-coded to 10 in PCCKdTree::init.
     size_t kdTreeMaxLeafSize = 10;
 
 
     //// Patch segmentation (TMC-based algorithm), not used by default ////
+    /// Reference patch segmentation: an uncoded point is dropped, and is not a seed, if a coded point lies at a squared distance <= value
+    /// (findNeighborSeed). finalizePatchLPS reads it as a linear depth difference (deltaD <= value), so it affects the default LPS path
+    /// too.
+    /// TMC2 equivalent: maxAllowedDist2RawPointsDetection (CTC 9): a point seeds a connected component only if its squared distance to
+    /// the reconstructed points is > value. Differences from TMC2: uvg tests the coded points instead of a reconstruction; TMC2 has no
+    /// linear-depth use of it.
     size_t PSmaxAllowedDist2RawPointsDetection = 5; // used only in PS. Squared distance (inclusive) of the seed neighbor search
+    /// Connected components with fewer points are discarded (strict test, as in TMC2). Also discards a whole PPI with fewer points.
+    /// TMC2 equivalent: minPointCountPerCCPatchSegmentation (CTC 16).
     size_t PSminPointCountPerCC = 5;                    // used only in PS    
 
 
     //// Constant accross presets and input voxel sizes ////
     size_t minLevel = 1;   
+    /// Maximum depth difference (inclusive) between the near and the far layer of a pixel.
+    /// TMC2 equivalent: surfaceThickness (CTC 4), same inclusive test (deltaD <= surfaceThickness).
     size_t surfaceThickness = 4;
+    /// Patch packing block size in pixels (patch positions and sizes are multiples of it).
+    /// TMC2 equivalent: occupancyResolution (CTC 16), signalled as asps_log2_patch_packing_block_size in both.
     size_t patchPackingBlockSize = 8;  // link in the bitsream to asps.asps_log2_patch_packing_block_size
+    /// Free margin around each patch, in patch packing blocks.
+    /// TMC2 equivalent: safeGuardDistance (in occupancyResolution blocks, 0 in the CTC).
+    /// Differences from TMC2: uvg reserves the margin around the patch bounding box and also uses 1 + value as the scan step of the
+    /// position search; TMC2 dilates each occupied block of the patch and scans every position.
     size_t spacePatchPacking = 0;
+    /// GOP size of the RA hierarchical structure of the geometry and attribute 2D encoders (8 or 16). Not used for the occupancy map.
+    /// Closest TMC2 equivalent: HM GOPSize in the cfg/hm files (RA 16, AI geometry/attribute 2, occupancy LD 1).
     size_t sizeGOP2DEncoding = 8;
 
 

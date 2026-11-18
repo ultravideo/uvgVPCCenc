@@ -52,6 +52,8 @@ using namespace uvgvpcc_enc;
 
 namespace {
 
+/// Covariance matrix of the k nearest neighbors of a voxel around their centroid, divided by (k - 1).
+/// TMC2 equivalent: PCCNormalsGenerator3::computeNormal (PCCNormalsGenerator.cpp), covariance part.
 void computeCovMat(std::array<uvgutils::VectorN<double, 3>, 3>& covMat, const uvgutils::VectorN<double, 3>& bary, const size_t nnCount,
                    const std::vector<size_t>& nnIndices, const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry) {
     uvgutils::VectorN<double, 3> pt;
@@ -79,6 +81,9 @@ void computeCovMat(std::array<uvgutils::VectorN<double, 3>, 3>& covMat, const uv
     covMat[2][1] = covMat[1][2];
 }
 
+/// Jacobi eigen decomposition of a symmetric 3x3 matrix: Q holds the eigenvectors (columns), D the eigenvalues (diagonal).
+/// TMC2 equivalent: PCCDiagonalize (PccLibCommon/include/PCCMath.h).
+/// The number of steps is normalComputationMaxDiagonalStep (TMC2 hard-codes 24 in PCCDiagonalize).
 // TMC2 implementation and comments //
 // Slightly modified version of http://www.melax.com/diag.html?attredirects=0
 // A must be a symmetric matrix.
@@ -183,6 +188,9 @@ void diagonalize(const std::array<uvgutils::VectorN<double, 3>, 3>& A, std::arra
 }
 // NOLINTEND(cppcoreguidelines-init-variables)
 
+/// Normal of a voxel: eigenvector of the smallest absolute eigenvalue of the covariance of its nnCount nearest neighbors (query voxel
+/// included: the voxel positions are unique, so the kNN search always returns the query voxel first).
+/// TMC2 equivalent: PCCNormalsGenerator3::computeNormal (PCCNormalsGenerator.cpp).
 void computeNormal(uvgutils::VectorN<double, 3>& normal, const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                    const uvgutils::VectorN<typeGeometryInput, 3>& point, const std::vector<size_t>& voxelNn, const size_t nnCount) {
     uvgutils::VectorN<double, 3> bary{static_cast<double>(point[0]), static_cast<double>(point[1]), static_cast<double>(point[2])};
@@ -222,6 +230,10 @@ void computeNormal(uvgutils::VectorN<double, 3>& normal, const std::vector<uvgut
 
 }  // Anonymous namespace
 
+/// Computes the normal of every voxel from the precomputed kNN lists.
+/// TMC2 equivalent: PCCNormalsGenerator3::computeNormals (PCCNormalsGenerator.cpp).
+/// Differences from TMC2: the kNN lists are computed once (computePointsNNList) and shared with orientNormals. The neighbor count is
+/// normalComputationKnnCount (TMC2 nnNormalEstimation).
 void PatchGeneration::computeNormals(std::vector<uvgutils::VectorN<double, 3>>& normals,
                     const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                     const std::vector<std::vector<size_t>>& voxelsNNList) {

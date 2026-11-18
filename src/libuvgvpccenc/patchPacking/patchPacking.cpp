@@ -55,6 +55,10 @@
 using namespace uvgvpcc_enc;
 
 PatchPacking::PatchPacking() = default;
+/// Check that the patch bounding box, enlarged by spacePatchPacking blocks, covers only free blocks of the packing grid.
+/// TMC2 equivalent: PCCPatch::checkFitPatchCanvas (PCCPatch.cpp), with bPrecedence (lowDelayEncoding) false.
+/// Differences from TMC2: the spacing margin is clipped at the grid borders, while TMC2 rejects any position whose
+/// safeGuardDistance margin leaves the canvas. The orientation is handled by the caller (dimensions given already swapped).
 inline bool PatchPacking::checkFitPatch(const size_t& patchPosX, const size_t& patchPosY, const size_t& patchWidthBlk,
           const size_t& patchHeightBlk, const size_t& gridWidth, const size_t& gridHeight,
           const std::vector<uint8_t>& packingGrid) {
@@ -89,6 +93,9 @@ inline bool PatchPacking::checkFitPatch(const size_t& patchPosX, const size_t& p
     return true;
 }
 
+/// Test one position for one orientation: bounds check, fit test, and on success store the position and update the
+/// bottom-most occupied row.
+/// TMC2 equivalent: inner body of the position/orientation loop of PCCEncoder::packFlexible (PCCEncoder.cpp).
 inline bool PatchPacking::checkLocation(const size_t& gridWidth, const size_t& gridHeight, const size_t& posOMu, const size_t& posOMv,
           const size_t& patchWidthBlk, const size_t& patchHeightBlk, size_t& maxPatchHeightBlk,
           uvgvpcc_enc::Patch& patch, const std::vector<uint8_t>& packingGrid) {
@@ -106,6 +113,11 @@ inline bool PatchPacking::checkLocation(const size_t& gridWidth, const size_t& g
     return false;
 }
 
+/// Raster scan (rows, then columns) for the first position where the patch fits, trying two orientations per position.
+/// TMC2 equivalent: position/orientation loop of PCCEncoder::packFlexible (PCCEncoder.cpp), packingStrategy 1, two orientations.
+/// Differences from TMC2: TMC2 tries SWAP first when sizeU0 > sizeV0 and DEFAULT first otherwise (tall footprint first),
+/// here the orientation with the smaller canvas height is tried first. Positions are tested on a lattice of step
+/// 1 + spacePatchPacking, TMC2 tests every position.
 bool PatchPacking::findPatchLocation(const size_t& gridWidth, const size_t& gridHeight, size_t& maxPatchHeightBlk,
           uvgvpcc_enc::Patch& patch, const std::vector<uint8_t>& packingGrid) {
     const size_t step = 1 + p_->spacePatchPacking;
@@ -138,6 +150,9 @@ bool PatchPacking::findPatchLocation(const size_t& gridWidth, const size_t& grid
     return false;
 }
 
+/// Mark the occupied blocks of a placed patch in the packing grid (empty blocks of its bounding box stay free).
+/// TMC2 equivalent: canvas update loop after placement in PCCEncoder::packFlexible (PCCEncoder.cpp), lowDelayEncoding false.
+/// Differences from TMC2: only DEFAULT and SWAP orientations are supported.
 void PatchPacking::writePatchOccupancy(const uvgvpcc_enc::Patch& patch,
                                        std::vector<uint8_t>& packingGrid,
                                        const size_t& gridWidth) {
@@ -154,6 +169,13 @@ void PatchPacking::writePatchOccupancy(const uvgvpcc_enc::Patch& patch,
     }
 }
 
+/// Intra packing of the patches of a frame in the packing grid.
+/// TMC2 equivalent: PCCEncoder::packFlexible (PCCEncoder.cpp).
+/// Differences from TMC2: the patches are not sorted here (sorted by largest dimension in patch generation, without the
+/// smaller dimension and index tie-breaks of PCCPatch::gt). As TMC2 (minimumImageWidth), the width stays constant and the
+/// height grows; TMC2 widens the canvas when a patch is wider than it, uvgVPCCenc discards a patch whose smaller side
+/// exceeds mapWidth. With dynamicMapHeight false, a patch that does not fit is discarded, TMC2 always doubles the height.
+/// The final height is rounded up to occupancyMapDSResolution.
 // Patch placement and indirect occupancy map generation //
 void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                                           std::span<uvgvpcc_enc::Patch>* patchListSpan,
@@ -251,6 +273,8 @@ void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::Fra
     }
 }
 
+/// Place the matched patches of a frame at the position and orientation of their union patch, and mark their own occupied blocks.
+/// TMC2 equivalent: global patch part of PCCEncoder::performGPAPacking (PCCEncoder.cpp).
 // Patch placement and indirect occupancy map generation using union patch information for the matched patch //
 void PatchPacking::frameInterPatchPacking(const std::vector<uvgvpcc_enc::Patch>& unionPatches,
                                           const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
@@ -288,6 +312,9 @@ void PatchPacking::frameInterPatchPacking(const std::vector<uvgvpcc_enc::Patch>&
     }
 }
 
+/// Intersection over union of the 3D projected bounding boxes (posU_, posV_, size) of two patches.
+/// TMC2 equivalent: pcc::computeIOU (PCCPatchSegmenter.cpp) on Rect(u1, v1, sizeU, sizeV).
+/// Differences from TMC2: the patch sizes are rounded up to the patch quantization size, TMC2 uses the exact pixel extent.
 //TODO(lf) use only area and/or PPblock scale or OMDS scale ?
 float PatchPacking::computeIoU(const uvgvpcc_enc::Patch& currentPatch, const uvgvpcc_enc::Patch& previousPatch) {
     // Compute the intersection of the space in the 3D world, from the point of view of the projection plan (both patch have the same
@@ -325,6 +352,12 @@ float PatchPacking::computeIoU(const uvgvpcc_enc::Patch& currentPatch, const uvg
     return iou;
 }
 
+/// Greedy matching of the patches of two consecutive frames: for each previous patch still part of a chain, the
+/// unmatched current patch with the same PPI and the largest IoU is matched if the IoU is greater than gpaTresholdIoU.
+/// TMC2 equivalent: PCCEncoder::generateGlobalPatches (PCCEncoder.cpp); also the matching loop of
+/// PCCEncoder::spatialConsistencyPackFlexible.
+/// Differences from TMC2: the threshold is the gpaTresholdIoU parameter, TMC2 hard-codes 0.2F. Previous patches are
+/// visited in the previous frame list order, TMC2 visits the tracks in first-frame patch order. No level-of-detail check.
 void PatchPacking::patchMatchingBetweenTwoFrames(const std::shared_ptr<uvgvpcc_enc::FrameContext>& currentFrame,
                                                  const std::shared_ptr<uvgvpcc_enc::FrameContext>& previousFrame) {
     // The IoU is computed in float: the threshold is compared in float too.
@@ -358,6 +391,14 @@ void PatchPacking::patchMatchingBetweenTwoFrames(const std::shared_ptr<uvgvpcc_e
     }
 }
 
+/// Inter packing of a GOF: chains of matched patches spanning the whole GOF form union patches, packed once; every frame
+/// places its chain patches at the union position, first in its patch list, then packs its other patches intra.
+/// TMC2 equivalent: PCCEncoder::performDataAdaptiveGPAMethod (PCCEncoder.cpp) with generateGlobalPatches,
+/// unionPatchGenerationAndPacking, performGPAPacking and updatePatchInformation.
+/// Differences from TMC2: the sub-context is the fixed GOF (no adaptive termination). A union patch is the full bounding
+/// rectangle, TMC2 uses the union of the block occupancies. Unions are packed in largest-dimension order, TMC2 in track
+/// order. Patches not in a full chain are packed as P_INTRA, TMC2 keeps their previous-frame match and codes them as
+/// inter. As in TMC2, the reference of the matched patch i of a frame is the patch i of the previous frame.
 void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING", "Inter pack patches of GOF " + std::to_string(gof->gofId) + ".\n");
 

@@ -1049,6 +1049,7 @@ void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
 
 }  // anonymous namespace
 
+/// No TMC2 equivalent: TMC2 gives every point a PPI from its own normal.
 // Two things are done in this function:
 // - Determine if a voxel is internal or external
 // - Give a PPI to the internal voxel (based on their parents)
@@ -1088,6 +1089,10 @@ void PatchGeneration::childPPIAttribution(const std::shared_ptr<uvgvpcc_enc::Fra
     }
 }
 
+/// Slice-based PPI attribution (SBPA): assigns a PPI to every voxel from the 2D slices of the point cloud along the three axes, then
+/// refines it with refineSegmentation_SBPA.
+/// TMC2 equivalent: none. Replaces the normal estimation, normal orientation, initial segmentation and refine segmentation of
+/// PCCPatchSegmenter3::compute (PCCNormalsGenerator3::compute, initialSegmentation, refineSegmentationGridBased).
 template<typename indexType>
 void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<PPI>& voxelsPPIs) {
     const size_t gbdVox = p_->geoBitDepthInput - p_->geoBitDepthShiftVoxel;

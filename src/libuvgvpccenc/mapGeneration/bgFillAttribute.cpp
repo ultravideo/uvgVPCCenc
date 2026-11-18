@@ -53,12 +53,16 @@ using namespace uvgvpcc_enc;
 
 namespace {
 
+/// Weighted mean of four samples, truncating integer division.
 // NOLINTBEGIN(cppcoreguidelines-init-variables,cppcoreguidelines-init-variables,clang-analyzer-deadcode.DeadStores,hicpp-signed-bitwise,performance-unnecessary-copy-initialization,google-readability-casting,misc-const-correctness)
 int mean4w(uint8_t p1, unsigned char w1, uint8_t p2, unsigned char w2, uint8_t p3, unsigned char w3, uint8_t p4, unsigned char w4) {
     int result = (p1 * int(w1) + p2 * int(w2) + p3 * int(w3) + p4 * int(w4)) / (int(w1) + int(w2) + int(w3) + int(w4));
     return result;
 }
 
+/// Pull step: build the next mip level (half size, rounded up) as the mean of the occupied children, and its occupancy map.
+/// TMC2 equivalent: PCCEncoder::pushPullMip (PCCEncoder.cpp).
+/// Differences from TMC2: planar uint8_t buffers with explicit dimensions instead of PCCImage.
 // Generates a weighted mipmap
 void pushPullMip(const std::vector<uint8_t>& image, const size_t& width, const size_t& height, const size_t& newWidth,
                  const size_t& newHeight, std::vector<uint8_t>& mip, const std::vector<uint8_t>& occupancyMapDS,
@@ -126,6 +130,10 @@ void pushPullMip(const std::vector<uint8_t>& image, const size_t& width, const s
     }
 }
 
+/// Push step: fill the unoccupied pixels of a level from the coarser level (weights 144/48/48/16), then numIters passes of 8-neighbour
+/// smoothing on these pixels.
+/// TMC2 equivalent: PCCEncoder::pushPullFill (PCCEncoder.cpp).
+/// Differences from TMC2: planar uint8_t buffers with explicit dimensions instead of PCCImage.
 // interpolate using mipmap
 void pushPullFill(std::vector<uint8_t>& image, const size_t& width, const size_t& height, const size_t& widthUp, const size_t& heightUp,
                   const std::vector<uint8_t>& mip, const std::vector<uint8_t>& occupancyMapDS, int numIters) {
@@ -220,6 +228,11 @@ void pushPullFill(std::vector<uint8_t>& image, const size_t& width, const size_t
     }
 }
 
+/// Attribute map padding by push-pull: mip levels down to a width or height of 4, then refill with 4 to 16 smoothing iterations.
+/// TMC2 equivalent: PCCEncoder::dilateSmoothedPushPull (PCCEncoder.cpp), attributeBGFill = 1.
+/// Differences from TMC2: uvgVPCCenc has no reconstruction, so the pixels added by the occupancy map downscaling cannot be recoloured:
+/// they are padded, using the full-resolution occupancy map of the patches. TMC2 recolours them from the reconstructed point cloud and
+/// pads with the upscaled decoded occupancy map.
 void bgFillAttributePushPull(const std::vector<uint8_t>& occupancyMap, const size_t& gofMapsHeight, std::vector<uint8_t>& attributeMap) {
     // Algorithm from TMC2 (dilateSmoothedPushPull), slight modifications in the implementation //
 
@@ -293,6 +306,12 @@ void bgFillAttributePushPull(const std::vector<uint8_t>& occupancyMap, const siz
 }
 // NOLINTEND(cppcoreguidelines-init-variables,cppcoreguidelines-init-variables,clang-analyzer-deadcode.DeadStores,hicpp-signed-bitwise,performance-unnecessary-copy-initialization,google-readability-casting,misc-const-correctness)
 
+/// Attribute map padding on blocks of occupancyMapDSResolution pixels: an empty block copies the last column of its left block (or the
+/// last row of its top block), a partially occupied block is filled by iterative 4-neighbour averaging inside the block.
+/// TMC2 equivalent: PCCEncoder::dilate (PCCEncoder.cpp), attributeBGFill = 0.
+/// Differences from TMC2: blocks of occupancyMapDSResolution pixels (TMC2: occupancyResolution, the patch packing block size); the
+/// pixels added by the occupancy map downscaling are padded, as in bgFillAttributePushPull; block (0, 0) keeps the background value
+/// (TMC2: 0).
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic,google-readability-casting,bugprone-narrowing-conversions,cppcoreguidelines-narrowing-conversions,readability-qualified-auto)
 // In libuvgvpccenc/mapGeneration/bgFillAttribute.cpp:
 // Replace the signature of bgFillAttributePatchExtension (around line 168):
@@ -436,6 +455,8 @@ void bgFillAttributePatchExtension(const std::vector<uint8_t>& occupancyMap,
     }
 }
 // NOLINTEND(cppcoreguidelines-pro-bounds-pointer-arithmetic,google-readability-casting,bugprone-narrowing-conversions,cppcoreguidelines-narrowing-conversions,readability-qualified-auto)
+/// BBPE attribute padding: breadth-first 4-neighbour averaging inside the occupied blocks of blockSizeBBPE pixels, empty blocks left
+/// untouched.
 void attributeBgFillBBPE(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>& attributeMap) {
     const size_t BBPEOccupancyWidth = p_->mapWidth / p_->blockSizeBBPE;
     const size_t BBPEOccupancyHeight = frame.mapHeight / p_->blockSizeBBPE;
@@ -588,6 +609,9 @@ void attributeBgFillBBPE(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>&
 
 
 
+/// Fill the unoccupied pixels of one RGB attribute map with the method selected by attributeBgFill.
+/// TMC2 equivalent: the attributeBGFill switch of PCCEncoder::encode (PCCEncoder.cpp).
+/// uvgVPCCenc does not implement the TMC2 harmonic background fill (attributeBGFill 2).
 void bgFillAttribute(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>& attributeMap) {
     switch (p_->attributeBgFill) {
         case AttributeBgFill::PatchExtension:

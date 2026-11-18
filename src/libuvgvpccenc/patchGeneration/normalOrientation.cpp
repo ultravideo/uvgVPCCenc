@@ -51,6 +51,8 @@
 
 using namespace uvgvpcc_enc;
 
+/// Edge of the normal orientation spanning tree, weighted by |n_start . n_end|.
+/// TMC2 equivalent: PCCNormalsGenerator3::PCCWeightedEdge (PCCNormalsGenerator.h), same ordering.
 struct WeightedEdge {
     double weight_;
     size_t start_;  // TODO(lf)be sure it is pc indices
@@ -67,12 +69,16 @@ struct WeightedEdge {
 };
 
 namespace {
+/// Pushes the edges toward the unvisited neighbors of a seed voxel and accumulates the normals of its visited neighbors.
+/// TMC2 equivalent: PCCNormalsGenerator3::addNeighbors (PCCNormalsGenerator.cpp), call made for a new seed.
+/// Differences from TMC2: the query voxel is skipped as the first kNN result, TMC2 skips it by index comparison. No index check is
+/// needed here: the voxel positions are unique (voxelization merges duplicates, and the input frames have none), so the kNN search
+/// always returns the query voxel first, at distance zero.
 void addNeighborsSeed(const std::vector<uvgutils::VectorN<double, 3>>& normals, const size_t currentIdx,
                       const std::vector<std::vector<size_t>>& voxelsNNList, uvgutils::VectorN<double, 3>& accumulatedNormals,
                       size_t& numberOfNormals, const size_t nnCount, const std::vector<bool>& visited,
                       std::priority_queue<WeightedEdge>& edges) {
-    // warning : we use the hypothesis that the knn search always return the query voxel as the first indexed voxel (index=0). This query
-    // voxel is always visited at this moment. TODO(lf): this may change in the future
+    // The first kNN result is the query voxel itself (unique positions), already visited at this moment.
     const auto& neighbors = voxelsNNList[currentIdx];
     for (size_t i = 1; i < nnCount; ++i) {
         const size_t index = neighbors[i];
@@ -85,11 +91,12 @@ void addNeighborsSeed(const std::vector<uvgutils::VectorN<double, 3>>& normals, 
     }
 }
 
+/// Pushes the edges toward the unvisited neighbors of a voxel during the spanning tree propagation.
+/// TMC2 equivalent: PCCNormalsGenerator3::addNeighbors (PCCNormalsGenerator.cpp), call made in the propagation loop.
 void addNeighbors(const std::vector<uvgutils::VectorN<double, 3>>& normals, const size_t currentIdx,
                   const std::vector<std::vector<size_t>>& voxelsNNList, const size_t nnCount, const std::vector<bool>& visited,
                   std::priority_queue<WeightedEdge>& edges) {
-    // warning : we use the hypothesis that the knn search always return the query voxel as the first indexed voxel (index=0). This query
-    // voxel is always visited when this function is called. TODO(lf): this may change in the future
+    // The first kNN result is the query voxel itself (unique positions), already visited when this function is called.
     for (size_t i = 1; i < nnCount; ++i) {
         size_t const index = voxelsNNList[currentIdx][i];
         if (!visited[index]) {
@@ -99,6 +106,12 @@ void addNeighbors(const std::vector<uvgutils::VectorN<double, 3>>& normals, cons
 }
 }  // anonymous namespace
 
+/// Orients the normals consistently by propagation along a maximum spanning tree (largest |n_i . n_j| first).
+/// TMC2 equivalent: PCCNormalsGenerator3::orientNormals (PCCNormalsGenerator.cpp), PCC_NORMALS_GENERATOR_ORIENTATION_SPANNING_TREE
+/// (normalOrientation 1).
+/// Differences from TMC2: a seed without visited neighbor is always oriented toward the view point (0,0,0), while TMC2 uses the
+/// normal of the previous point index for every seed but the first; no final global flip (TMC2 flips all normals when more than half
+/// point away from the view point); the voxels are visited in Morton order (TMC2: input point order).
 void PatchGeneration::orientNormals(std::vector<uvgutils::VectorN<double, 3>>& normals,
                    const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
                    const std::vector<std::vector<size_t>>& voxelsNNList) {

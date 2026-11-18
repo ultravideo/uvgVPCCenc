@@ -59,6 +59,8 @@ using namespace uvgvpcc_enc;
 
 namespace {
 
+/// Downscale the full-resolution occupancy map by occBlkSize: a block is occupied if any of its pixels is occupied.
+/// TMC2 equivalent: PCCEncoder::generateOccupancyMapVideo (PCCEncoder.cpp), non-EOM path with occupancyPrecision = occBlkSize.
 // lf: Notice that the current implementation of the occupancy map refinement does not remove the involved points from their patch.
 template <uint8_t occBlkSize>
 void occupancyMapDownscaling(const size_t& mapHeight, std::vector<uint8_t>& occupancyMap, std::vector<uint8_t>& occupancyMapDS) {
@@ -119,6 +121,13 @@ void occupancyMapDownscaling(const size_t& mapHeight, std::vector<uint8_t>& occu
         assert(false && "Unsupported block size for occupancy map downscaling");
     }
 }
+/// Write one patch into the full-resolution occupancy map, the geometry maps (depth relative to the patch minimum depth) and the
+/// attribute maps (RGB, planar).
+/// TMC2 equivalent: PCCEncoder::generateOccupancyMap, PCCEncoder::generateIntraImage and PCCEncoder::generateAttributeVideo
+/// (PCCEncoder.cpp).
+/// Differences from TMC2: attributes are the colours of the input points of each pixel (no reconstruction, no transferColors and no
+/// presmoothPointCloudColor); the occupancy map is written in the same pass as the geometry and attribute maps; no maxDepth check (the
+/// depth range is bounded during patch segmentation).
 template <bool doubleLayer, bool axisSwap>
 void writePatchT(const uvgvpcc_enc::Patch& patch, const size_t& imageSize, const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame) {
     const size_t patchWidth = patch.widthInPixel_;
@@ -182,6 +191,9 @@ void writePatchT(const uvgvpcc_enc::Patch& patch, const size_t& imageSize, const
     }
 }
 
+/// Write all the patches of a frame in the maps, then release the per-patch depth buffers.
+/// TMC2 equivalent: PCCEncoder::generateOccupancyMap, PCCEncoder::generateIntraImage and PCCEncoder::generateAttributeVideo
+/// (PCCEncoder.cpp), loops over the patches.
 void writePatches(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const size_t& gofMapsHeight) {
     const size_t imageSize = p_->mapWidth * gofMapsHeight;
 
@@ -215,6 +227,11 @@ void writePatches(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const
         std::vector<uint8_t>().swap(patch.ppBlockOccupancyMap_);
     }    
 }
+/// Allocate the occupancy, geometry and attribute maps of a frame and set their background value.
+/// TMC2 equivalent: the image resize and image.set( 0 ) in PCCEncoder::generateIntraImage and PCCEncoder::generateAttributeVideo
+/// (PCCEncoder.cpp).
+/// Differences from TMC2: the background value is mapGenerationBackgroundValueGeometry / mapGenerationBackgroundValueAttribute (TMC2:
+/// 0); the geometry maps are allocated directly in YUV420 size (TMC2: YUV444 image converted to YUV420 before encoding).
 void allocateMaps(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const size_t& gofMapsHeight) {
     const size_t imageSize = p_->mapWidth * gofMapsHeight;
 
@@ -239,6 +256,11 @@ void allocateMaps(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const
     }
 }
 
+/// RGB444 to YUV420 conversion, BT.709 full range, with the chroma computed from the 2x2 average RGB value (box filter, chroma centred
+/// between the two columns and the two rows). In place.
+/// TMC2 equivalent: none (replaces PCCInternalColorConverter::convertRGB44ToYUV420 (PCCInternalColorConverter.cpp), see
+/// RGB444toYUV420TMC2).
+/// Differences from TMC2: values are truncated by the cast to uint8_t (TMC2 rounds); 2x2 box chroma filter instead of the DF_GS filter.
 // TODO(lf): Why an integer only implementation is so bad in term of quality degradation? -> Probably because of PCQM
 void RGB444toYUV420Direct(std::vector<uint8_t>& img, const size_t& width, const size_t& height) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("MapGeneration", "RGB444toYUV420Direct\n");
@@ -314,6 +336,7 @@ void RGB444toYUV420Direct(std::vector<uint8_t>& img, const size_t& width, const 
     img.resize(imageSize + imageSizeUV * 2);
 }
 
+/// Clamping helpers.
 // NOLINTBEGIN(readability-avoid-nested-conditional-operator)
 inline float fMin(float a, float b) { return ((a) < (b)) ? (a) : (b); }
 inline float fMax(float a, float b) { return ((a) > (b)) ? (a) : (b); }
@@ -322,6 +345,7 @@ int clamp(int v, int a, int b) { return ((v < a) ? a : ((v > b) ? b : v)); }
 double clamp(double v, double a, double b) { return ((v < a) ? a : ((v > b) ? b : v)); }
 // NOLINTEND(readability-avoid-nested-conditional-operator)
 
+/// Convert the 8-bit planar RGB map to three float planes in [0, 1].
 void RGBtoFloatRGB(const std::vector<uint8_t>& src, std::array<std::vector<float>, 3>& RGB444, std::size_t width, std::size_t height) {
     const std::size_t imageSize = width * height;
     const float maxValue = 255.F;
@@ -335,6 +359,8 @@ void RGBtoFloatRGB(const std::vector<uint8_t>& src, std::array<std::vector<float
     }
 }
 
+/// Float RGB to float YUV444 with the BT.709 matrix, Y clamped to [0, 1] and U, V to [-0.5, 0.5].
+/// TMC2 equivalent: PCCInternalColorConverter::convertRGBToYUV (PCCInternalColorConverter.cpp).
 void convertRGBToYUV(const std::vector<float>& R, const std::vector<float>& G, const std::vector<float>& B, std::vector<float>& Y,
                      std::vector<float>& U, std::vector<float>& V) {
     std::size_t const count = R.size();
@@ -348,6 +374,8 @@ void convertRGBToYUV(const std::vector<float>& R, const std::vector<float>& G, c
     }
 }
 
+/// Quantise float Y (full size) and U, V (quarter size) to 8 bits: round, chroma offset 128, clip to [0, 255].
+/// TMC2 equivalent: PCCInternalColorConverter::floatYUVToYUV (PCCInternalColorConverter.cpp), nbyte = 1, called once per plane.
 void floatYUVToYUV(const std::vector<float>& luma, const std::vector<float>& cb, const std::vector<float>& cr, std::vector<uint8_t>& dst,
                    std::size_t width, std::size_t height) {
     const std::size_t imageSize = width * height;
@@ -371,6 +399,7 @@ void floatYUVToYUV(const std::vector<float>& luma, const std::vector<float>& cb,
     }
 }
 
+/// Horizontal taps of the 444 to 420 chroma downsampling filter.
 // Horizontal filter used by TMC2 (only the filter of index 4 (4 DF_GS) is used in TMC2 (in our case))
 constexpr std::array<float, 15> g_filter444to420_horizontal = {
     static_cast<float>(-0.01716352771649 * 512), static_cast<float>(0.0),
@@ -384,6 +413,7 @@ constexpr std::array<float, 15> g_filter444to420_horizontal = {
 
 constexpr double g_filter444to420_horizontal_shift = 9.0;
 
+/// Horizontal filtering of one output sample at column j0 (co-sited with the even input column), border samples clamped.
 inline float downsamplingHorizontal(const std::vector<float>& img, const std::size_t width, const std::size_t i0, const std::size_t j0) {
     const float scale = 1.0F / (static_cast<float>(1U << (static_cast<std::size_t>(g_filter444to420_horizontal_shift))));
     const float offset = 0.00000000;
@@ -398,6 +428,7 @@ inline float downsamplingHorizontal(const std::vector<float>& img, const std::si
     return static_cast<float>((value + static_cast<double>(offset)) * static_cast<double>(scale));
 }
 
+/// Vertical taps of the 444 to 420 chroma downsampling filter (even length, centred between two rows).
 // Vertical filter used by TMC2 (only the filter of index 4 (4 DF_GS) is used in TMC2 (in our case))
 constexpr std::array<float, 16> g_filter444to420_vertical = {
     static_cast<float>(-0.00945406160902 * 512), static_cast<float>(-0.01539537217249 * 512), static_cast<float>(0.02360533018213 * 512),
@@ -409,6 +440,7 @@ constexpr std::array<float, 16> g_filter444to420_vertical = {
 
 constexpr double g_filter444to420_vertical_shift = 9.0;
 
+/// Vertical filtering of one output sample, border samples clamped.
 inline float downsamplingVertical(const std::vector<float>& img, const std::size_t width, const std::size_t height, const std::size_t i0,
                                   const std::size_t j0) {
     const float offset = 0;
@@ -422,6 +454,8 @@ inline float downsamplingVertical(const std::vector<float>& img, const std::size
     return static_cast<float>((value + static_cast<double>(offset)) * static_cast<double>(scale));
 }
 
+/// Separable 2:1 chroma downsampling, horizontal pass then vertical pass.
+/// TMC2 equivalent: PCCInternalColorConverter::downsampling (PCCInternalColorConverter.cpp) with filter 4 (DF_GS).
 void downsampling(const std::vector<float>& chroma_in, std::vector<float>& chroma_out, const std::size_t widthIn,
                   const std::size_t heightIn) {
     std::size_t const widthOut = widthIn / 2;
@@ -441,6 +475,9 @@ void downsampling(const std::vector<float>& chroma_in, std::vector<float>& chrom
     }
 }
 
+/// RGB444 to YUV420 conversion, BT.709 full range, DF_GS chroma downsampling. Replaces the content of img.
+/// TMC2 equivalent: PCCInternalColorConverter::convertRGB44ToYUV420 (PCCInternalColorConverter.cpp), configuration
+/// RGB444ToYUV420_8_4 built in PCCVideoEncoder::compress (PCCVideoEncoder.cpp).
 void RGB444toYUV420TMC2(std::vector<uint8_t>& img, const std::size_t& width, const std::size_t& height) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("MapGeneration", "RGB444toYUV420TMC2\n");
 
@@ -457,6 +494,12 @@ void RGB444toYUV420TMC2(std::vector<uint8_t>& img, const std::size_t& width, con
 
 }  // Anonymous namespace
 
+/// Generate the occupancy (full resolution and downscaled), geometry and attribute maps of a frame, apply the background filling and
+/// convert the attribute maps to YUV420.
+/// TMC2 equivalent: the map generation part of PCCEncoder::encode (PCCEncoder.cpp): generateOccupancyMap, generateOccupancyMapVideo,
+/// generateGeometryVideo, generateAttributeVideo with the attribute padding, then the colour conversion in PCCVideoEncoder::compress.
+/// Differences from TMC2: no reconstruction before the attribute maps, so the attribute padding also fills the pixels added by the
+/// occupancy map downscaling (TMC2 recolours them); geometry padding is bgFillGeometry (TMC2: dilate3DPadding).
 void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame) {
     allocateMaps(frame, frame->mapHeight);
 
@@ -530,6 +573,10 @@ void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameCo
     }
 }
 
+/// Set the common map height of the GOF frames (dynamic map height): maximum of the frame heights, aligned so that the downscaled height
+/// is a multiple of 8 and the full height a multiple of the patch packing block size.
+/// TMC2 equivalent: PCCEncoder::resizeGeometryVideo (PCCEncoder.cpp), maximum frame size over the context.
+/// Differences from TMC2: TMC2 rounds the width and height up to a multiple of 64 and applies minimumImageWidth / minimumImageHeight.
 // TODO(lf): for L2, find a way to make a copy write only the changing value between both map (same comment for geometry)
 // TODO(lf): we first do YUV420 for all maps, but we might consider YUV400 for geometry and occupancy if Kvazaar can handle it and if the
 // decoder can handle it too.

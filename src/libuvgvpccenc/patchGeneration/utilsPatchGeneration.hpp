@@ -199,6 +199,7 @@ static const std::array<std::array<int8_t,6>, 6> normalsDotProducts = {{
 }};
 
 
+/// Dot product of two 3D vectors.
 template <typename T, typename TT>
 inline double dotProduct(const std::array<T, 3>& arr1, const std::array<TT, 3>& arr2) {
     return arr1[0] * arr2[0] + arr1[1] * arr2[1] + arr1[2] * arr2[2];
@@ -318,6 +319,10 @@ inline keyType location1DFromPoint(const uvgutils::VectorN<typeGeometryInput, 3>
 // The input points must be sorted in Morton order (see 'sortPointsInMortonOrder'), so that the points of a voxel are contiguous: a new
 // voxel starts each time the voxel coordinates differ from those of the previous point. The voxel index is then the order of first
 // appearance, as with the map described above, which is not needed anymore.
+/// Maps each point to the voxel of coordinates coord >> geoBitDepthShiftVoxel; the voxels are indexed in first-appearance order.
+/// TMC2 equivalent: PCCPatchSegmenter3::convertPointsToVoxels (PCCPatchSegmenter.cpp), used when gridBasedSegmentation = 1 (not in CTC).
+/// Differences from TMC2: the voxel index uses floor division (coord >> shift), TMC2 rounds to the nearest voxel
+/// ((coord + voxDim / 2) >> shift).
 inline void voxelization(
     const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& inputPointsGeometry,
     std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
@@ -400,6 +405,7 @@ inline typeGeometryInput compactBitsBy3(const uint64_t value) {
 // input order.
 // Tried: a lookup table for the bit spreading makes the sort faster (kept). A lookup table decoding several bits of x, y and z at once was
 // not faster than the shifts and masks of compactBitsBy3, so it was not kept.
+/// TMC2 does not sort the points: it keeps the input point order.
 inline void sortPointsInMortonOrder(std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry,
                                     std::vector<uvgutils::VectorN<uint8_t, 3>>& pointsAttribute, const size_t geoBitDepth) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Sort the points in Morton order.\n");

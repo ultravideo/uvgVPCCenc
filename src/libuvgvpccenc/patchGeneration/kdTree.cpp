@@ -44,6 +44,8 @@
 KdTree::KdTree(const size_t& kdTreeMaxLeafSize, const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry)
     : index_(std::make_unique<nanoflannAdaptorType>(3 /*dim*/, pointsGeometry, kdTreeMaxLeafSize /* max leaf */)) {}
 
+/// k nearest neighbors of a point, sorted by increasing distance (the query point itself comes first).
+/// TMC2 equivalent: PCCKdTree::search (PccLibCommon/source/PCCKdTree.cpp).
 void KdTree::knn(const uvgutils::VectorN<typeGeometryInput, 3>& queryPoint, const size_t nnCount,
                  std::vector<size_t>& nnIndices) const {
     std::vector<double> out_dists_sqr(nnCount);

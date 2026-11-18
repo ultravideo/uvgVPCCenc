@@ -36,4 +36,6 @@
 #include "utils/types.hpp"
 using namespace uvgvpcc_enc;
 
+/// Fill the unoccupied pixels of one geometry map.
+/// TMC2 equivalent: PCCEncoder::dilate3DPadding (PCCEncoder.cpp); see bgFillGeometry.cpp.
 void bgFillGeometry(const std::vector<uint8_t>& occupancyMap, const std::vector<uint8_t>& occupancyMapDS, const size_t gofMapsHeight, std::vector<uint8_t>& geometryMap); //TODO(lf): bgFillAttribute use frame as argument
