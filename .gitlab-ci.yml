@@ -1,32 +1,8 @@
-# image: ultravideo/uvgvpccenc-ci-base
-
-# # Build and test uvgVPCCenc
-# test-uvgvpcc: &test-template
-#   stage: test
-#   script:
-#     - export PATH="${HOME}/bin:${PATH}"
-#     - cmake --preset=CI
-#     - cmake --build --preset=CI
-#     - ctest --preset=CI-ci-long-default
-#   artifacts:
-#     paths:
-#     - _build/CI/src/app/uvgVPCCenc
-#     - _build/CI/Testing/Temporary/CTestCostData.txt
-#     - _build/CI/Testing/Temporary/LastTest.log
-#     - _build/CI/bitstream/long_default_ReadyForWinter_vox9_AI_16-22-2_fast_true_2t_1l_1n.vpcc
-#     - _build/CI/bitstream/long_default_ReadyForWinter_vox9_RA_32-42-4_slow_true_2t_1l_1n.vpcc
-#     expire_in: 1 week
-
-
 image: ultravideo/uvgvpccenc-ci-base
 
 stages:
   - build
-  # - test-default
-  # - test-slicing
-  - test-v3crtp
-  - test-nominal
-  - test-compatibility
+  - test
 
 # Build uvgVPCCenc
 build:
@@ -40,7 +16,7 @@ build:
       - _build/CI/src/app/uvgVPCCenc
     expire_in: 1 week
 
-# Test building uvgVPCCenc with v3c rtp integration
+# Build uvgVPCCenc with the V3C RTP output
 build-v3crtp:
   stage: build
   script:
@@ -52,7 +28,7 @@ build-v3crtp:
       - _build/CI/src/app/uvgVPCCenc
     expire_in: 1 week
 
-# Test building uvgVPCCenc with ffmpeg integration
+# Build uvgVPCCenc with the FFmpeg 2D encoder
 build-ffmpeg:
   stage: build
   script:
@@ -65,7 +41,7 @@ build-ffmpeg:
       - _build/CI/src/app/uvgVPCCenc
     expire_in: 1 week
 
-# Test building uvgVPCCenc with ffmpeg integration
+# Build uvgVPCCenc in Debug
 build-Debug:
   stage: build
   script:
@@ -74,135 +50,46 @@ build-Debug:
     - cmake --build --preset=Debug
   artifacts:
     paths:
-      - _build/CI/src/app/uvgVPCCenc
-    expire_in: 1 week    
-
-# Test long default
-# test-long-default:
-#   stage: test-default
-#   script:
-#     - export PATH="${HOME}/bin:${PATH}"
-#     - cmake --preset=CI
-#     - cmake --build --preset=CI
-#     - ctest --preset=CI-ci-long-default
-#   dependencies:
-#     - build
-#   needs:
-#     - build
-#   artifacts:
-#     paths:
-#       - _build/CI/Testing/Temporary/CTestCostData.txt
-#       - _build/CI/Testing/Temporary/LastTest.log
-#       - _build/CI/bitstream/long_default_ReadyForWinter_vox9_AI_16-22-2_fast_true_2t_1l_1n.vpcc
-#       - _build/CI/bitstream/long_default_ReadyForWinter_vox9_RA_32-42-4_slow_true_2t_1l_1n.vpcc
-#     expire_in: 1 week
-
-# Test long slicing
-# test-long-slicing:
-#   stage: test-slicing
-#   script:
-#     - export PATH="${HOME}/bin:${PATH}"
-#     - cmake --preset=CI
-#     - cmake --build --preset=CI
-#     - ctest --preset=CI-ci-long-slicing
-#   dependencies:
-#     - build
-#   needs:
-#     - build
-#     - test-long-default
-#   artifacts:
-#     paths:
-#       - _build/CI/Testing/Temporary/CTestCostData.txt
-#       - _build/CI/Testing/Temporary/LastTest.log
-#       - _build/CI/bitstream/long_slicing_ReadyForWinter_vox9_AI_16-22-2_fast_true_2t_1l_1n.vpcc
-#       - _build/CI/bitstream/long_slicing_ReadyForWinter_vox9_RA_32-42-4_slow_true_2t_1l_1n.vpcc
-#     expire_in: 1 week
-
-# Test v3c rtp integration
-test-v3crtp-CI:
-  stage: test-v3crtp
-  script:
-    - export PATH="${HOME}/bin:${PATH}"
-    - cmake --preset=CI -DENABLE_V3CRTP=ON
-    - cmake --build --preset=CI
-    - ctest --preset=CI-ci-v3crtp
-  dependencies:
-    - build-v3crtp
-  needs:
-    - build-v3crtp
-  artifacts:
-    paths:
-      - _build/CI/Testing/Temporary/CTestCostData.txt
-      - _build/CI/Testing/Temporary/LastTest.log
-      - _build/CI/bitstream/long_slicing_ReadyForWinter_vox9_AI_16-22-2_fast_true_2t_1l_1n.vpcc
-      - _build/CI/bitstream/long_slicing_ReadyForWinter_vox9_RA_32-42-4_slow_true_2t_1l_1n.vpcc
+      - _build/Debug/src/app/uvgVPCCenc
     expire_in: 1 week
 
-# Test v3c rtp integration Debug
-test-v3crtp-Debug:
-  stage: test-v3crtp
+# Regression tests: each test encodes a CI sequence and compares the bitstream MD5 with its reference (tests/CMakeLists.txt).
+.test-template: &test-template
+  stage: test
+  needs:
+    - build
   script:
     - export PATH="${HOME}/bin:${PATH}"
-    - cmake --preset=Debug -DENABLE_V3CRTP=ON
-    - cmake --build --preset=Debug
-    - ctest --preset=Debug-ci-v3crtp
-  dependencies:
-    - build-v3crtp
-  needs:
-    - build-v3crtp
-  when: manual
+    - cmake --preset=${CONFIGURE_PRESET} ${CONFIGURE_OPTIONS}
+    - cmake --build --preset=${CONFIGURE_PRESET}
+    - ${CTEST_LAUNCHER} ctest --preset=${TEST_PRESET}
   artifacts:
+    when: always
     paths:
-      - _build/Debug/Testing/Temporary/CTestCostData.txt
-      - _build/Debug/Testing/Temporary/LastTest.log
-      - _build/Debug/bitstream/long_slicing_ReadyForWinter_vox9_AI_16-22-2_fast_true_2t_1l_1n.vpcc
-      - _build/Debug/bitstream/long_slicing_ReadyForWinter_vox9_RA_32-42-4_slow_true_2t_1l_1n.vpcc
+      - _build/${CONFIGURE_PRESET}/Testing/Temporary/LastTest.log
+      - _build/${CONFIGURE_PRESET}/bitstream/
     expire_in: 1 week
-  
-# Test longV2 nominal
-test-long-nominal:
-  stage: test-nominal
-  script:
-    - export PATH="${HOME}/bin:${PATH}"
-    - cmake --preset=CI
-    - cmake --build --preset=CI
-    - ctest --preset=CI-ci-longV2-nominal
-  dependencies:
-    - build
-  needs:
-    - build
-  artifacts:
-    paths:
-      - _build/CI/Testing/Temporary/CTestCostData.txt
-      - _build/CI/Testing/Temporary/LastTest.log
-      - _build/CI/bitstream/longV2_nominal_ReadyForWinter_vox9_RA_32-42-4_medium_4t_1l_20n.vpcc
-      - _build/CI/bitstream/longV2_nominal_FlowerWave_vox10_RA_32-42-4_ultrafast_4t_1l_2n.vpcc
-      - _build/CI/bitstream/longV2_nominal_FlowerWave_vox10_RA_32-42-4_medium_4t_1l_2n.vpcc
-      - _build/CI/bitstream/longV2_nominal_Gymnast_vox10_RA_16-22-2_veryslow_4t_1l_18n.vpcc
-      - _build/CI/bitstream/longV2_nominal_FlowerWave_vox10_RA_32-42-4_nearlossless_4t_1l_2n.vpcc
-      - _build/CI/bitstream/longV2_nominal_BlueBackpack_vox11_RA_32-42-4_medium_4t_1l_2n.vpcc
-    expire_in: 1 week   
 
-# Test longV2 compatibility
-test-long-compatibility:
-  stage: test-compatibility
-  script:
-    - export PATH="${HOME}/bin:${PATH}"
-    - cmake --preset=CI
-    - cmake --build --preset=CI
-    - ctest --preset=CI-ci-longV2-compatibility
-  dependencies:
-    - build
+# The main tools and modes, in a few seconds
+test-quick:
+  <<: *test-template
+  variables:
+    CONFIGURE_PRESET: CI
+    TEST_PRESET: CI-quick
+
+# Every maintained feature, from the shortest test to the longest
+test-long:
+  <<: *test-template
+  variables:
+    CONFIGURE_PRESET: CI
+    TEST_PRESET: CI-long
+
+# V3C RTP output (no MD5 check)
+test-v3crtp:
+  <<: *test-template
   needs:
-    - build
-  artifacts:
-    paths:
-      - _build/CI/Testing/Temporary/CTestCostData.txt
-      - _build/CI/Testing/Temporary/LastTest.log
-      - _build/CI/bitstream/longV2_compatibility01_Gymnast_vox10_RA_32-42-4_ultrafast_4t_1l_18n.vpcc
-      - _build/CI/bitstream/longV2_compatibility10_Gymnast_vox10_RA_32-42-4_ultrafast_4t_1l_18n.vpcc
-      - _build/CI/bitstream/longV2_compatibility00_Gymnast_vox10_RA_32-42-4_ultrafast_4t_1l_18n.vpcc      
-      - _build/CI/bitstream/longV2_compatibility01_Gymnast_vox10_RA_32-42-4_veryslow_4t_1l_18n.vpcc
-      - _build/CI/bitstream/longV2_compatibility10_Gymnast_vox10_RA_32-42-4_veryslow_4t_1l_18n.vpcc
-      - _build/CI/bitstream/longV2_compatibility00_Gymnast_vox10_RA_32-42-4_veryslow_4t_1l_18n.vpcc
-    expire_in: 1 week   
+    - build-v3crtp
+  variables:
+    CONFIGURE_PRESET: CI
+    CONFIGURE_OPTIONS: -DENABLE_V3CRTP=ON
+    TEST_PRESET: CI-v3crtp

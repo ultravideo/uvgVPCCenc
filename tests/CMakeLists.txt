@@ -1,313 +1,146 @@
-# Add the external utility
-if(CHECK_PC_MD5)
-    ExternalProject_Add(
-        tmc2
-        PREFIX ${CMAKE_BINARY_DIR}/external/tmc2
-        GIT_REPOSITORY https://github.com/MPEGGroup/mpeg-pcc-tmc2/
-        GIT_TAG release-v24.0
-        CMAKE_ARGS -DCMAKE_INSTALL_PREFIX=${CMAKE_BINARY_DIR}/external/tmc2/install
-        UPDATE_DISCONNECTED ${TMC2_EP_UPDATE_DISCONNECTED}
-        LOG_DOWNLOAD ON
-        LOG_UPDATE ON
-        LOG_PATCH ON
-        LOG_CONFIGURE ON
-        LOG_BUILD ON
-        LOG_INSTALL ON
-        LOG_TEST ON
-        LOG_MERGED_STDOUTERR ON
-        LOG_OUTPUT_ON_FAILURE ON
-    )
+# Regression tests of uvgVPCCenc.
+#
+# Each test encodes a CI sequence and compares the MD5 of the bitstream with a reference. The goal is to detect a bitstream change after a
+# modification that was not supposed to make one: the tests are not stress tests.
+#
+# Test sets:
+#   quick   a few seconds; the main tools and modes (tests/quick/CMakeLists.txt).
+#   long    the coverage of every maintained feature (tests/long/CMakeLists.txt). Its tests run from the shortest to the longest, so a
+#           local run shows a failure early in the console.
+#   v3crtp  RTP output, only with ENABLE_V3CRTP (no MD5 check).
+#
+# Updating the references after an intended bitstream change: run the set, then
+#   tests/convertTestLogInListMD5.sh _build/<preset>/Testing/Temporary/LastTest.log
+# and paste the output into tests/<set>/ref_md5_<set>.csv. A test missing from its CSV is appended to tests/<set>/missing_ref_md5_<set>.csv
+# at configure time, and its MD5 test fails.
 
-    ExternalProject_Add(
-        pccsum
-        PREFIX ${CMAKE_BINARY_DIR}/external/pccsum
-        GIT_REPOSITORY git@gitlab.tuni.fi:cs/ultravideo/pcc/utils/pccsum.git
-        GIT_TAG main
-        INSTALL_COMMAND ${CMAKE_COMMAND} -E make_directory ${CMAKE_BINARY_DIR}/external/pccsum/install
-        COMMAND ${CMAKE_COMMAND} -E copy ${CMAKE_BINARY_DIR}/external/pccsum/src/pccsum-build/src/app/appPccsum ${CMAKE_BINARY_DIR}/external/pccsum/install
-        UPDATE_DISCONNECTED ${PCCSUM_EP_UPDATE_DISCONNECTED}
-        LOG_DOWNLOAD ON
-        LOG_UPDATE ON
-        LOG_PATCH ON
-        LOG_CONFIGURE ON
-        LOG_BUILD ON
-        LOG_INSTALL ON
-        LOG_TEST ON
-        LOG_MERGED_STDOUTERR ON
-        LOG_OUTPUT_ON_FAILURE ON
-    )
-endif()
+set(UVG_CI_SEQUENCE_URL "https://ultravideo.fi/UVG-VPC/CI_VPCC.zip")
+set(UVG_CI_SEQUENCE_ARCHIVE "${CMAKE_SOURCE_DIR}/_sequences/archives/VPCC.zip")
+set(UVG_CI_SEQUENCE_DIR "${CMAKE_SOURCE_DIR}/_sequences/VPCC")
+set(UVG_CI_BITSTREAM_DIR "${CMAKE_BINARY_DIR}/bitstream")
 
-function(get_ref_md5 ref_file test_name md5_bitstream md5_pc)
-    # message(WARNING "AAA Here is the MD5 reference file name '${ref_file}'.")
-    
-    file(READ ${ref_file} csv_content)
-    string(REPLACE "\n" ";" csv_lines ${csv_content}) # Split rows into list
+# Voxel size of each CI sequence (the archive holds one voxel size per sequence)
+set(UVG_CI_VOXEL_ReadyForWinter vox9)
+set(UVG_CI_VOXEL_FlowerWave vox10)
+set(UVG_CI_VOXEL_Gymnast vox10)
+set(UVG_CI_VOXEL_CasualSquat vox11)
+set(UVG_CI_VOXEL_BlueBackpack vox11)
 
-    foreach(line IN LISTS csv_lines)
-        string(REPLACE "," ";" fields ${line})
-        list(GET fields 0 current_test_name)
-
-        if(current_test_name STREQUAL ${test_name})
-            list(GET fields 1 extracted_md5_bitstream)
-            list(GET fields 2 extracted_md5_pc)
-
-            set(${md5_bitstream} ${extracted_md5_bitstream} PARENT_SCOPE)
-            set(${md5_pc} ${extracted_md5_pc} PARENT_SCOPE)
-            return()
-        endif()
-    endforeach()
-
-    set(${md5_bitstream} "" PARENT_SCOPE)
-    set(${md5_pc} "" PARENT_SCOPE)
-
-    # Create the missing-tests CSV next to the reference CSV
-    get_filename_component(ref_dir ${ref_file} DIRECTORY)
-    get_filename_component(ref_name ${ref_file} NAME)
-    set(missing_file "${ref_dir}/missing_${ref_name}")
-
-    file(APPEND ${missing_file} "${test_name},,\n")
-
-    message(WARNING
-        "Test name '${test_name}' not found in ${ref_file}. "
-        "Added to ${missing_file}."
-    )
-
-
+function(uvg_download_ci_sequences)
+    if(NOT EXISTS ${UVG_CI_SEQUENCE_ARCHIVE})
+        message(STATUS "Downloading the CI sequences...")
+        file(DOWNLOAD ${UVG_CI_SEQUENCE_URL} ${UVG_CI_SEQUENCE_ARCHIVE})
+    endif()
+    if(NOT EXISTS ${UVG_CI_SEQUENCE_DIR})
+        message(STATUS "Extracting the CI sequences...")
+        file(MAKE_DIRECTORY ${UVG_CI_SEQUENCE_DIR})
+        file(ARCHIVE_EXTRACT INPUT ${UVG_CI_SEQUENCE_ARCHIVE} DESTINATION ${UVG_CI_SEQUENCE_DIR})
+    endif()
+    file(MAKE_DIRECTORY ${UVG_CI_BITSTREAM_DIR})
 endfunction()
 
-macro(add_test_macro test_name test_input test_nbframe test_startFrame test_nbthread test_nbloop test_uvgvpccencParam test_timeout ref_md5_file)
-    
-    # message(STATUS "${test_name}")
+function(uvg_ci_input_path out seq)
+    set(vox ${UVG_CI_VOXEL_${seq}})
+    if(NOT vox)
+        message(FATAL_ERROR "Unknown CI sequence '${seq}'.")
+    endif()
+    set(${out} "${UVG_CI_SEQUENCE_DIR}/UVG-VPC/${seq}/ply_${vox}/ply_xyz_rgb/${seq}_UVG_${vox}_25_0_250_%04d.ply" PARENT_SCOPE)
+endfunction()
 
-    get_ref_md5(${ref_md5_file} ${test_name} md5_bitstream md5_pc)
+# Reference MD5 of a test, read from the CSV of its set ("test_name,md5_bitstream,md5_pc;" lines, md5_pc unused).
+function(uvg_get_ref_md5 out ref_file test_name)
+    set(md5 "")
+    if(EXISTS ${ref_file})
+        file(STRINGS ${ref_file} lines REGEX "^${test_name},")
+        if(lines)
+            list(GET lines 0 line)
+            string(REPLACE "," ";" fields "${line}")
+            list(GET fields 1 md5)
+        endif()
+    endif()
+    if(md5 STREQUAL "")
+        get_filename_component(ref_dir ${ref_file} DIRECTORY)
+        get_filename_component(ref_name ${ref_file} NAME)
+        file(APPEND "${ref_dir}/missing_${ref_name}" "${test_name},,;\n")
+        message(WARNING "Test '${test_name}' not found in ${ref_file}: added to ${ref_dir}/missing_${ref_name}.")
+    endif()
+    set(${out} "${md5}" PARENT_SCOPE)
+endfunction()
 
-    add_test(NAME ${test_name}_encoding
-        COMMAND uvgVPCCenc
-        -i ${test_input}
-        -n ${test_nbframe}
-        -s ${test_startFrame}
-        -o ${TEST_OUTPUT_BITSTREAM_DIR}/${test_name}.vpcc
-        -t ${test_nbthread}
-        -l ${test_nbloop}
-        --uvgvpcc ${test_uvgvpccencParam}
-    )
-    set_tests_properties(${test_name}_encoding PROPERTIES TIMEOUT ${test_timeout})
-
-    
-    add_test(NAME ${test_name}_md5_bitstream
-    COMMAND ${CMAKE_COMMAND} -E md5sum ${TEST_OUTPUT_BITSTREAM_DIR}/${test_name}.vpcc
-    )
-
-
-    # Make md5 test depend on encoding
-    set_tests_properties(${test_name}_md5_bitstream PROPERTIES DEPENDS ${test_name}_encoding)
-    if(md5_bitstream STREQUAL "")
-        set_tests_properties(${test_name}_md5_bitstream
-            PROPERTIES PASS_REGULAR_EXPRESSION "^The md5 is missing for this test, this string makes that md5 comparison test fail."
-        )
-    else()
-        set_tests_properties(${test_name}_md5_bitstream
-            PROPERTIES PASS_REGULAR_EXPRESSION "^${md5_bitstream}"
-        )
+# uvg_add_ci_test(<set> <sequence> <frame count> <uvgvpcc parameters> [THREADS <n>] [LOOPS <n>] [START <frame>] [TIMEOUT <s>])
+#
+# Adds <name>_encoding and <name>_md5_bitstream. The name is built from the arguments, so that a test name always matches its
+# parameters: <set>_<sequence>_<frames>f_<threads>t[_<loops>l][_s<start>]_<parameters>, the parameter keys presetName, mode and rate
+# being omitted, "=" written "-" and "," written "_" ("defaults" without parameters). Example:
+# quick_FlowerWave_3f_4t_slow_RA_32-42-4_useSBPA-false.
+# The tests of a set run in the order of their declaration (decreasing COST), even when ctest has recorded their durations.
+function(uvg_add_ci_test set seq frames params)
+    cmake_parse_arguments(ARG "" "THREADS;LOOPS;START;TIMEOUT" "" ${ARGN})
+    if(NOT ARG_THREADS)
+        set(ARG_THREADS 4)
+    endif()
+    if(NOT ARG_LOOPS)
+        set(ARG_LOOPS 1)
+    endif()
+    if(NOT ARG_TIMEOUT)
+        set(ARG_TIMEOUT 300)
     endif()
 
-    if(CHECK_PC_MD5)
-        if(md5_pc STREQUAL "")
-            message(FATAL_ERROR "Error: ${test_name} md5_pc is empty. Cannot proceed with the test.")
-        endif()
+    if(params STREQUAL "")
+        set(short_params "defaults")
+        set(encoder_params "logLevel=DEBUG")
+    else()
+        string(REGEX REPLACE "(presetName|mode|rate)=" "" short_params "${params}")
+        string(REPLACE "=" "-" short_params "${short_params}")
+        string(REPLACE "," "_" short_params "${short_params}")
+        set(encoder_params "${params},logLevel=DEBUG")
+    endif()
+    set(name "${set}_${seq}_${frames}f_${ARG_THREADS}t")
+    set(start_option "")
+    if(NOT ARG_LOOPS EQUAL 1)
+        string(APPEND name "_${ARG_LOOPS}l")
+    endif()
+    if(ARG_START)
+        string(APPEND name "_s${ARG_START}")
+        set(start_option -s ${ARG_START})
+    endif()
+    string(APPEND name "_${short_params}")
 
-        add_test(NAME ${test_name}_decoding
-            COMMAND echo decode
-        )
-        set_tests_properties(${test_name}_decoding PROPERTIES TIMEOUT ${test_timeout})
-        set_tests_properties(${test_name}_md5_bitstream PROPERTIES DEPENDS ${test_name}_encoding)
+    uvg_ci_input_path(input ${seq})
+    uvg_get_ref_md5(md5 "${CMAKE_CURRENT_SOURCE_DIR}/ref_md5_${set}.csv" ${name})
 
-        add_test(NAME ${test_name}_md5_pc
-            COMMAND echo pccsum
-        )
-        # Make md5_pc depend on decoding
-        set_tests_properties(${test_name}_md5_pc PROPERTIES
-            DEPENDS ${test_name}_decoding
-            PASS_REGULAR_EXPRESSION "^${md5_pc}"
-        )
-    endif(CHECK_PC_MD5)
-endmacro()
+    # Declaration order: the cost decreases with each new test of the set, the MD5 test running right after its encoding.
+    get_property(rank GLOBAL PROPERTY UVG_CI_RANK_${set})
+    if(NOT rank)
+        set(rank 0)
+    endif()
+    math(EXPR rank "${rank} + 1")
+    set_property(GLOBAL PROPERTY UVG_CI_RANK_${set} ${rank})
+    math(EXPR cost_encoding "-1000 * ${rank}")
+    math(EXPR cost_md5 "${cost_encoding} - 1")
 
+    set(bitstream "${UVG_CI_BITSTREAM_DIR}/${name}.vpcc")
+    add_test(NAME ${name}_encoding
+        COMMAND uvgVPCCenc -i ${input} -n ${frames} ${start_option} -t ${ARG_THREADS} -l ${ARG_LOOPS} -o ${bitstream}
+                --uvgvpcc "${encoder_params}")
+    # The encoding is a fixture of the MD5 test: when the encoding fails, the MD5 test does not run (no stale bitstream is checked), and
+    # selecting the MD5 test alone (-R) also runs its encoding.
+    set_tests_properties(${name}_encoding PROPERTIES TIMEOUT ${ARG_TIMEOUT} COST ${cost_encoding} FIXTURES_SETUP ${name})
 
-if(NOT DEFINED ADD_TEST_WRAPPER_DEFINED)
-    # Wrapper for add_test_macro(...) (avoid any inconsistency between the test parameter and the test name)
-    function(add_test_wrapper testSet testConfig testSeqDir seq voxelSize mode rate preset doubleLayer nbThread nbLoop nbFrame timeout ref_md5)
-        # build test name
-        set(testName "${testSet}_${testConfig}_${seq}_${voxelSize}_${mode}_${rate}_${preset}_${doubleLayer}_${nbThread}t_${nbLoop}l_${nbFrame}n")
-        set(startFrame 0)
-        set(inputFile "${testSeqDir}/UVG-VPC/${seq}/ply_${voxelSize}/ply_xyz_rgb/${seq}_UVG_${voxelSize}_25_0_250_%04d.ply")
-        set(configParam "")
-        if(testConfig STREQUAL "slicing")
-            set(configParam ",useSBPA=true")
-        endif()
-        if(testConfig STREQUAL "efficientMapGen")
-            set(configParam ",attributeBgFill=bbpe")
-        endif()
-        set(uvgVPCCencParam "presetName=${preset},mode=${mode},rate=${rate},doubleLayer=${doubleLayer},logLevel=DEBUG${configParam}")
-
-        # call the add test macro
-        add_test_macro(
-            ${testName}
-            ${inputFile}
-            ${nbFrame}
-            ${startFrame}
-            ${nbThread}
-            ${nbLoop}
-            ${uvgVPCCencParam}
-            ${timeout}
-            ${ref_md5}
-        )
-    endfunction()
-
-    set(ADD_TEST_WRAPPER_DEFINED TRUE)
-endif()
-
-
-if(NOT DEFINED ADD_TEST_WRAPPERV2_DEFINED)
-    # Wrapper for add_test_macro(...) (avoid any inconsistency between the test parameter and the test name)
-    function(add_test_wrapperV2 testSet testConfig testSeqDir seq voxelSize mode rate preset nbThread nbLoop nbFrame timeout ref_md5)
-        # build test name
-        set(testName "${testSet}_${testConfig}_${seq}_${voxelSize}_${mode}_${rate}_${preset}_${nbThread}t_${nbLoop}l_${nbFrame}n")
-        set(startFrame 0)
-        set(inputFile "${testSeqDir}/UVG-VPC/${seq}/ply_${voxelSize}/ply_xyz_rgb/${seq}_UVG_${voxelSize}_25_0_250_%04d.ply")
-        set(uvgVPCCencParam "presetName=${preset},mode=${mode},rate=${rate},logLevel=DEBUG")
-
-        if(testConfig STREQUAL "nominal")
-            add_test_macro(
-                ${testName}
-                ${inputFile}
-                ${nbFrame}
-                ${startFrame}
-                ${nbThread}
-                ${nbLoop}
-                ${uvgVPCCencParam}
-                ${timeout}
-                ${ref_md5}
-            )
-        elseif(testConfig STREQUAL "compatibility01")
-            add_test_macro(
-                ${testName}
-                ${inputFile}
-                ${nbFrame}
-                ${startFrame}
-                ${nbThread}
-                ${nbLoop}
-                ${uvgVPCCencParam},useSBPA=false,useLPS=true
-                ${timeout}
-                ${ref_md5}
-            )
-
-        elseif(testConfig STREQUAL "compatibility10")
-            add_test_macro(
-                ${testName}
-                ${inputFile}
-                ${nbFrame}
-                ${startFrame}
-                ${nbThread}
-                ${nbLoop}
-                ${uvgVPCCencParam},useSBPA=true,useLPS=false
-                ${timeout}
-                ${ref_md5}
-            )
-
-        elseif(testConfig STREQUAL "compatibility00")
-            add_test_macro(
-                ${testName}
-                ${inputFile}
-                ${nbFrame}
-                ${startFrame}
-                ${nbThread}
-                ${nbLoop}
-                ${uvgVPCCencParam},useSBPA=false,useLPS=false
-                ${timeout}
-                ${ref_md5}
-            )
-        endif()
-    endfunction()
-
-    set(ADD_TEST_WRAPPERV2_DEFINED TRUE)
-endif()
-
-
-macro(add_v3crtp_test_macro test_name test_input test_nbframe test_startFrame test_nbthread test_nbloop test_ip test_port test_sdp_dir test_uvgvpccencParam test_timeout)
-    
-	# Handle ommitting sdp-outdir if test_sdp_dir == "-"
-	if(${test_sdp_dir} STREQUAL "-")
-	    set(sdp_command "")
-	else()
-	    set(sdp_command "--sdp-outdir=${test_sdp_dir}")
-	endif()
-	
-    add_test(NAME ${test_name}_encoding
-        COMMAND uvgVPCCenc
-        -i ${test_input}
-        -n ${test_nbframe}
-        -s ${test_startFrame}
-        #-o ${TEST_OUTPUT_BITSTREAM_DIR}/${test_name}.vpcc
-        -t ${test_nbthread}
-        -l ${test_nbloop}
-		--dst-address=${test_ip}
-		--dst-port=${test_port}
-		${sdp_command}
-        --uvgvpcc ${test_uvgvpccencParam}
-    )
-    set_tests_properties(${test_name}_encoding PROPERTIES TIMEOUT ${test_timeout})
-
-endmacro()
-
-if(NOT DEFINED ADD_V3CRTP_TEST_WRAPPER_DEFINED)
-    # Wrapper for add_v3crtp_test_macro(...) (avoid any inconsistency between the test parameter and the test name)
-    function(add_v3crtp_test_wrapper testSet testConfig testSeqDir seq voxelSize mode rate preset doubleLayer nbThread nbLoop nbFrame ip ports sdpOutdir timeout)
-        # build test name
-		# Handle ommitting sdp-outdir if test_sdp_dir == "-"
-		if(sdpOutdir STREQUAL "-")
-			set(use_sdp "")
-		else()
-			set(use_sdp "_sdp")
-		endif()
-        set(testName "${testSet}_${testConfig}_${seq}_${voxelSize}_${mode}_${rate}_${preset}_${doubleLayer}_${nbThread}t_${nbLoop}l_${nbFrame}n_${ip}:${ports}${use_sdp}")
-        set(startFrame 0)
-        set(inputFile "${testSeqDir}/UVG-VPC/${seq}/ply_${voxelSize}/ply_xyz_rgb/${seq}_UVG_${voxelSize}_25_0_250_%04d.ply")
-        set(configParam "")
-        if(testConfig STREQUAL "slicing")
-            set(configParam ",useSBPA=true")
-        endif()
-        if(testConfig STREQUAL "efficientMapGen")
-            set(configParam ",attributeBgFill=bbpe")
-        endif()
-        set(uvgVPCCencParam "presetName=${preset},mode=${mode},rate=${rate},doubleLayer=${doubleLayer},logLevel=DEBUG${configParam}")
-
-        # call the add test macro
-        add_v3crtp_test_macro(
-            ${testName}
-            ${inputFile}
-            ${nbFrame}
-            ${startFrame}
-            ${nbThread}
-            ${nbLoop}
-			${ip}
-			${ports}
-			${sdpOutdir}
-            ${uvgVPCCencParam}
-            ${timeout}
-        )
-    endfunction()
-
-    set(ADD_V3CRTP_TEST_WRAPPER_DEFINED TRUE)
-endif()
+    add_test(NAME ${name}_md5_bitstream COMMAND ${CMAKE_COMMAND} -E md5sum ${bitstream})
+    if(md5 STREQUAL "")
+        set(md5 "The md5 is missing for this test, this string makes the md5 comparison test fail.")
+    endif()
+    set_tests_properties(${name}_md5_bitstream PROPERTIES FIXTURES_REQUIRED ${name} PASS_REGULAR_EXPRESSION "^${md5}" COST ${cost_md5})
+endfunction()
 
 if(ENABLE_CI_TESTING)
-    add_subdirectory(quick_tests)
-    add_subdirectory(long_tests)
-	add_subdirectory(v3crtp_tests)
-    add_subdirectory(quickV2_tests)
-    add_subdirectory(longV2_tests)    
+    uvg_download_ci_sequences()
+    add_subdirectory(quick)
+    add_subdirectory(long)
+    if(ENABLE_V3CRTP)
+        add_subdirectory(v3crtp)
+    endif()
 endif()
 
 if(ENABLE_MY_TESTING)
@@ -315,23 +148,13 @@ if(ENABLE_MY_TESTING)
         if(NOT EXISTS ${MY_TEST_PATH})
             message(WARNING "Personal test file not found at ${MY_TEST_PATH}.")
         else()
-            message(WARNING "Personal test file found at ${MY_TEST_PATH}.")
+            message(STATUS "Personal test file found at ${MY_TEST_PATH}.")
             include(${MY_TEST_PATH})
         endif()
     else()
         message(WARNING
-            "MY_TEST_PATH path is either not defined or empty.\n"
-            "To create your own test, copy, rename the template, and define the MY_TEST_PATH variable.\n"
-            "Template can be found at ${CMAKE_SOURCE_DIR}/tests/template.cmake."
-        )
+            "MY_TEST_PATH is either not defined or empty.\n"
+            "To create your own tests, copy and rename the template, and define the MY_TEST_PATH variable.\n"
+            "Template: ${CMAKE_SOURCE_DIR}/tests/template_test.cmake.")
     endif()
 endif()
-
-# TODO(gg): ENABLE_CI_TESTING and ENABLE_MY_TESTING and ENABLE_TESTING are all usefull?
-
-# Comments about the CMakePresets.json :
-# TODO(gg): Is RelWithDebInfo preset really used?
-# TODO(gg): is it usefull to have a 'CI' preset? Why not to run using 'Release' so that it is fast and simple. And if there is an issue, we can run the ci localy with the 'Debug' preset
-
-
-

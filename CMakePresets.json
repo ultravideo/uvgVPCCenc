@@ -17,7 +17,6 @@
             "CMAKE_BUILD_TYPE": "RelWithDebInfo",
             "CMAKE_EXPORT_COMPILE_COMMANDS": true,
             "ENABLE_TESTING": false,
-            "CHECK_PC_MD5": false,
             "ENABLE_CI_TESTING": false,
             "ENABLE_MY_TESTING": false,
             "ENABLE_V3CRTP": false,
@@ -72,7 +71,6 @@
             "CMAKE_BUILD_TYPE": "RelWithDebInfo",
             "BUILD_SHARED_LIBS": false,
             "ENABLE_TESTING": true,
-            "CHECK_PC_MD5": false,
             "ENABLE_CI_TESTING": true,
             "ENABLE_MY_TESTING": false
          }
@@ -117,201 +115,94 @@
    ],
    "testPresets": [
       {
-         "name": "base-test-local",
+         "name": "base-test",
          "hidden": true,
-            "execution": {
-               "stopOnFailure": false,
-               "jobs": 5,
-               "outputOnFailure": true,
-               "noTestsAction": "error",
-               "verbose": true,
-               "arguments": ["-V"]
-            }
+         "execution": {
+            "stopOnFailure": false,
+            "jobs": 1,
+            "outputOnFailure": true,
+            "noTestsAction": "error"
+         }
       },
       {
-         "name": "base-test-ci",
-         "hidden": true,
-            "execution": {
-               "stopOnFailure": false,
-               "jobs": 1,
-               "outputOnFailure": true,
-               "noTestsAction": "error"
+         "name": "Release-quick",
+         "inherits": "base-test",
+         "configurePreset": "Release",
+         "filter": {
+            "include": {
+               "name": "^quick_"
             }
-      }, 
-      
-      {"name": "Release-local-quickV2","inherits": "base-test-local","configurePreset": "Release","filter": {"include": {"name":"quickV2_*"}}},
-      {"name": "Release-local-quickV2-nominal","inherits": "base-test-local","configurePreset": "Release","filter": {"include": {"name":"quickV2_nominal_*"}}},
-      {"name": "Release-local-quickV2-compatibility","inherits": "base-test-local","configurePreset": "Release","filter": {"include": {"name":"quickV2_compatibility_*"}}},
-      {"name": "Release-local-longV2","inherits": "base-test-local","configurePreset": "Release","filter": {"include": {"name":"longV2_*"}}},
-      {"name": "Release-local-longV2-nominal","inherits": "base-test-local","configurePreset": "Release","filter": {"include": {"name":"longV2_nominal_*"}}},
-      {"name": "Release-local-longV2-compatibility","inherits": "base-test-local","configurePreset": "Release","filter": {"include": {"name":"longV2_compatibility_*"}}},
-
-      {"name": "Release-ci-quickV2","inherits": "base-test-ci","configurePreset": "Release","filter": {"include": {"name":"quickV2_*"}}},
-      {"name": "Release-ci-quickV2-nominal","inherits": "base-test-ci","configurePreset": "Release","filter": {"include": {"name":"quickV2_nominal_*"}}},
-      {"name": "Release-ci-quickV2-compatibility","inherits": "base-test-ci","configurePreset": "Release","filter": {"include": {"name":"quickV2_compatibility_*"}}},
-      {"name": "Release-ci-longV2","inherits": "base-test-ci","configurePreset": "Release","filter": {"include": {"name":"longV2_*"}}},
-      {"name": "Release-ci-longV2-nominal","inherits": "base-test-ci","configurePreset": "Release","filter": {"include": {"name":"longV2_nominal_*"}}},
-      {"name": "Release-ci-longV2-compatibility","inherits": "base-test-ci","configurePreset": "Release","filter": {"include": {"name":"longV2_compatibility_*"}}},
-
-
-      {"name": "RelWithDebInfo-local-quickV2","inherits": "base-test-local","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"quickV2_*"}}},
-      {"name": "RelWithDebInfo-local-quickV2-nominal","inherits": "base-test-local","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"quickV2_nominal_*"}}},
-      {"name": "RelWithDebInfo-local-quickV2-compatibility","inherits": "base-test-local","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"quickV2_compatibility_*"}}},
-      {"name": "RelWithDebInfo-local-longV2","inherits": "base-test-local","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"longV2_*"}}},
-      {"name": "RelWithDebInfo-local-longV2-nominal","inherits": "base-test-local","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"longV2_nominal_*"}}},
-      {"name": "RelWithDebInfo-local-longV2-compatibility","inherits": "base-test-local","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"longV2_compatibility_*"}}},
-
-      {"name": "RelWithDebInfo-ci-quickV2","inherits": "base-test-ci","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"quickV2_*"}}},
-      {"name": "RelWithDebInfo-ci-quickV2-nominal","inherits": "base-test-ci","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"quickV2_nominal_*"}}},
-      {"name": "RelWithDebInfo-ci-quickV2-compatibility","inherits": "base-test-ci","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"quickV2_compatibility_*"}}},
-      {"name": "RelWithDebInfo-ci-longV2-nominal","inherits": "base-test-ci","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"longV2_*"}}},
-      {"name": "RelWithDebInfo-ci-longV2","inherits": "base-test-ci","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"longV2_nominal_*"}}},
-      {"name": "RelWithDebInfo-ci-longV2-compatibility","inherits": "base-test-ci","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"longV2_compatibility_*"}}},
-
-
-      {"name": "Debug-local-quickV2","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"quickV2_*"}}},
-      {"name": "Debug-local-quickV2-nominal","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"quickV2_nominal_*"}}},
-      {"name": "Debug-local-quickV2-compatibility","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"quickV2_compatibility_*"}}},
-      {"name": "Debug-local-longV2","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"longV2_*"}}},
-      {"name": "Debug-local-longV2-nominal","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"longV2_nominal_*"}}},
-      {"name": "Debug-local-longV2-compatibility","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"longV2_compatibility_*"}}},
-
-      {"name": "Debug-ci-quickV2","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"quickV2_*"}}},
-      {"name": "Debug-ci-quickV2-nominal","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"quickV2_nominal_*"}}},
-      {"name": "Debug-ci-quickV2-compatibility","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"quickV2_compatibility_*"}}},
-      {"name": "Debug-ci-longV2","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"longV2_*"}}},
-      {"name": "Debug-ci-longV2-nominal","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"longV2_nominal_*"}}},
-      {"name": "Debug-ci-longV2-compatibility","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"longV2_compatibility_*"}}},
-
-
-      {"name": "CI-local-quickV2","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"quickV2_*"}}},
-      {"name": "CI-local-quickV2-nominal","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"quickV2_nominal_*"}}},
-      {"name": "CI-local-quickV2-compatibility","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"quickV2_compatibility_*"}}},
-      {"name": "CI-local-longV2","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"longV2_*"}}},
-      {"name": "CI-local-longV2-nominal","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"longV2_nominal_*"}}},
-      {"name": "CI-local-longV2-compatibility","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"longV2_compatibility_*"}}},
-
-      {"name": "CI-ci-quickV2","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"quickV2_*"}}},
-      {"name": "CI-ci-quickV2-nominal","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"quickV2_nominal_*"}}},
-      {"name": "CI-ci-quickV2-compatibility","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"quickV2_compatibility_*"}}},
-      {"name": "CI-ci-longV2","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"longV2_*"}}},
-      {"name": "CI-ci-longV2-nominal","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"longV2_nominal_*"}}},
-      {"name": "CI-ci-longV2-compatibility","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"longV2_compatibility_*"}}},
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-      {"name": "Release-local-quick-all","inherits": "base-test-local","configurePreset": "Release","filter": {"include": {"name":"quick_*"}}},
-      {"name": "Release-local-quick-default","inherits": "base-test-local","configurePreset": "Release","filter": {"include": {"name":"quick_default_*"}}},
-      {"name": "Release-local-quick-slicing","inherits": "base-test-local","configurePreset": "Release","filter": {"include": {"name":"quick_slicing_*"}}},
-      {"name": "Release-local-quick-efficientMapGen","inherits": "base-test-local","configurePreset": "Release","filter": {"include": {"name":"quick_efficientMapGen_*"}}},   
-
-      {"name": "Release-local-long-all","inherits": "base-test-local","configurePreset": "Release","filter": {"include": {"name":"long_*"}}},
-      {"name": "Release-local-long-default","inherits": "base-test-local","configurePreset": "Release","filter": {"include": {"name":"long_default_*"}}},
-      {"name": "Release-local-long-slicing","inherits": "base-test-local","configurePreset": "Release","filter": {"include": {"name":"long_slicing_*"}}},
-      {"name": "Release-local-long-efficientMapGen","inherits": "base-test-local","configurePreset": "Release","filter": {"include": {"name":"long_efficientMapGen_*"}}},   
-
-
-      {"name": "Release-ci-quick-all","inherits": "base-test-ci","configurePreset": "Release","filter": {"include": {"name":"quick_*"}}},
-      {"name": "Release-ci-quick-default","inherits": "base-test-ci","configurePreset": "Release","filter": {"include": {"name":"quick_default_*"}}},
-      {"name": "Release-ci-quick-slicing","inherits": "base-test-ci","configurePreset": "Release","filter": {"include": {"name":"quick_slicing_*"}}},
-      {"name": "Release-ci-quick-efficientMapGen","inherits": "base-test-ci","configurePreset": "Release","filter": {"include": {"name":"quick_efficientMapGen_*"}}},   
-
-      {"name": "Release-ci-long-all","inherits": "base-test-ci","configurePreset": "Release","filter": {"include": {"name":"long_*"}}},
-      {"name": "Release-ci-long-default","inherits": "base-test-ci","configurePreset": "Release","filter": {"include": {"name":"long_default_*"}}},
-      {"name": "Release-ci-long-slicing","inherits": "base-test-ci","configurePreset": "Release","filter": {"include": {"name":"long_slicing_*"}}},
-      {"name": "Release-ci-long-efficientMapGen","inherits": "base-test-ci","configurePreset": "Release","filter": {"include": {"name":"long_efficientMapGen_*"}}},   
-
-
-
-
-      {"name": "RelWithDebInfo-local-quick-all","inherits": "base-test-local","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"quick_*"}}},
-      {"name": "RelWithDebInfo-local-quick-default","inherits": "base-test-local","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"quick_default_*"}}},
-      {"name": "RelWithDebInfo-local-quick-slicing","inherits": "base-test-local","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"quick_slicing_*"}}},
-      {"name": "RelWithDebInfo-local-quick-efficientMapGen","inherits": "base-test-local","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"quick_efficientMapGen_*"}}},   
-
-      {"name": "RelWithDebInfo-local-long-all","inherits": "base-test-local","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"long_*"}}},
-      {"name": "RelWithDebInfo-local-long-default","inherits": "base-test-local","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"long_default_*"}}},
-      {"name": "RelWithDebInfo-local-long-slicing","inherits": "base-test-local","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"long_slicing_*"}}},
-      {"name": "RelWithDebInfo-local-long-efficientMapGen","inherits": "base-test-local","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"long_efficientMapGen_*"}}},   
-
-
-      {"name": "RelWithDebInfo-ci-quick-all","inherits": "base-test-ci","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"quick_*"}}},
-      {"name": "RelWithDebInfo-ci-quick-default","inherits": "base-test-ci","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"quick_default_*"}}},
-      {"name": "RelWithDebInfo-ci-quick-slicing","inherits": "base-test-ci","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"quick_slicing_*"}}},
-      {"name": "RelWithDebInfo-ci-quick-efficientMapGen","inherits": "base-test-ci","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"quick_efficientMapGen_*"}}},   
-
-      {"name": "RelWithDebInfo-ci-long-all","inherits": "base-test-ci","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"long_*"}}},
-      {"name": "RelWithDebInfo-ci-long-default","inherits": "base-test-ci","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"long_default_*"}}},
-      {"name": "RelWithDebInfo-ci-long-slicing","inherits": "base-test-ci","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"long_slicing_*"}}},
-      {"name": "RelWithDebInfo-ci-long-efficientMapGen","inherits": "base-test-ci","configurePreset": "RelWithDebInfo","filter": {"include": {"name":"long_efficientMapGen_*"}}},   
-
-
-
-
-      {"name": "Debug-local-quick-all","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"quick_*"}}},
-      {"name": "Debug-local-quick-default","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"quick_default_*"}}},
-      {"name": "Debug-local-quick-slicing","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"quick_slicing_*"}}},
-      {"name": "Debug-local-quick-efficientMapGen","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"quick_efficientMapGen_*"}}},   
-
-      {"name": "Debug-local-long-all","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"long_*"}}},
-      {"name": "Debug-local-long-default","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"long_default_*"}}},
-      {"name": "Debug-local-long-slicing","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"long_slicing_*"}}},
-      {"name": "Debug-local-long-efficientMapGen","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"long_efficientMapGen_*"}}},   
-
-
-      {"name": "Debug-ci-quick-all","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"quick_*"}}},
-      {"name": "Debug-ci-quick-default","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"quick_default_*"}}},
-      {"name": "Debug-ci-quick-slicing","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"quick_slicing_*"}}},
-      {"name": "Debug-ci-quick-efficientMapGen","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"quick_efficientMapGen_*"}}},   
-
-      {"name": "Debug-ci-long-all","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"long_*"}}},
-      {"name": "Debug-ci-long-default","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"long_default_*"}}},
-      {"name": "Debug-ci-long-slicing","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"long_slicing_*"}}},
-      {"name": "Debug-ci-long-efficientMapGen","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"long_efficientMapGen_*"}}},
-
-      
-
-
-      {"name": "CI-local-quick-all","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"quick_*"}}},
-      {"name": "CI-local-quick-default","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"quick_default_*"}}},
-      {"name": "CI-local-quick-slicing","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"quick_slicing_*"}}},
-      {"name": "CI-local-quick-efficientMapGen","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"quick_efficientMapGen_*"}}},   
-
-      {"name": "CI-local-long-all","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"long_*"}}},
-      {"name": "CI-local-long-default","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"long_default_*"}}},
-      {"name": "CI-local-long-slicing","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"long_slicing_*"}}},
-      {"name": "CI-local-long-efficientMapGen","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"long_efficientMapGen_*"}}},   
-
-
-      {"name": "CI-ci-quick-all","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"quick_*"}}},
-      {"name": "CI-ci-quick-default","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"quick_default_*"}}},
-      {"name": "CI-ci-quick-slicing","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"quick_slicing_*"}}},
-      {"name": "CI-ci-quick-efficientMapGen","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"quick_efficientMapGen_*"}}},   
-
-      {"name": "CI-ci-long-all","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"long_*"}}},
-      {"name": "CI-ci-long-default","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"long_default_*"}}},
-      {"name": "CI-ci-long-slicing","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"long_slicing_*"}}},
-      {"name": "CI-ci-long-efficientMapGen","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"long_efficientMapGen_*"}}},   
-
-      {"name": "CI-local-v3crtp","inherits": "base-test-local","configurePreset": "CI","filter": {"include": {"name":"v3crtp_*"}}},
-      {"name": "CI-ci-v3crtp","inherits": "base-test-ci","configurePreset": "CI","filter": {"include": {"name":"v3crtp_*"}}},
-      {"name": "Debug-local-v3crtp","inherits": "base-test-local","configurePreset": "Debug","filter": {"include": {"name":"v3crtp_*"}}},
-      {"name": "Debug-ci-v3crtp","inherits": "base-test-ci","configurePreset": "Debug","filter": {"include": {"name":"v3crtp_*"}}}
+         }
+      },
+      {
+         "name": "Release-long",
+         "inherits": "base-test",
+         "configurePreset": "Release",
+         "filter": {
+            "include": {
+               "name": "^long_"
+            }
+         }
+      },
+      {
+         "name": "Debug-quick",
+         "inherits": "base-test",
+         "configurePreset": "Debug",
+         "filter": {
+            "include": {
+               "name": "^quick_"
+            }
+         }
+      },
+      {
+         "name": "Debug-long",
+         "inherits": "base-test",
+         "configurePreset": "Debug",
+         "filter": {
+            "include": {
+               "name": "^long_"
+            }
+         }
+      },
+      {
+         "name": "CI-quick",
+         "inherits": "base-test",
+         "configurePreset": "CI",
+         "filter": {
+            "include": {
+               "name": "^quick_"
+            }
+         }
+      },
+      {
+         "name": "CI-long",
+         "inherits": "base-test",
+         "configurePreset": "CI",
+         "filter": {
+            "include": {
+               "name": "^long_"
+            }
+         }
+      },
+      {
+         "name": "CI-v3crtp",
+         "inherits": "base-test",
+         "configurePreset": "CI",
+         "filter": {
+            "include": {
+               "name": "^v3crtp_"
+            }
+         }
+      },
+      {
+         "name": "Debug-v3crtp",
+         "inherits": "base-test",
+         "configurePreset": "Debug",
+         "filter": {
+            "include": {
+               "name": "^v3crtp_"
+            }
+         }
+      }
    ]
 }

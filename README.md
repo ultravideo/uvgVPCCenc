@@ -63,10 +63,11 @@ cmake --build --preset=Release
 ### Test uvgVPCCenc
 To test the encoder, please use following commands (after building Release):
 ```
-ctest --preset=Release-local-quickV2-nominal                  
+ctest --preset=Release-quick
+ctest --preset=Release-long
 ```
 
-This runs small tests and checks whether the resulting encoding behaves as expected by verifying the bitstream MD5.
+Each test encodes a few frames of a CI sequence and checks the bitstream MD5 against a reference, to detect a bitstream change after a modification that was not supposed to make one. The quick tests take a few seconds and cover the main tools and modes; the long tests cover every maintained feature and run from the shortest to the longest. After an intended bitstream change, update the references with `tests/convertTestLogInListMD5.sh` (see [tests/CMakeLists.txt](tests/CMakeLists.txt)).
 
 ### Compile documentation
 To generate the doxygen documentation, please use the following:
