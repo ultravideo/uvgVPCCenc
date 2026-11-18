@@ -260,7 +260,7 @@ void allocateMaps(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, const
 /// between the two columns and the two rows). In place.
 /// TMC2 equivalent: none (replaces PCCInternalColorConverter::convertRGB44ToYUV420 (PCCInternalColorConverter.cpp), see
 /// RGB444toYUV420TMC2).
-/// Differences from TMC2: values are truncated by the cast to uint8_t (TMC2 rounds); 2x2 box chroma filter instead of the DF_GS filter.
+/// Differences from TMC2: 2x2 box chroma filter instead of the DF_GS filter.
 // TODO(lf): Why an integer only implementation is so bad in term of quality degradation? -> Probably because of PCQM
 void RGB444toYUV420Direct(std::vector<uint8_t>& img, const size_t& width, const size_t& height) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("MapGeneration", "RGB444toYUV420Direct\n");
@@ -288,6 +288,9 @@ void RGB444toYUV420Direct(std::vector<uint8_t>& img, const size_t& width, const 
     constexpr float kVR = 0.5F;
     constexpr float kVG = -0.454153F;
     constexpr float kVB = -0.045847F;
+
+    // Rounded to the nearest integer. The clamp is needed for the chroma, whose maximum is 255.5.
+    const auto round8 = [](const float value) { return static_cast<uint8_t>(std::min(value + 0.5F, 255.F)); };
 
     size_t idxUV = 0;
 
@@ -317,17 +320,17 @@ void RGB444toYUV420Direct(std::vector<uint8_t>& img, const size_t& width, const 
             const float g11 = static_cast<float>(gChannel[i11]);
             const float b11 = static_cast<float>(bChannel[i11]);
 
-            yChannel[i00] = static_cast<uint8_t>(kYR * r00 + kYG * g00 + kYB * b00);
-            yChannel[i01] = static_cast<uint8_t>(kYR * r01 + kYG * g01 + kYB * b01);
-            yChannel[i10] = static_cast<uint8_t>(kYR * r10 + kYG * g10 + kYB * b10);
-            yChannel[i11] = static_cast<uint8_t>(kYR * r11 + kYG * g11 + kYB * b11);
+            yChannel[i00] = round8(kYR * r00 + kYG * g00 + kYB * b00);
+            yChannel[i01] = round8(kYR * r01 + kYG * g01 + kYB * b01);
+            yChannel[i10] = round8(kYR * r10 + kYG * g10 + kYB * b10);
+            yChannel[i11] = round8(kYR * r11 + kYG * g11 + kYB * b11);
 
             const float avgR = 0.25F * (r00 + r01 + r10 + r11);
             const float avgG = 0.25F * (g00 + g01 + g10 + g11);
             const float avgB = 0.25F * (b00 + b01 + b10 + b11);
 
-            uChannel[idxUV] = static_cast<uint8_t>(kUR * avgR + kUG * avgG + kUB * avgB + 128.F);
-            vChannelTemp[idxUV] = static_cast<uint8_t>(kVR * avgR + kVG * avgG + kVB * avgB + 128.F);
+            uChannel[idxUV] = round8(kUR * avgR + kUG * avgG + kUB * avgB + 128.F);
+            vChannelTemp[idxUV] = round8(kVR * avgR + kVG * avgG + kVB * avgB + 128.F);
             ++idxUV;
         }
     }
