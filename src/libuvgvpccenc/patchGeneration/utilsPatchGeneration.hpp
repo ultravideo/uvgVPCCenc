@@ -57,6 +57,12 @@
 
 using namespace uvgvpcc_enc;
 
+/// The six projection plane normals, indexed by PPI.
+/// TMC2 equivalent: orientations6 (PCCPatchSegmenter.h), same order.
+// NOLINTNEXTLINE(cert-err58-cpp)
+static const std::array<uvgutils::VectorN<double, 3>, 6> projectionPlaneOrientations = {
+    {{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}, {-1.0, 0.0, 0.0}, {0.0, -1.0, 0.0}, {0.0, 0.0, -1.0}}};
+
 // TODO(lf): how to handle this type of lut table variable ?
 // NOLINTNEXTLINE(cert-err58-cpp)
 static const std::array<std::vector<std::array<int, 3>>, 9> adjacentPointsSearch = {{

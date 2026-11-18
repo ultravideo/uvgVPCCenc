@@ -138,14 +138,6 @@ struct Parameters {
     
 
 
-    // PPI segmentation //
-    /// The six projection plane normals, indexed by PPI.
-    /// TMC2 equivalent: orientations6 (PCCPatchSegmenter.h), same order. Not a user parameter (not in parameterMap).
-    const std::vector<uvgutils::VectorN<double, 3>> projectionPlaneOrientations = {
-        {{1.0, 0.0, 0.0}, {0.0, 1.0, 0.0}, {0.0, 0.0, 1.0}, {-1.0, 0.0, 0.0}, {0.0, -1.0, 0.0}, {0.0, 0.0, -1.0}}};
-    /// TMC2 equivalent: orientationCount (6 without additional projection planes). Not a user parameter.
-    const size_t projectionPlaneCount = 6;  // TODO(lf): move out from parameters ?
-
     // ___ Refine segmentation  ___  //    (fast grid-based refine segmentation)
     /// Size of the refine segmentation grid: an rsVoxel groups the voxels sharing the same coordinates >> geoBitDepthShiftRS.
     /// TMC2 equivalent: voxelDimensionRefineSegmentation (CTC 4, i.e. a shift of 2).

@@ -120,7 +120,7 @@ inline bool checkNEV(const RSVoxClass rsVoxClass, const PPI rsVoxPPI, const std:
     if (rsVoxClass == RSVoxClass::M_DIRECT_EDGE) {
         return false;
     }
-    const size_t validNumOfScores = p_->projectionPlaneCount - std::count(rsVoxExtendedScore.begin(), rsVoxExtendedScore.end(), 0);
+    const size_t validNumOfScores = projectionPlaneOrientations.size() - std::count(rsVoxExtendedScore.begin(), rsVoxExtendedScore.end(), 0);
     if (validNumOfScores != 1) {
         return false;
     }
@@ -199,15 +199,15 @@ inline void refineVoxelsPPIs(std::vector<PPI>& voxelsPPIs, const std::vector<uvg
                              const std::span<const uint32_t> voxelsIndices, const double weight,
                              const std::array<size_t, 6>& rsVoxExtendedScore) {
     std::array<double, 6> weightedScoreSmooth{0};
-    for (size_t k = 0; k < p_->projectionPlaneCount; ++k) {
+    for (size_t k = 0; k < projectionPlaneOrientations.size(); ++k) {
         weightedScoreSmooth[k] = weight * static_cast<double>(rsVoxExtendedScore[k]);
     }
     for (const uint32_t voxelIndex : voxelsIndices) {
         const auto& normal = voxelsNormals[voxelIndex];
-        double scoreMax = weightedScoreSmooth[0] + dotProduct(normal, p_->projectionPlaneOrientations[0]);
+        double scoreMax = weightedScoreSmooth[0] + dotProduct(normal, projectionPlaneOrientations[0]);
         size_t PPIscoreMax = 0;
-        for (size_t k = 1; k < p_->projectionPlaneCount; ++k) {
-            const double score = weightedScoreSmooth[k] + dotProduct(normal, p_->projectionPlaneOrientations[k]);
+        for (size_t k = 1; k < projectionPlaneOrientations.size(); ++k) {
+            const double score = weightedScoreSmooth[k] + dotProduct(normal, projectionPlaneOrientations[k]);
             if (score > scoreMax) {
                 scoreMax = score;
                 PPIscoreMax = k;
@@ -225,7 +225,7 @@ inline void refineVoxelsPPIs_SBPA(std::vector<PPI>& voxelsPPIs, const std::vecto
     // counts stay far below 2^24, the largest integer a float represents exactly.
     const float lambda = static_cast<float>(p_->refineSegmentationLambda);
     std::array<float, 6> weightedScoreSmooth{0};
-    for (size_t k = 0; k < p_->projectionPlaneCount; ++k) {
+    for (size_t k = 0; k < projectionPlaneOrientations.size(); ++k) {
         weightedScoreSmooth[k] = lambda * static_cast<float>(rsVoxExtendedScore[k]);
     }
     const float nnCountF = static_cast<float>(nnVoxelCount);
@@ -235,7 +235,7 @@ inline void refineVoxelsPPIs_SBPA(std::vector<PPI>& voxelsPPIs, const std::vecto
         const float normalWeight = voxelsHaveUnitNormal[voxelIndex] ? nnCountF : 0.0F;
         float scoreMax2 = weightedScoreSmooth[0] + normalWeight * static_cast<float>(dotProductList[0]);
         size_t PPIscoreMax = 0;
-        for (size_t k = 1; k < p_->projectionPlaneCount; ++k) {
+        for (size_t k = 1; k < projectionPlaneOrientations.size(); ++k) {
             const float score2 = weightedScoreSmooth[k] + normalWeight * static_cast<float>(dotProductList[k]);
             if (score2 > scoreMax2) {
                 scoreMax2 = score2;
@@ -375,9 +375,9 @@ void PatchGeneration::initialSegmentation(std::vector<PPI>& voxelsPPIs, const st
         const uvgutils::VectorN<double, 3>& voxelNormal = voxelsNormals[voxelIndex];
 
         size_t ppi = 0;  // TODO(lf): check if we don't call too many time array element in other for loops and use temp value like here
-        double bestScore = dotProduct(voxelNormal, p_->projectionPlaneOrientations[0]);
-        for (size_t ppIndex = 1; ppIndex < p_->projectionPlaneCount; ++ppIndex) {
-            const double score = dotProduct(voxelNormal, p_->projectionPlaneOrientations[ppIndex]);
+        double bestScore = dotProduct(voxelNormal, projectionPlaneOrientations[0]);
+        for (size_t ppIndex = 1; ppIndex < projectionPlaneOrientations.size(); ++ppIndex) {
+            const double score = dotProduct(voxelNormal, projectionPlaneOrientations[ppIndex]);
             if (score > bestScore) {
                 bestScore = score;
                 ppi = ppIndex;
