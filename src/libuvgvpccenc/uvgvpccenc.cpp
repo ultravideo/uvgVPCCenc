@@ -196,14 +196,14 @@ void verifyConfig() {
             "('interPatchPacking=true'). It packs the patches of a GOF using all its frames, so the encoder waits for the whole GOF.\n");
     }
 
-    // The low-delay GOP of the double layer ("lp-g2d2t2") skips a reference picture. Kvazaar hangs when such a GOP meets an intra picture
-    // inside the video, so each GOF video must hold only its first intra picture.
+    // The low-delay GOP of the double layer ("lp-g2d2t2") skips a reference picture. Kvazaar never finishes the encoding when such a GOP
+    // meets an intra picture inside the video, so each GOF video must hold only its first intra picture.
     const bool kvazaarLowDelayDoubleLayer = p_->doubleLayer && ((p_->geometryEncodingMode == "LD" && p_->geometryEncoderName == "Kvazaar") ||
                                                                 (p_->attributeEncodingMode == "LD" && p_->attributeEncoderName == "Kvazaar"));
-    if (kvazaarLowDelayDoubleLayer && p_->intraFramePeriod < 2 * p_->sizeGOF) {
+    if (kvazaarLowDelayDoubleLayer && p_->intraFramePeriod != 0 && p_->intraFramePeriod < 2 * p_->sizeGOF) {
         throw std::runtime_error("In LD mode with double layer, Kvazaar does not support an intra picture inside the GOF video: the "
                                  "intraFramePeriod (" + std::to_string(p_->intraFramePeriod) +
-                                 ") must be greater or equal to 2 * sizeGOF (" + std::to_string(2 * p_->sizeGOF) + ").");
+                                 ") must be 0 (only the first frame) or greater or equal to 2 * sizeGOF (" + std::to_string(2 * p_->sizeGOF) + ").");
     }
 
     if ((p_->geometryEncodingMode == "RA" || p_->attributeEncodingMode == "RA") && !p_->interPatchPacking) {
@@ -254,13 +254,12 @@ void verifyConfig() {
     validateMapDimension("mapWidth", p_->mapWidth);
 
 
-    if (p_->intraFramePeriod != 64) {
+    if (p_->intraFramePeriod != 0) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
             "VERIFY CONFIG",
-            "It seems that you are modifying the parameter 'intraFramePeriod'. Currently, one Kvazaar instance is spawn for each uvgVPCCenc "
-            "GOF. Thus, the intraFramePeriod parameter is indirectly constrained and will have no impact if set to a value higher than the "
-            "number of video frames of a GOF (sizeGOF, or 2 * sizeGOF for the geometry and attribute maps in double layer). It is ignored in "
-            "AI mode.\n");
+            "The parameter 'intraFramePeriod' is set. One 2D encoder instance is created for each uvgVPCCenc GOF, so the intraFramePeriod "
+            "has an effect only when smaller than the number of video frames of a GOF (sizeGOF, or 2 * sizeGOF for the geometry and "
+            "attribute maps in double layer). It is ignored in AI mode.\n");
     }
 
     if (p_->intraFramePeriod % p_->sizeGOP2DEncoding != 0) {

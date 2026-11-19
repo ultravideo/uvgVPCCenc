@@ -155,6 +155,12 @@ std::vector<uint8_t>& getBitstream(const std::shared_ptr<uvgvpcc_enc::GOF>& gof,
     }
 }
 
+// Keyframe interval of the low-delay videos. intraFramePeriod 0 means only the first frame, while gop_size 0 means intra only in FFmpeg:
+// the longest GOF video (2 * sizeGOF frames in double layer) then holds a single keyframe.
+int lowDelayGopSize() {
+    return static_cast<int>(p_->intraFramePeriod == 0 ? 2 * p_->sizeGOF : p_->intraFramePeriod);
+}
+
 void set_ffmpeg_options(AVDictionary*& opts, const std::map<std::string, std::string>& options) {
     for (const auto& option : options) {
         av_dict_set(&opts, option.first.c_str(), option.second.c_str(), 0);
@@ -203,7 +209,7 @@ void setFFmpegConfig(const AVCodec* codec, AVCodecContext* codec_ctx, const size
             } else if (p_->occupancyEncodingMode == "RA") {
                 codec_ctx->gop_size = p_->sizeGOP2DEncoding;
             } else if (p_->occupancyEncodingMode == "LD") {
-                codec_ctx->gop_size = static_cast<int>(p_->intraFramePeriod);
+                codec_ctx->gop_size = lowDelayGopSize();
             } else {
                 throw std::runtime_error("EncoderFFmpeg: This occupancy map encoding mode is unknown : " + p_->occupancyEncodingMode +
                                          ". Only AI, RA and LD are currently available.");
@@ -229,7 +235,7 @@ void setFFmpegConfig(const AVCodec* codec, AVCodecContext* codec_ctx, const size
             } else if (p_->geometryEncodingMode == "RA") {
                 codec_ctx->gop_size = p_->sizeGOP2DEncoding;
             } else if (p_->geometryEncodingMode == "LD") {
-                codec_ctx->gop_size = static_cast<int>(p_->intraFramePeriod);
+                codec_ctx->gop_size = lowDelayGopSize();
             } else {
                 throw std::runtime_error("EncoderFFmpeg: This geometry map encoding mode is unknown : " + p_->geometryEncodingMode +
                                          ". Only AI, RA and LD are currently available.");
@@ -256,7 +262,7 @@ void setFFmpegConfig(const AVCodec* codec, AVCodecContext* codec_ctx, const size
             } else if (p_->attributeEncodingMode == "RA") {
                 codec_ctx->gop_size = p_->sizeGOP2DEncoding;
             } else if (p_->attributeEncodingMode == "LD") {
-                codec_ctx->gop_size = static_cast<int>(p_->intraFramePeriod);
+                codec_ctx->gop_size = lowDelayGopSize();
             } else {
                 throw std::runtime_error("EncoderFFmpeg: This attribute map encoding mode is unknown : " + p_->attributeEncodingMode +
                                          ". Only AI, RA and LD are currently available.");

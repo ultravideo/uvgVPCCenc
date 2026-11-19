@@ -265,12 +265,12 @@ struct Parameters {
     bool dynamicMapHeight = true;
     
     // ___ 2D encoding parameters ___ //
-    // Intra period of the 2D encoder in RA mode, in video frames (ignored in AI mode). A new 2D encoder is created for each GOF, so it is
-    // effective only when smaller than the number of video frames of a GOF: sizeGOF for the occupancy map, and 2 * sizeGOF for the
-    // geometry and attribute maps in double layer. 0 means only the first frame of each GOF. Must be a multiple of sizeGOP2DEncoding.
-    // (64 is the default Kvazaar value.)
+    // Intra period of the 2D encoder in RA and LD modes, in video frames (ignored in AI mode). A new 2D encoder is created for each GOF, so
+    // a value is effective only when smaller than the number of video frames of a GOF: sizeGOF for the occupancy map, and 2 * sizeGOF for
+    // the geometry and attribute maps in double layer. 0 (default) means only the first frame of each GOF. Must be a multiple of
+    // sizeGOP2DEncoding.
     /// Closest TMC2 equivalent: HM IntraPeriod in the cfg/hm files (-1 = only the first frame, in RA and LD).
-    size_t intraFramePeriod = 64;
+    size_t intraFramePeriod = 0;
     /// Kvazaar encoder information SEI in the 2D bitstreams.
     bool encoderInfoSEI = false;
 
