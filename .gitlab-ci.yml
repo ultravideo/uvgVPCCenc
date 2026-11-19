@@ -63,6 +63,8 @@ build-Debug:
     - export PATH="${HOME}/bin:${PATH}"
     - cmake --preset=${CONFIGURE_PRESET} ${CONFIGURE_OPTIONS}
     - cmake --build --preset=${CONFIGURE_PRESET}
+    # The launcher is dropped when the runner refuses it (e.g. a personality change in a Docker container)
+    - if [ -n "${CTEST_LAUNCHER}" ] && ! ${CTEST_LAUNCHER} true; then CTEST_LAUNCHER=""; fi
     - ${CTEST_LAUNCHER} ctest --preset=${TEST_PRESET}
   artifacts:
     when: always
@@ -111,7 +113,8 @@ test-ubsan:
     CONFIGURE_PRESET: ubsan
     TEST_PRESET: ubsan-quick
 
-# ThreadSanitizer fails to map its shadow memory with a high ASLR entropy: the tests run with the address randomization disabled.
+# ThreadSanitizer fails to map its shadow memory with a high ASLR entropy: the tests run with the address randomization disabled, when
+# the runner allows it (the default Docker seccomp profile refuses this personality change).
 test-tsan:
   <<: *test-template
   stage: test-sanitizers
