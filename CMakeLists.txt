@@ -9,7 +9,7 @@ set(uvgVPCCenc_DESCR "uvgVPCCenc is an open-source real-time V-PCC encoder libra
 set(uvgVPCCenc_URL "https://github.com/ultravideo/uvgVPCCenc")
 
 set(KVAZAAR_REPO_URL "https://github.com/ultravideo/kvazaar.git")
-set(KVAZAAR_REPO_TAGS "9d7d4cc7556e0b7408fab9b07a3df7e0804aff3e")
+set(KVAZAAR_REPO_TAGS "c997f08c805bd7ec82233654e417e06fe7c83cba")
 
 # Third-party header-only / lightweight dependencies
 # miniply has no versioned tags; pin to a specific commit for reproducibility.
