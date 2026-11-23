@@ -150,6 +150,9 @@ void setKvazaarOption(kvz_api* api, kvz_config* config, const char* name, const 
 // Tried: in AI mode with double layer, coding the attribute far layer frames (inter frames between the intra frames of period 2) 3 QP
 // higher than the near layer, as TMC2 does, with qp = attributeEncodingQp + 3 and intra-qp-offset = -3. Not valid: with gop 0, Kvazaar
 // applies the intra QP offset to all the frames, so both layers stay at the same QP. Another mechanism (per-frame QP) is needed.
+// Tried: coding the occupancy and geometry maps in YUV400 (luma only). The bitrate and the speed barely change, as the constant chroma
+// of these maps costs almost nothing. Not kept: ISO/IEC 23090-5 allows the monochrome format only with the HEVC444 codec group, and the
+// TMC2 and uvgVPCCdec decoders do not decode 4:0:0 videos.
 void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, const size_t& height, const ENCODER_TYPE& encoderType) {
     // Basic config
     setKvazaarOption(api, config, "enable-logging", "1");
