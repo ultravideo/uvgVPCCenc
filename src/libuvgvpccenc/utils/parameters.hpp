@@ -250,7 +250,8 @@ struct Parameters {
     /// Background fill of the attribute maps: none, patchExtension, bbpe or pushPull. bbpe (block-based padding) fills the unoccupied
     /// pixels of the occupied blocks of blockSizeBBPE pixels by breadth-first 4-neighbour averaging and leaves the empty blocks untouched.
     /// TMC2 equivalent: attributeBGFill. patchExtension follows TMC2 dilate (attributeBGFill 0), on blocks of occupancyMapDSResolution
-    /// pixels instead of occupancyResolution; pushPull follows TMC2 dilateSmoothedPushPull (attributeBGFill 1, the lossy CTC value). The
+    /// pixels instead of occupancyResolution: a mean dilation of the partially occupied blocks (4-neighbour mean, ring by ring) and a copy
+    /// of the left column or top row into the empty blocks; pushPull follows TMC2 dilateSmoothedPushPull (attributeBGFill 1, the lossy CTC value). The
     /// TMC2 lossless cfgs use attributeBGFill 3 (no padding).
     AttributeBgFill attributeBgFill = AttributeBgFill::BBPE;
     /// BBPE block size in pixels.
@@ -359,7 +360,8 @@ struct Parameters {
     bool occupancyMaskEncoding = false;
 
     // Skip the background filling of the unoccupied blocks of the geometry and attribute maps. Only the empty pixels inside occupied
-    // blocks, which the decoder reconstructs, are filled (dilation inside the block, as in patchExtension), whatever attributeBgFill is.
+    // blocks, which the decoder reconstructs, are filled by the mean dilation of patchExtension (4-neighbour mean, ring by ring, inside
+    // the downscaled occupancy block), whatever attributeBgFill is.
     // Meant for occupancyMaskEncoding, with which the encoder ignores the unoccupied blocks.
     bool bypassBgFill = false;
 

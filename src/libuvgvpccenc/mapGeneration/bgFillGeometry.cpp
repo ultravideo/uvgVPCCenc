@@ -51,14 +51,15 @@ using namespace uvgvpcc_enc;
 namespace {
 
 //NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic,bugprone-narrowing-conversions,cppcoreguidelines-narrowing-conversions)
-/// Geometry map padding on blocks of BlockSize (occupancyMapDSResolution) pixels: an empty block copies the last column of its left
-/// block (or the last row of its top block), a partially occupied block is filled by iterative 4-neighbour averaging inside the block.
+/// Block dilation of the geometry map, on blocks of BlockSize (occupancyMapDSResolution) pixels. A partially occupied block is filled by a
+/// mean dilation: ring by ring from the occupied pixels, each empty pixel takes the mean of its 4-neighbours of the previous ring,
+/// without leaving the block. An empty block copies the last column of its left block (or the last row of its top block).
 /// TMC2 equivalent: PCCEncoder::dilate3DPadding (PCCEncoder.cpp) with geometryPadding = 0, which is the PCCEncoder::dilate algorithm.
 /// Differences from TMC2: blocks of occupancyMapDSResolution pixels (TMC2: occupancyResolution, the patch packing block size), so an
 /// empty downscaled block inside a patch packing block is copied from its left neighbour instead of being dilated; block (0, 0) keeps
 /// the background value (TMC2: 0).
 template<size_t BlockSize>
-void bgFillGeometryPatchExtension(const std::vector<uint8_t>& occupancyMap, const std::vector<uint8_t>& occupancyMapDS,
+void bgFillGeometryBlockDilation(const std::vector<uint8_t>& occupancyMap, const std::vector<uint8_t>& occupancyMapDS,
                                                  const size_t gofMapsHeight,
                                                  std::vector<uint8_t>& geometryMap,
                                                  const size_t mapWidth,
@@ -204,11 +205,11 @@ void bgFillGeometry(const std::vector<uint8_t>& occupancyMap, const std::vector<
     const uint8_t backgroundValue = p_->mapGenerationBackgroundValueGeometry;
 
     if (blockSize == 2) {
-        bgFillGeometryPatchExtension<2>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue, !p_->bypassBgFill);
+        bgFillGeometryBlockDilation<2>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue, !p_->bypassBgFill);
     } else if (blockSize == 4) {
-        bgFillGeometryPatchExtension<4>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue, !p_->bypassBgFill);
+        bgFillGeometryBlockDilation<4>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue, !p_->bypassBgFill);
     } else if (blockSize == 1) {
-        bgFillGeometryPatchExtension<1>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue, !p_->bypassBgFill);
+        bgFillGeometryBlockDilation<1>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue, !p_->bypassBgFill);
     } else {
         throw std::invalid_argument("Unsupported blockSize");
     }

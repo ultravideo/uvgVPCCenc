@@ -308,16 +308,16 @@ void bgFillAttributePushPull(const std::vector<uint8_t>& occupancyMap, const siz
 }
 // NOLINTEND(cppcoreguidelines-init-variables,cppcoreguidelines-init-variables,clang-analyzer-deadcode.DeadStores,hicpp-signed-bitwise,performance-unnecessary-copy-initialization,google-readability-casting,misc-const-correctness)
 
-/// Attribute map padding on blocks of occupancyMapDSResolution pixels: an empty block copies the last column of its left block (or the
-/// last row of its top block), a partially occupied block is filled by iterative 4-neighbour averaging inside the block.
+/// Block dilation of the attribute map (attributeBgFill=patchExtension), on blocks of occupancyMapDSResolution pixels. A partially
+/// occupied block is filled by a mean dilation: ring by ring from the occupied pixels, each empty pixel takes the mean of its 4-neighbours
+/// of the previous ring, without leaving the block. An empty block copies the last column of its left block (or the last row of its top
+/// block); fillUnoccupied = false skips the empty blocks.
 /// TMC2 equivalent: PCCEncoder::dilate (PCCEncoder.cpp), attributeBGFill = 0.
 /// Differences from TMC2: blocks of occupancyMapDSResolution pixels (TMC2: occupancyResolution, the patch packing block size); the
 /// pixels added by the occupancy map downscaling take the padded value, as no reconstructed point cloud gives them a colour (see
 /// bgFillAttributePushPull); block (0, 0) keeps the background value (TMC2: 0).
 // NOLINTBEGIN(cppcoreguidelines-pro-bounds-pointer-arithmetic,google-readability-casting,bugprone-narrowing-conversions,cppcoreguidelines-narrowing-conversions,readability-qualified-auto)
-// In libuvgvpccenc/mapGeneration/bgFillAttribute.cpp:
-// Replace the signature of bgFillAttributePatchExtension (around line 168):
-void bgFillAttributePatchExtension(const std::vector<uint8_t>& occupancyMap,
+void bgFillAttributeBlockDilation(const std::vector<uint8_t>& occupancyMap,
                                    const std::vector<uint8_t>& occupancyMapDS,
                                    const size_t& gofMapsHeight,
                                    std::vector<uint8_t>& attributeMap,
@@ -621,12 +621,12 @@ void attributeBgFillBBPE(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>&
 void bgFillAttribute(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>& attributeMap) {
     if (p_->bypassBgFill) {
         // Only the empty pixels of occupied blocks, see Parameters::bypassBgFill.
-        bgFillAttributePatchExtension(*frame.occupancyMap, *frame.occupancyMapDS, frame.mapHeight, attributeMap, false);
+        bgFillAttributeBlockDilation(*frame.occupancyMap, *frame.occupancyMapDS, frame.mapHeight, attributeMap, false);
         return;
     }
     switch (p_->attributeBgFill) {
         case AttributeBgFill::PatchExtension:
-            bgFillAttributePatchExtension(*frame.occupancyMap, *frame.occupancyMapDS, frame.mapHeight, attributeMap);
+            bgFillAttributeBlockDilation(*frame.occupancyMap, *frame.occupancyMapDS, frame.mapHeight, attributeMap);
             break;
         case AttributeBgFill::BBPE:
             attributeBgFillBBPE(frame, attributeMap);
