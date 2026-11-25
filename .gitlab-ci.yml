@@ -1,5 +1,11 @@
 image: ultravideo/uvgvpccenc-ci-base
 
+# Kvazaar is cloned from the TUNI GitLab over SSH (git@gitlab.tuni.fi:...), which the CI containers cannot use: rewrite these URLs to
+# HTTPS with the job token. The Kvazaar project must allow the CI job token of this project (Settings > CI/CD > Job token permissions).
+default:
+  before_script:
+    - git config --global url."https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.tuni.fi/".insteadOf "git@gitlab.tuni.fi:"
+
 stages:
   - build
   - test
