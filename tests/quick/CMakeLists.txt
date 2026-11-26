@@ -5,6 +5,7 @@ uvg_add_ci_test(quick ReadyForWinter 3 "presetName=ultrafast,mode=RA,rate=32-42-
 uvg_add_ci_test(quick FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,dynamicMapHeight=false,minimumMapHeight=256")  # fixed map too small: patches discarded
 uvg_add_ci_test(quick FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,attributeBgFill=patchExtension")               # attribute background filled by patch extension
 uvg_add_ci_test(quick FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4")                                              # preset veryfast, RA
+uvg_add_ci_test(quick FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,occupancyMaskEncoding=true,bypassBgFill=true,maskedResidual=mean")  # occupancy-masked map encoding (Kvazaar mask), residual mean
 uvg_add_ci_test(quick ReadyForWinter 9 "presetName=veryfast,mode=RA,rate=32-42-4,sizeGOF=4,maxConcurrentFrames=4")          # several GOFs, the last one shorter
 uvg_add_ci_test(quick FlowerWave 3 "presetName=veryfast,mode=LD,rate=32-42-4")                                              # preset veryfast, LD
 uvg_add_ci_test(quick FlowerWave 3 "presetName=veryfast,mode=AI,rate=32-42-4")                                              # preset veryfast, AI

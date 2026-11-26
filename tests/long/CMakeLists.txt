@@ -30,6 +30,7 @@ uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,size
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,discardInternalVoxels=true")                           # internal voxels discarded
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=AI,rate=32-42-4,sizeGOF=1,maxConcurrentFrames=2")                      # GOF of one frame
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=LD,rate=32-42-4")                                                      # preset veryfast, LD
+uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=LD,rate=32-42-4,occupancyMaskEncoding=true,bypassBgFill=true,maskedResidual=zero")  # occupancy-masked map encoding, residual zero, LD
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=AI,rate=32-42-4")                                                      # preset veryfast, AI
 uvg_add_ci_test(long FlowerWave 3 "presetName=ultrafast,mode=RA,rate=32-42-4,useSBPA=true,useLPS=false")                           # SBPA without LPS, preset ultrafast, RA
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,useDirectAttributeMapConversion=false")                # RGB to YUV420 conversion of TMC2 (not direct)
@@ -48,6 +49,7 @@ uvg_add_ci_test(long CasualSquat 2 "presetName=ultrafast,mode=RA,rate=32-42-4") 
 uvg_add_ci_test(long FlowerWave 3 "presetName=medium,mode=RA,rate=32-42-4")                                                        # preset medium, RA
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,useLosslessPS=true")                                   # lossless patch segmentation
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4" THREADS 1)                                            # one thread: same MD5 as with 4 threads
+uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,occupancyMaskEncoding=true,bypassBgFill=true,maskedResidual=mean")  # occupancy-masked map encoding, residual mean, RA
 uvg_add_ci_test(long FlowerWave 3 "presetName=medium,mode=LD,rate=32-42-4")                                                        # preset medium, LD
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,attributeBgFill=pushPull")                             # attribute background filled by push-pull
 uvg_add_ci_test(long FlowerWave 3 "")                                                                                              # default preset, mode and rate
@@ -64,6 +66,7 @@ uvg_add_ci_test(long ReadyForWinter 9 "presetName=slow,mode=RA,rate=32-42-4,size
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,doubleLayer=false")                                        # single layer
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-2")                                                          # occupancy map downscaled by 2
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4")                                                          # preset slow, RA
+uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,occupancyMaskEncoding=true,bypassBgFill=true,maskedResidual=pocs")  # occupancy-masked map encoding, residual pocs, RA
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,minLevel=8")                                               # depth quantization (minLevel 8)
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,swapPPI=false")                                            # first layer as the internal hull (swapPPI off)
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,groupDilation=true")                                       # group dilation of the two layers
