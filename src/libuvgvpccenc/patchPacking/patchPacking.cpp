@@ -474,130 +474,80 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
         patchMatchingBetweenTwoFrames(gof->frames[frameId], gof->frames[frameId - 1]);
     }
 
-    // Iterate over the patches of the last frame of the gof and build the unionPatches. //
+    // One union patch per chain, i.e. per chained patch of the last frame: the bounding box of the chain patches, packed once for the GOF.
+    // patchIndex_ of a union patch is its position in unionPatches, the unionPatchReferenceIdx of its chain patches.
     std::vector<uvgvpcc_enc::Patch> unionPatches;
-    unionPatches.reserve(64);  // High expectation
-
-    // unionPatches are just used to find the best place for each matched patch. Like a blank patch. They do not
-    // carry any other information than a bounding box, an area, an ID, the axis swap, and a position on the OM.
-    auto& lastFrame = gof->frames[gof->nbFrames - 1];
-    for (size_t lastPatchIdx = 0; lastPatchIdx < lastFrame->patchList->size(); ++lastPatchIdx) {
-        if (!(*lastFrame->patchList)[lastPatchIdx].isChained_) {
+    const auto& lastPatches = *gof->frames[gof->nbFrames - 1]->patchList;
+    for (size_t lastPatchIdx = 0; lastPatchIdx < lastPatches.size(); ++lastPatchIdx) {
+        if (!lastPatches[lastPatchIdx].isChained_) {
             continue;
         }
-
-        // This patch from the last frame of the GOF is matched. It means that there is a 'chain' of matched patches going through all frames.
-        // A new union patch can be created. Add a new union patch
-        unionPatches.emplace_back();
-        const size_t unionPatchIdx = unionPatches.size() - 1;
-        auto& unionPatch = unionPatches[unionPatchIdx];
-        unionPatch.patchIndex_ = unionPatchIdx;
-
-        // Iterate over all frames of the GOF, starting from the last, and update the union patch info by retrieving the one matched patch in
-        // each frame. This looks like browsing a link list. to do, maybe storing pointer between patches is more efficient than the patch
-        // index.
-        size_t matchedPatchIdx = lastPatchIdx;
+        uvgvpcc_enc::Patch& unionPatch = unionPatches.emplace_back();
+        unionPatch.patchIndex_ = unionPatches.size() - 1;
+        // Walk the chain from the last frame to the first one
+        size_t chainPatchIdx = lastPatchIdx;
         for (auto frame = gof->frames.rbegin(); frame != gof->frames.rend(); ++frame) {
-            auto& currentPatch = (*(*frame)->patchList)[matchedPatchIdx];
-            currentPatch.isLinkToAMegaPatch = true;
-            currentPatch.unionPatchReferenceIdx = unionPatchIdx;
-            unionPatch.widthInPixel_ = std::max(unionPatch.widthInPixel_, currentPatch.widthInPixel_);
-            unionPatch.heightInPixel_ = std::max(unionPatch.heightInPixel_, currentPatch.heightInPixel_);
-            matchedPatchIdx = currentPatch.bestMatchIdx;
+            uvgvpcc_enc::Patch& chainPatch = (*(*frame)->patchList)[chainPatchIdx];
+            chainPatch.isLinkToAMegaPatch = true;
+            chainPatch.unionPatchReferenceIdx = unionPatch.patchIndex_;
+            unionPatch.widthInPixel_ = std::max(unionPatch.widthInPixel_, chainPatch.widthInPixel_);
+            unionPatch.heightInPixel_ = std::max(unionPatch.heightInPixel_, chainPatch.heightInPixel_);
+            chainPatchIdx = chainPatch.bestMatchIdx;
         }
-
-        unionPatch.widthInPPBlk_ = unionPatch.widthInPixel_ / p_->patchPackingBlockSize; 
+        unionPatch.widthInPPBlk_ = unionPatch.widthInPixel_ / p_->patchPackingBlockSize;
         unionPatch.heightInPPBlk_ = unionPatch.heightInPixel_ / p_->patchPackingBlockSize;
-
     }
 
-    size_t nbUnionPatch = unionPatches.size();
-
-    // Sort the union patches by size
+    // Pack the union patches by size on the first frame (mock packing: grid only), then restore their index order.
     std::sort(unionPatches.begin(), unionPatches.end(), [](const uvgvpcc_enc::Patch& patchA, const uvgvpcc_enc::Patch& patchB) {
         return uvgvpcc_enc::isPackedBefore(patchA.widthInPPBlk_, patchA.heightInPPBlk_, patchA.patchIndex_,
                                            patchB.widthInPPBlk_, patchB.heightInPPBlk_, patchB.patchIndex_);
     });
-
-    // Pack the union patches (use the first frame of the GOF as support) //
-    // This is a "mock" step. A true patch packing will still be applied to the first frame.
-
     std::span<uvgvpcc_enc::Patch> unionPatchList(unionPatches);
-
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING",
                                                      "Intra pack patches of the union patches of GOF " + std::to_string(gof->gofId) + ".\n");
     frameIntraPatchPacking(firstFrame, &unionPatchList, nullptr, true);
-
     assert(firstFrame->mapHeight >= 1);
-
-    // TODO(lf): limitHeightOccupancyMap should be in occBlk not in pixels and should be GOF param
-
-    // Update default occupancy map size for each frame //
-    // This is usefull if during the patch packing of the union patches the height of the occupancy map has been modified (if it is greater
-    // then the minimum height parameter). TODO(lf): this step might be useless once this param is at GOF level
-
-    // TODO(lf): both in intra and inter patch packing, it is optimal to update the limitHeightOccupancyMap at each frame. Thus, some resizing
-    // of the occupancy map might be done once. Only the occupancy map from frame before the max occupancy map height will have to be resized.
-    // This will be easier once the limitHeightOccupancyMap is a GOF parameter.
-
-    // Reset the occupancy map of the first frame //
-    // Not done by default in the function frameIntraPatchPacking(...) as the resize operation do not write the '0' in the non
-    // resized portion of the vector.
-
-
-
-
-    // Reorder the patches in each frame patch list so that the first ones are the matched ones (and that they respect the order of the union
-    // patches). This is needed as this order is also the packing order, which is used by the decoder. TODO(lf) : verify
-    for (auto& frame : gof->frames) {
-        std::vector<uvgvpcc_enc::Patch> newOrder;
-        newOrder.reserve(frame->patchList->size());
-        for (const auto& unionPatch : unionPatches) {
-            if(unionPatch.isDiscarded) {
-                for (auto& patch : *frame->patchList) {
-                    if (patch.unionPatchReferenceIdx == unionPatch.patchIndex_) {
-                        patch.unionPatchReferenceIdx = INVALID_PATCH_INDEX;
-                        patch.isLinkToAMegaPatch = false;
-                        break;
-                    }
-                }
-            } else {
-                for (auto& patch : *frame->patchList) {
-                    if (patch.unionPatchReferenceIdx == unionPatch.patchIndex_) {
-                        // newOrder.push_back(patch);
-                        newOrder.push_back(std::move(patch));
-                        break;
-                    }
-                }
-            }
-
+    std::vector<size_t> unionPackingOrder;  // indices of the packed union patches, in packing order
+    unionPackingOrder.reserve(unionPatches.size());
+    for (const uvgvpcc_enc::Patch& unionPatch : unionPatches) {
+        if (!unionPatch.isDiscarded) {
+            unionPackingOrder.push_back(unionPatch.patchIndex_);
         }
-
-
-        // Now all matched patches has been pushed, push the non-matched patches, that are already sorted by size.
-        for (auto& patch : *frame->patchList) {
-            if (!patch.isLinkToAMegaPatch) {
-                // newOrder.push_back(patch);
-                newOrder.push_back(std::move(patch));
-            }
-        }
-
-        *frame->patchList = std::move(newOrder);
-    }  // TODO(lf): use only index, and made two list of index to the patchList, for matched and non matched -> nop, indeed save at which
-       // index we jump from matched to non matched. Then, give to the inter and intra packing function a section of the vector
-    // TODO(lf)the previus sorting can be done in place !!!! by sorting only a section of the vector, the first one, with the matched patch.
-
-
-    nbUnionPatch = 0;
-    for(auto& unionPatch : unionPatches ) {
-        if(!unionPatch.isDiscarded) ++nbUnionPatch;
     }
-
-    // Undo the sorting of the union matches so that their patch id (which is also the unionPatchReferenceIdx for the patch link to it)
-    // corresponds to its location in the unionPatches vector.
     std::sort(unionPatches.begin(), unionPatches.end(),
               [](const uvgvpcc_enc::Patch& patchA, const uvgvpcc_enc::Patch& patchB) { return patchA.patchIndex_ < patchB.patchIndex_; });
+    const size_t nbUnionPatch = unionPackingOrder.size();
 
+    // Reorder every patch list as the packing order, which is also the decoding order: the chain patches in the order of their packed union
+    // patch, then the other patches in their order (size order). A chain whose union patch did not fit is unlinked and joins the others.
+    std::vector<size_t> chainPatchPos(unionPatches.size());
+    for (auto& frame : gof->frames) {
+        std::vector<uvgvpcc_enc::Patch>& patches = *frame->patchList;
+        for (size_t patchIdx = 0; patchIdx < patches.size(); ++patchIdx) {
+            uvgvpcc_enc::Patch& patch = patches[patchIdx];
+            if (!patch.isLinkToAMegaPatch) {
+                continue;
+            }
+            if (unionPatches[patch.unionPatchReferenceIdx].isDiscarded) {
+                patch.unionPatchReferenceIdx = INVALID_PATCH_INDEX;
+                patch.isLinkToAMegaPatch = false;
+            } else {
+                chainPatchPos[patch.unionPatchReferenceIdx] = patchIdx;
+            }
+        }
+        std::vector<uvgvpcc_enc::Patch> packingOrder;
+        packingOrder.reserve(patches.size());
+        for (const size_t unionIdx : unionPackingOrder) {
+            packingOrder.push_back(std::move(patches[chainPatchPos[unionIdx]]));
+        }
+        for (uvgvpcc_enc::Patch& patch : patches) {
+            if (!patch.isLinkToAMegaPatch) {
+                packingOrder.push_back(std::move(patch));
+            }
+        }
+        patches = std::move(packingOrder);
+    }
 
     const size_t ppBlkSize = p_->patchPackingBlockSize;
     const size_t gridWidth = p_->mapWidth / ppBlkSize;
