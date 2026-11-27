@@ -176,6 +176,11 @@ void PatchPacking::writePatchOccupancy(const uvgvpcc_enc::Patch& patch,
 /// height grows; TMC2 widens the canvas when a patch is wider than it, uvgVPCCenc discards a patch whose smaller side
 /// exceeds mapWidth. With dynamicMapHeight false, a patch that does not fit is discarded, TMC2 always doubles the height.
 /// The final height is rounded up to occupancyMapDSResolution.
+/// With previousPatchOfMatchingIdx (constrainedPatchPacking), a patch matched with a patch of the previous frame first tries the
+/// position and orientation of that patch, then the usual search. TMC2 equivalent: placement loop of
+/// PCCEncoder::spatialConsistencyPackFlexible, same test (checkFitPatchCanvas at the previous U0, V0 and orientation). Differences from
+/// TMC2: TMC2 packs the matched patches first, in the order of their previous patches, then the others in size order; here all the
+/// patches keep the size order.
 // Patch placement and indirect occupancy map generation //
 void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                                           std::span<uvgvpcc_enc::Patch>* patchListSpan,
@@ -368,8 +373,10 @@ float PatchPacking::computeIoU(const uvgvpcc_enc::Patch& currentPatch, const uvg
 
 /// Greedy matching of the patches of two consecutive frames: for each previous patch still part of a chain, the
 /// unmatched current patch with the same PPI and the largest IoU is matched if the IoU is greater than gpaTresholdIoU.
-/// TMC2 equivalent: PCCEncoder::generateGlobalPatches (PCCEncoder.cpp); also the matching loop of
-/// PCCEncoder::spatialConsistencyPackFlexible.
+/// With constrainedPatchPacking, a second pass matches the previous patches outside the chains with the patches left, the same way.
+/// TMC2 equivalent: PCCEncoder::generateGlobalPatches (PCCEncoder.cpp) for the chains; the matching loop of
+/// PCCEncoder::spatialConsistencyPackFlexible for the second pass. Differences from TMC2: TMC2 matches every previous patch in one pass
+/// in constrainedPack; here the chains are matched first, so that they keep the union patch positions.
 /// Differences from TMC2: the threshold is the gpaTresholdIoU parameter, TMC2 hard-codes 0.2F. Previous patches are
 /// visited in the previous frame list order, TMC2 visits the tracks in first-frame patch order. No level-of-detail check.
 void PatchPacking::patchMatchingBetweenTwoFrames(const std::shared_ptr<uvgvpcc_enc::FrameContext>& currentFrame,
