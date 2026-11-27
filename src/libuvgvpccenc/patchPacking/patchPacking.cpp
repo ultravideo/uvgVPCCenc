@@ -55,6 +55,22 @@
 using namespace uvgvpcc_enc;
 
 PatchPacking::PatchPacking() = default;
+
+namespace {
+
+/// The patches of an already packed frame, indexed by their position at matching time (Patch::matchingIndex_, the value of the
+/// bestMatchIdx of the next frame); discarded patches are left out.
+std::vector<const uvgvpcc_enc::Patch*> patchesByMatchingIndex(const std::vector<uvgvpcc_enc::Patch>& patches) {
+    std::vector<const uvgvpcc_enc::Patch*> byMatchingIndex(patches.size(), nullptr);
+    for (const uvgvpcc_enc::Patch& patch : patches) {
+        if (!patch.isDiscarded) {
+            byMatchingIndex[patch.matchingIndex_] = &patch;
+        }
+    }
+    return byMatchingIndex;
+}
+
+}  // namespace
 /// Check that the patch bounding box, enlarged by spacePatchPacking blocks, covers only free blocks of the packing grid.
 /// TMC2 equivalent: PCCPatch::checkFitPatchCanvas (PCCPatch.cpp), with bPrecedence (lowDelayEncoding) false.
 /// Differences from TMC2: the spacing margin is clipped at the grid borders, while TMC2 rejects any position whose
@@ -375,69 +391,46 @@ float PatchPacking::computeIoU(const uvgvpcc_enc::Patch& currentPatch, const uvg
 /// unmatched current patch with the same PPI and the largest IoU is matched if the IoU is greater than gpaTresholdIoU.
 /// With constrainedPatchPacking, a second pass matches the previous patches outside the chains with the patches left, the same way.
 /// TMC2 equivalent: PCCEncoder::generateGlobalPatches (PCCEncoder.cpp) for the chains; the matching loop of
-/// PCCEncoder::spatialConsistencyPackFlexible for the second pass. Differences from TMC2: TMC2 matches every previous patch in one pass
-/// in constrainedPack; here the chains are matched first, so that they keep the union patch positions.
-/// Differences from TMC2: the threshold is the gpaTresholdIoU parameter, TMC2 hard-codes 0.2F. Previous patches are
+/// PCCEncoder::spatialConsistencyPackFlexible for the second pass.
+/// Differences from TMC2: TMC2 matches every previous patch in one pass in constrainedPack; here the chains are matched first, so that
+/// they keep the union patch positions. The threshold is the gpaTresholdIoU parameter, TMC2 hard-codes 0.2F. Previous patches are
 /// visited in the previous frame list order, TMC2 visits the tracks in first-frame patch order. No level-of-detail check.
 void PatchPacking::patchMatchingBetweenTwoFrames(const std::shared_ptr<uvgvpcc_enc::FrameContext>& currentFrame,
                                                  const std::shared_ptr<uvgvpcc_enc::FrameContext>& previousFrame) {
     // The IoU is computed in float: the threshold is compared in float too.
     const float iouThreshold = static_cast<float>(p_->gpaTresholdIoU);
-    int id = 0;
+    std::vector<uvgvpcc_enc::Patch>& currentPatches = *currentFrame->patchList;
+    const std::vector<uvgvpcc_enc::Patch>& previousPatches = *previousFrame->patchList;
 
-    // main loop.
-    for (auto& patch : *previousFrame->patchList) {
-        id++;
-        if (!patch.isChained_) {
-            continue;
-        }
-
-        float maxIou = 0.0F;
-        int bestIdx = -1;
-        int cId = 0;
-        for (auto& cpatch : *currentFrame->patchList) {  // my comment : current patch
-            if (patch.patchPpi_ == cpatch.patchPpi_ && cpatch.bestMatchIdx == uvgvpcc_enc::INVALID_PATCH_INDEX) {
-                const float iou = computeIoU(patch, cpatch);
-                if (iou > maxIou) {
-                    maxIou = iou;
-                    bestIdx = cId;
+    // One greedy pass over the previous patches of a chain (or outside the chains): each one takes its best unmatched current patch.
+    const auto matchPass = [&](const bool chained) {
+        for (size_t previousIdx = 0; previousIdx < previousPatches.size(); ++previousIdx) {
+            const uvgvpcc_enc::Patch& previous = previousPatches[previousIdx];
+            if (previous.isChained_ != chained) {
+                continue;
+            }
+            float maxIou = 0.0F;
+            uvgvpcc_enc::Patch* best = nullptr;
+            for (uvgvpcc_enc::Patch& current : currentPatches) {
+                if (current.patchPpi_ == previous.patchPpi_ && current.bestMatchIdx == uvgvpcc_enc::INVALID_PATCH_INDEX) {
+                    const float iou = computeIoU(previous, current);
+                    if (iou > maxIou) {
+                        maxIou = iou;
+                        best = &current;
+                    }
                 }
             }
-            cId++;
-        }
-
-        if (maxIou > iouThreshold) {
-            (*currentFrame->patchList)[bestIdx].bestMatchIdx = id - 1;  // best previous frame patch index
-            (*currentFrame->patchList)[bestIdx].isChained_ = true;
-        }
-    }
-    if (!p_->constrainedPatchPacking) {
-        return;
-    }
-    // The patches of the previous frame outside the chains are matched with the remaining patches, as the frame-to-frame matching of
-    // TMC2 constrainedPack: these matches are used for the packing positions and the inter patch signalling, not for the union patches.
-    id = 0;
-    for (auto& patch : *previousFrame->patchList) {
-        id++;
-        if (patch.isChained_) {
-            continue;
-        }
-        float maxIou = 0.0F;
-        int bestIdx = -1;
-        int cId = 0;
-        for (auto& cpatch : *currentFrame->patchList) {
-            if (patch.patchPpi_ == cpatch.patchPpi_ && cpatch.bestMatchIdx == uvgvpcc_enc::INVALID_PATCH_INDEX) {
-                const float iou = computeIoU(patch, cpatch);
-                if (iou > maxIou) {
-                    maxIou = iou;
-                    bestIdx = cId;
-                }
+            if (maxIou > iouThreshold) {
+                best->bestMatchIdx = previousIdx;
+                best->isChained_ = chained;
             }
-            cId++;
         }
-        if (maxIou > iouThreshold) {
-            (*currentFrame->patchList)[bestIdx].bestMatchIdx = id - 1;
-        }
+    };
+
+    matchPass(true);
+    if (p_->constrainedPatchPacking) {
+        // These matches give the packing positions and the inter patch signalling, not the union patches.
+        matchPass(false);
     }
 }
 
@@ -465,10 +458,8 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
         return;
     }
 
-    // Set all patches of the first frame as matched
-    // Assign a value different than uvgvpcc_enc::INVALID_PATCH_INDEX
+    // Every patch of the first frame starts a chain
     for (uvgvpcc_enc::Patch& patch : *firstFrame->patchList) {
-        patch.bestMatchIdx = 0;
         patch.isChained_ = true;
     }
 
@@ -657,12 +648,6 @@ void PatchPacking::frameConstrainedPatchPacking(const std::shared_ptr<uvgvpcc_en
     }
     // No chain here: every patch of the previous frame is matched by the second pass of the matching.
     patchMatchingBetweenTwoFrames(frame, previousFrame);
-    const auto& previousList = *previousFrame->patchList;
-    std::vector<const uvgvpcc_enc::Patch*> previousPatchOfMatchingIdx(previousList.size(), nullptr);
-    for (const auto& previous : previousList) {
-        if (!previous.isDiscarded) {
-            previousPatchOfMatchingIdx[previous.matchingIndex_] = &previous;
-        }
-    }
+    const std::vector<const uvgvpcc_enc::Patch*> previousPatchOfMatchingIdx = patchesByMatchingIndex(*previousFrame->patchList);
     frameIntraPatchPacking(frame, nullptr, nullptr, false, &previousPatchOfMatchingIdx);
 }
