@@ -75,34 +75,35 @@ const std::vector<int> g_orientationVertical = {
 class PatchPacking {
    public:
     PatchPacking();
-    static void frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-                                       std::span<uvgvpcc_enc::Patch>* patchListSpan = nullptr,
-                                       std::vector<uint8_t>* externalPackingGrid = nullptr,
-                                       bool isMockUnionPacking = false,
-                                       const std::vector<const uvgvpcc_enc::Patch*>* previousPatchOfMatchingIdx = nullptr);
-    static void frameInterPatchPacking(const std::vector<uvgvpcc_enc::Patch>& unionPatches,
-                                       const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-                                       std::span<uvgvpcc_enc::Patch>* matchedPatchList,
-                                       std::vector<uint8_t>& packingGrid);
+    static void frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame);
 
     static void gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof);
     static void frameConstrainedPatchPacking(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                                              const std::shared_ptr<uvgvpcc_enc::FrameContext>& previousFrame);
 
    private:
-    static bool findPatchLocation(const size_t& gridWidth, const size_t& gridHeight, size_t& maxPatchHeightBlk,
+    /// What a placed patch marks in the packing grid: its occupied blocks, or its whole bounding rectangle (union patches).
+    enum class GridMark { PatchBlocks, FullRectangle };
+    static void packPatches(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, std::span<uvgvpcc_enc::Patch> patchList,
+                            std::vector<uint8_t>& packingGrid, GridMark gridMark,
+                            const std::vector<const uvgvpcc_enc::Patch*>* previousPatchOfMatchingIdx);
+    static void placeChainPatches(const std::vector<uvgvpcc_enc::Patch>& unionPatches,
+                                  const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, std::span<uvgvpcc_enc::Patch> chainPatches,
+                                  std::vector<uint8_t>& packingGrid);
+    static size_t newPackingGridSize(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame);
+    static bool findPatchLocation(size_t gridWidth, size_t gridHeight, size_t& maxPatchHeightBlk,
                                   uvgvpcc_enc::Patch& patch, const std::vector<uint8_t>& packingGrid);
-    static bool checkLocation(const size_t& gridWidth, const size_t& gridHeight, const size_t& posOMu, const size_t& posOMv,
-                              const size_t& patchWidthBlk, const size_t& patchHeightBlk, size_t& maxPatchHeightBlk,
+    static bool checkLocation(size_t gridWidth, size_t gridHeight, size_t posOMu, size_t posOMv,
+                              size_t patchWidthBlk, size_t patchHeightBlk, size_t& maxPatchHeightBlk,
                               uvgvpcc_enc::Patch& patch, const std::vector<uint8_t>& packingGrid);
 
-    static bool checkFitPatch(const size_t& patchPosX, const size_t& patchPosY, const size_t& patchWidthBlk,
-                              const size_t& patchHeightBlk, const size_t& gridWidth, const size_t& gridHeight,
+    static bool checkFitPatch(size_t patchPosX, size_t patchPosY, size_t patchWidthBlk,
+                              size_t patchHeightBlk, size_t gridWidth, size_t gridHeight,
                               const std::vector<uint8_t>& packingGrid);
 
     static void writePatchOccupancy(const uvgvpcc_enc::Patch& patch,
                                     std::vector<uint8_t>& packingGrid,
-                                    const size_t& gridWidth);
+                                    size_t gridWidth);
 
     static void patchMatchingBetweenTwoFrames(const std::shared_ptr<uvgvpcc_enc::FrameContext>& currentFrame,
                                               const std::shared_ptr<uvgvpcc_enc::FrameContext>& previousFrame);

@@ -993,7 +993,7 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, v3c_unit_st
         g_threadHandler.previousFramePackingJob = patchPack;
         initGOFMG->addDependency(patchPack);
     } else {
-        auto patchPack = JOBF(g_threadHandler.currentGOF->gofId, frame->frameId, 1, PatchPacking::frameIntraPatchPacking, frame, nullptr, nullptr, false, nullptr);
+        auto patchPack = JOBF(g_threadHandler.currentGOF->gofId, frame->frameId, 1, PatchPacking::frameIntraPatchPacking, frame);
 
         patchPack->addDependency(patchGen);
         initGOFMG->addDependency(patchPack);
