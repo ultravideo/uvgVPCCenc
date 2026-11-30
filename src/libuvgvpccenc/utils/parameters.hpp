@@ -70,6 +70,23 @@ inline std::string toString(PresetName presetName) {
     return std::string(toStringView(presetName));
 }
 
+enum class Mode { AI, RA, LD };
+
+inline constexpr std::array<std::pair<std::string_view, Mode>, 3> modeTable{{
+    {"AI", Mode::AI},
+    {"RA", Mode::RA},
+    {"LD", Mode::LD},
+}};
+
+constexpr std::string_view toStringView(Mode m) {
+    for (const auto& [name, value] : modeTable) if (value == m) return name;
+    return "unknown";
+}
+
+inline std::string toString(Mode mode) {
+    return std::string(toStringView(mode));
+}
+
 enum class AttributeBgFill { None, PatchExtension, BBPE, PushPull };
 
 inline constexpr std::array<std::pair<std::string_view, AttributeBgFill>, 4> attributeBgFillTable{{
@@ -97,6 +114,9 @@ struct Parameters {
     size_t geoBitDepthInput; // number of bit used to store the input point cloud geometry coordinates
     /// Encoder preset (ultrafast to nearlossless), applied before the user parameters.
     PresetName presetName;
+    /// Encoding mode (AI, RA or LD, RA by default), applied with the preset after the voxel overlay: it sets the 2D encoding modes and the
+    /// patch packing across frames.
+    Mode mode;
     /// Thread budget, split between the point cloud part (nbThreadPCPart) and the 2D encoders.
     /// TMC2 equivalent: nbThread.
     size_t nbThreads = 0;            // Thread budget of uvgVPCCenc. 0 means the actual number of detected threads

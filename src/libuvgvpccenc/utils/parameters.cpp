@@ -63,6 +63,7 @@ void initializeParameterMap(Parameters& param) {
         // ___ General parameters __ //
         {"geoBitDepthInput", {UINT, "", &param.geoBitDepthInput}},
         {"presetName", uvgutils::makeEnumParameter(param.presetName, presetNameTable)},
+        {"mode", uvgutils::makeEnumParameter(param.mode, modeTable)},
         {"intermediateFilesDir", {STRING, "", &param.intermediateFilesDir}},
         {"sizeGOF", {UINT, "", &param.sizeGOF}},
         {"nbThreads", {UINT, "", &param.nbThreads}},

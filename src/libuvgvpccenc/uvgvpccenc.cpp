@@ -657,44 +657,15 @@ void setLogParameters() {
     }
 }
 
+// The encoding mode (AI, RA or LD, RA by default) is a pseudo-preset, applied with the preset (applyPreset, utils/preset.cpp).
 void setMode() {
-    std::string modeValue;
     auto modeIt = apiInputParameters.find("mode");
     if (modeIt != apiInputParameters.end()) {  // mode has been defined by the application
-        modeValue = modeIt->second;
-        if (modeValue != "RA" && modeValue != "AI" && modeValue != "LD") {
-            throw std::invalid_argument(
-                "The value assigned to the parameter 'mode' does not have a correct format. Here is the given value: '" + modeValue +
-                "'. The expected values are: [AI,RA,LD].\n");
-        }
-
-        try {
-            setParameterValue("occupancyEncodingMode", modeValue, false);
-            setParameterValue("geometryEncodingMode", modeValue, false);
-            setParameterValue("attributeEncodingMode", modeValue, false);
-            setParameterValue("interPatchPacking", std::to_string(modeValue == "RA"), false);
-        } catch (const std::invalid_argument& e) {
-            uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
-                "LIBRARY",
-                "A problem occurred when assigning the values from the 'mode' parameter. Here is the mode value: '" + modeValue + "'\n");
-            throw;
-        }
-        uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The encoding mode used is '" + modeValue + "'.\n");
-    } else {
-        // The mode is not defined in the lib command. Use the default mode which is mode=RA
-        modeValue = "RA";
-        try {
-            setParameterValue("occupancyEncodingMode", modeValue, false);
-            setParameterValue("geometryEncodingMode", modeValue, false);
-            setParameterValue("attributeEncodingMode", modeValue, false);
-            setParameterValue("interPatchPacking", std::to_string(modeValue == "RA"), false);
-        } catch (const std::invalid_argument& e) {
-            uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("API",
-                                                             "A problem occurred when assigning the values from the 'mode' parameter.\n");
-            throw;
-        }
-        uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
-            "API", "The mode is not defined in the library command line. The default mode used is 'RA'.\n");
+        setParameterValue("mode", modeIt->second, false);
+        uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The encoding mode is set to '" + toString(p_->mode) + "'.\n");
+    } else {  // mode is not defined by the application. Use the default mode.
+        setParameterValue("mode", "RA", false);
+        uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The encoding mode is set by default to '" + toString(p_->mode) + "'.\n");
     }
 }
 
@@ -733,9 +704,9 @@ void parseUvgvpccParameters() {
     // Special parameters need to be handle first
     setLogParameters();
     setInputGeoPrecision();
+    setMode();
     setPreset();
     setRate();
-    setMode();
 
     // Now that the preset is applied, all other parameters set by the application can overwrite the preset values.
     for (const auto& paramPair : apiInputParameters) {

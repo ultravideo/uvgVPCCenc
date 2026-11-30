@@ -240,6 +240,42 @@ Preset inputBitDepthAdaptation_voxel11 = {
     {"minimumMapHeight", "2048"},
     {"LPSNAPValueFactorGeoBitDepthInput", "2"}, 
 };
+// The encoding mode presets, applied after the preset and the voxel size adaptation, before the user parameters.
+// A mode sets two independent things:
+// - the 2D video coding of the occupancy, geometry and attribute maps by Kvazaar (picture types and references, encoderKvazaar.cpp);
+// - the V-PCC patch packing across frames (patch positions and inter patches of the atlas).
+// AI
+// - 2D video coding: occupancy map, every picture intra. Geometry and attribute maps in single layer, every picture intra; in double
+//   layer, the near layer picture of a frame is intra and its far layer picture is predicted from it (period 2, gop 0).
+// - V-PCC patch packing: each frame packed on its own, I atlas frames.
+// RA
+// - 2D video coding: occupancy map in low delay (each picture predicted from previous pictures). Geometry and attribute maps in
+//   random access (hierarchical GOP of sizeGOP2DEncoding pictures); in double layer, the near and far layer pictures of a frame are
+//   consecutive pictures of the video.
+// - V-PCC patch packing: the GOF packed at once, the patch chains spanning the GOF at one shared position (union patches, TMC2
+//   globalPatchAllocation), P atlas frames.
+// LD
+// - 2D video coding: every map in low delay. Geometry and attribute maps in double layer: each near layer picture refers to the
+//   previous near layer picture, each far layer picture to the near layer picture of its frame.
+// - V-PCC patch packing: each frame packed on its own, I atlas frames.
+Preset mode_AI = {
+    {"occupancyEncodingMode", "AI"},
+    {"geometryEncodingMode", "AI"},
+    {"attributeEncodingMode", "AI"},
+    {"interPatchPacking", "0"},
+};
+Preset mode_RA = {
+    {"occupancyEncodingMode", "RA"},
+    {"geometryEncodingMode", "RA"},
+    {"attributeEncodingMode", "RA"},
+    {"interPatchPacking", "1"},
+};
+Preset mode_LD = {
+    {"occupancyEncodingMode", "LD"},
+    {"geometryEncodingMode", "LD"},
+    {"attributeEncodingMode", "LD"},
+    {"interPatchPacking", "0"},
+};
 // NOLINTEND(cert-err58-cpp,bugprone-throwing-static-initialization)
 
 void setPresetValues(const Preset& preset) {
@@ -264,6 +300,11 @@ void applyPreset(Parameters& param) {
     if (param.geoBitDepthInput <= 9) setPresetValues(inputBitDepthAdaptation_voxel9);
     else if (param.geoBitDepthInput == 10) setPresetValues(inputBitDepthAdaptation_voxel10);
     else if (param.geoBitDepthInput >= 11) setPresetValues(inputBitDepthAdaptation_voxel11);
+    else assert(false);
+
+    if (param.mode == Mode::AI) setPresetValues(mode_AI);
+    else if (param.mode == Mode::RA) setPresetValues(mode_RA);
+    else if (param.mode == Mode::LD) setPresetValues(mode_LD);
     else assert(false);
 
     if (param.geoBitDepthInput < 9) {
