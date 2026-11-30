@@ -252,21 +252,21 @@ void ThreadQueue::workerThread(const std::size_t worker) {
         // ndepends. Count how many jobs can now start executing so we know how
         // many threads to wake up.
         int readyJobs = 0;
-        // for (auto &dep : job->reverseDependencies_) {
-        for (auto dep = job->reverseDependencies_.begin(); dep != job->reverseDependencies_.end();) {
-            const std::lock_guard lockD((*dep)->mtx_);
-            Logger::log<LogLevel::DEBUG>("JOB: " + job->getName(), (*dep)->getName() + "remove dependency\n");
-            assert((*dep)->getState() == threadqueue_job_state::THREADQUEUE_JOB_STATE_WAITING ||
-                   (*dep)->getState() == threadqueue_job_state::THREADQUEUE_JOB_STATE_PAUSED);
-            assert((*dep)->dependencies_ > 0);
-            (*dep)->dependencies_--;
+        for (const std::shared_ptr<Job>& dependent : job->reverseDependencies_) {
+            const std::lock_guard lockD(dependent->mtx_);
+            Logger::log<LogLevel::DEBUG>("JOB: " + job->getName(), dependent->getName() + " remove dependency\n");
+            assert(dependent->getState() == threadqueue_job_state::THREADQUEUE_JOB_STATE_WAITING ||
+                   dependent->getState() == threadqueue_job_state::THREADQUEUE_JOB_STATE_PAUSED);
+            assert(dependent->dependencies_ > 0);
+            dependent->dependencies_--;
 
-            if ((*dep)->dependencies_ == 0 && (*dep)->getState() == threadqueue_job_state::THREADQUEUE_JOB_STATE_WAITING) {
-                pushJob(*dep);
+            if (dependent->dependencies_ == 0 && dependent->getState() == threadqueue_job_state::THREADQUEUE_JOB_STATE_WAITING) {
+                pushJob(dependent);
                 readyJobs++;
             }
-            dep = job->reverseDependencies_.erase(dep);
         }
+        // The job lock is held: no dependency can be added meanwhile (addDependency checks completed_ under this lock)
+        job->reverseDependencies_.clear();
         for (int i = 0; i < readyJobs - 1; ++i) {
             jobAvailable_.notify_one();
         }
