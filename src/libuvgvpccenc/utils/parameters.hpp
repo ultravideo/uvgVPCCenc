@@ -261,6 +261,11 @@ struct Parameters {
     /// Patch matching between frames: a patch matches the previous-frame patch of highest IoU if that IoU > value (exclusive).
     /// Closest TMC2 equivalent: thresholdIOU, hard-coded to 0.2 with the same strict test (PCCEncoder.cpp patch matching).
     double gpaTresholdIoU = 0.3;  // global patch allocation threshold for the intersection over union process
+    /// Without inter patch packing, each frame is packed after the previous frame of its GOF (P atlas frames): its patches matched with a patch
+    /// of the previous frame first try the position and orientation of that patch, and are coded as inter patches.
+    /// Refused with interPatchPacking.
+    /// TMC2 equivalent: constrainedPack (default 1; CTC AI 0). TMC2 also applies it in RA to the patches outside the global patches.
+    bool constrainedPatchPacking = false;
 
     // ___ Map generation ___ //
     /// Initial value of the unoccupied attribute map pixels (before the background fill).

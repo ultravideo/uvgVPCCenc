@@ -78,13 +78,16 @@ class PatchPacking {
     static void frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                                        std::span<uvgvpcc_enc::Patch>* patchListSpan = nullptr,
                                        std::vector<uint8_t>* externalPackingGrid = nullptr,
-                                       bool isMockUnionPacking = false);
+                                       bool isMockUnionPacking = false,
+                                       const std::vector<const uvgvpcc_enc::Patch*>* previousPatchOfMatchingIdx = nullptr);
     static void frameInterPatchPacking(const std::vector<uvgvpcc_enc::Patch>& unionPatches,
                                        const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                                        std::span<uvgvpcc_enc::Patch>* matchedPatchList,
                                        std::vector<uint8_t>& packingGrid);
 
     static void gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof);
+    static void frameConstrainedPatchPacking(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
+                                             const std::shared_ptr<uvgvpcc_enc::FrameContext>& previousFrame);
 
    private:
     static bool findPatchLocation(const size_t& gridWidth, const size_t& gridHeight, size_t& maxPatchHeightBlk,

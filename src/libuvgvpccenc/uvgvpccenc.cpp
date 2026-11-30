@@ -103,6 +103,8 @@ void createDirectory(const std::string& path) {
 struct ThreadHandler {
     size_t gofId;
     std::shared_ptr<GOF> currentGOF;
+    // Constrained patch packing without inter patch packing (LD): the packing job of the previous frame of the current GOF.
+    std::shared_ptr<uvgutils::Job> previousFramePackingJob;
 };
 
 ThreadHandler g_threadHandler;
@@ -204,6 +206,12 @@ void verifyConfig() {
                                  "only a GOP size of 8 or 16. The GOP size is here link to the size of the inter coding pyramid. Lots of "
                                  "other configurations are possible but they are not yet configurable through the uvgVPCCenc interface, but "
                                  "within the encoderKvazaar.cpp file directly.");
+    }
+
+    // The constrained patch packing is the causal packing, frame after frame: with the inter patch packing, the GOF is packed at once.
+    if (p_->interPatchPacking && p_->constrainedPatchPacking) {
+        throw std::runtime_error("constrainedPatchPacking packs each frame after the previous one, without inter patch packing: "
+                                 "interPatchPacking and constrainedPatchPacking cannot both be true.");
     }
 
     if ((p_->geometryEncodingMode == "LD" || p_->attributeEncodingMode == "LD") && p_->interPatchPacking) {
@@ -961,6 +969,9 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, v3c_unit_st
                          uvgutils::JobManager::getJob(gofId, TO_STRING(MapEncoding::encodeGOFAttributeMaps))};
     }
 
+    // Previous frame of the GOF, read here by the main thread: the frame list of the GOF grows while the jobs run.
+    const std::shared_ptr<FrameContext> previousFrameInGOF =
+        g_threadHandler.currentGOF->frames.empty() ? nullptr : g_threadHandler.currentGOF->frames.back();
     g_threadHandler.currentGOF->frames.push_back(frame);
     g_threadHandler.currentGOF->nbFrames++;
     frame->gof = g_threadHandler.currentGOF;
@@ -971,8 +982,18 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, v3c_unit_st
 
     if (p_->interPatchPacking) {
         uvgutils::JobManager::getJob(g_threadHandler.currentGOF->gofId, TO_STRING(PatchPacking::gofPatchPacking))->addDependency(patchGen);
+    } else if (p_->constrainedPatchPacking) {
+        // Each frame is packed after the previous frame of its GOF, whose patch positions it reuses (causal, as TMC2 constrainedPack).
+        auto patchPack = JOBF(g_threadHandler.currentGOF->gofId, frame->frameId, 1, PatchPacking::frameConstrainedPatchPacking, frame,
+                              previousFrameInGOF);
+        patchPack->addDependency(patchGen);
+        if (previousFrameInGOF != nullptr) {
+            patchPack->addDependency(g_threadHandler.previousFramePackingJob);
+        }
+        g_threadHandler.previousFramePackingJob = patchPack;
+        initGOFMG->addDependency(patchPack);
     } else {
-        auto patchPack = JOBF(g_threadHandler.currentGOF->gofId, frame->frameId, 1, PatchPacking::frameIntraPatchPacking, frame, nullptr, nullptr, false);
+        auto patchPack = JOBF(g_threadHandler.currentGOF->gofId, frame->frameId, 1, PatchPacking::frameIntraPatchPacking, frame, nullptr, nullptr, false, nullptr);
 
         patchPack->addDependency(patchGen);
         initGOFMG->addDependency(patchPack);

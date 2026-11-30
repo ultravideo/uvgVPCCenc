@@ -137,6 +137,7 @@ void initializeParameterMap(Parameters& param) {
         {"spacePatchPacking", {UINT, "", &param.spacePatchPacking}},
         {"interPatchPacking", {BOOL, "", &param.interPatchPacking}},
         {"gpaTresholdIoU", {DOUBLE, "", &param.gpaTresholdIoU}},
+        {"constrainedPatchPacking", {BOOL, "", &param.constrainedPatchPacking}},
         {"patchPackingBlockSize", {UINT, "", &param.patchPackingBlockSize}},
 
         // ___ Map generation ___ //

@@ -180,7 +180,8 @@ void PatchPacking::writePatchOccupancy(const uvgvpcc_enc::Patch& patch,
 void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                                           std::span<uvgvpcc_enc::Patch>* patchListSpan,
                                           std::vector<uint8_t>* externalPackingGrid,
-                                          bool isMockUnionPacking) {
+                                          bool isMockUnionPacking,
+                                          const std::vector<const uvgvpcc_enc::Patch*>* previousPatchOfMatchingIdx) {
     if (!p_->interPatchPacking) {
         uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING",
                                                          "Intra pack patches of frame " + std::to_string(frame->frameId) + ".\n");
@@ -225,7 +226,20 @@ void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::Fra
             continue;
         }
 
-        for (;;) {
+        // A patch matched with a patch of the previous frame first tries its position and orientation
+        locationFound = false;
+        if (previousPatchOfMatchingIdx != nullptr && patch.bestMatchIdx < previousPatchOfMatchingIdx->size()) {
+            const uvgvpcc_enc::Patch* previous = (*previousPatchOfMatchingIdx)[patch.bestMatchIdx];
+            if (previous != nullptr) {
+                const size_t w = previous->axisSwap_ ? patch.heightInPPBlk_ : patch.widthInPPBlk_;
+                const size_t h = previous->axisSwap_ ? patch.widthInPPBlk_ : patch.heightInPPBlk_;
+                locationFound = checkLocation(gridWidth, gridHeightTemp, previous->omPPPosX_, previous->omPPPosY_, w, h,
+                                              maxPatchHeightBlk, patch, packingGrid);
+                if (locationFound) patch.axisSwap_ = previous->axisSwap_;
+            }
+        }
+
+        while (!locationFound) {
             locationFound = findPatchLocation(gridWidth, gridHeightTemp, maxPatchHeightBlk, patch, packingGrid);
             if (locationFound || !p_->dynamicMapHeight) {
                 break;
@@ -367,7 +381,7 @@ void PatchPacking::patchMatchingBetweenTwoFrames(const std::shared_ptr<uvgvpcc_e
     // main loop.
     for (auto& patch : *previousFrame->patchList) {
         id++;
-        if (patch.bestMatchIdx == uvgvpcc_enc::INVALID_PATCH_INDEX) {
+        if (!patch.isChained_) {
             continue;
         }
 
@@ -387,6 +401,35 @@ void PatchPacking::patchMatchingBetweenTwoFrames(const std::shared_ptr<uvgvpcc_e
 
         if (maxIou > iouThreshold) {
             (*currentFrame->patchList)[bestIdx].bestMatchIdx = id - 1;  // best previous frame patch index
+            (*currentFrame->patchList)[bestIdx].isChained_ = true;
+        }
+    }
+    if (!p_->constrainedPatchPacking) {
+        return;
+    }
+    // The patches of the previous frame outside the chains are matched with the remaining patches, as the frame-to-frame matching of
+    // TMC2 constrainedPack: these matches are used for the packing positions and the inter patch signalling, not for the union patches.
+    id = 0;
+    for (auto& patch : *previousFrame->patchList) {
+        id++;
+        if (patch.isChained_) {
+            continue;
+        }
+        float maxIou = 0.0F;
+        int bestIdx = -1;
+        int cId = 0;
+        for (auto& cpatch : *currentFrame->patchList) {
+            if (patch.patchPpi_ == cpatch.patchPpi_ && cpatch.bestMatchIdx == uvgvpcc_enc::INVALID_PATCH_INDEX) {
+                const float iou = computeIoU(patch, cpatch);
+                if (iou > maxIou) {
+                    maxIou = iou;
+                    bestIdx = cId;
+                }
+            }
+            cId++;
+        }
+        if (maxIou > iouThreshold) {
+            (*currentFrame->patchList)[bestIdx].bestMatchIdx = id - 1;
         }
     }
 }
@@ -419,6 +462,7 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     // Assign a value different than uvgvpcc_enc::INVALID_PATCH_INDEX
     for (uvgvpcc_enc::Patch& patch : *firstFrame->patchList) {
         patch.bestMatchIdx = 0;
+        patch.isChained_ = true;
     }
 
     for (auto& frame : gof->frames) {
@@ -440,7 +484,7 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     // carry any other information than a bounding box, an area, an ID, the axis swap, and a position on the OM.
     auto& lastFrame = gof->frames[gof->nbFrames - 1];
     for (size_t lastPatchIdx = 0; lastPatchIdx < lastFrame->patchList->size(); ++lastPatchIdx) {
-        if ((*lastFrame->patchList)[lastPatchIdx].bestMatchIdx == uvgvpcc_enc::INVALID_PATCH_INDEX) {
+        if (!(*lastFrame->patchList)[lastPatchIdx].isChained_) {
             continue;
         }
 
@@ -584,10 +628,34 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
 
         uvgutils::Logger::log<uvgutils::LogLevel::TRACE>(
             "PATCH PACKING", "Intra pack patches of the non-matched patches of frame " + std::to_string(frame->frameId) + ".\n");
-        frameIntraPatchPacking(frame, &nonMatchedPatches, &packingGrid, false);
+        frameIntraPatchPacking(frame, &nonMatchedPatches, &packingGrid, false, nullptr);
     }              
 
 
 }
 
-
+/// Causal packing of a frame without inter patch packing (LD): its patches are matched with the patches of the previous frame of the GOF,
+/// already packed, then packed intra, a matched patch first trying the position and orientation of its patch in the previous frame.
+/// TMC2 equivalent: PCCEncoder::spatialConsistencyPackFlexible (constrainedPack 1, globalPatchAllocation 0).
+/// Differences from TMC2: as in the GOF packing, the patches are packed in their size order, the matched ones are not packed first.
+void PatchPacking::frameConstrainedPatchPacking(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
+                                                const std::shared_ptr<uvgvpcc_enc::FrameContext>& previousFrame) {
+    auto& patchList = *frame->patchList;
+    for (size_t patchIdx = 0; patchIdx < patchList.size(); ++patchIdx) {
+        patchList[patchIdx].matchingIndex_ = patchIdx;
+    }
+    if (previousFrame == nullptr) {
+        frameIntraPatchPacking(frame);
+        return;
+    }
+    // No chain here: every patch of the previous frame is matched by the second pass of the matching.
+    patchMatchingBetweenTwoFrames(frame, previousFrame);
+    const auto& previousList = *previousFrame->patchList;
+    std::vector<const uvgvpcc_enc::Patch*> previousPatchOfMatchingIdx(previousList.size(), nullptr);
+    for (const auto& previous : previousList) {
+        if (!previous.isDiscarded) {
+            previousPatchOfMatchingIdx[previous.matchingIndex_] = &previous;
+        }
+    }
+    frameIntraPatchPacking(frame, nullptr, nullptr, false, &previousPatchOfMatchingIdx);
+}

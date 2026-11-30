@@ -176,6 +176,8 @@ struct Patch {
     // Position of the patch in its frame patch list when the patches of the GOF are matched: the bestMatchIdx of the next frame refers to
     // this position, while the packing reorders the list afterwards.
     size_t matchingIndex_ = INVALID_PATCH_INDEX;
+    // The patch belongs to a chain of matched patches starting at the first frame of the GOF (union patch candidates).
+    bool isChained_ = false;
     bool isLinkToAMegaPatch = false;
     size_t unionPatchReferenceIdx = INVALID_PATCH_INDEX;
 
@@ -317,7 +319,7 @@ struct FrameContext {
         , frameId(frameId)
         , gofId(0)
         , frameNumber(uvgframe->frameNumber)
-        , frameType( p_->interPatchPacking ? (frameId%p_->sizeGOF == 0 ? FrameType::I : FrameType::P) : FrameType::I)
+        , frameType( (p_->interPatchPacking || p_->constrainedPatchPacking) ? (frameId%p_->sizeGOF == 0 ? FrameType::I : FrameType::P) : FrameType::I)
         , mapHeight(p_->minimumMapHeight)
         , mapHeightDS(p_->minimumMapHeight / p_->occupancyMapDSResolution)
         , patchList(nullptr)

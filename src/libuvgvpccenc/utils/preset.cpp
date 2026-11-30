@@ -263,18 +263,21 @@ Preset mode_AI = {
     {"geometryEncodingMode", "AI"},
     {"attributeEncodingMode", "AI"},
     {"interPatchPacking", "0"},
+    {"constrainedPatchPacking", "0"},
 };
 Preset mode_RA = {
     {"occupancyEncodingMode", "RA"},
     {"geometryEncodingMode", "RA"},
     {"attributeEncodingMode", "RA"},
     {"interPatchPacking", "1"},
+    {"constrainedPatchPacking", "0"},
 };
 Preset mode_LD = {
     {"occupancyEncodingMode", "LD"},
     {"geometryEncodingMode", "LD"},
     {"attributeEncodingMode", "LD"},
     {"interPatchPacking", "0"},
+    {"constrainedPatchPacking", "0"},
 };
 // NOLINTEND(cert-err58-cpp,bugprone-throwing-static-initialization)
 
