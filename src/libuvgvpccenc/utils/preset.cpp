@@ -253,11 +253,13 @@ Preset inputBitDepthAdaptation_voxel11 = {
 //   random access (hierarchical GOP of sizeGOP2DEncoding pictures); in double layer, the near and far layer pictures of a frame are
 //   consecutive pictures of the video.
 // - V-PCC patch packing: the GOF packed at once, the patch chains spanning the GOF at one shared position (union patches, TMC2
-//   globalPatchAllocation), P atlas frames.
+//   globalPatchAllocation), then the other patches frame after frame, a patch matched with a patch of the previous frame first
+//   trying its position (constrained patch packing, TMC2 constrainedPack), P atlas frames.
 // LD
 // - 2D video coding: every map in low delay. Geometry and attribute maps in double layer: each near layer picture refers to the
 //   previous near layer picture, each far layer picture to the near layer picture of its frame.
-// - V-PCC patch packing: each frame packed on its own, I atlas frames.
+// - V-PCC patch packing: each frame packed after the previous frame of its GOF, a patch matched with a patch of the previous frame
+//   first trying its position (constrained patch packing, TMC2 constrainedPack without globalPatchAllocation), P atlas frames.
 Preset mode_AI = {
     {"occupancyEncodingMode", "AI"},
     {"geometryEncodingMode", "AI"},
@@ -270,14 +272,14 @@ Preset mode_RA = {
     {"geometryEncodingMode", "RA"},
     {"attributeEncodingMode", "RA"},
     {"interPatchPacking", "1"},
-    {"constrainedPatchPacking", "0"},
+    {"constrainedPatchPacking", "1"},
 };
 Preset mode_LD = {
     {"occupancyEncodingMode", "LD"},
     {"geometryEncodingMode", "LD"},
     {"attributeEncodingMode", "LD"},
     {"interPatchPacking", "0"},
-    {"constrainedPatchPacking", "0"},
+    {"constrainedPatchPacking", "1"},
 };
 // NOLINTEND(cert-err58-cpp,bugprone-throwing-static-initialization)
 
