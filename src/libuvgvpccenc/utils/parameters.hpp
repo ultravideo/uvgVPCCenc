@@ -353,7 +353,7 @@ struct Parameters {
     std::string geometryEncodingPreset;
     /// Bit depth at which Kvazaar codes the geometry video (8 or 10), signalled in the HEVC SPS: the prediction and the reconstruction
     /// run at this bit depth. The geometry maps stay 8-bit (V3C nominal 2D bit depth 8): their samples are scaled to this bit depth
-    /// at the Kvazaar input, as HM does from InputBitDepth 8 to InternalBitDepth.
+    /// at the Kvazaar input, as HM does from InputBitDepth 8 to InternalBitDepth; the VPS signals this alignment (gi_geometry_MSB_align_flag).
     /// TMC2 equivalent: InternalBitDepth of the HM configuration (CTC: 10).
     size_t geometryEncodingBitDepth = 8;
     /// FFmpeg encoder (experimental).
@@ -382,7 +382,7 @@ struct Parameters {
     std::string attributeEncodingPreset;
     /// Bit depth at which Kvazaar codes the attribute video (8 or 10), signalled in the HEVC SPS: the prediction and the reconstruction
     /// run at this bit depth. The attribute maps stay 8-bit (V3C nominal 2D bit depth 8): their samples are scaled to this bit depth
-    /// at the Kvazaar input, as HM does from InputBitDepth 8 to InternalBitDepth.
+    /// at the Kvazaar input, as HM does from InputBitDepth 8 to InternalBitDepth; the VPS signals this alignment (ai_attribute_MSB_align_flag).
     /// TMC2 equivalent: InternalBitDepth of the HM configuration (CTC: 10).
     size_t attributeEncodingBitDepth = 8;
     /// FFmpeg encoder (experimental).

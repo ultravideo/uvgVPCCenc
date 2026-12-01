@@ -378,7 +378,9 @@ void encodeVideoKvazaar(const std::vector<std::reference_wrapper<std::vector<uin
             } else if (bitDepth == 10) {
                 // The Kvazaar API of a bit depth above 8 takes 16-bit samples at that bit depth, allocated by picture_alloc. The 8-bit
                 // map samples are scaled to it, as the Kvazaar command line does for an 8-bit input (input-bitdepth) and HM from
-                // InputBitDepth to InternalBitDepth.
+                // InputBitDepth to InternalBitDepth. The Kvazaar library does not do it: its input bit depth (input_bitdepth) is read
+                // only by the Kvazaar command line. The decoded samples are then aligned on their most significant bits, as the VPS
+                // signals (MSB align flags, vps.cpp).
                 // A constant shift lets the compiler vectorize it on 16-bit lanes; a shift read at run time is not known to be below 16,
                 // so the samples would be widened to 32 bits, shifted, and packed back.
                 constexpr unsigned shift = 10U - 8U;

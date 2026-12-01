@@ -118,6 +118,7 @@ vps::vps(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG) {
         occupancy_information oi;
         oi.oi_occupancy_codec_id = codec_group_;
         oi.oi_lossy_occupancy_compression_threshold = 0;
+        // The occupancy video is always coded at 8 bits, its nominal bit depth: no conversion, the MSB alignment does not matter.
         oi.oi_occupancy_2d_bit_depth_minus1 = 7;
         oi.oi_occupancy_MSB_align_flag = false;
         occupancy_info_.push_back(oi);
@@ -125,9 +126,18 @@ vps::vps(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG) {
 
         geometry_information gi;
         gi.gi_geometry_codec_id = codec_group_;
+        // The geometry maps are 8-bit: nominal 2D bit depth 8. The HEVC video may be coded at a higher bit depth (geometryEncodingBitDepth,
+        // signalled in the SPS); the 8-bit samples are then shifted left at the Kvazaar input (encoderKvazaar.cpp), so the decoded samples
+        // are aligned on their most significant bits, and gi_geometry_MSB_align_flag is 1.
+        // ISO/IEC 23090-5:2020 Annex B.3.2 (informative) converts the decoded samples to the nominal bit depth: with the flag equal to 1 it
+        // shifts them right by the bit depth difference; with the flag equal to 0 it clips them to the nominal range, which would
+        // saturate shifted samples. Annex B allows other conversions of similar visual quality.
+        // TMC2 signals 0 even with an HM InternalBitDepth above the nominal bit depth: its decoder does not apply this conversion to the
+        // decoded bit depth, it asks the HEVC decoder for pictures at the nominal bit depth (HM OutputBitDepth, rounded), then converts
+        // them from 8 to 8 bits. The TMC2 decoder and uvgVPCCdec reconstruct the same points with either value of the flag.
         const size_t geometry_nominal_2d_bitdepth = 8;
         gi.gi_geometry_2d_bit_depth_minus1 = static_cast<uint8_t>(geometry_nominal_2d_bitdepth - 1);
-        gi.gi_geometry_MSB_align_flag = false;
+        gi.gi_geometry_MSB_align_flag = uvgvpcc_enc::p_->geometryEncodingBitDepth > geometry_nominal_2d_bitdepth;
         gi.gi_geometry_3d_coordinates_bit_depth_minus1 = static_cast<uint8_t>(uvgvpcc_enc::p_->geoBitDepthInput);
         gi.gi_auxiliary_geometry_codec_id = codec_group_;
         geometry_info_.push_back(gi);
@@ -150,8 +160,10 @@ vps::vps(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG) {
             }
             ai.ai_attribute_dimension_partitions_minus1.push_back(0);
             ai.ai_attribute_partition_channels_minus1.push_back({0});
-            ai.ai_attribute_2d_bit_depth_minus1.push_back(7);
-            ai.ai_attribute_MSB_align_flag.push_back(false);
+            // 8-bit attribute maps, coded at attributeEncodingBitDepth: MSB alignment as for the geometry above.
+            const size_t attribute_nominal_2d_bitdepth = 8;
+            ai.ai_attribute_2d_bit_depth_minus1.push_back(static_cast<uint8_t>(attribute_nominal_2d_bitdepth - 1));
+            ai.ai_attribute_MSB_align_flag.push_back(uvgvpcc_enc::p_->attributeEncodingBitDepth > attribute_nominal_2d_bitdepth);
             vps_length_bits += 6;
         }
         attribute_info_.push_back(ai);
