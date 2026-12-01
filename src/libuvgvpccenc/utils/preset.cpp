@@ -66,6 +66,9 @@ Preset preset_ultrafast = {
     {"occupancyEncodingPreset", "ultrafast"},
     {"geometryEncodingPreset", "ultrafast"},
     {"attributeEncodingPreset", "ultrafast"},
+    {"occupancyMaskEncoding", "True"},
+    {"bypassBgFill", "True"},
+    {"maskedResidual", "mean"},
 
     {"refineSegmentationIDEVDist", "1"},
     {"gpaTresholdIoU", "0.3"},
@@ -89,6 +92,9 @@ Preset preset_veryfast = {
     {"occupancyEncodingPreset", "superfast"},
     {"geometryEncodingPreset", "superfast"},
     {"attributeEncodingPreset", "superfast"},
+    {"occupancyMaskEncoding", "True"},
+    {"bypassBgFill", "True"},
+    {"maskedResidual", "mean"},
 
     {"refineSegmentationIDEVDist", "1"},
     {"gpaTresholdIoU", "0.3"},
@@ -112,6 +118,9 @@ Preset preset_fast = {
     {"occupancyEncodingPreset", "fast"},
     {"geometryEncodingPreset", "fast"},
     {"attributeEncodingPreset", "fast"},
+    {"occupancyMaskEncoding", "True"},
+    {"bypassBgFill", "True"},
+    {"maskedResidual", "mean"},
 
     {"refineSegmentationIDEVDist", "1"},
     {"gpaTresholdIoU", "0.25"},
@@ -136,6 +145,9 @@ Preset preset_medium = {
     {"occupancyEncodingPreset", "medium"},
     {"geometryEncodingPreset", "medium"},
     {"attributeEncodingPreset", "medium"},
+    {"occupancyMaskEncoding", "True"},
+    {"bypassBgFill", "True"},
+    {"maskedResidual", "pocs"},
 
     {"refineSegmentationIDEVDist", "1"},
     {"gpaTresholdIoU", "0.15"},
@@ -161,6 +173,9 @@ Preset preset_slow = {
     {"occupancyEncodingPreset", "slow"},
     {"geometryEncodingPreset", "slow"},
     {"attributeEncodingPreset", "slow"},
+    {"occupancyMaskEncoding", "True"},
+    {"bypassBgFill", "True"},
+    {"maskedResidual", "pocs"},
 
     {"refineSegmentationIDEVDist", "2"},
     {"gpaTresholdIoU", "0.05"},
@@ -186,6 +201,9 @@ Preset preset_veryslow = {
     {"occupancyEncodingPreset", "veryslow"},
     {"geometryEncodingPreset", "veryslow"},
     {"attributeEncodingPreset", "veryslow"},
+    {"occupancyMaskEncoding", "True"},
+    {"bypassBgFill", "True"},
+    {"maskedResidual", "pocs"},
 
     {"refineSegmentationIDEVDist", "6"},
     {"gpaTresholdIoU", "0.0"},
@@ -215,6 +233,9 @@ Preset preset_nearlossless = {
     {"occupancyEncodingPreset", "veryslow"},
     {"geometryEncodingPreset", "veryslow"},
     {"attributeEncodingPreset", "veryslow"},
+    {"occupancyMaskEncoding", "True"},
+    {"bypassBgFill", "True"},
+    {"maskedResidual", "pocs"},
     
     // Parameters linked to nearlossless only
     {"geometryEncodingIsLossless", "True"},
