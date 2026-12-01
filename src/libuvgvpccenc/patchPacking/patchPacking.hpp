@@ -77,5 +77,5 @@ class PatchPacking {
 
     static void patchMatchingBetweenTwoFrames(const std::shared_ptr<uvgvpcc_enc::FrameContext>& currentFrame,
                                               const std::shared_ptr<uvgvpcc_enc::FrameContext>& previousFrame);
-    static float computeIoU(const uvgvpcc_enc::Patch& currentPatch, const uvgvpcc_enc::Patch& previousPatch);
+    static float computeIoU(const uvgvpcc_enc::Patch& patchA, const uvgvpcc_enc::Patch& patchB);
 };

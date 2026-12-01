@@ -172,7 +172,7 @@ struct Patch {
     size_t matchingIndex_ = INVALID_PATCH_INDEX;
     // The patch belongs to a chain of matched patches starting at the first frame of the GOF (union patch candidates).
     bool isChained_ = false;
-    bool isLinkToAMegaPatch = false;
+    // Index of the union patch of the chain of the patch, INVALID_PATCH_INDEX outside the packed chains.
     size_t unionPatchReferenceIdx = INVALID_PATCH_INDEX;
 
     bool isDiscarded = false;  // Not packed, hence not coded: wider than mapWidth, or no room left with dynamicMapHeight=false
