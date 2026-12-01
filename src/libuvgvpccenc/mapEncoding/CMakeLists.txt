@@ -12,7 +12,7 @@ target_link_libraries(catchLibLogLibrary
 set(CMAKE_CXX_CLANG_TIDY "${CLANG_TIDY_DEFAULT}")
 
 # Set the default build libraries
-set(LIB_SOURCES "mapEncoding.cpp" "catchLibLog.cpp" "encoderKvazaar.cpp")
+set(LIB_SOURCES "mapEncoding.cpp" "catchLibLog.cpp" "abstract2DMapEncoder.cpp" "encoderKvazaar.cpp")
 
 if(ENABLE_FFMPEG)
     # check if ffmpeg is available if available include encoderFFmpeg.cpp
