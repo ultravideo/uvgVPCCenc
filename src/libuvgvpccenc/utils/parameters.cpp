@@ -186,6 +186,7 @@ void initializeParameterMap(Parameters& param) {
         {"geometryEncodingQp", {UINT, "", &param.geometryEncodingQp}},
         {"geometryEncodingPreset",
          {STRING, "ultrafast,superfast,veryfast,faster,fast,medium,slow,slower,veryslow", &param.geometryEncodingPreset}},
+        {"geometryEncodingBitDepth", {UINT, "", &param.geometryEncodingBitDepth}},
 #if LINK_FFMPEG
         {"geometryFFmpegCodecName", {STRING, "", &param.geometryFFmpegCodecName}},
         {"geometryFFmpegCodecOptions", {STRING, "", &param.geometryFFmpegCodecOptions}},
@@ -205,6 +206,7 @@ void initializeParameterMap(Parameters& param) {
         {"attributeEncodingQp", {UINT, "", &param.attributeEncodingQp}},
         {"attributeEncodingPreset",
          {STRING, "ultrafast,superfast,veryfast,faster,fast,medium,slow,slower,veryslow", &param.attributeEncodingPreset}},
+        {"attributeEncodingBitDepth", {UINT, "", &param.attributeEncodingBitDepth}},
 #if LINK_FFMPEG
         {"attributeFFmpegCodecName", {STRING, "", &param.attributeFFmpegCodecName}},
         {"attributeFFmpegCodecOptions", {STRING, "", &param.attributeFFmpegCodecOptions}},

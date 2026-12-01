@@ -348,7 +348,7 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
 
 void encodeVideoKvazaar(const std::vector<std::reference_wrapper<std::vector<uint8_t>>>& mapList,
                         const std::vector<const std::vector<uint8_t>*>& maskList, kvz_api* api, kvz_config* config, const size_t width,
-                        const size_t height, std::vector<uint8_t>& bitstream, const std::string& encoderName) {
+                        const size_t height, std::vector<uint8_t>& bitstream, const std::string& encoderName, const size_t bitDepth) {
     kvazaarThreadLog().clear();
     kvz_encoder* cpu_enc = api->encoder_open(config);
     if (cpu_enc == nullptr) {
@@ -371,9 +371,24 @@ void encodeVideoKvazaar(const std::vector<std::reference_wrapper<std::vector<uin
 
             // All maps are already converted to YUV420 at this moment, even occupancy and geometry maps.
             std::vector<uint8_t>& map = mapList[frameCountIn].get();
-            pic->y = pic->data[0] = map.data();
-            pic->u = pic->data[1] = &map[sizeMap];
-            pic->v = pic->data[2] = &map[sizeMap + (sizeMap >> 2U)];
+            if (bitDepth == 8) {
+                pic->y = pic->data[0] = map.data();
+                pic->u = pic->data[1] = &map[sizeMap];
+                pic->v = pic->data[2] = &map[sizeMap + (sizeMap >> 2U)];
+            } else if (bitDepth == 10) {
+                // The Kvazaar API of a bit depth above 8 takes 16-bit samples at that bit depth, allocated by picture_alloc. The 8-bit
+                // map samples are scaled to it, as the Kvazaar command line does for an 8-bit input (input-bitdepth) and HM from
+                // InputBitDepth to InternalBitDepth.
+                // A constant shift lets the compiler vectorize it on 16-bit lanes; a shift read at run time is not known to be below 16,
+                // so the samples would be widened to 32 bits, shifted, and packed back.
+                constexpr unsigned shift = 10U - 8U;
+                auto* dst = reinterpret_cast<uint16_t*>(pic->fulldata);  // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
+                for (size_t i = 0; i < sizeMap + (sizeMap >> 1U); ++i) {
+                    dst[i] = static_cast<uint16_t>(map[i] << shift);
+                }
+            } else {
+                throw std::logic_error(encoderName + ": Unsupported bit depth " + std::to_string(bitDepth) + ", refused by verifyConfig.");
+            }
             if (!maskList.empty()) {
                 if (pic->data_mask == nullptr) {
                     throw std::runtime_error(encoderName + ": This Kvazaar version does not allocate kvz_picture::data_mask.");
@@ -415,7 +430,16 @@ void EncoderKvazaar::encodeGOFMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
             assert(false);
     }
 
-    kvz_api* api = const_cast<kvz_api*>(kvz_api_get(8));  // NOLINT(cppcoreguidelines-pro-type-const-cast)
+    size_t bitDepth = 8;
+    if (encoderType_ == GEOMETRY) {
+        bitDepth = p_->geometryEncodingBitDepth;
+    } else if (encoderType_ == ATTRIBUTE) {
+        bitDepth = p_->attributeEncodingBitDepth;
+    }
+    kvz_api* api = const_cast<kvz_api*>(kvz_api_get(static_cast<int>(bitDepth)));  // NOLINT(cppcoreguidelines-pro-type-const-cast)
+    if (api == nullptr) {
+        throw std::runtime_error(encoderName + ": Kvazaar is not built for the bit depth " + std::to_string(bitDepth) + ".");
+    }
     kvz_config* config = api->config_alloc();
 
     if (config == nullptr) {
@@ -439,7 +463,7 @@ void EncoderKvazaar::encodeGOFMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
 
     std::vector<uint8_t>& bitstream = getBitstream(gof, encoderType_);
 
-    encodeVideoKvazaar(mapList, maskList, api, config, width, height, bitstream, encoderName);
+    encodeVideoKvazaar(mapList, maskList, api, config, width, height, bitstream, encoderName, bitDepth);
 
     api->config_destroy(config);
 

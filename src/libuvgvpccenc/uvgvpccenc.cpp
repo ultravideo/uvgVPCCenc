@@ -177,6 +177,19 @@ void verifyConfig() {
                              "are not encoded with Kvazaar.\n");
     }
 
+    // Kvazaar is built for the bit depths 8 and 10 (KVZ_BIT_DEPTHS in dependencies/kvazaar/kvazaar.cmake).
+    auto verifyEncodingBitDepth = [](const std::string& encoderName, const std::string& bitDepthName, const size_t bitDepth) {
+        if (bitDepth != 8 && bitDepth != 10) {
+            throw std::invalid_argument("The parameter '" + bitDepthName + "' (" + std::to_string(bitDepth) + ") must be 8 or 10.");
+        }
+        if (bitDepth != 8 && encoderName != "Kvazaar") {
+            uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
+                "VERIFY CONFIG", "The parameter '" + bitDepthName + "' is supported only by the Kvazaar encoder. It is ignored.\n");
+        }
+    };
+    verifyEncodingBitDepth(p_->geometryEncoderName, "geometryEncodingBitDepth", p_->geometryEncodingBitDepth);
+    verifyEncodingBitDepth(p_->attributeEncoderName, "attributeEncodingBitDepth", p_->attributeEncodingBitDepth);
+
     if (p_->sizeGOF > p_->maxConcurrentFrames) {
         throw std::runtime_error("The parameter 'maxConcurrentFrames' (" + std::to_string(p_->maxConcurrentFrames) +
                                  ") is lower than the parameter 'sizeGOF' (" + std::to_string(p_->sizeGOF) +

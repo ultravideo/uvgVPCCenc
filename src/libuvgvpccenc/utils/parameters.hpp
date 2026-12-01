@@ -351,6 +351,11 @@ struct Parameters {
     size_t geometryEncodingQp;
     /// Kvazaar preset.
     std::string geometryEncodingPreset;
+    /// Bit depth at which Kvazaar codes the geometry video (8 or 10), signalled in the HEVC SPS: the prediction and the reconstruction
+    /// run at this bit depth. The geometry maps stay 8-bit (V3C nominal 2D bit depth 8): their samples are scaled to this bit depth
+    /// at the Kvazaar input, as HM does from InputBitDepth 8 to InternalBitDepth.
+    /// TMC2 equivalent: InternalBitDepth of the HM configuration (CTC: 10).
+    size_t geometryEncodingBitDepth = 8;
     /// FFmpeg encoder (experimental).
     std::string geometryFFmpegCodecName;  // Name of the codec as specified in ffmpeg documentation
     std::string geometryFFmpegCodecOptions;
@@ -375,6 +380,11 @@ struct Parameters {
     size_t attributeEncodingQp;
     /// Kvazaar preset.
     std::string attributeEncodingPreset;
+    /// Bit depth at which Kvazaar codes the attribute video (8 or 10), signalled in the HEVC SPS: the prediction and the reconstruction
+    /// run at this bit depth. The attribute maps stay 8-bit (V3C nominal 2D bit depth 8): their samples are scaled to this bit depth
+    /// at the Kvazaar input, as HM does from InputBitDepth 8 to InternalBitDepth.
+    /// TMC2 equivalent: InternalBitDepth of the HM configuration (CTC: 10).
+    size_t attributeEncodingBitDepth = 8;
     /// FFmpeg encoder (experimental).
     std::string attributeFFmpegCodecName;  // Name of the codec as specified in ffmpeg documentation
     std::string attributeFFmpegCodecOptions;
