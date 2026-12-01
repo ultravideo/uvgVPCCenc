@@ -435,8 +435,9 @@ void PatchPacking::patchMatchingBetweenTwoFrames(const std::shared_ptr<uvgvpcc_e
 /// unionPatchGenerationAndPacking, performGPAPacking and updatePatchInformation.
 /// Differences from TMC2: the sub-context is the fixed GOF (no adaptive termination). A union patch is the full bounding
 /// rectangle, TMC2 uses the union of the block occupancies. Unions are packed in largest-dimension order, TMC2 in track
-/// order. Patches not in a full chain are packed intra; as in TMC2, they are still coded as inter patches when they are matched with a
-/// patch of the previous frame (atlas_context::create_atlas_tile_data_unit).
+/// order. With constrainedPatchPacking, the patches outside the full chains are also matched frame to frame, then packed after the
+/// chains: a matched patch first tries the position and orientation of its patch in the previous frame, as TMC2 constrainedPack. As in
+/// TMC2, every patch matched with a patch of the previous frame is coded as an inter patch (atlas_context::create_atlas_tile_data_unit).
 void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING", "Inter pack patches of GOF " + std::to_string(gof->gofId) + ".\n");
 
@@ -549,10 +550,12 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     const size_t ppBlkSize = p_->patchPackingBlockSize;
     const size_t gridWidth = p_->mapWidth / ppBlkSize;
     std::vector<uint8_t> packingGrid;
+    std::vector<const uvgvpcc_enc::Patch*> previousPatchOfMatchingIdx;
 
     // Iterate over each frame and pack first the matched patches (using the union patch position), and then the non-matched patches (using
     // default patch packing method)
-    for (auto& frame : gof->frames) {
+    for (size_t frameIdx = 0; frameIdx < gof->nbFrames; ++frameIdx) {
+        auto& frame = gof->frames[frameIdx];
         if (p_->dynamicMapHeight) {
             frame->mapHeight = firstFrame->mapHeight;
             frame->mapHeightDS = firstFrame->mapHeightDS;  // Use the properly rounded DS value
@@ -573,7 +576,13 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
 
         uvgutils::Logger::log<uvgutils::LogLevel::TRACE>(
             "PATCH PACKING", "Intra pack patches of the non-matched patches of frame " + std::to_string(frame->frameId) + ".\n");
-        packPatches(frame, nonMatchedPatches, packingGrid, GridMark::PatchBlocks, nullptr);
+        // Patches matched with the previous frame outside a full chain: the previous frame is packed, its patches are found by
+        // their position at matching time (bestMatchIdx)
+        const bool usePrevious = p_->constrainedPatchPacking && frameIdx > 0;
+        if (usePrevious) {
+            previousPatchOfMatchingIdx = patchesByMatchingIndex(*gof->frames[frameIdx - 1]->patchList);
+        }
+        packPatches(frame, nonMatchedPatches, packingGrid, GridMark::PatchBlocks, usePrevious ? &previousPatchOfMatchingIdx : nullptr);
     }              
 
 

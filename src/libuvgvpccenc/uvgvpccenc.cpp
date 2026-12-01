@@ -208,12 +208,6 @@ void verifyConfig() {
                                  "within the encoderKvazaar.cpp file directly.");
     }
 
-    // The constrained patch packing is the causal packing, frame after frame: with the inter patch packing, the GOF is packed at once.
-    if (p_->interPatchPacking && p_->constrainedPatchPacking) {
-        throw std::runtime_error("constrainedPatchPacking packs each frame after the previous one, without inter patch packing: "
-                                 "interPatchPacking and constrainedPatchPacking cannot both be true.");
-    }
-
     if ((p_->geometryEncodingMode == "LD" || p_->attributeEncodingMode == "LD") && p_->interPatchPacking) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
             "VERIFY CONFIG",
