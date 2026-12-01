@@ -255,8 +255,10 @@ void PatchPacking::packPatches(const std::shared_ptr<uvgvpcc_enc::FrameContext>&
 
         if (!locationFound) {
             assert(!p_->dynamicMapHeight);
-            uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("PATCH PACKING",
-                "A patch was not packed and is therefore discarded! This is due to dynamicMapHeight being off and the minimumMapHeight being too small. Frame " + std::to_string(frame->frameId) + ", patch " + std::to_string(patch.patchIndex_) + ".\n");
+            uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
+                "PATCH PACKING", "A patch was not packed and is therefore discarded! This is due to dynamicMapHeight being off and the "
+                                 "minimumMapHeight being too small. Frame " + std::to_string(frame->frameId) + ", patch " +
+                                     std::to_string(patch.patchIndex_) + ".\n");
             patch.isDiscarded = true;
             continue;
         }
@@ -405,49 +407,9 @@ void PatchPacking::patchMatchingBetweenTwoFrames(const std::shared_ptr<uvgvpcc_e
     }
 }
 
-/// Inter packing of a GOF: chains of matched patches spanning the whole GOF form union patches, packed once; every frame
-/// places its chain patches at the union position, first in its patch list, then packs its other patches intra.
-/// TMC2 equivalent: PCCEncoder::performDataAdaptiveGPAMethod (PCCEncoder.cpp) with generateGlobalPatches,
-/// unionPatchGenerationAndPacking, performGPAPacking and updatePatchInformation.
-/// Differences from TMC2: the sub-context is the fixed GOF (no adaptive termination). A union patch is the full bounding
-/// rectangle, TMC2 uses the union of the block occupancies. Unions are packed in largest-dimension order, TMC2 in track
-/// order. With constrainedPatchPacking, the patches outside the full chains are also matched frame to frame, then packed after the
-/// chains: a matched patch first tries the position and orientation of its patch in the previous frame, as TMC2 constrainedPack. As in
-/// TMC2, every patch matched with a patch of the previous frame is coded as an inter patch (atlas_context::create_atlas_tile_data_unit).
-void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) {
-    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING", "Inter pack patches of GOF " + std::to_string(gof->gofId) + ".\n");
-
-    auto& firstFrame = gof->frames[0];
-    if (gof->nbFrames == 1) {
-        // No inter packing if the GOF is composed of a single frame
-        // Basic intra packing method
-
-        uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING",
-                                                         "Intra pack patches of frame " + std::to_string(firstFrame->frameId) +
-                                                             " as it is the only frame within the GOF " + std::to_string(gof->gofId) + ".\n");
-        std::vector<uint8_t> packingGrid(packingGridCellCount(firstFrame), 0);
-        packPatches(firstFrame, *firstFrame->patchList, packingGrid, GridMark::PatchBlocks, nullptr);
-        return;
-    }
-
-    // Every patch of the first frame starts a chain
-    for (uvgvpcc_enc::Patch& patch : *firstFrame->patchList) {
-        patch.isChained_ = true;
-    }
-
-    for (auto& frame : gof->frames) {
-        for (size_t patchIdx = 0; patchIdx < frame->patchList->size(); ++patchIdx) {
-            (*frame->patchList)[patchIdx].matchingIndex_ = patchIdx;
-        }
-    }
-
-    // Iterate over all frames and compute the patch IoU between each of them to match the patches if possible
-    for (size_t frameId = 1; frameId < gof->nbFrames; ++frameId) {
-        patchMatchingBetweenTwoFrames(gof->frames[frameId], gof->frames[frameId - 1]);
-    }
-
-    // One union patch per chain, i.e. per chained patch of the last frame: the bounding box of the chain patches, packed once for the GOF.
-    // patchIndex_ of a union patch is its position in unionPatches, the unionPatchReferenceIdx of its chain patches.
+/// One union patch per chain, i.e. per chained patch of the last frame: the bounding box of the chain patches, packed once for the GOF.
+/// patchIndex_ of a union patch is its position in the returned list, the unionPatchReferenceIdx of its chain patches.
+std::vector<uvgvpcc_enc::Patch> PatchPacking::buildUnionPatches(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) {
     std::vector<uvgvpcc_enc::Patch> unionPatches;
     const auto& lastPatches = *gof->frames[gof->nbFrames - 1]->patchList;
     for (size_t lastPatchIdx = 0; lastPatchIdx < lastPatches.size(); ++lastPatchIdx) {
@@ -468,8 +430,13 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
         unionPatch.widthInPPBlk_ = unionPatch.widthInPixel_ / p_->patchPackingBlockSize;
         unionPatch.heightInPPBlk_ = unionPatch.heightInPixel_ / p_->patchPackingBlockSize;
     }
+    return unionPatches;
+}
 
-    // Pack the union patches by size on the first frame (mock packing: grid only), then restore their index order.
+/// Pack the union patches by size on the first frame of the GOF (mock packing: grid only, it sets the map height of the GOF), then
+/// restore their index order. Returns the indices of the packed union patches, in packing order.
+std::vector<size_t> PatchPacking::packUnionPatches(const std::shared_ptr<uvgvpcc_enc::GOF>& gof,
+                                                   std::vector<uvgvpcc_enc::Patch>& unionPatches) {
     std::sort(unionPatches.begin(), unionPatches.end(), [](const uvgvpcc_enc::Patch& patchA, const uvgvpcc_enc::Patch& patchB) {
         return uvgvpcc_enc::isPackedBefore(patchA.widthInPPBlk_, patchA.heightInPPBlk_, patchA.patchIndex_,
                                            patchB.widthInPPBlk_, patchB.heightInPPBlk_, patchB.patchIndex_);
@@ -477,11 +444,11 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING",
                                                      "Intra pack patches of the union patches of GOF " + std::to_string(gof->gofId) + ".\n");
     {
-        std::vector<uint8_t> unionPackingGrid(packingGridCellCount(firstFrame), 0);
-        packPatches(firstFrame, unionPatches, unionPackingGrid, GridMark::FullRectangle, nullptr);
+        std::vector<uint8_t> unionPackingGrid(packingGridCellCount(gof->frames[0]), 0);
+        packPatches(gof->frames[0], unionPatches, unionPackingGrid, GridMark::FullRectangle, nullptr);
     }
-    assert(firstFrame->mapHeight >= 1);
-    std::vector<size_t> unionPackingOrder;  // indices of the packed union patches, in packing order
+    assert(gof->frames[0]->mapHeight >= 1);
+    std::vector<size_t> unionPackingOrder;
     unionPackingOrder.reserve(unionPatches.size());
     for (const uvgvpcc_enc::Patch& unionPatch : unionPatches) {
         if (!unionPatch.isDiscarded) {
@@ -490,10 +457,15 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     }
     std::sort(unionPatches.begin(), unionPatches.end(),
               [](const uvgvpcc_enc::Patch& patchA, const uvgvpcc_enc::Patch& patchB) { return patchA.patchIndex_ < patchB.patchIndex_; });
-    const size_t nbUnionPatch = unionPackingOrder.size();
+    return unionPackingOrder;
+}
 
-    // Reorder every patch list as the packing order, which is also the decoding order: the chain patches in the order of their packed union
-    // patch, then the other patches in their order (size order). A chain whose union patch did not fit is unlinked and joins the others.
+/// Reorder every patch list of the GOF as the packing order, which is also the decoding order: the chain patches in the order of their
+/// packed union patch, then the other patches in their order (size order). A chain whose union patch did not fit is unlinked and joins
+/// the others.
+void PatchPacking::orderPatchListsForPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof,
+                                             const std::vector<uvgvpcc_enc::Patch>& unionPatches,
+                                             const std::vector<size_t>& unionPackingOrder) {
     std::vector<size_t> chainPatchPos(unionPatches.size());
     for (auto& frame : gof->frames) {
         std::vector<uvgvpcc_enc::Patch>& patches = *frame->patchList;
@@ -520,9 +492,48 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
         }
         patches = std::move(packingOrder);
     }
+}
 
-    const size_t ppBlkSize = p_->patchPackingBlockSize;
-    const size_t gridWidth = p_->mapWidth / ppBlkSize;
+/// Inter packing of a GOF: chains of matched patches spanning the whole GOF form union patches, packed once; every frame
+/// places its chain patches at the union position, first in its patch list, then packs its other patches intra.
+/// TMC2 equivalent: PCCEncoder::performDataAdaptiveGPAMethod (PCCEncoder.cpp) with generateGlobalPatches,
+/// unionPatchGenerationAndPacking, performGPAPacking and updatePatchInformation.
+/// Differences from TMC2: the sub-context is the fixed GOF (no adaptive termination). A union patch is the full bounding
+/// rectangle, TMC2 uses the union of the block occupancies. Unions are packed in largest-dimension order, TMC2 in track
+/// order. With constrainedPatchPacking, the patches outside the full chains are also matched frame to frame, then packed after the
+/// chains: a matched patch first tries the position and orientation of its patch in the previous frame, as TMC2 constrainedPack. As in
+/// TMC2, every patch matched with a patch of the previous frame is coded as an inter patch (atlas_context::create_atlas_tile_data_unit).
+void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) {
+    uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING", "Inter pack patches of GOF " + std::to_string(gof->gofId) + ".\n");
+
+    auto& firstFrame = gof->frames[0];
+    if (gof->nbFrames == 1) {
+        // No inter packing in a GOF of a single frame
+        frameIntraPatchPacking(firstFrame);
+        return;
+    }
+
+    // Every patch of the first frame starts a chain
+    for (uvgvpcc_enc::Patch& patch : *firstFrame->patchList) {
+        patch.isChained_ = true;
+    }
+
+    for (auto& frame : gof->frames) {
+        for (size_t patchIdx = 0; patchIdx < frame->patchList->size(); ++patchIdx) {
+            (*frame->patchList)[patchIdx].matchingIndex_ = patchIdx;
+        }
+    }
+
+    // Iterate over all frames and compute the patch IoU between each of them to match the patches if possible
+    for (size_t frameId = 1; frameId < gof->nbFrames; ++frameId) {
+        patchMatchingBetweenTwoFrames(gof->frames[frameId], gof->frames[frameId - 1]);
+    }
+
+    std::vector<uvgvpcc_enc::Patch> unionPatches = buildUnionPatches(gof);
+    const std::vector<size_t> unionPackingOrder = packUnionPatches(gof, unionPatches);
+    orderPatchListsForPacking(gof, unionPatches, unionPackingOrder);
+    const size_t nbUnionPatch = unionPackingOrder.size();
+
     std::vector<uint8_t> packingGrid;
     std::vector<const uvgvpcc_enc::Patch*> previousPatchOfMatchingIdx;
 
@@ -537,8 +548,7 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
             assert(frame->mapHeightDS == p_->minimumMapHeight / p_->occupancyMapDSResolution);
         }
 
-        const size_t gridHeight = (frame->mapHeight + ppBlkSize - 1) / ppBlkSize;
-        packingGrid.assign(gridWidth * gridHeight, 0);
+        packingGrid.assign(packingGridCellCount(frame), 0);
 
         const std::span<uvgvpcc_enc::Patch> patches(*frame->patchList);
         placeChainPatches(unionPatches, frame, patches.first(nbUnionPatch), packingGrid);
@@ -551,7 +561,8 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
         if (usePrevious) {
             previousPatchOfMatchingIdx = patchesByMatchingIndex(*gof->frames[frameIdx - 1]->patchList);
         }
-        packPatches(frame, patches.subspan(nbUnionPatch), packingGrid, GridMark::PatchBlocks, usePrevious ? &previousPatchOfMatchingIdx : nullptr);
+        packPatches(frame, patches.subspan(nbUnionPatch), packingGrid, GridMark::PatchBlocks,
+                    usePrevious ? &previousPatchOfMatchingIdx : nullptr);
     }
 }
 
