@@ -69,6 +69,8 @@ Preset preset_ultrafast = {
     {"occupancyMaskEncoding", "True"},
     {"bypassBgFill", "True"},
     {"maskedResidual", "mean"},
+    {"geometryEncodingBitDepth", "8"},
+    {"attributeEncodingBitDepth", "8"},
 
     {"refineSegmentationIDEVDist", "1"},
     {"gpaTresholdIoU", "0.3"},
@@ -95,6 +97,8 @@ Preset preset_veryfast = {
     {"occupancyMaskEncoding", "True"},
     {"bypassBgFill", "True"},
     {"maskedResidual", "mean"},
+    {"geometryEncodingBitDepth", "8"},
+    {"attributeEncodingBitDepth", "8"},
 
     {"refineSegmentationIDEVDist", "1"},
     {"gpaTresholdIoU", "0.3"},
@@ -121,6 +125,8 @@ Preset preset_fast = {
     {"occupancyMaskEncoding", "True"},
     {"bypassBgFill", "True"},
     {"maskedResidual", "mean"},
+    {"geometryEncodingBitDepth", "8"},
+    {"attributeEncodingBitDepth", "8"},
 
     {"refineSegmentationIDEVDist", "1"},
     {"gpaTresholdIoU", "0.25"},
@@ -148,6 +154,8 @@ Preset preset_medium = {
     {"occupancyMaskEncoding", "True"},
     {"bypassBgFill", "True"},
     {"maskedResidual", "pocs"},
+    {"geometryEncodingBitDepth", "8"},
+    {"attributeEncodingBitDepth", "8"},
 
     {"refineSegmentationIDEVDist", "1"},
     {"gpaTresholdIoU", "0.15"},
@@ -176,6 +184,8 @@ Preset preset_slow = {
     {"occupancyMaskEncoding", "True"},
     {"bypassBgFill", "True"},
     {"maskedResidual", "pocs"},
+    {"geometryEncodingBitDepth", "10"},
+    {"attributeEncodingBitDepth", "10"},
 
     {"refineSegmentationIDEVDist", "2"},
     {"gpaTresholdIoU", "0.05"},
@@ -204,6 +214,8 @@ Preset preset_veryslow = {
     {"occupancyMaskEncoding", "True"},
     {"bypassBgFill", "True"},
     {"maskedResidual", "pocs"},
+    {"geometryEncodingBitDepth", "10"},
+    {"attributeEncodingBitDepth", "10"},
 
     {"refineSegmentationIDEVDist", "6"},
     {"gpaTresholdIoU", "0.0"},
