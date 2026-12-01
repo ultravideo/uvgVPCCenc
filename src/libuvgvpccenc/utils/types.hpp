@@ -164,15 +164,9 @@ struct Patch {
     PatchType patchType = PatchType::I_INTRA;
     size_t area_ = 0;  // exactWidthInPixel_ * exactHeightInPixel_
 
-    size_t referencePatchId_ = g_infinitenumber;
-    // Store the id of the best reference patch in the previous frame. Notice that even if the current patch is not
-    // matched, a reference patch id is still found. Then, this reference id will be used to check if the iou treshold
-    // is respected or not, then indicating if this patch is matched or not.
-
+    // Position at matching time (matchingIndex_) of the patch of the previous frame matched with this patch, INVALID_PATCH_INDEX
+    // when the patch is not matched (no patch of the same PPI with an IoU above gpaTresholdIoU).
     size_t bestMatchIdx = INVALID_PATCH_INDEX;
-    // Store not the id but the position in the list of patch of the best reference patch in the previous frame. Notice that even if
-    // the current patch is not matched, a reference patch id is still found. Then, this reference id will be used to check if the
-    // iou treshold is respected or not, then indicating if this patch is matched or not.
     // Position of the patch in its frame patch list when the patches of the GOF are matched: the bestMatchIdx of the next frame refers to
     // this position, while the packing reorders the list afterwards.
     size_t matchingIndex_ = INVALID_PATCH_INDEX;
@@ -181,7 +175,7 @@ struct Patch {
     bool isLinkToAMegaPatch = false;
     size_t unionPatchReferenceIdx = INVALID_PATCH_INDEX;
 
-    bool isDiscarded = false; // If dynamicMapHeight=false et minimumMapHeight=??? is too small, then some patch can't be packed. There are then discarded (they will not be encoded).
+    bool isDiscarded = false;  // Not packed, hence not coded: wider than mapWidth, or no room left with dynamicMapHeight=false
 
     void setAxis(size_t normalAxis, size_t tangentAxis, size_t bitangentAxis, bool projectionMode) {
         normalAxis_ = normalAxis;

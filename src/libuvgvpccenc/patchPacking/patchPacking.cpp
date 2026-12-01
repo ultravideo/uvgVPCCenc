@@ -54,8 +54,6 @@
 
 using namespace uvgvpcc_enc;
 
-PatchPacking::PatchPacking() = default;
-
 namespace {
 
 /// The patches of an already packed frame, indexed by their position at matching time (Patch::matchingIndex_, the value of the

@@ -39,42 +39,12 @@
 #include <span>
 
 #include "utils/types.hpp"
-#include "utils/types.hpp"
-
-/// Patch orientation values.
-/// TMC2 equivalent: PCCPatchOrientation (PCCBitstreamCommon.h), same values.
-/// Differences from TMC2: only DEFAULT and SWAP are produced (Patch::axisSwap_); this enum is not used by the packing.
-enum PCCaxisSwap {
-    PATCH_ORIENTATION_DEFAULT = 0,  // 0: default
-    PATCH_ORIENTATION_SWAP = 1,     // 1: swap
-    PATCH_ORIENTATION_ROT90 = 2,    // 2: rotation 90
-    PATCH_ORIENTATION_ROT180 = 3,   // 3: rotation 180
-    PATCH_ORIENTATION_ROT270 = 4,   // 4: rotation 270
-    PATCH_ORIENTATION_MIRROR = 5,   // 5: mirror
-    PATCH_ORIENTATION_MROT90 = 6,   // 6: mirror + rotation 90
-    PATCH_ORIENTATION_MROT180 = 7,  // 7: mirror + rotation 180
-    PATCH_ORIENTATION_MROT270 = 8   // 8: similar to SWAP, not used switched SWAP with ROT90 positions
-};
-
-/// Orientation try order for wide and for tall patches.
-/// TMC2 equivalent: g_orientationHorizontal / g_orientationVertical (PCCCommon.h), first two entries.
-/// Differences from TMC2: not used; PatchPacking::findPatchLocation tries the flatter orientation first, which is the
-/// opposite of these tables for non-square patches.
-const std::vector<int> g_orientationHorizontal = {
-    PATCH_ORIENTATION_SWAP,     // Horizontal orientation swap
-    PATCH_ORIENTATION_DEFAULT,  // Horizontal orientation default
-};
-const std::vector<int> g_orientationVertical = {
-    PATCH_ORIENTATION_DEFAULT,  // Vertical orientation default
-    PATCH_ORIENTATION_SWAP,     // Vertical orientation swap
-};
 
 /// Patch packing: intra packing per frame, and inter (GOF) packing with patch matching and union patches.
 /// TMC2 equivalent: packing stage of PCCEncoder (PCCEncoder.cpp): packFlexible, spatialConsistencyPackFlexible and the
 /// global patch allocation (performDataAdaptiveGPAMethod).
 class PatchPacking {
    public:
-    PatchPacking();
     static void frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame);
 
     static void gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof);
