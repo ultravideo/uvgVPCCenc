@@ -24,6 +24,7 @@ https://ultravideo.fi/uvgvpccenc.html for more information.
   - [Example](#example)
   - [Application parameters](#application-parameters)
   - [uvgVPCCenc parameters](#uvgvpccenc-parameters)
+  - [FFmpeg 2D encoders](#ffmpeg-2d-encoders)
   - [Presets](#presets)
   - [Best practices for tuning uvgVPCCenc](#best-practices-for-tuning-uvgvpccenc)
   - [Version 1.1](#uvgvpccenc-version-11)
@@ -59,6 +60,18 @@ To compile the encoder and enable sending over RTP, please use following command
 cmake --preset=Release -DENABLE_V3CRTP=ON
 cmake --build --preset=Release
 ```
+
+#### Compile with the FFmpeg 2D encoders
+The encoders of the FFmpeg library libavcodec can code the occupancy, geometry and attribute videos instead of Kvazaar (see [FFmpeg 2D encoders](#ffmpeg-2d-encoders)). They need the FFmpeg development libraries, on Debian/Ubuntu:
+```
+sudo apt install pkg-config libavcodec-dev libavutil-dev
+```
+Then:
+```
+cmake --preset=Release -DENABLE_FFMPEG=ON
+cmake --build --preset=Release
+```
+Without these libraries, the configuration stops and tells how to install them. The tests of the FFmpeg encoders run with ```ctest --test-dir _build/Release -R '^ffmpeg_'```.
 
 ### Test uvgVPCCenc
 To test the encoder, please use following commands (after building Release):
@@ -164,6 +177,37 @@ Here are a selection of common uvgVPCCenc parameters:
 ```
 ---
 
+
+### FFmpeg 2D encoders
+
+In a build with ```ENABLE_FFMPEG```, each video (occupancy, geometry, attribute) can be coded by an encoder of FFmpeg instead of Kvazaar. The parameter ```<map>EncoderName=FFmpeg``` selects FFmpeg, and the parameter ```<map>FFmpeg``` gives the encoder and its options, in the syntax of the ffmpeg tool:
+```
+    uvgVPCCenc -i <path_to_ply> -n 10 -o out.vpcc --uvgvpcc "presetName=fast,mode=RA,occupancyMapDSResolution=4,blockSizeBBPE=16,occupancyEncoderName=FFmpeg,occupancyFFmpeg=-c:v libx265 -x265-params lossless=1,geometryEncoderName=FFmpeg,geometryFFmpeg=-c:v libx265 -preset medium -qp 28,attributeEncoderName=FFmpeg,attributeFFmpeg=-c:v libx265 -preset medium -qp 37"
+```
+- The command line is a list of ```-option value``` pairs, with ```-c:v``` (or ```-codec:v```, ```-vcodec```) for the encoder. It cannot hold commas, which separate the uvgVPCCenc parameters, nor quoted values: the options of an encoder library take colons (```-x265-params qp=28:aq-mode=0```).
+- uvgVPCCenc sets the picture size and format (8-bit YUV 4:2:0), the number of threads (```<map>EncodingNbThread```) and the GOP structure of the encoding mode: in AI every picture is intra, except the far layer picture of a frame in double layer, predicted from its near layer picture; in RA the encoder uses its own B-frames; in LD, and for the occupancy video in RA, each picture is predicted from previous pictures only. The intra period is ```intraFramePeriod```, or the whole GOF video when it is 0. The options ```-g```, ```-bf```, ```-threads```, ```-pix_fmt``` and ```-s``` are therefore refused.
+- The command line sets every other setting of the video. When the application also sets a 2D encoding parameter of uvgVPCCenc for an FFmpeg video, it is an error (logged as ERROR; ```errorsAreFatal=false``` lets the encoding run, the FFmpeg videos ignoring the parameter): ```<map>EncodingPreset```, ```<map>EncodingQp```, ```<map>EncodingIsLossless```, ```<map>EncodingBitDepth```; ```rate``` when the geometry or the attribute video uses FFmpeg; ```occupancyMaskEncoding``` and ```maskedResidual``` when neither the geometry nor the attribute video uses Kvazaar; ```sizeGOP2DEncoding``` and ```encoderInfoSEI``` when no video uses Kvazaar. The preset values of these parameters are adapted, with an INFO message: the FFmpeg videos are coded at 8 bits, the occupancy-masked coding is off without Kvazaar, and ```bypassBgFill``` is false.
+- An unknown encoder or option, or an invalid value, stops the encoder when it is initialized: uvgVPCCenc opens each FFmpeg encoder once on a small picture.
+- The three videos must use the same codec, as V-PCC signals one codec group for them: HEVC (libx265, or Kvazaar) or AVC (libx264). uvgVPCCdec decodes only HEVC videos; the TMC2 decoder decodes AVC videos only when it is built with the JM video codec.
+- **The occupancy video must be lossless** (libx265: ```-x265-params lossless=1```). uvgVPCCenc does not check it: TMC2 and uvgVPCCdec take every non-zero sample of the decoded occupancy video as occupied, so a lossy occupancy video adds and removes points without notice.
+- libx265 writes its own messages to the standard error output: ```-x265-params log-level=error``` keeps only its errors.
+- A bitrate target (```-b:v```) counts 25 pictures per second, i.e. 12.5 point cloud frames per second in double layer. A constant QP is the usual choice.
+
+#### Coding at the CTC rates
+
+```rate``` sets three uvgVPCCenc parameters, and ```blockSizeBBPE```, the block size of the attribute background filling (BBPE, the default ```attributeBgFill```), follows the rate when it is 0 (the default):
+
+| Rate | ```rate``` | uvgVPCCenc parameters |
+|---|---|---|
+| R1 | ```32-42-4``` | ```geometryEncodingQp=32,attributeEncodingQp=42,occupancyMapDSResolution=4,blockSizeBBPE=16``` |
+| R2 | ```28-37-4``` | ```geometryEncodingQp=28,attributeEncodingQp=37,occupancyMapDSResolution=4,blockSizeBBPE=16``` |
+| R3 | ```24-32-4``` | ```geometryEncodingQp=24,attributeEncodingQp=32,occupancyMapDSResolution=4,blockSizeBBPE=8``` |
+| R4 | ```20-27-4``` | ```geometryEncodingQp=20,attributeEncodingQp=27,occupancyMapDSResolution=4,blockSizeBBPE=8``` |
+| R5 | ```16-22-2``` | ```geometryEncodingQp=16,attributeEncodingQp=22,occupancyMapDSResolution=2,blockSizeBBPE=8``` |
+
+With FFmpeg, ```rate``` is refused: set these parameters one by one, and move the QP of each FFmpeg video into its command line. ```occupancyMapDSResolution``` and ```blockSizeBBPE``` stay uvgVPCCenc parameters (```blockSizeBBPE``` is set to 8 when a QP is in an FFmpeg command line), and a video coded by Kvazaar keeps its QP parameter. The CTC rates set QPs, not bitrates: with another encoder, the same rate gives other bitrates and qualities. With libx265, ```-qp``` is the QP of the P pictures; libx265 lowers it for the I pictures and raises it for the B pictures. For R2:
+- geometry and attribute in FFmpeg: ```occupancyMapDSResolution=4,blockSizeBBPE=16,geometryEncoderName=FFmpeg,geometryFFmpeg=-c:v libx265 -qp 28,attributeEncoderName=FFmpeg,attributeFFmpeg=-c:v libx265 -qp 37```
+- geometry in FFmpeg, attribute in Kvazaar: ```occupancyMapDSResolution=4,blockSizeBBPE=16,attributeEncodingQp=37,geometryEncoderName=FFmpeg,geometryFFmpeg=-c:v libx265 -qp 28```
 
 ### Presets
 
