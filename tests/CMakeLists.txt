@@ -8,6 +8,7 @@
 #   long    the coverage of every maintained feature (tests/long/CMakeLists.txt). Its tests run from the shortest to the longest, so a
 #           local run shows a failure early in the console.
 #   v3crtp  RTP output, only with ENABLE_V3CRTP (no MD5 check).
+#   ffmpeg  FFmpeg 2D encoders and their refused configurations, only with ENABLE_FFMPEG (no MD5 check).
 #
 # Updating the references after an intended bitstream change: run the set, then
 #   tests/convertTestLogInListMD5.sh _build/<preset>/Testing/Temporary/LastTest.log
@@ -140,6 +141,9 @@ if(ENABLE_CI_TESTING)
     add_subdirectory(long)
     if(ENABLE_V3CRTP)
         add_subdirectory(v3crtp)
+    endif()
+    if(ENABLE_FFMPEG)
+        add_subdirectory(ffmpeg)
     endif()
 endif()
 

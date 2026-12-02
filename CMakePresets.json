@@ -235,6 +235,16 @@
          }
       },
       {
+         "name": "CI-ffmpeg",
+         "inherits": "base-test",
+         "configurePreset": "CI",
+         "filter": {
+            "include": {
+               "name": "^ffmpeg_"
+            }
+         }
+      },
+      {
          "name": "Debug-v3crtp",
          "inherits": "base-test",
          "configurePreset": "Debug",

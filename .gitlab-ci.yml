@@ -35,11 +35,13 @@ build-v3crtp:
       - _build/CI/src/app/uvgVPCCenc
     expire_in: 1 week
 
-# Build uvgVPCCenc with the FFmpeg 2D encoder
+# Build uvgVPCCenc with the FFmpeg 2D encoders
 build-ffmpeg:
   stage: build
+  variables:
+    APT_PACKAGES: &ffmpeg-packages pkg-config libavcodec-dev libavutil-dev
   script:
-    - apt-get update && apt-get install -y ffmpeg libavcodec-dev libavformat-dev libavutil-dev
+    - apt-get update && apt-get install -y ${APT_PACKAGES}
     - export PATH="${HOME}/bin:${PATH}"
     - cmake --preset=CI -DENABLE_FFMPEG=ON
     - cmake --build --preset=CI
@@ -66,6 +68,7 @@ build-Debug:
   needs:
     - build
   script:
+    - if [ -n "${APT_PACKAGES}" ]; then apt-get update && apt-get install -y ${APT_PACKAGES}; fi
     - export PATH="${HOME}/bin:${PATH}"
     - cmake --preset=${CONFIGURE_PRESET} ${CONFIGURE_OPTIONS}
     - cmake --build --preset=${CONFIGURE_PRESET}
@@ -102,6 +105,17 @@ test-v3crtp:
     CONFIGURE_PRESET: CI
     CONFIGURE_OPTIONS: -DENABLE_V3CRTP=ON
     TEST_PRESET: CI-v3crtp
+
+# FFmpeg 2D encoders (no MD5 check)
+test-ffmpeg:
+  <<: *test-template
+  needs:
+    - build-ffmpeg
+  variables:
+    APT_PACKAGES: *ffmpeg-packages
+    CONFIGURE_PRESET: CI
+    CONFIGURE_OPTIONS: -DENABLE_FFMPEG=ON
+    TEST_PRESET: CI-ffmpeg
 
 # The quick tests under the sanitizers, as the Kvazaar CI does. The sanitizers do not change the encoder output, so the MD5 tests still
 # apply. Kvazaar itself is not instrumented.
