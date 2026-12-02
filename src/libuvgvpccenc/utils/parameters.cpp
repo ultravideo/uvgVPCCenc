@@ -155,11 +155,7 @@ void initializeParameterMap(Parameters& param) {
         {"encoderInfoSEI", {BOOL, "", &param.encoderInfoSEI}},
 
 // Occupancy map
-#if LINK_FFMPEG
         {"occupancyEncoderName", {STRING, "Kvazaar,FFmpeg", &param.occupancyEncoderName}},
-#else
-        {"occupancyEncoderName", {STRING, "Kvazaar", &param.occupancyEncoderName}},
-#endif
         {"occupancyEncodingIsLossless", {BOOL, "", &param.occupancyEncodingIsLossless}},
         {"occupancyEncodingMode", {STRING, "AI,RA,LD", &param.occupancyEncodingMode}},
         {"occupancyEncodingFormat", {STRING, "YUV420", &param.occupancyEncodingFormat}},
@@ -167,18 +163,10 @@ void initializeParameterMap(Parameters& param) {
         {"occupancyMapDSResolution", {UINT, "1,2,4", &param.occupancyMapDSResolution}},
         {"occupancyEncodingPreset",
          {STRING, "ultrafast,superfast,veryfast,faster,fast,medium,slow,slower,veryslow", &param.occupancyEncodingPreset}},
-#if LINK_FFMPEG
-        {"occupancyFFmpegCodecName", {STRING, "", &param.occupancyFFmpegCodecName}},
-        {"occupancyFFmpegCodecOptions", {STRING, "", &param.occupancyFFmpegCodecOptions}},
-        {"occupancyFFmpegCodecParams", {STRING, "", &param.occupancyFFmpegCodecParams}},
-#endif
+        {"occupancyFFmpeg", {STRING, "", &param.occupancyFFmpeg}},
 
 // Geometry map
-#if LINK_FFMPEG
         {"geometryEncoderName", {STRING, "Kvazaar,FFmpeg", &param.geometryEncoderName}},
-#else
-        {"geometryEncoderName", {STRING, "Kvazaar", &param.geometryEncoderName}},
-#endif
         {"geometryEncodingIsLossless", {BOOL, "", &param.geometryEncodingIsLossless}},
         {"geometryEncodingMode", {STRING, "AI,RA,LD", &param.geometryEncodingMode}},
         {"geometryEncodingFormat", {STRING, "YUV420", &param.geometryEncodingFormat}},
@@ -187,18 +175,10 @@ void initializeParameterMap(Parameters& param) {
         {"geometryEncodingPreset",
          {STRING, "ultrafast,superfast,veryfast,faster,fast,medium,slow,slower,veryslow", &param.geometryEncodingPreset}},
         {"geometryEncodingBitDepth", {UINT, "", &param.geometryEncodingBitDepth}},
-#if LINK_FFMPEG
-        {"geometryFFmpegCodecName", {STRING, "", &param.geometryFFmpegCodecName}},
-        {"geometryFFmpegCodecOptions", {STRING, "", &param.geometryFFmpegCodecOptions}},
-        {"geometryFFmpegCodecParams", {STRING, "", &param.geometryFFmpegCodecParams}},
-#endif
+        {"geometryFFmpeg", {STRING, "", &param.geometryFFmpeg}},
 
 // Attribute map
-#if LINK_FFMPEG
         {"attributeEncoderName", {STRING, "Kvazaar,FFmpeg", &param.attributeEncoderName}},
-#else
-        {"attributeEncoderName", {STRING, "Kvazaar", &param.attributeEncoderName}},
-#endif
         {"attributeEncodingIsLossless", {BOOL, "", &param.attributeEncodingIsLossless}},
         {"attributeEncodingMode", {STRING, "AI,RA,LD", &param.attributeEncodingMode}},
         {"attributeEncodingFormat", {STRING, "YUV420", &param.attributeEncodingFormat}},
@@ -207,11 +187,7 @@ void initializeParameterMap(Parameters& param) {
         {"attributeEncodingPreset",
          {STRING, "ultrafast,superfast,veryfast,faster,fast,medium,slow,slower,veryslow", &param.attributeEncodingPreset}},
         {"attributeEncodingBitDepth", {UINT, "", &param.attributeEncodingBitDepth}},
-#if LINK_FFMPEG
-        {"attributeFFmpegCodecName", {STRING, "", &param.attributeFFmpegCodecName}},
-        {"attributeFFmpegCodecOptions", {STRING, "", &param.attributeFFmpegCodecOptions}},
-        {"attributeFFmpegCodecParams", {STRING, "", &param.attributeFFmpegCodecParams}},
-#endif
+        {"attributeFFmpeg", {STRING, "", &param.attributeFFmpeg}},
 
         {"occupancyMaskEncoding", {BOOL, "", &param.occupancyMaskEncoding}},
         {"bypassBgFill", {BOOL, "", &param.bypassBgFill}},

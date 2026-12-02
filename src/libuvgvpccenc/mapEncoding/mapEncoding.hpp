@@ -33,11 +33,19 @@
 
 /// \file Entry point for the map encoding process.
 
+#include <cstdint>
+#include <memory>
+
 #include "utils/types.hpp"
 
 namespace MapEncoding {
+/// True when uvgVPCCenc is built with the FFmpeg 2D encoders (CMake option ENABLE_FFMPEG).
+bool isFFmpegAvailable();
 void initializeStaticParameters();
+/// Creates the 2D encoder of each map type. The three videos must belong to the same V-PCC codec group.
 void initializeEncoderPointers();
+/// The V-PCC codec group of the three videos (ISO/IEC 23090-5 ptl_profile_codec_group_idc), once the encoders are created.
+uint8_t codecGroupIdc();
 void encodeGOFOccupancyMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof);
 void encodeGOFGeometryMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof);
 void encodeGOFAttributeMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof);

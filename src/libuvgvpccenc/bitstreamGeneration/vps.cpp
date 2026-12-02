@@ -13,6 +13,7 @@
 #include <stdexcept>
 #include <string>
 
+#include "mapEncoding/mapEncoding.hpp"
 #include "uvgutils/log.hpp"
 
 using namespace uvgv3cbitstream;
@@ -67,17 +68,8 @@ uint8_t computeLevelIdc(const uvgvpcc_enc::GOF& gof) {
 }  // namespace
 
 vps::vps(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG) {
-    if (uvgvpcc_enc::p_->occupancyEncoderName == "Kvazaar" && uvgvpcc_enc::p_->geometryEncoderName == "Kvazaar" &&
-        uvgvpcc_enc::p_->attributeEncoderName == "Kvazaar") {
-        codec_group_ = 1;
-#if LINK_FFMPEG
-    } else if (uvgvpcc_enc::p_->occupancyEncoderName == "FFmpeg" || uvgvpcc_enc::p_->geometryEncoderName == "FFmpeg" ||
-               uvgvpcc_enc::p_->attributeEncoderName == "FFmpeg") {
-        codec_group_ = 1;
-#endif
-    } else {
-        throw std::runtime_error("Error : unknown ptl_profile_codec_group_idc.");
-    }
+    // The codec group of the 2D encoders, the same for the three videos (MapEncoding::initializeEncoderPointers).
+    codec_group_ = MapEncoding::codecGroupIdc();
 
     size_t vps_length_bits = 0;
     ptl_ = fill_ptl(vps_length_bits, computeLevelIdc(*gofUVG));

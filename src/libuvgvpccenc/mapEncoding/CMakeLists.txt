@@ -11,30 +11,12 @@ target_link_libraries(catchLibLogLibrary
 
 set(CMAKE_CXX_CLANG_TIDY "${CLANG_TIDY_DEFAULT}")
 
-# Set the default build libraries
-set(LIB_SOURCES "mapEncoding.cpp" "catchLibLog.cpp" "abstract2DMapEncoder.cpp" "encoderKvazaar.cpp")
-
-if(ENABLE_FFMPEG)
-    # check if ffmpeg is available if available include encoderFFmpeg.cpp
-    find_package(PkgConfig QUIET)
-    if(PKG_CONFIG_FOUND)
-        pkg_check_modules(FFMPEG REQUIRED IMPORTED_TARGET
-            libavcodec
-            libavformat
-            libavutil
-        )
-        message(STATUS "FFmpeg found: ${FFMPEG_VERSION}")
-        set(LIB_SOURCES ${LIB_SOURCES} encoderFFmpeg.cpp)
-        set(FFMPEG_LIBS PkgConfig::FFMPEG)
-    else()
-        message(WARNING "FFmpeg not found, skipping encoderFFmpeg")
-        set(FFMPEG_LIBS "")
-    endif()
-endif()
-
 # Define the library
 add_library(mapEncodingLibrary STATIC
-    ${LIB_SOURCES}
+    mapEncoding.cpp
+    catchLibLog.cpp
+    abstract2DMapEncoder.cpp
+    encoderKvazaar.cpp
 )
 
 target_link_libraries(mapEncodingLibrary
@@ -42,8 +24,23 @@ target_link_libraries(mapEncodingLibrary
         uvgutils
 )
 
-if(FFMPEG_LIBS)
-    target_link_libraries(mapEncodingLibrary PUBLIC ${FFMPEG_LIBS})
+# FFmpeg 2D encoders (ENABLE_FFMPEG): the encoders of libavcodec. LINK_FFMPEG is private to this library, the rest of uvgVPCCenc asks
+# MapEncoding::isFFmpegAvailable.
+if(ENABLE_FFMPEG)
+    find_package(PkgConfig QUIET)
+    if(PKG_CONFIG_FOUND)
+        pkg_check_modules(FFMPEG QUIET IMPORTED_TARGET libavcodec libavutil)
+    endif()
+    if(NOT FFMPEG_FOUND)
+        message(FATAL_ERROR
+            "ENABLE_FFMPEG is ON but the FFmpeg development libraries (libavcodec and libavutil, found with pkg-config) are not installed.\n"
+            "On Debian/Ubuntu: sudo apt install pkg-config libavcodec-dev libavutil-dev\n"
+            "Or configure without them: -DENABLE_FFMPEG=OFF")
+    endif()
+    message(STATUS "FFmpeg 2D encoders: libavcodec ${FFMPEG_libavcodec_VERSION}, libavutil ${FFMPEG_libavutil_VERSION}")
+    target_sources(mapEncodingLibrary PRIVATE encoderFFmpeg.cpp)
+    target_link_libraries(mapEncodingLibrary PRIVATE PkgConfig::FFMPEG)
+    target_compile_definitions(mapEncodingLibrary PRIVATE LINK_FFMPEG)
 endif()
 
 set(CMAKE_CXX_CLANG_TIDY "${CLANG_TIDY_DEFAULT}")

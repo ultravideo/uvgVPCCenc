@@ -72,6 +72,8 @@ public:
     virtual ~Abstract2DMapEncoder() = default;
 
     virtual void encodeGOFMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) = 0;
+    /// The V-PCC codec group of the video (ISO/IEC 23090-5 ptl_profile_codec_group_idc): 0 AVC Progressive High, 1 HEVC Main10.
+    virtual uint8_t codecGroupIdc() const = 0;
 
 protected:
     const ENCODER_TYPE encoderType_;

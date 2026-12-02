@@ -30,11 +30,8 @@ option(BUILD_SHARED_LIBS "Build using shared uvgVPCCenc library" ON)
 
 # Control if uvgVPCCenc should be build with RTP support
 option(ENABLE_V3CRTP "Enable RTP support" OFF)
-option(ENABLE_FFMPEG "Link ffmpeg library" OFF)
-
-if(ENABLE_FFMPEG)
-    add_compile_definitions(LINK_FFMPEG)
-endif()
+# FFmpeg 2D encoders (occupancyEncoderName, geometryEncoderName, attributeEncoderName): needs the FFmpeg development libraries
+option(ENABLE_FFMPEG "Build the FFmpeg 2D encoders" OFF)
 
 project(uvgVPCCenc
   VERSION ${uvgVPCCenc_VER}

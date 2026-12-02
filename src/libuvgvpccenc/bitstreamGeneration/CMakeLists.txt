@@ -10,6 +10,7 @@ add_library(bitstreamGeneration STATIC
 target_link_libraries(bitstreamGeneration
     PUBLIC
         libuvgv3cbitstream
+        mapEncodingLibrary
         uvgutils
 )
 

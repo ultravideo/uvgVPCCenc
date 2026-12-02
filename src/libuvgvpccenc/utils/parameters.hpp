@@ -307,6 +307,7 @@ struct Parameters {
     bool encoderInfoSEI = false;
 
     // Occupancy map
+    /// 2D encoder of the occupancy video: Kvazaar or FFmpeg (occupancyFFmpeg).
     /// TMC2 equivalent: videoEncoderOccupancyCodecId (HM in the CTC).
     std::string occupancyEncoderName = "Kvazaar";
     /// Must be true (refused otherwise).
@@ -327,12 +328,14 @@ struct Parameters {
     std::string occupancyEncodingPreset;
     // size_t omRefinementTreshold2; // lf not supported yet
     // size_t omRefinementTreshold4; // lf not supported yet
-    /// FFmpeg encoder (experimental).
-    std::string occupancyFFmpegCodecName;  // Name of the codec as specified in ffmpeg documentation
-    std::string occupancyFFmpegCodecOptions;
-    std::string occupancyFFmpegCodecParams;
+    /// The FFmpeg command line of the occupancy video, used when occupancyEncoderName is FFmpeg (build option ENABLE_FFMPEG): the encoder and
+    /// its options in the syntax of the ffmpeg tool, for example "-c:v libx265 -preset medium -x265-params qp=32". It sets every 2D
+    /// encoding setting of the video except the picture size and format, the threads and the GOP structure. See the README.
+    /// The occupancy video must be lossless: the command line is not checked, a lossy occupancy video adds and removes points.
+    std::string occupancyFFmpeg;
 
     // Geometry map
+    /// 2D encoder of the geometry video: Kvazaar or FFmpeg (geometryFFmpeg).
     /// TMC2 equivalent: videoEncoderGeometryCodecId (HM in the CTC).
     std::string geometryEncoderName = "Kvazaar";
     /// Lossless 2D encoding of the geometry maps.
@@ -356,12 +359,13 @@ struct Parameters {
     /// at the Kvazaar input, as HM does from InputBitDepth 8 to InternalBitDepth; the VPS signals this alignment (gi_geometry_MSB_align_flag).
     /// TMC2 equivalent: InternalBitDepth of the HM configuration (CTC: 10).
     size_t geometryEncodingBitDepth = 8;
-    /// FFmpeg encoder (experimental).
-    std::string geometryFFmpegCodecName;  // Name of the codec as specified in ffmpeg documentation
-    std::string geometryFFmpegCodecOptions;
-    std::string geometryFFmpegCodecParams;
+    /// The FFmpeg command line of the geometry video, used when geometryEncoderName is FFmpeg (build option ENABLE_FFMPEG): the encoder and
+    /// its options in the syntax of the ffmpeg tool, for example "-c:v libx265 -preset medium -x265-params qp=32". It sets every 2D
+    /// encoding setting of the video except the picture size and format, the threads and the GOP structure. See the README.
+    std::string geometryFFmpeg;
 
     // Attribute map
+    /// 2D encoder of the attribute video: Kvazaar or FFmpeg (attributeFFmpeg).
     /// TMC2 equivalent: videoEncoderAttributeCodecId (HM in the CTC).
     std::string attributeEncoderName = "Kvazaar";
     /// Lossless 2D encoding of the attribute maps.
@@ -385,10 +389,10 @@ struct Parameters {
     /// at the Kvazaar input, as HM does from InputBitDepth 8 to InternalBitDepth; the VPS signals this alignment (ai_attribute_MSB_align_flag).
     /// TMC2 equivalent: InternalBitDepth of the HM configuration (CTC: 10).
     size_t attributeEncodingBitDepth = 8;
-    /// FFmpeg encoder (experimental).
-    std::string attributeFFmpegCodecName;  // Name of the codec as specified in ffmpeg documentation
-    std::string attributeFFmpegCodecOptions;
-    std::string attributeFFmpegCodecParams;
+    /// The FFmpeg command line of the attribute video, used when attributeEncoderName is FFmpeg (build option ENABLE_FFMPEG): the encoder and
+    /// its options in the syntax of the ffmpeg tool, for example "-c:v libx265 -preset medium -x265-params qp=32". It sets every 2D
+    /// encoding setting of the video except the picture size and format, the threads and the GOP structure. See the README.
+    std::string attributeFFmpeg;
 
     // Use the occupancy map as a mask when Kvazaar encodes the geometry and attribute maps, so that the pixels of unoccupied blocks do
     // not affect any encoding decision (kvz_picture::data_mask). Requires a Kvazaar version with data_mask support.

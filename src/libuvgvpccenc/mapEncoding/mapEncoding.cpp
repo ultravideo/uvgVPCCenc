@@ -35,16 +35,15 @@
 
 #include "mapEncoding.hpp"
 
-#include <cassert>
-#include <cstring>
+#include <cstdint>
 #include <memory>
+#include <stdexcept>
 #include <string>
 
 #include "abstract2DMapEncoder.hpp"
 #include "encoderKvazaar.hpp"
-
 #if LINK_FFMPEG
-#include "encoderFFmpeg.hpp"  // Include FFmepg
+#include "encoderFFmpeg.hpp"
 #endif
 
 #include "utils/parameters.hpp"
@@ -59,54 +58,63 @@ std::unique_ptr<Abstract2DMapEncoder> occupancyMapDSEncoder;
 std::unique_ptr<Abstract2DMapEncoder> geometryMapEncoder;
 std::unique_ptr<Abstract2DMapEncoder> attributeMapEncoder;
 
+bool usesEncoder(const std::string& encoderName) {
+    return p_->occupancyEncoderName == encoderName || p_->geometryEncoderName == encoderName || p_->attributeEncoderName == encoderName;
+}
+
+// The encoder names are checked by verifyConfig, FFmpeg included when the build does not have it.
+std::unique_ptr<Abstract2DMapEncoder> createEncoder(const ENCODER_TYPE& encoderType, const std::string& encoderName,
+                                                    [[maybe_unused]] const std::string& ffmpegCommandLine) {
+    if (encoderName == "Kvazaar") {
+        return std::make_unique<EncoderKvazaar>(encoderType);
+    }
+#if LINK_FFMPEG
+    if (encoderName == "FFmpeg") {
+        return std::make_unique<EncoderFFmpeg>(encoderType, ffmpegCommandLine);
+    }
+#endif
+    throw std::logic_error("Unknown 2D encoder '" + encoderName + "', refused by verifyConfig.");
+}
+
 }  // anonymous namespace
 
-void MapEncoding::initializeStaticParameters() {
-    if (p_->occupancyEncoderName == "Kvazaar" || p_->geometryEncoderName == "Kvazaar" || p_->attributeEncoderName == "Kvazaar") {
-        EncoderKvazaar::initializeLogCallback();
+bool MapEncoding::isFFmpegAvailable() {
 #if LINK_FFMPEG
-    } else if (p_->occupancyEncoderName == "FFmpeg" || p_->geometryEncoderName == "FFmpeg" || p_->attributeEncoderName == "FFmpeg") {
-        EncoderFFmpeg::initializeLogCallback();
+    return true;
+#else
+    return false;
 #endif
-    } else {
-        assert(false);
+}
+
+void MapEncoding::initializeStaticParameters() {
+    if (usesEncoder("Kvazaar")) {
+        EncoderKvazaar::initializeLogCallback();
     }
+#if LINK_FFMPEG
+    if (usesEncoder("FFmpeg")) {
+        EncoderFFmpeg::initializeLogCallback();
+    }
+#endif
 }
 
 void MapEncoding::initializeEncoderPointers() {
-    if (p_->occupancyEncoderName == "Kvazaar") {
-        occupancyMapDSEncoder = std::make_unique<EncoderKvazaar>(OCCUPANCY);
-#if LINK_FFMPEG
-    } else if (p_->occupancyEncoderName == "FFmpeg") {
-        occupancyMapDSEncoder = std::make_unique<EncoderFFmpeg>(OCCUPANCY, p_->occupancyFFmpegCodecName, "", p_->occupancyFFmpegCodecOptions,
-                                                                p_->occupancyFFmpegCodecParams);
-#endif
-    } else {
-        assert(false);
-    }
+    occupancyMapDSEncoder = createEncoder(OCCUPANCY, p_->occupancyEncoderName, p_->occupancyFFmpeg);
+    geometryMapEncoder = createEncoder(GEOMETRY, p_->geometryEncoderName, p_->geometryFFmpeg);
+    attributeMapEncoder = createEncoder(ATTRIBUTE, p_->attributeEncoderName, p_->attributeFFmpeg);
 
-    if (p_->geometryEncoderName == "Kvazaar") {
-        geometryMapEncoder = std::make_unique<EncoderKvazaar>(GEOMETRY);
-#if LINK_FFMPEG
-    } else if (p_->geometryEncoderName == "FFmpeg") {
-        geometryMapEncoder = std::make_unique<EncoderFFmpeg>(GEOMETRY, p_->geometryFFmpegCodecName, "", p_->geometryFFmpegCodecOptions,
-                                                             p_->geometryFFmpegCodecParams);
-#endif
-    } else {
-        assert(false);
-    }
-
-    if (p_->attributeEncoderName == "Kvazaar") {
-        attributeMapEncoder = std::make_unique<EncoderKvazaar>(ATTRIBUTE);
-#if LINK_FFMPEG
-    } else if (p_->attributeEncoderName == "FFmpeg") {
-        attributeMapEncoder = std::make_unique<EncoderFFmpeg>(ATTRIBUTE, p_->attributeFFmpegCodecName, "", p_->attributeFFmpegCodecOptions,
-                                                              p_->attributeFFmpegCodecParams);
-#endif
-    } else {
-        assert(false);
+    // The VPS signals one codec group for the three videos (ptl_profile_codec_group_idc).
+    const uint8_t occupancyGroup = occupancyMapDSEncoder->codecGroupIdc();
+    const uint8_t geometryGroup = geometryMapEncoder->codecGroupIdc();
+    const uint8_t attributeGroup = attributeMapEncoder->codecGroupIdc();
+    if (geometryGroup != occupancyGroup || attributeGroup != occupancyGroup) {
+        throw std::invalid_argument(
+            "The occupancy, geometry and attribute videos must use the same video codec, as V-PCC signals a single codec group for the three "
+            "videos. Their codec groups (0 AVC, 1 HEVC) are: occupancy " + std::to_string(occupancyGroup) + ", geometry " +
+            std::to_string(geometryGroup) + ", attribute " + std::to_string(attributeGroup) + ". Kvazaar codes HEVC.");
     }
 }
+
+uint8_t MapEncoding::codecGroupIdc() { return occupancyMapDSEncoder->codecGroupIdc(); }
 
 void MapEncoding::encodeGOFOccupancyMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("MAP ENCODING", "Encode occupancy maps of GOF " + std::to_string(gof->gofId) + ".\n");

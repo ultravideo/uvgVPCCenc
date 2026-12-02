@@ -49,6 +49,7 @@ public:
     EncoderKvazaar(const ENCODER_TYPE& encoderType) : Abstract2DMapEncoder(encoderType) {};
     static void initializeLogCallback();
     void encodeGOFMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) override;
+    uint8_t codecGroupIdc() const override { return 1; }  // HEVC Main10: Kvazaar codes HEVC Main and Main10 videos
 
 };
 

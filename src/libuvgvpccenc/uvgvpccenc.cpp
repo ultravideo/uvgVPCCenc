@@ -53,6 +53,7 @@
 #include <stdexcept>
 #include <string>
 #include <thread>
+#include <tuple>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -131,23 +132,27 @@ void verifyConfig() {
             "parameter is empty).");
     }
 
-    if (!((p_->occupancyEncoderName == "Kvazaar" && p_->geometryEncoderName == "Kvazaar" && p_->attributeEncoderName == "Kvazaar"))) {
-#if LINK_FFMPEG
-        if (p_->occupancyEncoderName == "FFmpeg" || p_->geometryEncoderName == "FFmpeg" || p_->attributeEncoderName == "FFmpeg") {
-            uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
-                                                               "FFmpeg is an experimental 2D encoder for uvgVPCC. Use at your own risk.\n");
-        } else {
-#endif
-            throw std::runtime_error(
-                "A single 2D encoder is currently supported : 'Kvazaar'. Here are the values used : occupancy encoder: '" +
-                p_->occupancyEncoderName + "',  geometry encoder: '" + p_->geometryEncoderName + "', attribute encoder: '" +
-                p_->attributeEncoderName +
-                "'. Moreover, you have to use the same 2D encoder for all maps (occupancy, geometry and attribute). This is due to the V3C "
-                "parameter 'CodecGroupIdc' that operate at GOF level. (Notice that a modification in vps.cpp could solve this issue).");
-#if LINK_FFMPEG
+    // Each map type has its own 2D encoder. An FFmpeg encoder exists only in a build with ENABLE_FFMPEG and takes its settings from the
+    // FFmpeg command line of its map; the three videos must share a V-PCC codec group (MapEncoding::initializeEncoderPointers).
+    const auto verifyMapEncoder = [](const std::string& mapName, const std::string& encoderName, const std::string& ffmpegCommandLine) {
+        if (encoderName == "FFmpeg" && !MapEncoding::isFFmpegAvailable()) {
+            throw std::invalid_argument("The " + mapName + " video is coded with FFmpeg ('" + mapName +
+                                        "EncoderName=FFmpeg'), but this build of uvgVPCCenc has no FFmpeg 2D encoder: configure it with "
+                                        "-DENABLE_FFMPEG=ON.");
         }
-#endif
-    }
+        if (encoderName == "FFmpeg" && ffmpegCommandLine.empty()) {
+            throw std::invalid_argument("The " + mapName + " video is coded with FFmpeg but the parameter '" + mapName +
+                                        "FFmpeg' is empty: it gives the encoder and its options, for example '" + mapName +
+                                        "FFmpeg=-c:v libx265 -preset medium'.");
+        }
+        if (encoderName != "FFmpeg" && !ffmpegCommandLine.empty()) {
+            throw std::invalid_argument("The parameter '" + mapName + "FFmpeg' is set but the " + mapName + " video is coded with " +
+                                        encoderName + ": add '" + mapName + "EncoderName=FFmpeg'.");
+        }
+    };
+    verifyMapEncoder("occupancy", p_->occupancyEncoderName, p_->occupancyFFmpeg);
+    verifyMapEncoder("geometry", p_->geometryEncoderName, p_->geometryFFmpeg);
+    verifyMapEncoder("attribute", p_->attributeEncoderName, p_->attributeFFmpeg);
 
     // Each map can have its own 2D encoder: the QP is checked against the range of the encoder of its map. Kvazaar accepts [0, 51] whatever
     // the bit depth (HM accepts down to -6 * (bitDepth - 8)). The occupancy map has no QP: it is always lossless.
@@ -171,24 +176,15 @@ void verifyConfig() {
             "VERIFY CONFIG", "The parameter 'maskedResidual' is used only with 'occupancyMaskEncoding'. It is ignored.\n");
     }
 
-    if (p_->occupancyMaskEncoding && (p_->geometryEncoderName != "Kvazaar" || p_->attributeEncoderName != "Kvazaar")) {
-        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
-            "VERIFY CONFIG", "The parameter 'occupancyMaskEncoding' is supported only by the Kvazaar encoder. It is ignored for the maps that "
-                             "are not encoded with Kvazaar.\n");
-    }
-
-    // Kvazaar is built for the bit depths 8 and 10 (KVZ_BIT_DEPTHS in dependencies/kvazaar/kvazaar.cmake).
-    auto verifyEncodingBitDepth = [](const std::string& encoderName, const std::string& bitDepthName, const size_t bitDepth) {
+    // Kvazaar is built for the bit depths 8 and 10 (KVZ_BIT_DEPTHS in dependencies/kvazaar/kvazaar.cmake). The FFmpeg videos are coded at
+    // 8 bits (adaptToFFmpegEncoders).
+    auto verifyEncodingBitDepth = [](const std::string& bitDepthName, const size_t bitDepth) {
         if (bitDepth != 8 && bitDepth != 10) {
             throw std::invalid_argument("The parameter '" + bitDepthName + "' (" + std::to_string(bitDepth) + ") must be 8 or 10.");
         }
-        if (bitDepth != 8 && encoderName != "Kvazaar") {
-            uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
-                "VERIFY CONFIG", "The parameter '" + bitDepthName + "' is supported only by the Kvazaar encoder. It is ignored.\n");
-        }
     };
-    verifyEncodingBitDepth(p_->geometryEncoderName, "geometryEncodingBitDepth", p_->geometryEncodingBitDepth);
-    verifyEncodingBitDepth(p_->attributeEncoderName, "attributeEncodingBitDepth", p_->attributeEncodingBitDepth);
+    verifyEncodingBitDepth("geometryEncodingBitDepth", p_->geometryEncodingBitDepth);
+    verifyEncodingBitDepth("attributeEncodingBitDepth", p_->attributeEncodingBitDepth);
 
     if (p_->sizeGOF > p_->maxConcurrentFrames) {
         throw std::runtime_error("The parameter 'maxConcurrentFrames' (" + std::to_string(p_->maxConcurrentFrames) +
@@ -715,6 +711,98 @@ void verifyRateConflicts() {
     }
 }
 
+// The 2D encoding parameters of uvgVPCCenc configure Kvazaar. A video coded with FFmpeg takes its 2D encoding settings from its FFmpeg
+// command line (occupancyFFmpeg, geometryFFmpeg, attributeFFmpeg) only, so:
+// - a 2D encoding parameter set by the application for such a video would be ignored: it is a configuration error, as 'rate', which sets
+//   the QPs of the geometry and attribute videos;
+// - the 2D encoding values of the preset are adapted where they change the maps or their signalling, with an INFO message.
+// The command line itself is checked by the FFmpeg encoder (EncoderFFmpeg), except the lossless coding of the occupancy video.
+void adaptToFFmpegEncoders() {
+    const auto refuse = [](const std::string& name, const std::string& reason) {
+        if (apiInputParameters.find(name) != apiInputParameters.end()) {
+            uvgutils::Logger::log<uvgutils::LogLevel::ERROR>("API", "The parameter '" + name + "' is set while " + reason + "\n");
+            errorInAPI = true;
+        }
+    };
+    // A preset value that does not fit the FFmpeg videos is replaced.
+    const auto adaptPresetValue = [](const std::string& name, const std::string& value, const std::string& reason) {
+        if (apiInputParameters.find(name) == apiInputParameters.end()) {
+            setParameterValue(name, value, true);
+            uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The parameter '" + name + "' is set to " + value + " " + reason + "\n");
+        }
+    };
+    // The value of a refused parameter is replaced as well, when errorsAreFatal=false lets the encoding run.
+    const auto replaceValue = [&adaptPresetValue](const std::string& name, const std::string& value, const std::string& reason) {
+        if (apiInputParameters.find(name) != apiInputParameters.end()) {
+            setParameterValue(name, value, true);
+        }
+        adaptPresetValue(name, value, reason);
+    };
+
+    const std::array<std::pair<std::string, std::string>, 3> mapEncoders{
+        {{"occupancy", p_->occupancyEncoderName}, {"geometry", p_->geometryEncoderName}, {"attribute", p_->attributeEncoderName}}};
+    for (const auto& [map, encoderName] : mapEncoders) {
+        if (encoderName != "FFmpeg") {
+            continue;
+        }
+        for (const std::string setting : {"EncodingPreset", "EncodingQp", "EncodingIsLossless", "EncodingBitDepth"}) {
+            refuse(map + setting, "the " + map + " video is coded with FFmpeg, which takes its 2D encoding settings from '" + map +
+                                      "FFmpeg' only: give this setting in the FFmpeg command line (see the README).");
+        }
+    }
+    if (p_->occupancyEncoderName == "FFmpeg") {
+        uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
+            "API", "The occupancy video is coded with FFmpeg: its command line must make a lossless coding (with libx265: "
+                   "'-x265-params lossless=1'). uvgVPCCenc does not check it, and a decoder reconstructs the occupancy map of a lossy "
+                   "video without notice.\n");
+    }
+
+    const bool geometryFFmpeg = p_->geometryEncoderName == "FFmpeg";
+    const bool attributeFFmpeg = p_->attributeEncoderName == "FFmpeg";
+    if (geometryFFmpeg || attributeFFmpeg) {
+        refuse("rate", "the geometry or attribute video is coded with FFmpeg: 'rate' sets the QPs of the Kvazaar videos. Set "
+                       "'occupancyMapDSResolution', the QP of a Kvazaar video with its parameter (geometryEncodingQp, "
+                       "attributeEncodingQp), and the QP of an FFmpeg video in its command line (see the README for the CTC rates).");
+        if (p_->bypassBgFill) {
+            adaptPresetValue("bypassBgFill", "false",
+                             "instead of the preset value: an FFmpeg encoder codes the unoccupied blocks of the maps, which the background "
+                             "filling makes cheap.");
+        }
+    }
+    for (const auto& [map, isFFmpeg, bitDepth] : {std::tuple{std::string("geometry"), geometryFFmpeg, p_->geometryEncodingBitDepth},
+                                                  std::tuple{std::string("attribute"), attributeFFmpeg, p_->attributeEncodingBitDepth}}) {
+        if (isFFmpeg && bitDepth != 8) {
+            replaceValue(map + "EncodingBitDepth", "8", "instead of the preset value: the FFmpeg encoders code the maps at 8 bits.");
+        }
+    }
+    if (geometryFFmpeg && p_->geometryEncodingIsLossless) {
+        uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
+            "API", "The preset codes the geometry video losslessly: give the lossless option in 'geometryFFmpeg'.\n");
+    }
+    if (attributeFFmpeg && p_->attributeEncodingIsLossless) {
+        uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
+            "API", "The preset codes the attribute video losslessly: give the lossless option in 'attributeFFmpeg'.\n");
+    }
+
+    // The occupancy-masked coding is a Kvazaar feature, used by the geometry and attribute videos.
+    if (geometryFFmpeg && attributeFFmpeg) {
+        const std::string reason = "neither the geometry nor the attribute video is coded with Kvazaar, the only 2D encoder that uses it.";
+        refuse("occupancyMaskEncoding", reason);
+        refuse("maskedResidual", reason);
+        if (p_->occupancyMaskEncoding) {
+            replaceValue("occupancyMaskEncoding", "false", "instead of the preset value: " + reason);
+        }
+        if (p_->maskedResidual != "pocs") {
+            replaceValue("maskedResidual", "pocs", "(its default value) instead of the preset value: occupancyMaskEncoding is false.");
+        }
+    }
+    if (p_->occupancyEncoderName == "FFmpeg" && geometryFFmpeg && attributeFFmpeg) {
+        const std::string reason = "no video is coded with Kvazaar, the only 2D encoder that uses it.";
+        refuse("sizeGOP2DEncoding", reason);
+        refuse("encoderInfoSEI", reason);
+    }
+}
+
 void parseUvgvpccParameters() {
     // Special parameters need to be handle first
     setLogParameters();
@@ -733,6 +821,7 @@ void parseUvgvpccParameters() {
         setParameterValue(paramPair.first, paramPair.second, false);
     }
     verifyRateConflicts();
+    adaptToFFmpegEncoders();
 
     if (p_->nbThreads == 0) {
         const std::string detectedThreadNumber = std::to_string(std::thread::hardware_concurrency());
@@ -806,7 +895,12 @@ void parseUvgvpccParameters() {
         const size_t gqp = p_->geometryEncodingQp;
         const size_t aqp = p_->attributeEncodingQp;
         const size_t oqp = p_->occupancyMapDSResolution;
-        if (p_->blockSizeBBPE == 0) {
+        if (p_->blockSizeBBPE == 0 && (p_->geometryEncoderName == "FFmpeg" || p_->attributeEncoderName == "FFmpeg")) {
+            setParameterValue("blockSizeBBPE", "8", false);
+            uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
+                "API", "'blockSizeBBPE' is 0 (default value), which chooses it from the rate, but a QP is set in an FFmpeg command line: "
+                       "'blockSizeBBPE' is set to 8. Set it to the value of the CTC rate the QPs follow (see the README).\n");
+        } else if (p_->blockSizeBBPE == 0) {
              uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>(
                     "API", "'attributeBgFill' is set to 'bbpe' and 'blockSizeBBPE' is set to 0 (default value). The 'blockSizeBBPE' therefore depends on the selected rate.\n");
             if (gqp == 32 && aqp == 42 && oqp == 4) {setParameterValue("blockSizeBBPE", "16", false);}
