@@ -1,0 +1,360 @@
+From 66657ed1bbeafab60b1b47af688969ed56ef2179 Mon Sep 17 00:00:00 2001
+From: Marko Viitanen <fador@iki.fi>
+Date: Wed, 2 Dec 2026 09:56:20 +0200
+Subject: [PATCH] Make the strategy initialization thread-safe and run it only
+ once
+
+Every kvazaar_open() called kvz_strategyselector_init(), which rewrote the
+process-global strategy function pointers, the hardware flags and the
+strategy counters while encoders opened earlier (possibly in other
+threads) were already encoding through them. Opening encoders from
+several threads concurrently raced in the same way.
+
+kvz_strategyselector_init() now takes a statically initialized pthread
+mutex (PTHREAD_MUTEX_INITIALIZER) and selects the strategies only on the
+first successful call; later calls just return 1. The Windows pthread
+threadwrapper gains PTHREAD_MUTEX_INITIALIZER support: such a mutex is
+created on its first lock, installed with an atomic compare-exchange.
+The lock also publishes the pointers to every thread that has returned
+from the init and the threads it creates, so the hot path still calls
+through the same plain global pointers with no locks, atomics or extra
+indirection. Each bit depth of a multilib build has its own lock and
+state, as strategyselector.c is compiled once per bit depth.
+
+Semantics: the first initialization wins. If a later encoder asks for a
+different cpuid setting (--no-cpuid in only some encoders), the existing
+strategies are kept and a note is printed when logging is enabled.
+Switching them would race with the running encoders, and the SIMD
+strategies are bit-exact with the generic ones (strategy_diff_tests;
+encoding with and without --no-cpuid gives identical bitstreams for
+ultrafast, medium and veryslow), so this affects only speed. The
+KVAZAAR_OVERRIDE_* environment variables are likewise read only on the
+first initialization. A failed initialization is retried on the next
+call. The "Available/In use" counters no longer grow with every open.
+
+Also fixed in the same open/encode path:
+- array_checksum_generic4/8 filled their x^y mask tables lazily on the
+  first call, racing between encoders (and between frames of one encoder
+  with OWF). The tables are now filled when the nal strategies are
+  registered, i.e. once under the lock.
+- kvz_close_rdcost_outfiles() skipped the last QP's file and mutex and
+  did not reset the closed FILE pointers.
+
+Tested on Linux (gcc) with a program that opens encoders from several
+threads concurrently via the public API and encodes a few frames each.
+ThreadSanitizer, 6 threads x 3 rounds, simultaneous or staggered opens,
+with and without mixed --no-cpuid: 2-33 race reports before depending on
+the open timing (strategyselector init, register, set_hardware_flags,
+choose_for, array_checksum_generic8), 0 after in all four
+configurations. helgrind, 3 threads: 140 "Possible data race" reports
+before (including the pointer writes vs. the reads in
+get_coeff_cabac_cost, kvz_search_cu_intra, ...), 0 after.
+
+Bitstreams are byte-identical before/after (832x480, 10 frames:
+ultrafast, medium, veryslow, --hash md5, --no-cpuid, 10-bit), and the
+MSVC Release build produces the same bitstream. On Windows (MSVC, the
+threadwrapper), the same multi-encoder program with 8 threads x 3 rounds
+and mixed --no-cpuid runs cleanly, and an encode decodes in HM. Callgrind, medium,
+3 frames, single thread: 931,129,331 vs 931,129,154 Ir; the hot
+functions have identical instruction counts. Wall time medium
+10 frames: 0.361 s vs 0.360 s (avg of 5, within noise). kvazaar_tests
+(including strategy_diff_tests) pass.
+
+closes #444
+---
+ src/rdo.c                            |  9 ++--
+ src/strategies/generic/nal-generic.c | 53 ++++++++++------------
+ src/strategyselector.c               | 68 ++++++++++++++++++++++++++--
+ src/threadwrapper/include/pthread.h  |  4 ++
+ src/threadwrapper/src/pthread.cpp    | 24 +++++++++-
+ 5 files changed, 118 insertions(+), 40 deletions(-)
+
+diff --git a/src/rdo.c b/src/rdo.c
+index 4bfb678c..be4066ae 100644
+--- a/src/rdo.c
++++ b/src/rdo.c
+@@ -1146,14 +1146,13 @@ void kvz_close_rdcost_outfiles(void)
+ {
+   int i;
+ 
+-  for (i = 0; i < RD_SAMPLING_MAX_LAST_QP; i++) {
++  // kvz_init_rdcost_outfiles opens files for QPs 0..RD_SAMPLING_MAX_LAST_QP.
++  for (i = 0; i <= RD_SAMPLING_MAX_LAST_QP; i++) {
+     FILE *curr = fastrd_learning_outfile[i];
+-    pthread_mutex_t *curr_mtx = outfile_mutex + i;
+     if (curr != NULL) {
+       fclose(curr);
++      fastrd_learning_outfile[i] = NULL;
+     }
+-    if (curr_mtx != NULL) {
+-      pthread_mutex_destroy(curr_mtx);
+-    }
++    pthread_mutex_destroy(outfile_mutex + i);
+   }
+ }
+diff --git a/src/strategies/generic/nal-generic.c b/src/strategies/generic/nal-generic.c
+index 075c8264..f2f2ea33 100644
+--- a/src/strategies/generic/nal-generic.c
++++ b/src/strategies/generic/nal-generic.c
+@@ -80,6 +80,25 @@ static void array_checksum_generic(const kvz_pixel* data,
+   checksum_out[3] = (checksum) & 0xff;
+ }
+ 
++// Byte tables of x ^ y for the checksum masks, read as 4 or 8 bytes at a
++// time. Filled once in kvz_strategy_register_nal_generic (under the
++// strategy selector lock) instead of lazily on first use, which was a data
++// race between encoders and frames computing checksums concurrently.
++static uint32_t ckmap4[64*256];
++static uint64_t ckmap8[32*256];
++
++static void init_ckmaps(void)
++{
++  uint8_t * const ckmap4_uint8 = (uint8_t*)ckmap4;
++  uint8_t * const ckmap8_uint8 = (uint8_t*)ckmap8;
++  for (int y = 0; y < 256; ++y) {
++    for (int x = 0; x < 256; ++x) {
++      ckmap4_uint8[y*256+x] = (uint8_t)(x^y);
++      ckmap8_uint8[y*256+x] = (uint8_t)(x^y);
++    }
++  }
++}
++
+ static void array_checksum_generic4(const kvz_pixel* data,
+                                    const int height, const int width,
+                                    const int stride,
+@@ -87,31 +106,17 @@ static void array_checksum_generic4(const kvz_pixel* data,
+   uint32_t checksum = 0;
+   int y, x, xp;
+   
+-  static uint8_t ckmap_initialized = 0;
+-  static uint32_t ckmap[64*256];
+-
+   //TODO: add 10-bit support
+   if(bitdepth != 8) {
+     array_checksum_generic(data, height, width, stride,checksum_out, bitdepth);
+     return;
+   }
+-  if (!ckmap_initialized) {
+-    uint8_t * const ckmap_uint8 = (uint8_t*)&ckmap;
+-    int x, y;
+-    for (y = 0; y < 256; ++y) {
+-      for (x = 0; x < 256; ++x) {
+-        ckmap_uint8[y*256+x] = x^y;
+-      }
+-    }
+-    ckmap_initialized = 1;
+-  }
+-
+   assert(SEI_HASH_MAX_LENGTH >= 4);
+ 
+   for (y = 0; y < height; ++y) {
+     for (xp = 0; xp < width/4; ++xp) {
+       const int x = xp * 4;
+-      const uint32_t mask = ckmap[(xp&63)+64*(y&255)] ^ (((x >> 8) ^ (y >> 8)) * 0x1010101);
++      const uint32_t mask = ckmap4[(xp&63)+64*(y&255)] ^ (((x >> 8) ^ (y >> 8)) * 0x1010101);
+       const uint32_t cksumbytes = (*((uint32_t*)(&data[(y * stride) + x]))) ^ mask;
+       checksum += ((cksumbytes >> 24) & 0xff) + ((cksumbytes >> 16) & 0xff) + ((cksumbytes >> 8) & 0xff) + (cksumbytes & 0xff);
+     }
+@@ -135,25 +140,11 @@ static void array_checksum_generic8(const kvz_pixel* data,
+   uint32_t checksum = 0;
+   int y, x, xp;
+   
+-  static uint8_t ckmap_initialized = 0;
+-  static uint64_t ckmap[32*256];
+-  
+   //TODO: add 10-bit support
+   if(bitdepth != 8) {
+     array_checksum_generic(data, height, width, stride,checksum_out, bitdepth);
+     return;
+   }
+-  if (!ckmap_initialized) {
+-    uint8_t * const ckmap_uint8 = (uint8_t*)&ckmap;
+-    int x, y;
+-    for (y = 0; y < 256; ++y) {
+-      for (x = 0; x < 256; ++x) {
+-        ckmap_uint8[y*256+x] = x^y;
+-      }
+-    }
+-    ckmap_initialized = 1;
+-  }
+-
+   assert(SEI_HASH_MAX_LENGTH >= 4);
+ 
+   for (y = 0; y < height; ++y) {
+@@ -166,7 +157,7 @@ static void array_checksum_generic8(const kvz_pixel* data,
+     }
+     for (xp = 0; xp < width/8; ++xp) {
+       const int x = xp * 8;
+-      const uint64_t mask = ckmap[(xp&31)+32*(y&255)] ^ ((uint64_t)((x >> 8) ^ (y >> 8)) * 0x101010101010101);
++      const uint64_t mask = ckmap8[(xp&31)+32*(y&255)] ^ ((uint64_t)((x >> 8) ^ (y >> 8)) * 0x101010101010101);
+       const uint64_t cksumbytes = (*((uint64_t*)(&data[(y * stride) + x]))) ^ mask;
+       checksum += ((cksumbytes >> 56) & 0xff) + ((cksumbytes >> 48) & 0xff) + ((cksumbytes >> 40) & 0xff) + ((cksumbytes >> 32) & 0xff) + ((cksumbytes >> 24) & 0xff) + ((cksumbytes >> 16) & 0xff) + ((cksumbytes >> 8) & 0xff) + (cksumbytes & 0xff);
+     }
+@@ -186,6 +177,8 @@ static void array_checksum_generic8(const kvz_pixel* data,
+ int kvz_strategy_register_nal_generic(void* opaque, uint8_t bitdepth) {
+   bool success = true;
+ 
++  init_ckmaps();
++
+   success &= kvz_strategyselector_register(opaque, "array_md5", "generic", 0, &array_md5_generic);
+   success &= kvz_strategyselector_register(opaque, "array_checksum", "generic", 0, &array_checksum_generic);
+   success &= kvz_strategyselector_register(opaque, "array_checksum", "generic4", 1, &array_checksum_generic4);
+diff --git a/src/strategyselector.c b/src/strategyselector.c
+index f49e1fac..0adf522d 100644
+--- a/src/strategyselector.c
++++ b/src/strategyselector.c
+@@ -42,24 +42,86 @@
+ #include <unistd.h>
+ #endif
+ 
++#include <pthread.h>
++
+ hardware_flags_t kvz_g_hardware_flags;
+ hardware_flags_t kvz_g_strategies_in_use;
+ hardware_flags_t kvz_g_strategies_available;
+ 
++/*
++ * The strategy function pointers and the hardware flags are process-global
++ * (one set per bit depth in a multilib build, as this file is compiled once
++ * per bit depth). Encoders may be opened concurrently from several threads,
++ * and while other encoders are already encoding through the pointers, so
++ * the strategies are initialized only once, under a lock, and never
++ * rewritten afterwards (issue #444).
++ *
++ * The lock is statically initialized, so creating it is not a race itself.
++ */
++static pthread_mutex_t strategyselector_lock = PTHREAD_MUTEX_INITIALIZER;
++
++// Protected by strategyselector_lock.
++static bool strategies_initialized = false;
++static int32_t strategies_initialized_cpuid = 0;
++
+ static void set_hardware_flags(int32_t cpuid, uint8_t logging);
+ static void* strategyselector_choose_for(const strategy_list_t * const strategies, const char * const strategy_type);
++static int strategyselector_init_once(int32_t cpuid, uint8_t bitdepth, uint8_t logging);
++
++/**
++ * \brief Initialize the strategies (the optimized function pointers).
++ *
++ * Thread-safe and idempotent: the first successful call selects the
++ * strategies, later calls only return 1. Opening an encoder therefore never
++ * rewrites the function pointers that other encoders are calling through.
++ * Because every call takes the lock, the pointers written by the first call
++ * are visible to every thread that has returned from this function and to
++ * the threads it creates afterwards, so the hot path keeps calling through
++ * plain global pointers without any synchronization.
++ *
++ * The first initialization wins: if a later call asks for a different cpuid
++ * setting (e.g. --no-cpuid in only one of the encoders), the strategies
++ * selected by the first call are kept. Switching them would race with the
++ * running encoders, and the optimized strategies give the same results as
++ * the generic ones, so this affects only speed, not the output. Likewise,
++ * the KVAZAAR_OVERRIDE_* environment variables are read only on the first
++ * initialization. A failed initialization is retried on the next call.
++ *
++ * \return 1 if successful, 0 otherwise.
++ */
++int kvz_strategyselector_init(int32_t cpuid, uint8_t bitdepth, uint8_t logging) {
++  int success = 1;
++
++  pthread_mutex_lock(&strategyselector_lock);
++  if (!strategies_initialized) {
++    success = strategyselector_init_once(cpuid, bitdepth, logging);
++    if (success) {
++      strategies_initialized = true;
++      strategies_initialized_cpuid = cpuid;
++    }
++  } else if (logging && !strategies_initialized_cpuid != !cpuid) {
++    fprintf(stderr, "Strategies were already initialized %s CPU feature detection "
++            "by another encoder in this process; keeping them.\n",
++            strategies_initialized_cpuid ? "with" : "without");
++  }
++  pthread_mutex_unlock(&strategyselector_lock);
+ 
+-//Strategies to include (add new file here)
++  return success;
++}
+ 
+ //Returns 1 if successful
+-int kvz_strategyselector_init(int32_t cpuid, uint8_t bitdepth, uint8_t logging) {
++static int strategyselector_init_once(int32_t cpuid, uint8_t bitdepth, uint8_t logging) {
+   const strategy_to_select_t *cur_strategy_to_select = strategies_to_select;
+   strategy_list_t strategies;
+   
+   strategies.allocated = 0;
+   strategies.count = 0;
+   strategies.strategies = NULL;
+-  
++
++  // Reset the counters in case an earlier initialization attempt failed.
++  FILL(kvz_g_strategies_available, 0);
++  FILL(kvz_g_strategies_in_use, 0);
++
+   set_hardware_flags(cpuid, logging);
+   
+   //Add new register function here
+diff --git a/src/threadwrapper/include/pthread.h b/src/threadwrapper/include/pthread.h
+index 3620f753..a1f8b626 100644
+--- a/src/threadwrapper/include/pthread.h
++++ b/src/threadwrapper/include/pthread.h
+@@ -32,6 +32,10 @@ typedef void* pthread_condattr_t;
+ typedef void* pthread_mutexattr_t;
+ typedef void* pthread_rwlockattr_t;
+ 
++// A statically initialized mutex is created on its first lock. It does not
++// need pthread_mutex_destroy().
++#define PTHREAD_MUTEX_INITIALIZER NULL
++
+ // Parameter names that have been commented away do nothing,
+ // as they are always null when the functions are used in Kvazaar.
+ 
+diff --git a/src/threadwrapper/src/pthread.cpp b/src/threadwrapper/src/pthread.cpp
+index 56e92f3d..e248c3d6 100644
+--- a/src/threadwrapper/src/pthread.cpp
++++ b/src/threadwrapper/src/pthread.cpp
+@@ -15,6 +15,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+ */
+ 
+ #include "pthread.h"
++#include <atomic>
+ #include <condition_variable>
+ #include <mutex>
+ #include <shared_mutex>
+@@ -82,13 +83,32 @@ int pthread_mutex_init(pthread_mutex_t* mutex, const pthread_mutexattr_t*) {
+     return 0;
+ }
+ 
++// Returns the mutex, creating it if it was initialized with
++// PTHREAD_MUTEX_INITIALIZER. Concurrent first lockers race to install their
++// mutex with a compare-exchange; the losers delete theirs.
++static std::mutex* get_mutex(pthread_mutex_t* mutex) {
++    static_assert(sizeof(std::atomic<void*>) == sizeof(pthread_mutex_t) &&
++                  ATOMIC_POINTER_LOCK_FREE == 2,
++                  "pthread_mutex_t must be usable as std::atomic<void*>");
++    std::atomic<void*>* ptr = reinterpret_cast<std::atomic<void*>*>(mutex);
++    void* existing = ptr->load(std::memory_order_acquire);
++    if (existing) return static_cast<std::mutex*>(existing);
++
++    std::mutex* created = new std::mutex();
++    if (ptr->compare_exchange_strong(existing, created, std::memory_order_acq_rel)) {
++        return created;
++    }
++    delete created;
++    return static_cast<std::mutex*>(existing);
++}
++
+ int pthread_mutex_lock(pthread_mutex_t* mutex) {
+-    static_cast<std::mutex*>(*mutex)->lock();
++    get_mutex(mutex)->lock();
+     return 0;
+ }
+ 
+ int pthread_mutex_unlock(pthread_mutex_t* mutex) {
+-    static_cast<std::mutex*>(*mutex)->unlock();
++    get_mutex(mutex)->unlock();
+     return 0;
+ }
+ 
+-- 
+2.43.0
+

@@ -11,6 +11,7 @@ set(uvgVPCCenc_URL "https://github.com/ultravideo/uvgVPCCenc")
 # Kvazaar with kvz_picture::data_mask support (branch mask_pocs_16bit_master), needed by occupancyMaskEncoding.
 set(KVAZAAR_REPO_URL "git@gitlab.tuni.fi:cs/ultravideo/kvazaar.git" CACHE STRING "Kvazaar git repository")
 set(KVAZAAR_REPO_TAGS "d9da4ad05d3fba021adbf0944887921cdd43609e" CACHE STRING "Kvazaar git commit, tag or branch")
+set(KVAZAAR_EXTRA_FLAGS "" CACHE STRING "Extra C and C++ compiler flags of Kvazaar, such as a sanitizer (tsan preset)")
 
 # Third-party header-only / lightweight dependencies
 # miniply has no versioned tags; pin to a specific commit for reproducibility.
