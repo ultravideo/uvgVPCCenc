@@ -292,12 +292,12 @@ void PatchPacking::packPatches(const std::shared_ptr<uvgvpcc_enc::FrameContext>&
 /// Intra packing of all the patches of a frame (AI, or LD without constrained patch packing): one job per frame.
 void PatchPacking::frameIntraPatchPacking(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING", "Intra pack patches of frame " + std::to_string(frame->frameId) + ".\n");
-    std::vector<uint8_t> packingGrid(newPackingGridSize(frame), 0);
+    std::vector<uint8_t> packingGrid(packingGridCellCount(frame), 0);
     packPatches(frame, *frame->patchList, packingGrid, GridMark::PatchBlocks, nullptr);
 }
 
-/// Size of a cleared packing grid for the current map height of a frame.
-size_t PatchPacking::newPackingGridSize(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame) {
+/// Number of cells (packing blocks) of the packing grid of a frame, for its current map height.
+size_t PatchPacking::packingGridCellCount(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame) {
     return (p_->mapWidth / p_->patchPackingBlockSize) * (frame->mapHeight / p_->patchPackingBlockSize);
 }
 
@@ -425,7 +425,7 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
         uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING",
                                                          "Intra pack patches of frame " + std::to_string(firstFrame->frameId) +
                                                              " as it is the only frame within the GOF " + std::to_string(gof->gofId) + ".\n");
-        std::vector<uint8_t> packingGrid(newPackingGridSize(firstFrame), 0);
+        std::vector<uint8_t> packingGrid(packingGridCellCount(firstFrame), 0);
         packPatches(firstFrame, *firstFrame->patchList, packingGrid, GridMark::PatchBlocks, nullptr);
         return;
     }
@@ -477,7 +477,7 @@ void PatchPacking::gofPatchPacking(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH PACKING",
                                                      "Intra pack patches of the union patches of GOF " + std::to_string(gof->gofId) + ".\n");
     {
-        std::vector<uint8_t> unionPackingGrid(newPackingGridSize(firstFrame), 0);
+        std::vector<uint8_t> unionPackingGrid(packingGridCellCount(firstFrame), 0);
         packPatches(firstFrame, unionPatches, unionPackingGrid, GridMark::FullRectangle, nullptr);
     }
     assert(firstFrame->mapHeight >= 1);
@@ -565,7 +565,7 @@ void PatchPacking::frameConstrainedPatchPacking(const std::shared_ptr<uvgvpcc_en
     for (size_t patchIdx = 0; patchIdx < patchList.size(); ++patchIdx) {
         patchList[patchIdx].matchingIndex_ = patchIdx;
     }
-    std::vector<uint8_t> packingGrid(newPackingGridSize(frame), 0);
+    std::vector<uint8_t> packingGrid(packingGridCellCount(frame), 0);
     if (previousFrame == nullptr) {
         packPatches(frame, patchList, packingGrid, GridMark::PatchBlocks, nullptr);
         return;

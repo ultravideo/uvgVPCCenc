@@ -60,7 +60,7 @@ class PatchPacking {
     static void placeChainPatches(const std::vector<uvgvpcc_enc::Patch>& unionPatches,
                                   const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, std::span<uvgvpcc_enc::Patch> chainPatches,
                                   std::vector<uint8_t>& packingGrid);
-    static size_t newPackingGridSize(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame);
+    static size_t packingGridCellCount(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame);
     static bool findPatchLocation(size_t gridWidth, size_t gridHeight, size_t& maxPatchHeightBlk,
                                   uvgvpcc_enc::Patch& patch, const std::vector<uint8_t>& packingGrid);
     static bool checkLocation(size_t gridWidth, size_t gridHeight, size_t posOMu, size_t posOMv,
