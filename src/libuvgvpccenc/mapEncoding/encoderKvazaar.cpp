@@ -348,7 +348,8 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const size_t& width, con
 
 void encodeVideoKvazaar(const std::vector<std::reference_wrapper<std::vector<uint8_t>>>& mapList,
                         const std::vector<const std::vector<uint8_t>*>& maskList, kvz_api* api, kvz_config* config, const size_t width,
-                        const size_t height, std::vector<uint8_t>& bitstream, const std::string& encoderName, const size_t bitDepth) {
+                        const size_t height, std::vector<uint8_t>& bitstream, const std::string& encoderName, const size_t bitDepth,
+                        const bool shareMaps) {
     kvazaarThreadLog().clear();
     kvz_encoder* cpu_enc = api->encoder_open(config);
     if (cpu_enc == nullptr) {
@@ -371,7 +372,10 @@ void encodeVideoKvazaar(const std::vector<std::reference_wrapper<std::vector<uin
 
             // All maps are already converted to YUV420 at this moment, even occupancy and geometry maps.
             std::vector<uint8_t>& map = mapList[frameCountIn].get();
-            if (bitDepth == 8) {
+            if (bitDepth == 8 && !shareMaps) {
+                assert(pic->stride == static_cast<int32_t>(width));
+                std::memcpy(pic->fulldata, map.data(), sizeMap + (sizeMap >> 1U));
+            } else if (bitDepth == 8) {
                 pic->y = pic->data[0] = map.data();
                 pic->u = pic->data[1] = &map[sizeMap];
                 pic->v = pic->data[2] = &map[sizeMap + (sizeMap >> 2U)];
@@ -465,7 +469,13 @@ void EncoderKvazaar::encodeGOFMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
 
     std::vector<uint8_t>& bitstream = getBitstream(gof, encoderType_);
 
-    encodeVideoKvazaar(mapList, maskList, api, config, width, height, bitstream, encoderName, bitDepth);
+    // The 8-bit maps are given to Kvazaar without a copy, except the occupancy maps when the geometry and attribute videos read them
+    // for their masks (occupancyMaskEncoding). In lossless without a mask, Kvazaar reconstructs into its source picture (its
+    // reconstructed picture is a reference to the source, kvz_image_copy_ref in encoder_set_source_picture), so it writes into the
+    // occupancy maps while the geometry and attribute encoders read them: a data race, even though the written values are the same.
+    // Permanent: Kvazaar may use its source picture as it does; giving it the maps without a copy is the uvgVPCCenc choice.
+    const bool shareMaps = !(encoderType_ == OCCUPANCY && p_->occupancyMaskEncoding);
+    encodeVideoKvazaar(mapList, maskList, api, config, width, height, bitstream, encoderName, bitDepth, shareMaps);
 
     api->config_destroy(config);
 
