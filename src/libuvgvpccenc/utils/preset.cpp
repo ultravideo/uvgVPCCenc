@@ -63,9 +63,9 @@ Preset preset_ultrafast = {
     {"LPSminNAPValuePerCC", "150"},
     {"PSMaxPropagationDistance", "1"},
 
-    {"occupancyEncodingPreset", "ultrafast"},
-    {"geometryEncodingPreset", "ultrafast"},
-    {"attributeEncodingPreset", "ultrafast"},
+    {"occupancyEncodingPreset", "superfast"},
+    {"geometryEncodingPreset", "superfast"},
+    {"attributeEncodingPreset", "superfast"},
     {"occupancyMaskEncoding", "True"},
     {"bypassBgFill", "True"},
     {"maskedResidual", "mean"},
@@ -121,6 +121,8 @@ Preset preset_fast = {
     {"PSMaxPropagationDistance", "1"},
     {"occupancyEncodingPreset", "fast"},
     {"geometryEncodingPreset", "fast"},
+    // Larger geometry inter blocks with the rd 0 mode decision of this Kvazaar preset (see geometryEncodingPuDepthInter)
+    {"geometryEncodingPuDepthInter", "1-2"},
     {"attributeEncodingPreset", "fast"},
     {"occupancyMaskEncoding", "True"},
     {"bypassBgFill", "True"},
@@ -150,6 +152,8 @@ Preset preset_medium = {
     {"PSMaxPropagationDistance", "1"},
     {"occupancyEncodingPreset", "medium"},
     {"geometryEncodingPreset", "medium"},
+    // Larger geometry inter blocks with the rd 0 mode decision of this Kvazaar preset (see geometryEncodingPuDepthInter)
+    {"geometryEncodingPuDepthInter", "0-2"},
     {"attributeEncodingPreset", "medium"},
     {"occupancyMaskEncoding", "True"},
     {"bypassBgFill", "True"},
@@ -171,9 +175,9 @@ Preset preset_slow = {
     {"geoBitDepthShiftRS", "1"},
 
     {"applyRSOnInternalVoxels", "True"},
-    {"refineSegmentationMaxNNVoxelDistanceLUT", "5"},
+    {"refineSegmentationMaxNNVoxelDistanceLUT", "7"},
     {"refineSegmentationLambda", "3.2"},
-    {"refineSegmentationIterationCount", "10"},
+    {"refineSegmentationIterationCount", "16"},
 
     {"LPSminNAPValuePerCC", "50"},
     {"PSMaxPropagationDistance", "1"},
@@ -194,6 +198,7 @@ Preset preset_slow = {
 };
 
 Preset preset_veryslow = { 
+    {"useSBPA", "False"},  // the reference PPI attribution (normals): slower than SBPA, better
     {"sizeGOF", "16"},
     {"groupDilation", "True"},
     {"doubleLayer", "True"},
@@ -203,7 +208,7 @@ Preset preset_veryslow = {
     {"applyRSOnInternalVoxels", "True"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
     {"refineSegmentationLambda", "2.8"},
-    {"refineSegmentationIterationCount", "16"},
+    {"refineSegmentationIterationCount", "20"},
 
     {"LPSminNAPValuePerCC", "50"},
     {"PSMaxPropagationDistance", "1"}, // TODO(lf): put it out, just for nearlossless ?
