@@ -122,6 +122,9 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const MapVideo& video, c
     }
     setKvazaarOption(api, config, "threads", std::to_string(video.nbThreads));
     setKvazaarOption(api, config, "preset", video.preset);
+    if (encoderType == GEOMETRY && !p_->geometryEncodingPuDepthInter.empty()) {
+        setKvazaarOption(api, config, "pu-depth-inter", p_->geometryEncodingPuDepthInter);
+    }
 
     if (video.qp) {
         setKvazaarOption(api, config, "qp", std::to_string(*video.qp));

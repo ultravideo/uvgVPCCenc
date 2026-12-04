@@ -217,6 +217,16 @@ void verifyConfig() {
                                  "within the encoderKvazaar.cpp file directly.");
     }
 
+    if (!p_->geometryEncodingPuDepthInter.empty()) {
+        // One depth range for all the pictures, the form uvgVPCCenc passes to Kvazaar (pu-depth-inter also takes one range per GOP layer)
+        const std::string& depths = p_->geometryEncodingPuDepthInter;
+        if (!std::regex_match(depths, std::regex("[0-3]-[0-3]")) || depths[0] > depths[2]) {
+            throw std::runtime_error("The parameter 'geometryEncodingPuDepthInter' has been set to '" + depths +
+                                     "': it takes a range 'min-max' of inter block depths, with 0 <= min <= max <= 3 (0 for 64x64 blocks, 3 "
+                                     "for 8x8 blocks), or nothing to keep the value of the Kvazaar preset.");
+        }
+    }
+
     if ((p_->geometryEncodingMode == "LD" || p_->attributeEncodingMode == "LD") && p_->interPatchPacking) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
             "VERIFY CONFIG",
@@ -749,6 +759,9 @@ void adaptToFFmpegEncoders() {
             refuse(map + setting, "the " + map + " video is coded with FFmpeg, which takes its 2D encoding settings from '" + map +
                                       "FFmpeg' only: give this setting in the FFmpeg command line (see the README).");
         }
+    }
+    if (p_->geometryEncoderName == "FFmpeg") {
+        refuse("geometryEncodingPuDepthInter", "the geometry video is coded with FFmpeg: this Kvazaar setting does not apply to it.");
     }
     if (p_->occupancyEncoderName == "FFmpeg") {
         uvgutils::Logger::log<uvgutils::LogLevel::INFO>(

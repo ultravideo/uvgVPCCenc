@@ -354,6 +354,15 @@ struct Parameters {
     size_t geometryEncodingQp;
     /// Kvazaar preset.
     std::string geometryEncodingPreset;
+    /// Depths of the inter prediction blocks of the geometry video ("min-max", 0 for 64x64 to 3 for 8x8), the Kvazaar option
+    /// pu-depth-inter, instead of the value of the Kvazaar preset; empty keeps the preset value.
+    /// Why the geometry only: a geometry map is a depth that is smooth inside a patch and jumps at the patch edges, unlike the textured
+    /// attribute map. With rd 0 (the Kvazaar presets up to medium), Kvazaar chooses the partitions from SATD and a coarse bit estimate,
+    /// which picks 8x8 inter blocks on the geometry where larger blocks code it with fewer bits at the same quality; stopping at 16x16
+    /// makes the geometry video cheaper, the reconstruction better and the encoding faster. On the attribute video the 8x8 inter blocks
+    /// are worth their cost, and with rd 1 and above (slow, veryslow) the rate-distortion decision already avoids the useless ones, so
+    /// neither needs this limit.
+    std::string geometryEncodingPuDepthInter;
     /// Bit depth at which Kvazaar codes the geometry video (8 or 10), signalled in the HEVC SPS: the prediction and the reconstruction
     /// run at this bit depth. The geometry maps stay 8-bit (V3C nominal 2D bit depth 8): their samples are scaled to this bit depth
     /// at the Kvazaar input, as HM does from InputBitDepth 8 to InternalBitDepth; the VPS signals this alignment (gi_geometry_MSB_align_flag).

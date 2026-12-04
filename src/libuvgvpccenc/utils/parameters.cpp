@@ -175,6 +175,7 @@ void initializeParameterMap(Parameters& param) {
         {"geometryEncodingPreset",
          {STRING, "ultrafast,superfast,veryfast,faster,fast,medium,slow,slower,veryslow", &param.geometryEncodingPreset}},
         {"geometryEncodingBitDepth", {UINT, "", &param.geometryEncodingBitDepth}},
+        {"geometryEncodingPuDepthInter", {STRING, "", &param.geometryEncodingPuDepthInter}},
         {"geometryFFmpeg", {STRING, "", &param.geometryFFmpeg}},
 
 // Attribute map
