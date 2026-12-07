@@ -90,8 +90,15 @@ bool isPresetRdBelow2(const std::string& preset) {
 
 // Low-delay GOP: each picture refers to previous pictures only. In double layer, the near and far layers of a frame are consecutive
 // pictures; "lp-g2d2t2" makes each near layer refer to the previous near layer and each far layer refer to its own near layer, the far
-// layers being non-reference pictures with a higher QP, the TMC2 LD structure (hm/ctc-hm-geometry-ld.cfg and hm/ctc-hm-attribute-ld.cfg:
+// layers being non-reference pictures, the reference structure of TMC2 LD (hm/ctc-hm-geometry-ld.cfg and hm/ctc-hm-attribute-ld.cfg:
 // GOPSize 2, references -1 and -2). With one picture per frame, "lp-g8d4t1" is a P chain with four QP layers.
+// The QPs differ from TMC2 LD. Kvazaar adds the layer of the picture to the QP of every low-delay picture (qp_offset = layer, at least
+// 1), and kvz_config_process_lp_gop does not reset the QP model terms (qp_model_offset, qp_model_scale) of the GOP table loaded before
+// it, the RA16 table of the Kvazaar defaults: some pictures get a higher QP than their layer gives. In double layer, the near layers end
+// with a higher QP than the far layers, the reverse of TMC2, which keeps the geometry at the nominal QP and codes the attribute far
+// layers above the near layers. No Kvazaar option sets these offsets. To check: the README of Kvazaar gives +1 to every picture of
+// "lp-g8d1t1" ("LP-GOP syntax"), while the Kvazaar command line with "--gop lp-g2d1t1" prints a higher QP for the second picture of
+// each GOP, growing with the nominal QP as the QP model term of the second entry of kvz_gop_ra16 (src/gop.h).
 std::string lowDelayGOP(const size_t picturesPerFrame) {
     return picturesPerFrame == 2 ? "lp-g2d2t2" : "lp-g8d4t1";
 }
@@ -142,6 +149,20 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const MapVideo& video, c
     }
     setKvazaarOption(api, config, "input-format", "P420");
 
+    // QP of each picture: the nominal QP plus the offsets of the Kvazaar GOP, which sees the near and far layers of a frame as two
+    // pictures of an ordinary video. They differ from the CTC HM configurations of TMC2:
+    // - AI: every picture at the nominal QP; TMC2 codes the attribute far layers above the near layers.
+    // - RA: the QP hierarchy of the Kvazaar GOP (8 or 16 pictures), where the far layers take the odd positions, those of the highest
+    //   QP; TMC2 keeps the geometry at the nominal QP and gives the attribute the HM hierarchy.
+    // - LD: see lowDelayGOP.
+    // Where to check:
+    // - Kvazaar: the GOP tables kvz_gop_ra8 and kvz_gop_ra16 (src/gop.h), the low-delay GOP built by kvz_config_process_lp_gop
+    //   (src/cfg.c), the QP of a picture computed in src/rate_control.c (qp_offset plus the clipped QP model term of the GOP entry),
+    //   the "LP-GOP syntax" section of the Kvazaar README. The Kvazaar command line prints the QP of every picture ("POC ... QP ...").
+    // - TMC2: the GOP tables (lines "FrameN", third column QPoffset) of cfg/hm/ctc-hm-{geometry,attribute}-{ai,ra,ld}.cfg of the TMC2
+    //   repository, the configurations of the CTC. Read the QPs actually coded in the per-picture log of the HM encoder ("POC ... QP
+    //   ..."): a QPoffset of the table does not always apply (in ctc-hm-geometry-ai.cfg, every picture is coded at the nominal QP).
+    // - ISO/IEC 23090-5 specifies the decoder only: the QP of each picture is an encoder choice, not specified by the standard.
     if (video.mode == "AI") {
         // Every picture intra. In double layer, the far layer picture of a frame is predicted from its near layer picture.
         setKvazaarOption(api, config, "period", std::to_string(video.picturesPerFrame));
