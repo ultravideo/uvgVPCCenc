@@ -527,16 +527,17 @@ void verifyConfig() {
                                  ") maps must be at most 255, the maps being 8-bit.");
     }
 
-    if (p_->presetName == PresetName::Nearlossless && p_->occupancyMapDSResolution != 1) {
+    if (isLosslessPreset(p_->presetName) && p_->occupancyMapDSResolution != 1) {
         throw std::runtime_error("The presetName (" +
             toString(p_->presetName) +
             ") is lossless but the occupancyMapDSResolution (" +
             std::to_string(p_->occupancyMapDSResolution) + ") is different from 1.");            
     }
 
-    if (p_->presetName == PresetName::Nearlossless) {
+    if (isLosslessPreset(p_->presetName) && p_->attributeEncodingFormat != "RGB444") {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("VERIFY CONFIG",
-                                                    "The presetName is nearlossless. The input ply and the decoded ply should have the exact same geometry. However, the attributes will differ due to the map conversion process in the decoder.\n");      
+            "The preset is lossless but 'attributeEncodingFormat' is " + p_->attributeEncodingFormat + ": the geometry is decoded exactly, "
+            "the colours are not (RGB to YUV 4:2:0 conversion).\n");
     }
 
     if (p_->applyRSOnInternalVoxels == true && p_->useSBPA == false) {
@@ -637,9 +638,9 @@ void setRate() {
             try {
                 setParameterValue("geometryEncodingQp", matches[1], false);
                 setParameterValue("attributeEncodingQp", matches[2], false);
-                if(p_->presetName == PresetName::Nearlossless && matches[3] != "1") {
+                if(isLosslessPreset(p_->presetName) && matches[3] != "1") {
                     uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
-                        "API", "The 'rate' is set to '" + rateIt->second + "' but the preset is 'nearlossless', in which the occupancy map is "
+                        "API", "The 'rate' is set to '" + rateIt->second + "' but the preset is lossless, in which the occupancy map is "
                                    "not downscaled: 'occupancyMapDSResolution' is set to 1 instead of " + matches[3].str() + ".\n");
                     setParameterValue("occupancyMapDSResolution", "1", false);
                 } else {
@@ -663,7 +664,7 @@ void setRate() {
             setParameterValue("geometryEncodingQp", "16", false);
             setParameterValue("attributeEncodingQp", "22", false);
             
-            if(p_->presetName == PresetName::Nearlossless) {
+            if(isLosslessPreset(p_->presetName)) {
                 setParameterValue("occupancyMapDSResolution", "1", false);
             } else {
                 setParameterValue("occupancyMapDSResolution", "2", false);
@@ -726,7 +727,7 @@ void setMode() {
 bool usesIntermediateFilesDir() { return p_->exportIntermediateFiles || p_->exportStatistics || p_->timerLog; }
 
 // A parameter set by 'rate' and also individually with another value is a configuration conflict: the user can't know which value wins.
-// Exception: with the nearlossless preset, the occupancy part of the rate is ignored (see setRate), so it does not conflict.
+// Exception: with a lossless preset, the occupancy part of the rate is ignored (see setRate), so it does not conflict.
 void verifyRateConflicts() {
     const auto rateIt = apiInputParameters.find("rate");
     if (rateIt == apiInputParameters.end()) {
@@ -740,7 +741,7 @@ void verifyRateConflicts() {
         {{"geometryEncodingQp", 1}, {"attributeEncodingQp", 2}, {"occupancyMapDSResolution", 3}}};
     for (const auto& [name, group] : rateParameters) {
         const auto paramIt = apiInputParameters.find(name);
-        if (paramIt == apiInputParameters.end() || (group == 3 && p_->presetName == PresetName::Nearlossless)) {
+        if (paramIt == apiInputParameters.end() || (group == 3 && isLosslessPreset(p_->presetName))) {
             continue;
         }
         // Both values were already converted successfully by setParameterValue.

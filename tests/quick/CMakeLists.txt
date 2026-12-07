@@ -14,5 +14,5 @@ uvg_add_ci_test(quick FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,use
 uvg_add_ci_test(quick FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,attributeBgFill=pushPull")                     # attribute background filled by push-pull
 uvg_add_ci_test(quick Gymnast 3 "presetName=veryfast,mode=AI,rate=16-22-2,useSBPA=false,useLPS=false")                      # reference path (no SBPA, no LPS), preset veryfast, AI
 uvg_add_ci_test(quick CasualSquat 2 "presetName=medium,mode=RA,rate=32-42-4")                                               # vox11, preset medium, RA
-uvg_add_ci_test(quick ReadyForWinter 2 "presetName=nearlossless,mode=AI")                                                   # nearlossless without rate
+uvg_add_ci_test(quick ReadyForWinter 2 "presetName=losslessSlow,mode=AI")                                                   # losslessSlow without rate
 uvg_add_ci_test(quick CasualSquat 2 "presetName=veryfast,mode=RA,rate=32-42-4,useSBPA=false,useLPS=true")                   # LPS without SBPA, preset veryfast, RA

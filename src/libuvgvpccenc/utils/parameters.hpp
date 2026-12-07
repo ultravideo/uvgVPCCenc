@@ -52,16 +52,21 @@ enum class PresetName {
     Slow,
     Veryslow,
     Placebo,
-    Nearlossless
+    LosslessFast,
+    LosslessSlow
 };
 
-inline constexpr std::array<std::pair<std::string_view, PresetName>, 8> presetNameTable{{
+inline constexpr std::array<std::pair<std::string_view, PresetName>, 9> presetNameTable{{
     {"ultrafast", PresetName::Ultrafast}, {"veryfast", PresetName::Veryfast},
     {"fast", PresetName::Fast},           {"medium", PresetName::Medium},
     {"slow", PresetName::Slow},           {"veryslow", PresetName::Veryslow},
     {"placebo", PresetName::Placebo},
-    {"nearlossless", PresetName::Nearlossless},
+    {"losslessFast", PresetName::LosslessFast}, {"losslessSlow", PresetName::LosslessSlow},
 }};
+
+/// The lossless presets: the occupancy map is not downscaled, the geometry and attribute videos are lossless and every point is coded
+/// in a patch (useLosslessPS).
+constexpr bool isLosslessPreset(PresetName p) { return p == PresetName::LosslessFast || p == PresetName::LosslessSlow; }
 
 constexpr std::string_view toStringView(PresetName p) {
     for (const auto& [name, value] : presetNameTable) if (value == p) return name;
@@ -114,7 +119,7 @@ struct Parameters {
     /// TMC2 equivalent: geometry3dCoordinatesBitdepth (CTC 10 or 11 from the sequence cfg). Signalled like TMC2:
     /// gi_geometry_3d_coordinates_bit_depth_minus1 = geoBitDepthInput.
     size_t geoBitDepthInput; // number of bit used to store the input point cloud geometry coordinates
-    /// Encoder preset (ultrafast to nearlossless), applied before the user parameters.
+    /// Encoder preset (ultrafast to veryslow, placebo, losslessFast, losslessSlow), applied before the user parameters.
     PresetName presetName;
     /// Encoding mode (AI, RA or LD, RA by default), applied with the preset after the voxel overlay: it sets the 2D encoding modes and the
     /// patch packing across frames.

@@ -217,7 +217,7 @@ Preset preset_veryslow = {
     {"refineSegmentationIterationCount", "20"},
 
     {"LPSminNAPValuePerCC", "50"},
-    {"PSMaxPropagationDistance", "1"}, // TODO(lf): put it out, just for nearlossless ?
+    {"PSMaxPropagationDistance", "1"}, // TODO(lf): put it out, just for the lossless presets ?
 
     {"occupancyEncodingPreset", "veryslow"},
     {"geometryEncodingPreset", "veryslow"},
@@ -271,7 +271,44 @@ Preset preset_placebo = {
     {"LPSRSVoxelDistancePropagation", "5"},
 };
 
-Preset preset_nearlossless = {
+// The lossless presets decode to the same point cloud, the source. losslessSlow aims at the smallest bitstream whatever the encoding
+// time, losslessFast at the fastest encoding whatever the size.
+Preset preset_losslessFast = {
+    {"sizeGOF", "8"},
+    {"doubleLayer", "True"},
+    {"geoBitDepthShiftVoxel", "0"},
+    {"geoBitDepthShiftRS", "1"},
+
+    {"applyRSOnInternalVoxels", "True"},
+    {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
+    {"refineSegmentationLambda", "5.0"},
+    {"refineSegmentationIterationCount", "3"}, // more iterations do not reduce the size in lossless
+    {"LPSminNAPValuePerCC", "0"},
+    {"PSMaxPropagationDistance", "8"},
+
+    {"refineSegmentationIDEVDist", "6"},
+    {"gpaTresholdIoU", "0.0"},
+    {"LPSRSVoxelDistancePropagation", "5"},
+
+
+    {"occupancyEncodingPreset", "ultrafast"},
+    {"geometryEncodingPreset", "ultrafast"},
+    {"attributeEncodingPreset", "ultrafast"},
+    {"geometryMaskEncoding", "True"},
+    {"geometryBypassBgFill", "True"},
+    {"maskedResidual", "pocs"},
+    
+    // Parameters linked to the lossless presets only
+    {"geometryEncodingIsLossless", "True"},
+    {"attributeEncodingIsLossless", "True"},
+    {"useLosslessPS", "True"},
+    {"peakPerBlockBlockSize", "1"},
+    {"occupancyMapDSResolution", "1"},
+    {"blockSizeBBPE","2"},
+    {"attributeEncodingFormat", "RGB444"}, // colours decoded exactly (HEVC444 codec group)
+};
+
+Preset preset_losslessSlow = {
     {"sizeGOF", "16"},
     {"doubleLayer", "True"},
     {"geoBitDepthShiftVoxel", "0"},
@@ -280,7 +317,7 @@ Preset preset_nearlossless = {
     {"applyRSOnInternalVoxels", "True"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
     {"refineSegmentationLambda", "5.0"},
-    {"refineSegmentationIterationCount", "16"},
+    {"refineSegmentationIterationCount", "3"}, // more iterations do not reduce the size in lossless
     {"LPSminNAPValuePerCC", "0"},
     {"PSMaxPropagationDistance", "8"},
 
@@ -293,18 +330,17 @@ Preset preset_nearlossless = {
     {"geometryEncodingPreset", "veryslow"},
     {"attributeEncodingPreset", "veryslow"},
     {"geometryMaskEncoding", "True"},
-    {"attributeMaskEncoding", "True"},
     {"geometryBypassBgFill", "True"},
-    {"attributeBypassBgFill", "True"},
     {"maskedResidual", "pocs"},
     
-    // Parameters linked to nearlossless only
+    // Parameters linked to the lossless presets only
     {"geometryEncodingIsLossless", "True"},
     {"attributeEncodingIsLossless", "True"},
     {"useLosslessPS", "True"},
     {"peakPerBlockBlockSize", "1"},
     {"occupancyMapDSResolution", "1"},
     {"blockSizeBBPE","2"},
+    {"attributeEncodingFormat", "RGB444"}, // colours decoded exactly (HEVC444 codec group)
 };
 
 Preset inputBitDepthAdaptation_voxel9 = {
@@ -382,7 +418,8 @@ void applyPreset(Parameters& param) {
     else if (param.presetName == PresetName::Slow) setPresetValues(preset_slow);
     else if (param.presetName == PresetName::Veryslow) setPresetValues(preset_veryslow);
     else if (param.presetName == PresetName::Placebo) setPresetValues(preset_placebo);
-    else if (param.presetName == PresetName::Nearlossless) setPresetValues(preset_nearlossless);
+    else if (param.presetName == PresetName::LosslessFast) setPresetValues(preset_losslessFast);
+    else if (param.presetName == PresetName::LosslessSlow) setPresetValues(preset_losslessSlow);
     else assert(false);
     
     if (param.geoBitDepthInput <= 9) setPresetValues(inputBitDepthAdaptation_voxel9);
