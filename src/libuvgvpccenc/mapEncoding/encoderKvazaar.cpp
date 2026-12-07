@@ -143,11 +143,15 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const MapVideo& video, c
         setKvazaarOption(api, config, "lossless", "1");
     }
 
-    if (video.format != "YUV420") {
-        throw std::runtime_error(encoderName + ": uvgVPCCenc currently supports only YUV420 encoding. The given faulty format is: '" +
-                                 video.format + "'.");
+    if (video.format == "YUV420") {
+        setKvazaarOption(api, config, "input-format", "P420");
+    } else if (video.format == "RGB444") {
+        // The planes are G, B, R (mapGeneration.cpp); the VUI tells a player that the video is RGB.
+        setKvazaarOption(api, config, "input-format", "P444");
+        setKvazaarOption(api, config, "colormatrix", "GBR");
+    } else {
+        throw std::runtime_error(encoderName + ": unsupported format '" + video.format + "', refused by verifyConfig.");
     }
-    setKvazaarOption(api, config, "input-format", "P420");
 
     // QP of each picture: the nominal QP plus the offsets of the Kvazaar GOP, which sees the near and far layers of a frame as two
     // pictures of an ordinary video. They differ from the CTC HM configurations of TMC2:
@@ -197,7 +201,7 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const MapVideo& video, c
 void encodeVideoKvazaar(const std::vector<std::reference_wrapper<std::vector<uint8_t>>>& mapList,
                         const std::vector<const std::vector<uint8_t>*>& maskList, kvz_api* api, kvz_config* config, const size_t width,
                         const size_t height, std::vector<uint8_t>& bitstream, const std::string& encoderName, const size_t bitDepth,
-                        const bool shareMaps) {
+                        const bool shareMaps, const std::string& format) {
     kvazaarThreadLog().clear();
     kvz_encoder* cpu_enc = api->encoder_open(config);
     if (cpu_enc == nullptr) {
@@ -210,23 +214,27 @@ void encodeVideoKvazaar(const std::vector<std::reference_wrapper<std::vector<uin
     size_t frameCountIn = 0;
     size_t frameCountOut = 0;
     const size_t sizeMap = width * height;
+    const bool format444 = format == "RGB444";
+    const size_t sizeChroma = format444 ? sizeMap : sizeMap >> 2U;  // samples of one chroma plane
+    const size_t sizePicture = sizeMap + 2 * sizeChroma;
     while (frameCountOut < mapList.size()) {
         pic = nullptr;
         if (frameCountIn < mapList.size()) {
-            pic = api->picture_alloc(static_cast<int32_t>(width), static_cast<int32_t>(height));
+            pic = api->picture_alloc_csp(format444 ? KVZ_CSP_444 : KVZ_CSP_420, static_cast<int32_t>(width), static_cast<int32_t>(height));
             if (pic == nullptr) {
                 throw std::runtime_error(encoderName + ": Failed to allocate Kvazaar picture.");
             };
 
-            // All maps are already converted to YUV420 at this moment, even occupancy and geometry maps.
+            // The maps are already in the format of the video: YUV420 (all maps), or RGB444 planes G, B, R (attribute).
             std::vector<uint8_t>& map = mapList[frameCountIn].get();
+            assert(map.size() >= sizePicture);
             if (bitDepth == 8 && !shareMaps) {
                 assert(pic->stride == static_cast<int32_t>(width));
-                std::memcpy(pic->fulldata, map.data(), sizeMap + (sizeMap >> 1U));
+                std::memcpy(pic->fulldata, map.data(), sizePicture);
             } else if (bitDepth == 8) {
                 pic->y = pic->data[0] = map.data();
                 pic->u = pic->data[1] = &map[sizeMap];
-                pic->v = pic->data[2] = &map[sizeMap + (sizeMap >> 2U)];
+                pic->v = pic->data[2] = &map[sizeMap + sizeChroma];
             } else if (bitDepth == 10) {
                 // The Kvazaar API of a bit depth above 8 takes 16-bit samples at that bit depth, allocated by picture_alloc. The 8-bit
                 // map samples are scaled to it, as the Kvazaar command line does for an 8-bit input (input-bitdepth) and HM from
@@ -237,7 +245,7 @@ void encodeVideoKvazaar(const std::vector<std::reference_wrapper<std::vector<uin
                 // so the samples would be widened to 32 bits, shifted, and packed back.
                 constexpr unsigned shift = 10U - 8U;
                 auto* dst = reinterpret_cast<uint16_t*>(pic->fulldata);  // NOLINT(cppcoreguidelines-pro-type-reinterpret-cast)
-                for (size_t i = 0; i < sizeMap + (sizeMap >> 1U); ++i) {
+                for (size_t i = 0; i < sizePicture; ++i) {
                     dst[i] = static_cast<uint16_t>(map[i] << shift);
                 }
             } else {
@@ -297,7 +305,8 @@ void EncoderKvazaar::encodeGOFMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     // occupancy maps while the geometry and attribute encoders read them: a data race, even though the written values are the same.
     // Permanent: Kvazaar may use its source picture as it does; giving it the maps without a copy is the uvgVPCCenc choice.
     const bool shareMaps = !(encoderType_ == OCCUPANCY && p_->occupancyMaskEncoding);
-    encodeVideoKvazaar(mapList, maskList, api, config, width, height, gofBitstream(gof), encoderName, video_.bitDepth, shareMaps);
+    encodeVideoKvazaar(mapList, maskList, api, config, width, height, gofBitstream(gof), encoderName, video_.bitDepth, shareMaps,
+                       video_.format);
     api->config_destroy(config);
 
     exportGofBitstream(gof);

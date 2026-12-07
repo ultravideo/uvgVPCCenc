@@ -182,7 +182,7 @@ void initializeParameterMap(Parameters& param) {
         {"attributeEncoderName", {STRING, "Kvazaar,FFmpeg", &param.attributeEncoderName}},
         {"attributeEncodingIsLossless", {BOOL, "", &param.attributeEncodingIsLossless}},
         {"attributeEncodingMode", {STRING, "AI,RA,LD", &param.attributeEncodingMode}},
-        {"attributeEncodingFormat", {STRING, "YUV420", &param.attributeEncodingFormat}},
+        {"attributeEncodingFormat", {STRING, "YUV420,RGB444", &param.attributeEncodingFormat}},
         {"attributeEncodingNbThread", {UINT, "", &param.attributeEncodingNbThread}},
         {"attributeEncodingQp", {UINT, "", &param.attributeEncodingQp}},
         {"attributeEncodingPreset",

@@ -40,6 +40,7 @@
 
 #include "utils/types.hpp"
 #include "abstract2DMapEncoder.hpp"
+#include "utils/parameters.hpp"
 
 using namespace uvgvpcc_enc;
 
@@ -49,7 +50,9 @@ public:
     EncoderKvazaar(const ENCODER_TYPE& encoderType) : Abstract2DMapEncoder(encoderType) {};
     static void initializeLogCallback();
     void encodeGOFMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof) override;
-    uint8_t codecGroupIdc() const override { return 1; }  // HEVC Main10: Kvazaar codes HEVC Main and Main10 videos
+    // HEVC Main10 (Kvazaar codes HEVC Main and Main10 videos), or HEVC444 when the attribute video is RGB 4:4:4: V-PCC signals one codec
+    // group for the three videos, so the occupancy and geometry encoders give the same.
+    uint8_t codecGroupIdc() const override { return p_->attributeEncodingFormat == "RGB444" ? 2 : 1; }
 
 };
 

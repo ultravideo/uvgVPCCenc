@@ -383,8 +383,13 @@ struct Parameters {
     /// Set by mode, same structures as geometryEncodingMode.
     /// TMC2 equivalent: attributeConfig (CTC AI hm/ctc-hm-attribute-ai.cfg, RA hm/ctc-hm-attribute-ra.cfg).
     std::string attributeEncodingMode;
-    /// Only YUV420 is accepted.
-    /// TMC2 equivalent: attributeVideo444 = 0 (lossy CTC; the lossless cfgs use 1).
+    /// "YUV420": the RGB attribute maps are converted to YUV 4:2:0 (useDirectAttributeMapConversion).
+    /// "RGB444": the attribute maps are coded in RGB 4:4:4, without colour conversion, the planes in the G, B, R order of HEVC for RGB
+    /// video; with a lossless attribute video (attributeEncodingIsLossless), the colours are then decoded exactly. The VPS signals the
+    /// HEVC444 codec group (ISO/IEC 23090-5 Annex A) for the three videos. Kvazaar masks only 4:2:0 and 4:0:0 videos, so the attribute
+    /// video is not masked and its background is filled (attributeBgFill) even with occupancyMaskEncoding and bypassBgFill.
+    /// TMC2 equivalent: attributeVideo444 (0 in the lossy CTC, 1 in the lossless cfgs: HM InputColourSpaceConvert RGBtoGBR, codec group
+    /// HEVC444).
     std::string attributeEncodingFormat = "YUV420";
     size_t attributeEncodingNbThread =
         0;  // 0 by default means that this variable will have for value during execution a third of nbThreads (rounded up)
@@ -478,6 +483,9 @@ struct Parameters {
 
 
 extern const Parameters* p_;  // Const pointer to a non-const Parameter struct instance in parameters.cpp
+
+/// The attribute video is coded with the occupancy mask: occupancyMaskEncoding, except in RGB 4:4:4, which Kvazaar does not mask.
+inline bool attributeVideoMasked() { return p_->occupancyMaskEncoding && p_->attributeEncodingFormat != "RGB444"; }
 
 void initializeParameterMap(Parameters& param);
 void setParameterValue(const std::string& parameterName, const std::string& parameterValue, const bool& fromPreset);

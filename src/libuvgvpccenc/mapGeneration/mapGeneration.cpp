@@ -602,7 +602,18 @@ void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameCo
     // lf: BT.709 standard is used within TMC2 for RGB->YUV conversion. Notice that some PCC metrics also applied such conversion, but may
     // used different conversion standards, resulting in incorrect quality assessment. TODO(lf): Find the mention of the conversion standard
     // within the ISO norm.
-    if (p_->useDirectAttributeMapConversion) {
+    if (p_->attributeEncodingFormat == "RGB444") {
+        // No colour conversion: the R, G, B planes are only reordered as G, B, R, the order of the planes of an HEVC RGB video
+        // (matrix_coefficients 0, GBR). TMC2 gives the same order to HM (InputColourSpaceConvert RGBtoGBR, PCCHMLibVideoEncoder.cpp),
+        // and its decoder reorders a 4:4:4 video back to R, G, B (PCCHMLibVideoDecoderImpl.cpp).
+        const size_t planeSize = p_->mapWidth * frame->mapHeight;
+        std::rotate(frame->attributeMapL1->begin(), frame->attributeMapL1->begin() + static_cast<std::ptrdiff_t>(planeSize),
+                    frame->attributeMapL1->begin() + static_cast<std::ptrdiff_t>(3 * planeSize));
+        if (p_->doubleLayer) {
+            std::rotate(frame->attributeMapL2->begin(), frame->attributeMapL2->begin() + static_cast<std::ptrdiff_t>(planeSize),
+                        frame->attributeMapL2->begin() + static_cast<std::ptrdiff_t>(3 * planeSize));
+        }
+    } else if (p_->useDirectAttributeMapConversion) {
         RGB444toYUV420Direct(*frame->attributeMapL1, p_->mapWidth, frame->mapHeight);
         if (p_->doubleLayer) {
             RGB444toYUV420Direct(*frame->attributeMapL2, p_->mapWidth, frame->mapHeight);

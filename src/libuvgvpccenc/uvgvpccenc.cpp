@@ -227,6 +227,20 @@ void verifyConfig() {
         }
     }
 
+    if (p_->occupancyEncodingFormat != "YUV420" || p_->geometryEncodingFormat != "YUV420") {
+        throw std::runtime_error("The occupancy and geometry videos are coded in YUV420 only ('occupancyEncodingFormat' = '" +
+                                 p_->occupancyEncodingFormat + "', 'geometryEncodingFormat' = '" + p_->geometryEncodingFormat + "').");
+    }
+    if (p_->attributeEncodingFormat != "YUV420" && p_->attributeEncodingFormat != "RGB444") {
+        throw std::runtime_error("The parameter 'attributeEncodingFormat' has been set to '" + p_->attributeEncodingFormat +
+                                 "': it takes YUV420 or RGB444.");
+    }
+    if (p_->attributeEncodingFormat == "RGB444" &&
+        (p_->occupancyEncoderName != "Kvazaar" || p_->geometryEncoderName != "Kvazaar" || p_->attributeEncoderName != "Kvazaar")) {
+        // The HEVC444 codec group covers the three videos, and the FFmpeg encoders code YUV420 only.
+        throw std::runtime_error("The parameter 'attributeEncodingFormat' RGB444 needs the three videos coded with Kvazaar.");
+    }
+
     if ((p_->geometryEncodingMode == "LD" || p_->attributeEncodingMode == "LD") && p_->interPatchPacking) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
             "VERIFY CONFIG",

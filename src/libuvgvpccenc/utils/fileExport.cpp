@@ -718,7 +718,8 @@ void exportImageAttributeYUV(const std::shared_ptr<FrameContext>& frame) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>(
         "EXPORT FILE", "Export intermediate attribute map after YUV conversion for frame " + std::to_string(frame->frameId) + ".\n");
     const std::string outputPath = p_->intermediateFilesDir + "/12-attributeYUV/ATTRIBUTE-YUV_f" + uvgutils::zeroPad(frame->frameNumber, 3) +
-                                   "_YUV420_" + std::to_string(p_->mapWidth) + "x" + std::to_string(frame->mapHeight) + ".yuv";
+                                   "_" + p_->attributeEncodingFormat + "_" + std::to_string(p_->mapWidth) + "x" +
+                                   std::to_string(frame->mapHeight) + ".yuv";
     if (p_->doubleLayer) {
         exportImage(outputPath, *frame->attributeMapL1, *frame->attributeMapL2);
     } else {
@@ -741,8 +742,8 @@ void exportAttributeBitstream(const std::shared_ptr<uvgvpcc_enc::GOF>& gof, cons
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("EXPORT FILE",
                                                      "Export intermediate attribute bitstream for gof " + std::to_string(gof->gofId) + ".\n");
     const std::string outputPath = p_->intermediateFilesDir + "/14-attributeBistream/ATTRIBUTE-BITSTREAM_g" +
-                                   uvgutils::zeroPad(gof->gofId, 3) + "_YUV420_" + std::to_string(p_->mapWidth) + "x" +
-                                   std::to_string(gof->mapHeightGOF) + codecExtension;
+                                   uvgutils::zeroPad(gof->gofId, 3) + "_" + p_->attributeEncodingFormat + "_" +
+                                   std::to_string(p_->mapWidth) + "x" + std::to_string(gof->mapHeightGOF) + codecExtension;
     exportBitstream(outputPath, bitstream);
 }
 
