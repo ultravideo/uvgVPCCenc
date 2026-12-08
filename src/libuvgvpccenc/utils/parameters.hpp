@@ -231,10 +231,6 @@ struct Parameters {
     /// Initial capacity of the point list of a connected component (memory only).
     size_t reserveCountCC = 64;      // used in both PS and LPS
 
-    // TODO(lf)there is a mix with patchPackingBlockSize // TODO(lf)rename it as blocSizeOccupancyMap or something like this
-    // Must be a power of 2 (checked in verifyConfig). This might be related to the different available positions of the projection plane of
-    // each patch. TODO(lf): give the power of two and do only shifting, no division
-
     /// Depth filter of the near layer: a pixel is dropped when |depth - depth peak of its peakPerBlockBlockSize block| > value
     /// (exclusive). Used in PS and LPS.
     /// Closest TMC2 equivalent: the same test with a hard-coded 32 (tmp_a > 32) in PCCPatchSegmenter3::segmentPatches.
@@ -252,7 +248,9 @@ struct Parameters {
     /// Height of the maps in pixels; a minimum when dynamicMapHeight is true.
     /// TMC2 equivalent: minimumImageHeight (1280 in ctc-common.cfg).
     size_t minimumMapHeight;
-    // TODO(lf): lf : As Joose explain to me, in theory, it would be the height which is constant and equals to 64*nbThreads
+    // Kvazaar codes the CTU rows of a picture in parallel (wavefront parallel processing, on by default), with 64x64 CTUs, so the picture
+    // height bounds the number of busy threads per picture. Advice from Joose, not measured here: a constant height of 64 times the
+    // number of threads would suit Kvazaar best.
     
     /// Inter-frame patch packing: patches matched with the previous frame of the GOF are packed at consistent positions (P frames).
     /// Set by mode (RA = true, AI and LD = false: packing a GOF needs its future frames, so LD packs each frame on its own).

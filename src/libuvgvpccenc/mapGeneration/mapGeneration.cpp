@@ -599,9 +599,10 @@ void MapGeneration::generateFrameMaps(const std::shared_ptr<uvgvpcc_enc::FrameCo
         std::vector<uint8_t>().swap(*frame->occupancyMapColored);
     }
 
-    // lf: BT.709 standard is used within TMC2 for RGB->YUV conversion. Notice that some PCC metrics also applied such conversion, but may
-    // used different conversion standards, resulting in incorrect quality assessment. TODO(lf): Find the mention of the conversion standard
-    // within the ISO norm.
+    // ISO/IEC 23090-5 does not specify the colour conversion: the conversion of the decoded videos to the nominal format is outside its
+    // scope (9.1), and its example process (Annex B.2) covers the resolution, bit depth and chroma format only. TMC2 converts with BT.709
+    // full range, both with its internal converter (PCCInternalColorConverter.cpp) and with HDRTools (cfg/hdrconvert/rgb444toyuv420.cfg),
+    // and so does uvgVPCCenc. A quality metric that converts with other coefficients measures a wrong colour error.
     if (p_->attributeEncodingFormat == "RGB444") {
         // No colour conversion: the R, G, B planes are only reordered as G, B, R, the order of the planes of an HEVC RGB video
         // (matrix_coefficients 0, GBR). TMC2 gives the same order to HM (InputColourSpaceConvert RGBtoGBR, PCCHMLibVideoEncoder.cpp),

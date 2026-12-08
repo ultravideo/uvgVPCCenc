@@ -153,10 +153,12 @@ struct Patch {
 
     bool axisSwap_;  // patch orientation    // in canvas atlas  (false default, true axis swap)
 
-    std::vector<typeGeometryInput> depthL1_;  // depth value First layer // TODO(lf): Using the geo type here might lead to issue?
+    // Depth of the near layer: the coordinate of the point along the normal axis, in the type of the input coordinates. g_infiniteDepth,
+    // the maximum of that type, marks an empty pixel, so it must not be a valid coordinate.
+    std::vector<typeGeometryInput> depthL1_;  // depth value First layer
     std::vector<typeGeometryInput> depthL2_;  // depth value Second layer
 
-    // Index of the point in the PC for attribute retrieving during attribute map generation TODO(lf): use for Surface separation?
+    // Index of the point in the point cloud, to read its attribute during the attribute map generation
     std::vector<typeVoxelId> depthPointIdxL1_;
     std::vector<typeVoxelId> depthPointIdxL2_;
 
@@ -286,7 +288,11 @@ struct FrameContext {
     size_t mapHeightDS;
 
     // ---- Centralized memory pointers (set by GOF::setFrameMemoryPtrs) ----
-    std::vector<size_t>* voxChildIdToVoxParentId = nullptr;        // Slicing --> PS       // Fast only //TODO(lf): update comments
+    // Comments: producing stage --> consuming stage, then the PPI attribution that uses the buffer. Fast: SBPA without the refine
+    // segmentation of the internal voxels (useSBPA && !applyRSOnInternalVoxels), Fast & Slow: whatever the PPI attribution.
+    // voxChildIdToVoxParentId: for each internal voxel, the external voxel whose PPI it took (childPPIAttribution), read by the LPS
+    // connected component filling.
+    std::vector<size_t>* voxChildIdToVoxParentId = nullptr;        // Slicing --> PS       // Fast only
     std::vector<size_t>* parentVoxelIdToVoxelId = nullptr;          // Slicing --> PS       // Fast only
     FlatCSR* ADJList4PS = nullptr;                                    // Fast & Slow
     std::vector<RSVoxelAttribute>* rsVoxAttributeList = nullptr;        // Fast & Slow    

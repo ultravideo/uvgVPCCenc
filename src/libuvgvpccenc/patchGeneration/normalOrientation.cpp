@@ -55,7 +55,7 @@ using namespace uvgvpcc_enc;
 /// TMC2 equivalent: PCCNormalsGenerator3::PCCWeightedEdge (PCCNormalsGenerator.h), same ordering.
 struct WeightedEdge {
     double weight_;
-    size_t start_;  // TODO(lf)be sure it is pc indices
+    size_t start_;  // index in the arrays of orientNormals (normals, voxelsGeometry): a voxel, or a point without voxelization
     size_t end_;
 
     explicit WeightedEdge(double w, size_t s, size_t e) : weight_(w), start_(s), end_(e) {};
