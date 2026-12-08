@@ -1190,7 +1190,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
         while(fifo_idx < sharedFifo.size()) {
             const size_t idx = sharedFifo[fifo_idx++];
             // For loop on the neighbors of the current RS voxel
-            for(size_t adjRSVoxIdx : (*frame_->ADJList4PS)[idx]) {
+            for(const size_t adjRSVoxIdx : (*frame_->ADJList4PS)[idx]) {
                 // If the neighboring RS voxel is alreado in a patch, continue
                 if(rsVoxIsInAPatch[adjRSVoxIdx]) continue;
                 // If the neighboring RS voxel is MDE-V

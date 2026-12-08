@@ -565,7 +565,7 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
         // Compute de number of changes of classification
         if (p_->exportStatistics) {
             for (auto& voxel : rsVoxAttributeList) {
-                RSVoxClass VC = voxel.class_;
+                const RSVoxClass VC = voxel.class_;
                 switch (VC) {
                     case RSVoxClass::NO_EDGE:
                         stats.collectData(frame_->frameId, DataId::NoEdge, iter);
@@ -770,7 +770,7 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<PPI>& voxelsPPIs, cons
         // Compute de number of changes of classification
         if (p_->exportStatistics) {
             for (auto& voxel : rsVoxAttributeList) {
-                RSVoxClass VC = voxel.class_;
+                const RSVoxClass VC = voxel.class_;
                 switch (VC) {
                     case RSVoxClass::NO_EDGE:
                         stats.collectData(frame_->frameId, DataId::NoEdge, iter);

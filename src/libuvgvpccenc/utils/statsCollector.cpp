@@ -41,7 +41,7 @@
 using namespace uvgvpcc_enc;
 
 void StatsCollector::init(std::size_t frameID) {
-    std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard<std::mutex> lock(mutex_);
     // Init the stats_ container number to the frameID.
     // Check if there is memory allocation for the new data
         // Size should be = max(frameID)
@@ -55,7 +55,7 @@ void StatsCollector::init(std::size_t frameID) {
 
 
     // Resize the vectors to the number of iterations
-    size_t refineIterations = p_->refineSegmentationIterationCount;
+    const size_t refineIterations = p_->refineSegmentationIterationCount;
     for(auto& statContainer : stats_){
         if(!statContainer.hasBeenInitialized){
             statContainer.skippedVoxels.resize(refineIterations);
@@ -75,7 +75,7 @@ void StatsCollector::init(std::size_t frameID) {
     }
 }
 void StatsCollector::collectData(size_t frameId, DataId id, size_t data) {
-    std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard<std::mutex> lock(mutex_);
 
     assert(frameId < stats_.size());
     if (frameId >= stats_.size()) {
@@ -122,7 +122,7 @@ static void removeJsonFooter(const std::string& filename) {
     in.close();
 
     // Find the last occurence of "]"
-    const auto pos = content.rfind("]");
+    const auto pos = content.rfind(']');
     if (pos == std::string::npos) return;
 
     content.erase(pos);
@@ -133,7 +133,7 @@ static void removeJsonFooter(const std::string& filename) {
 }
 
 void StatsCollector::writeToFile(const std::string& filename, const size_t gofId) const {
-    std::lock_guard<std::mutex> lock(mutex_);
+    const std::lock_guard<std::mutex> lock(mutex_);
     /* ---------------------------------------------------------
      * 1) Open the JSON file
      * --------------------------------------------------------- */

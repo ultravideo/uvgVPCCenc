@@ -464,8 +464,8 @@ void exportPointCloudPatchSegmentationBorder(const std::shared_ptr<FrameContext>
                     const int du[4] = {-1, 1, 0, 0};
                     const int dv[4] = {0, 0, -1, 1};
                     for (int k = 0; k < 4; ++k) {
-                        int uu = static_cast<int>(u) + du[k];
-                        int vv = static_cast<int>(v) + dv[k];
+                        const int uu = static_cast<int>(u) + du[k];
+                        const int vv = static_cast<int>(v) + dv[k];
                         if (uu < 0 || vv < 0 || uu >= static_cast<int>(width) || vv >= static_cast<int>(height)) continue;
                         const size_t neighborPos = vv * width + uu;
                         if (patch.depthL1_[neighborPos] == g_infiniteDepth) {
@@ -536,8 +536,8 @@ void exportPointCloudPatchSegmentationBorderBlank(const std::shared_ptr<FrameCon
                     const int du[4] = {-1, 1, 0, 0};
                     const int dv[4] = {0, 0, -1, 1};
                     for (int k = 0; k < 4; ++k) {
-                        int uu = static_cast<int>(u) + du[k];
-                        int vv = static_cast<int>(v) + dv[k];
+                        const int uu = static_cast<int>(u) + du[k];
+                        const int vv = static_cast<int>(v) + dv[k];
                         if (uu < 0 || vv < 0 || uu >= static_cast<int>(width) || vv >= static_cast<int>(height)) continue;
                         const size_t neighborPos = vv * width + uu;
                         if (patch.depthL1_[neighborPos] == g_infiniteDepth) {

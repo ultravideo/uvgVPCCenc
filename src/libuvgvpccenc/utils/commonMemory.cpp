@@ -45,7 +45,7 @@ CommonMemory& CommonMemory::get() {
 }
 
 void CommonMemory::clearGofMaps(const size_t& gofId) {
-    std::lock_guard<std::mutex> lock(mapMutex);
+    const std::lock_guard<std::mutex> lock(mapMutex);
 
     auto eraseFromMap = [&gofId](auto& map, const char* mapName) {
         auto it = map.find(gofId);

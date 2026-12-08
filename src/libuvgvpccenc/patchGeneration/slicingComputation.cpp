@@ -478,16 +478,16 @@ struct MapSearch {
         }
     }
 
-    inline size_t findNeighborIndexSlice(const size_t adjPos1D) const noexcept {
+    size_t findNeighborIndexSlice(const size_t adjPos1D) const noexcept {
         const uint32_t idx = grid[adjPos1D];
         return (idx == INDEX_NA_U32) ? INDEX_NA : static_cast<size_t>(idx);
     }
 
-    inline void addSubsliceChild(const size_t pos1D) {
+    void addSubsliceChild(const size_t pos1D) {
         currentSubsliceChildPos1D.push_back(pos1D);
     }
 
-    inline void endOfSubslice() noexcept {
+    void endOfSubslice() noexcept {
         // End subslice -> remove parents and childs of the current subslice from the slice
         // Removal from the grid of the childs linked to the voxels in the subslice
         // These childs will never be freed (they are not in the slice grid to be found again by the findNeighborIndexSlice method)
@@ -497,7 +497,7 @@ struct MapSearch {
         currentSubsliceChildPos1D.clear();
     }
 
-    inline void erase(const size_t pos1D) noexcept {
+    void erase(const size_t pos1D) noexcept {
         grid[pos1D] = INDEX_NA_U32;
     }
 };
@@ -789,7 +789,7 @@ inline void axisSlicesWeaving(const std::vector<uvgutils::VectorN<typeGeometryIn
 
     // Sort and weave each non-empty slice along the current axis
     for (size_t s = 0; s < nbMaxSlices; ++s) {
-        std::span<uint32_t> slice = scratch.axisSlices[s];
+        const std::span<uint32_t> slice = scratch.axisSlices[s];
         if (!slice.empty()) {
             sortSlice<axis>(voxelsGeometry, slice);
             sliceWeaving<indexType, axis>(slice, voxelsGeometry, childToParent, voxelsPPIsAxis, frameId, scratch, gbdVox);
