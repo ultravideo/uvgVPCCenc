@@ -72,7 +72,7 @@ inline bool findNeighborSeed(const uvgutils::VectorN<typeGeometryInput, 3>& ptSe
     const size_t adjacentRange = adjacentPointsSearchFlatOffsets[p_->PSmaxAllowedDist2RawPointsDetection];
     const size_t gbd = p_->geoBitDepthInput;
     const size_t gbd2 = p_->geoBitDepthInput * 2;
-    const int maxVal = (1U << gbd) - 1;
+    const int maxVal = static_cast<int>((1U << gbd) - 1);
     
     for(size_t i = 0; i < adjacentRange; ++i) {
         const auto& shift = adjacentPointsSearchFlat[i];
@@ -119,7 +119,7 @@ inline void createConnectedComponent(const std::shared_ptr<uvgvpcc_enc::FrameCon
     fifo.emplace_back(seedIndex);
 
     const size_t adjacentRange = adjacentPointsSearchFlatOffsets[p_->PSMaxPropagationDistance];
-    const int maxVal = (1U << gbd) - 1;
+    const int maxVal = static_cast<int>((1U << gbd) - 1);
     size_t fifoReadIndex = 0;
     while (fifoReadIndex < fifo.size()) {
         const size_t idx = fifo[fifoReadIndex++];
@@ -179,7 +179,7 @@ inline void pointBasedConnectedComponentCreation(const std::shared_ptr<uvgvpcc_e
     const size_t gbd = p_->geoBitDepthInput;
     const size_t gbd2 = p_->geoBitDepthInput * 2;
     const size_t adjacentRange = adjacentPointsSearchFlatOffsets[p_->PSMaxPropagationDistance];
-    const int maxVal = (1U << gbd) - 1;
+    const int maxVal = static_cast<int>((1U << gbd) - 1);
     size_t fifoReadIndex = 0;
 
     while (fifoReadIndex < fifo.size()) {
@@ -797,7 +797,7 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     ) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Create patch for frame " + std::to_string(frame->frameId) + "\n");
 
-    const size_t adjustedMinNAP = p_->LPSminNAPValuePerCC * static_cast<float>(p_->LPSNAPValueFactorGeoBitDepthInput); // adjust the parameter to the input resolution (LPSminNAPValuePerCC is tuned for Voxel 10 sequences)
+    const auto adjustedMinNAP = static_cast<size_t>(static_cast<float>(p_->LPSminNAPValuePerCC) * static_cast<float>(p_->LPSNAPValueFactorGeoBitDepthInput)); // adjust the parameter to the input resolution (LPSminNAPValuePerCC is tuned for Voxel 10 sequences)
 
     // Early stop for very small ccs
     if (!canReachMinNAP(cc.points.size(), adjustedMinNAP)) {
@@ -807,7 +807,7 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     // Stop condition set for recursive function
         // Patch point
         // Long patch of thickness 1
-    const double ccArea = (cc.maxU-cc.minU)*(cc.maxV-cc.minV);
+    const auto ccArea = static_cast<double>((cc.maxU - cc.minU) * (cc.maxV - cc.minV));
     if(ccArea == 0 && !p_->useLosslessPS) { // also criterion for checking if maxU = minU or maxV = minV
         return;       // <=> height = 0 or width = 0 
     }

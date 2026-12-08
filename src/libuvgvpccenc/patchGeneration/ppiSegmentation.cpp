@@ -442,7 +442,7 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
     const size_t gbdrs = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
     const size_t gbdrs2 = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2;
     const size_t gridSize = 1U << gbdrs;
-    const int maxVal = gridSize - 1;
+    const int maxVal = static_cast<int>(gridSize - 1);
 
     // One boolean for each rsVoxel of the grid, indicating if an rsVoxel is filled or not //
     std::vector<bool> occFlagArray(gridSize * gridSize * gridSize, false);
@@ -631,7 +631,7 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<PPI>& voxelsPPIs, cons
     const size_t gbdrs = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS);
     const size_t gbdrs2 = (p_->geoBitDepthInput - p_->geoBitDepthShiftRS) * 2;
     const size_t gridSize = 1U << gbdrs;
-    const int maxVal = gridSize - 1;
+    const int maxVal = static_cast<int>(gridSize - 1);
 
     // One boolean for each rsVoxel of the grid, indicating if an rsVoxel is filled or not //
     std::vector<bool> occFlagArray(gridSize * gridSize * gridSize, false);
