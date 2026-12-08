@@ -61,7 +61,8 @@ struct WeightedEdge {
     explicit WeightedEdge(double w, size_t s, size_t e) : weight_(w), start_(s), end_(e) {};
 
     bool operator<(const WeightedEdge& rhs) const {
-        if (weight_ == rhs.weight_) {  // TODO(lf): is it really usefull ?
+        // Ties broken by the voxel indices, as TMC2: the order of the edges of equal weight sets which voxel orients which.
+        if (weight_ == rhs.weight_) {
             return start_ == rhs.start_ ? end_ < rhs.end_ : start_ < rhs.start_;
         }
         return weight_ < rhs.weight_;

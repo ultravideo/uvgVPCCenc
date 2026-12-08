@@ -36,16 +36,15 @@
 
 #include "kdTree.hpp"
 
-// TODO(lf): nanoflann is currently returning distances as double, even if they are integer value
-// TODO(lf): do not order the results of the knn (maybe useless step)
-// TODO(lf): the NN indices return the index of the query point, so only 15nn instead of 16 or at least useless computation somewhere ? Start
-// iterating at 1 instead of 1 ?
 
 KdTree::KdTree(const size_t& kdTreeMaxLeafSize, const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry)
     : index_(std::make_unique<nanoflannAdaptorType>(3 /*dim*/, pointsGeometry, kdTreeMaxLeafSize /* max leaf */)) {}
 
 /// k nearest neighbors of a point, sorted by increasing distance (the query point itself comes first).
 /// TMC2 equivalent: PCCKdTree::search (PccLibCommon/source/PCCKdTree.cpp).
+/// The query point is one of the k neighbors, as in TMC2: PCCNormalsGenerator3::computeNormal includes it in the covariance, and so does
+/// computeNormal; the orientation skips it as the first result. The sorted order is needed: the query point must come first. The
+/// distances are doubles (nanoflannAdaptorType), although the coordinates are integers.
 void KdTree::knn(const uvgutils::VectorN<typeGeometryInput, 3>& queryPoint, const size_t nnCount,
                  std::vector<size_t>& nnIndices) const {
     std::vector<double> out_dists_sqr(nnCount);

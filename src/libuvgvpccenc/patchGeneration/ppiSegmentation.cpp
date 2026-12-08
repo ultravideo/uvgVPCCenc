@@ -434,8 +434,6 @@ It performs exactly the same as the reference Refine Segmentation but now produc
 /// refineSegmentationIDEVDist (see updateAdjacentRSVoxelsClass). Lambda and iteration count: refineSegmentationLambda and
 /// refineSegmentationIterationCount (TMC2 lambdaRefineSegmentation and iterationCountRefineSegmentation).
 // See refineSegmentation_SBPA for the optimizations tried on the iterations.
-// TODO(lf): use two flags, compute one time the flag for S or M instead of checking it like the other classification
-// TODO(lf): the refine segmentation voxelization (rsVoxel dim etc..) should depend on geometry bit, not on the max range
 template <typename keyType>
 void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame, std::vector<PPI>& voxelsPPIs,
                                          const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals,
