@@ -476,31 +476,16 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
         updateRSVoxelAttribute(rsVoxAttribute, voxelsInRSVoxels[rsVoxIdx], voxelsPPIs);
     }
 
-    // std::vector<std::vector<size_t>> ADJ_List(rsVoxCount);  // large    // This is rsVoxNeighborsList //
-    
-    // auto& ADJList4PS = *frame->ADJList4PS;
-    // ADJList4PS.resize(rsVoxCount);
-
-    // std::vector<std::vector<size_t>> IDEV_List(rsVoxCount);  // small    // This is rsVoxAdjacentsList //
-    // std::vector<double> rsVoxWeightList(rsVoxCount);
-
-
     auto& ADJList4PS = *frame->ADJList4PS;
     std::vector<uint32_t> flatNeighbors;
     std::vector<RSVoxelNeighborSpan> neighborSpans;
     std::vector<double> rsVoxWeightList(rsVoxCount);
-
-
-
-
 
     std::array<size_t, 6> rsVoxExtendedScore{0}; //TODO(lf): can be move down ?
 
     const size_t bitMask = (1U << gbdrs) - 1;
     const size_t distanceSearch = p_->refineSegmentationMaxNNVoxelDistanceLUT;
 
-    // fillNeighborAndAdjacentLists<keyType>(filledRSVoxels, occFlagArray, rsVoxIdxMap, ADJ_List, IDEV_List, ADJList4PS, voxelsInRSVoxels,
-                                        //   rsVoxWeightList);
     buildRSNeighborLists<keyType, false>(filledRSVoxels, occFlagArray, rsVoxIdxMap, flatNeighbors, neighborSpans,
     ADJList4PS, voxelsInRSVoxels, &rsVoxWeightList, nullptr);
 
@@ -517,10 +502,6 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
                 }
                 continue;  // This rsVoxel has been marked as NE-V before the current iteration //
             }
-
-            // rsVoxExtendedScore.fill(0);
-            // computeExtendedScore(rsVoxExtendedScore, ADJ_List[rsVoxIdx], rsVoxAttributeList);
-            // updateAdjacentRSVoxelsClass(rsVoxAttributeList, rsVoxExtendedScore, IDEV_List[rsVoxIdx]);
 
             const RSVoxelNeighborSpan span = neighborSpans[rsVoxIdx];
             const std::span<const uint32_t> adjSpan(flatNeighbors.data() + span.offset, span.adjCount);
@@ -670,7 +651,6 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<PPI>& voxelsPPIs, cons
     }
 
     // The 1st classification is made here (+ score computation)
-    // std::vector<RSVoxelAttribute> rsVoxAttributeList(rsVoxCount, RSVoxelAttribute());
     auto& rsVoxAttributeList = *frame_->rsVoxAttributeList;
     rsVoxAttributeList.resize(rsVoxCount, RSVoxelAttribute());
 
@@ -685,33 +665,16 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<PPI>& voxelsPPIs, cons
         updateRSVoxelAttribute(rsVoxAttribute, voxelsInRSVoxels[rsVoxIdx], voxelsPPIs);
     }
 
-    // const std::vector<PPI> voxelsPPIs_O = voxelsPPIs;
-    // std::vector<std::vector<size_t>> ADJ_List(rsVoxCount);  // large    // This is rsVoxNeighborsList
-
-
-
     const std::vector<PPI> voxelsPPIs_O = voxelsPPIs;
     auto& ADJList4PS = *frame_->ADJList4PS;
     std::vector<uint32_t> flatNeighbors;
     std::vector<RSVoxelNeighborSpan> neighborSpans;
     std::vector<size_t> nnVoxelCountList(rsVoxCount);
 
-    // auto& ADJList4PS = *frame_->ADJList4PS;
-    // ADJList4PS.resize(rsVoxCount);
-
-    // std::vector<std::vector<size_t>> IDEV_List(rsVoxCount);  // small    // This is rsVoxAdjacentsList
-    // std::vector<size_t> nnVoxelCountList(rsVoxCount);
-
-
-
     std::array<size_t, 6> rsVoxExtendedScore{0}; //TODO(lf): can be moved down?
 
     const size_t bitMask = (1U << gbdrs) - 1;
     const size_t distanceSearch = p_->refineSegmentationMaxNNVoxelDistanceLUT;
-
-    // fillNeighborAndAdjacentLists_SBPA<keyType>(filledRSVoxels, occFlagArray, rsVoxIdxMap, ADJ_List, IDEV_List, ADJList4PS, voxelsInRSVoxels,
-    //                                            nnVoxelCountList);
-
 
     buildRSNeighborLists<keyType, true>(filledRSVoxels, occFlagArray, rsVoxIdxMap, flatNeighbors, neighborSpans,
     ADJList4PS, voxelsInRSVoxels, nullptr, &nnVoxelCountList);
@@ -731,9 +694,6 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<PPI>& voxelsPPIs, cons
                 continue;  // This rsVoxel has been marked as NE-V before the current iteration //
             }
 
-            // rsVoxExtendedScore.fill(0);
-            // computeExtendedScore(rsVoxExtendedScore, ADJ_List[rsVoxIdx], rsVoxAttributeList);
-            // updateAdjacentRSVoxelsClass(rsVoxAttributeList, rsVoxExtendedScore, IDEV_List[rsVoxIdx]);
             const RSVoxelNeighborSpan span = neighborSpans[rsVoxIdx];
             const std::span<const uint32_t> adjSpan(flatNeighbors.data() + span.offset, span.adjCount);
             const std::span<const uint32_t> idevSpan(flatNeighbors.data() + span.offset, span.idevCount);

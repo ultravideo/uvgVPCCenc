@@ -341,7 +341,6 @@ atlas_sequence_parameter_set atlas_context::create_atlas_sequence_parameter_set(
     // TMC2 and uvgVPCCdec read it without using it), so it is not written.
     asps.asps_normal_axis_max_delta_value_enabled_flag = false;
     asps.asps_patch_precedence_order_flag = false;
-    // asps.asps_log2_patch_packing_block_size = static_cast<uint8_t>(std::log2(uvgvpcc_enc::p_->occupancyMapDSResolution));
     asps.asps_log2_patch_packing_block_size = static_cast<uint8_t>(std::log2(uvgvpcc_enc::p_->patchPackingBlockSize));
     // The patch sizes are written in patch packing blocks, without the patch size quantizer of the atlas tile header.
     asps.asps_patch_size_quantizer_present_flag = false;

@@ -329,14 +329,11 @@ inline bool compareBestCandidateAndStartingScores(const Point2D& bestCandidatePo
     // is worse than the score of the best candidate. The best candidate will then become the next voxel. This is not the end of the subslice.
 }
 
+/// Tried: a tie break on axis[1], for an order of the voxels of equal axis[0] that does not depend on the std::sort implementation;
+/// made optional by a runtime parameter, it slowed down the sort (a compile-time parameter would be needed).
 template <const std::array<size_t, 2>& axis>
 inline void sortSlice(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::vector<size_t>& slice) {
     std::sort(slice.begin(), slice.end(), [&](const size_t& a, const size_t& b) {
-        // if (voxelsGeometry[a][axis[0]] == voxelsGeometry[b][axis[0]]) {
-        // Allow consistency
-        //     return voxelsGeometry[a][axis[1]] < voxelsGeometry[b][axis[1]];
-        // }
-        // with a runtime parameter, it slows down the execution. We would need compilation time parameters
         return voxelsGeometry[a][axis[0]] < voxelsGeometry[b][axis[0]];
     });
 }
@@ -745,14 +742,11 @@ void sliceWeaving(const std::span<const uint32_t>& slice,
     }
 }
 
+/// Tried: a tie break on axis[1], for an order of the voxels of equal axis[0] that does not depend on the std::sort implementation;
+/// made optional by a runtime parameter, it slowed down the sort (a compile-time parameter would be needed).
 template <const std::array<size_t, 2>& axis>
 inline void sortSlice(const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, std::span<uint32_t> slice) {
     std::sort(slice.begin(), slice.end(), [&](const uint32_t a, const uint32_t b) {
-        // if (voxelsGeometry[a][axis[0]] == voxelsGeometry[b][axis[0]]) {
-        // Allow consistency
-        //     return voxelsGeometry[a][axis[1]] < voxelsGeometry[b][axis[1]];
-        // }
-        // with a runtime parameter, it slows down the execution. We would need compilation time parameters
         return voxelsGeometry[a][axis[0]] < voxelsGeometry[b][axis[0]];
     });
 }
@@ -919,11 +913,6 @@ void finalPPIAttributionFastPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
     // In the fast preset:
     // 1) Only parent voxels are refined (need for temporary data structure).
     // 2) After refinement, children inherit PPI from their parents.
-
-    // std::vector<PPI> parentVoxelsPPIs(nbVoxels);
-    // std::vector<uvgutils::VectorN<typeGeometryInput, 3>> parentVoxelsGeometry(nbVoxels);
-    // std::vector<bool> voxelsHaveUnitNormal(nbVoxels, false);
-    // std::vector<size_t> parentVoxelIdToVoxelId(nbVoxels);
 
     bool hasUnitNormal = false;
 

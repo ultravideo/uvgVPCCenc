@@ -102,12 +102,6 @@ void BitstreamGeneration::createV3CGOFBitstream(const std::shared_ptr<uvgvpcc_en
     gof.gvd = std::move(bitstream_gvd);
     gof.avd = std::move(bitstream_avd);
 
-    // ---------- remove intermediate files ----------
-    // if (!p_->exportIntermediateMaps /*&& p_->useEncoderCommand*/) {
-    //     Utils::removeFile(gofUVG->baseNameOccupancy + ".hevc");
-    //     Utils::removeFile(gofUVG->baseNameGeometry + ".hevc");
-    //     Utils::removeFile(gofUVG->baseNameAttribute + ".hevc");
-    // }
     const std::vector<uvgv3cbitstream::SerializedUnit> serialized_units =
         p_->lowDelayBitstream ? uvgv3cbitstream::writeV3cLdUnits(gof, ovd_nals, gvd_nals, avd_nals, p_->doubleLayer)
                                    : uvgv3cbitstream::writeV3cUnits(gof);

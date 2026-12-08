@@ -326,8 +326,6 @@ struct Parameters {
     size_t occupancyMapDSResolution;  // 'Rate' or 'qp' for the occupancy map (downscalling factor)
     /// Kvazaar preset.
     std::string occupancyEncodingPreset;
-    // size_t omRefinementTreshold2; // lf not supported yet
-    // size_t omRefinementTreshold4; // lf not supported yet
     /// The FFmpeg command line of the occupancy video, used when occupancyEncoderName is FFmpeg (build option ENABLE_FFMPEG): the encoder and
     /// its options in the syntax of the ffmpeg tool, for example "-c:v libx265 -preset medium -x265-params qp=32". It sets every 2D
     /// encoding setting of the video except the picture size and format, the threads and the GOP structure. See the README.

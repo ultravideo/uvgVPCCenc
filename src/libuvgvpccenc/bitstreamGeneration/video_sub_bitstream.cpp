@@ -132,13 +132,9 @@ void find_nals(std::vector<uint8_t> &input_data, std::vector<nal_info> &nals) {
     while (ptr < input_data.size()) {
         const size_t nal_size = combine_bytes(&buf[ptr], 4);
 
-        // const uint8_t nal_type = input_data[ptr + 4] >> 1;
-        // std::cout << "-- NAL size: " << nal_size << ", type: " << (uint32_t)nal_type << std::endl;
-
         nal_info current;
         current.location = ptr + 4;
         current.size = nal_size;
-        // std::cout << "uvg: location " << current.location << ", size " << current.size << std::endl;
         nals.push_back(current);
         ptr += 4 + nal_size;
     }

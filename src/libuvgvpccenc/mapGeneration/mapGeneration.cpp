@@ -61,7 +61,8 @@ namespace {
 
 /// Downscale the full-resolution occupancy map by occBlkSize: a block is occupied if any of its pixels is occupied.
 /// TMC2 equivalent: PCCEncoder::generateOccupancyMapVideo (PCCEncoder.cpp), non-EOM path with occupancyPrecision = occBlkSize.
-// lf: Notice that the current implementation of the occupancy map refinement does not remove the involved points from their patch.
+/// No occupancy map refinement (a block occupied only above a pixel count threshold, TMC2 omRefinement): an earlier version did it
+/// here without removing the points of the dropped blocks from their patch; it belongs to the patch occupancy map generation.
 template <uint8_t occBlkSize>
 void occupancyMapDownscaling(const size_t& mapHeight, std::vector<uint8_t>& occupancyMap, std::vector<uint8_t>& occupancyMapDS) {
     const size_t mapWidth = p_->mapWidth;
@@ -78,16 +79,6 @@ void occupancyMapDownscaling(const size_t& mapHeight, std::vector<uint8_t>& occu
                 uint8_t* blockPtr = occMap + yOffset + xOffset;
                 occMapDS[yDS * mapWidthDS + xDS] =
                     blockPtr[0] | blockPtr[1] | blockPtr[mapWidth] | blockPtr[mapWidth + 1];
-
-                // lf: not supported anymore. In the future, do it in the patch occupancy map generation
-                // if (sum >= p_->omRefinementTreshold2) {
-                //     occMapDS[yDS * mapWidthDS + xDS] = 1U;
-                // } else {
-                //     occMapDS[yDS * mapWidthDS + xDS] = 0U;
-                //     // Update the occupancy map (lf: usefull for BBPE attribute background filling)
-                //     std::fill_n(blockPtr, 2, 0U);
-                //     std::fill_n(blockPtr + mapWidth, 2, 0U);
-                // }
             }
         }
     } else if constexpr (occBlkSize == 4) {
@@ -103,18 +94,6 @@ void occupancyMapDownscaling(const size_t& mapHeight, std::vector<uint8_t>& occu
                     blockPtr[mapWidth] | blockPtr[mapWidth + 1] | blockPtr[mapWidth + 2] | blockPtr[mapWidth + 3] |
                     blockPtr[2 * mapWidth] | blockPtr[2 * mapWidth + 1] | blockPtr[2 * mapWidth + 2] | blockPtr[2 * mapWidth + 3] |
                     blockPtr[3 * mapWidth] | blockPtr[3 * mapWidth + 1] | blockPtr[3 * mapWidth + 2] | blockPtr[3 * mapWidth + 3];
-
-                // lf: not supported anymore. In the future, do it in the patch occupancy map generation
-                // if (sum >= p_->omRefinementTreshold4) {
-                //     occMapDS[yDS * mapWidthDS + xDS] = 1U;
-                // } else {
-                //     occMapDS[yDS * mapWidthDS + xDS] = 0U;
-                //     // Update the occupancy map (lf: usefull for BBPE attribute background filling)
-                //     std::fill_n(blockPtr, 4, 0U);
-                //     std::fill_n(blockPtr + 1 * mapWidth, 4, 0U);
-                //     std::fill_n(blockPtr + 2 * mapWidth, 4, 0U);
-                //     std::fill_n(blockPtr + 3 * mapWidth, 4, 0U);
-                // }
             }
         }
     } else {

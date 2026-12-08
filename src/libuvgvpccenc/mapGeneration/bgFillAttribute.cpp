@@ -134,11 +134,9 @@ void pushPullMip(const std::vector<uint8_t>& image, const size_t& width, const s
 /// smoothing on these pixels.
 /// TMC2 equivalent: PCCEncoder::pushPullFill (PCCEncoder.cpp).
 /// Differences from TMC2: planar uint8_t buffers with explicit dimensions instead of PCCImage.
-// interpolate using mipmap
+// Interpolates using the mipmap: width and height are the dimensions of the coarser level, (widthUp + 1) / 2 and (heightUp + 1) / 2.
 void pushPullFill(std::vector<uint8_t>& image, const size_t& width, const size_t& height, const size_t& widthUp, const size_t& heightUp,
                   const std::vector<uint8_t>& mip, const std::vector<uint8_t>& occupancyMapDS, int numIters) {
-    //   assert( ( ( widthUp + 1 ) >> 1 ) == width );
-    //   assert( ( ( heightUp + 1 ) >> 1 ) == height );
     unsigned char w1;
     unsigned char w2;
     unsigned char w3;
@@ -412,7 +410,6 @@ void bgFillAttributeBlockDilation(const std::vector<uint8_t>& occupancyMap,
             size_t iteration = 1;
             while (emptyPixelCount > 0 && iteration < pixelBlockCount) {  // lf : The second check avoid infinite loop due to imperfect
                                                                           // detection of non zero pixel (c.f. previous comment).
-                // assert(emptyPixelCount < pixelBlockCount);
                 for (size_t v2 = 0; v2 < blockSize; ++v2) {
                     for (size_t u2 = 0; u2 < blockSize; ++u2) {
                         const int64_t x0 = xBlockOffset + u2;          // current pixel location on the occupancy map

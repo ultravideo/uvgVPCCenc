@@ -73,7 +73,6 @@ void computePointsNNList(std::vector<std::vector<size_t>>& voxelsNNList,
     KdTree const kdTree(p_->kdTreeMaxLeafSize, pointsGeometry);
 
     // Iterate over all points and find their k Nearest Neighbors //
-    // const size_t nearestNeighborCount = std::max(normalComputationKnnCount_, normalOrientationKnnCount_);
     voxelsNNList.resize(pointsGeometry.size(), std::vector<size_t>(nnCount));
 
     for (size_t ptIndex = 0; ptIndex < pointsGeometry.size(); ++ptIndex) {

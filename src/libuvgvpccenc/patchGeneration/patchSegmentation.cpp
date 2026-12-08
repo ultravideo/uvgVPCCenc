@@ -839,12 +839,6 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     patch.patchPpi_ = Ppi;
     patch.posU_ = cc.minU;
     patch.posV_ = cc.minV;
-    // patch.widthInPPBlk_ = width / dsRes + 1;
-    // patch.heightInPPBlk_ = height / dsRes + 1;
-    // patch.widthInPixel_ = uvgutils::roundUp(width + 1, dsRes);
-    // patch.heightInPixel_ = uvgutils::roundUp(height + 1, dsRes);
-    // -----------
-
     // The patch holds points at minU and at maxU: it is maxU - minU + 1 pixels wide (same for the height).
     patch.exactWidthInPixel_ = width + 1;
     patch.exactHeightInPixel_ = height + 1;
@@ -854,13 +848,10 @@ inline void patchCreationLPS(std::vector<Patch>& patchList, ConnectedComponent& 
     patch.heightInPPBlk_ = patch.heightInPixel_ / p_->patchPackingBlockSize;
     const size_t widthPeakPerBlockBlk = patch.widthInPixel_ / ppbRes;
     const size_t heightPeakPerBlockBlk = patch.heightInPixel_ / ppbRes;
-    // -----------
     const size_t patchSize = patch.widthInPixel_ * patch.heightInPixel_;
     patch.ppBlockOccupancyMap_.resize(patch.widthInPPBlk_ * patch.heightInPPBlk_, 0U);    
 
     patch.area_ = patch.exactWidthInPixel_ * patch.exactHeightInPixel_;
-
-    // assert(patch.widthInPPBlk_ == patch.widthInPixel_ / dsRes && patch.heightInPPBlk_ == patch.heightInPixel_ / dsRes);
 
     patch.depthL1_.assign(patchSize, g_infiniteDepth);
     patch.depthPointIdxL1_.assign(patchSize, g_infinitePointIndex);
@@ -1096,7 +1087,6 @@ void PatchGeneration::patchSegmentation(const std::vector<PPI>& pointsPPIs) {
             // Points that are not within a patch are colored in red
             numberOfLostPointPS++;
         }
-        // stats.setNumberOfLostPoints(frame->frameId, numberOfLostPointPS);
         stats.collectData(frame_->frameId, DataId::NumberOfLostPoints, numberOfLostPointPS);
     }
 

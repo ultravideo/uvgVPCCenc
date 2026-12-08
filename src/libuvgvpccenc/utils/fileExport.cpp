@@ -63,16 +63,6 @@ using namespace uvgvpcc_enc;
 
 namespace {
 
-// NOLINTNEXTLINE(cert-err58-cpp)
-// const std::array<uvgutils::VectorN<uint8_t, 3>, 6> ppiColors = {{
-//     {51, 51, 51},
-//     {0, 102, 51},
-//     {153, 0, 0},
-//     {0, 51, 102},
-//     {255, 204, 0},
-//     {102, 204, 204}
-// }};
-
 // NOLINTNEXTLINE(cert-err58-cpp,bugprone-throwing-static-initialization)
 const std::array<uvgutils::VectorN<uint8_t, 3>, 114> patchColors = {{
     // Red color is for points not being part of a patch before the 2D projection.

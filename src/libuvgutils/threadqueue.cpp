@@ -108,8 +108,6 @@ void Job::wait() {
 }
 
 void Job::complete() {
-    // std::unique_lock lock(mtx_);
-    // state_ = threadqueue_job_state::THREADQUEUE_JOB_STATE_DONE;    
     // Release bound shared_ptrs (FrameContext, GOF) immediately upon job completion
     func_ = nullptr;
     completed_ = true;
@@ -218,8 +216,6 @@ void ThreadQueue::workerThread(const std::size_t worker) {
                     break;
                 }
             }
-            // job = jobs_.front();
-            // jobs_.pop_front();
             Logger::log<LogLevel::TRACE>("ThreadQueue", "Job " + job->getName() + " popped from the queue\n");
         }
         std::unique_lock lockJ(job->mtx_);
