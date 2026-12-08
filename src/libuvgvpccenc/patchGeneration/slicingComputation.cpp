@@ -1114,7 +1114,7 @@ void PatchGeneration::sliceBasedPPIAttribution(const std::shared_ptr<uvgvpcc_enc
     }
 
     // Final PPI attribution
-    if (p_->applyRSOnInternalVoxels == false) {
+    if (!p_->applyRSOnInternalVoxels) {
         std::vector<PPI> parentVoxelsPPIs(nbVoxels);
         std::vector<uvgutils::VectorN<typeGeometryInput, 3>> parentVoxelsGeometry(nbVoxels);
         std::vector<bool> voxelsHaveUnitNormal(nbVoxels, false);

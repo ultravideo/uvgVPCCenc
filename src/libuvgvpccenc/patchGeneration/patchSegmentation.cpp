@@ -1140,7 +1140,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
     for(size_t seedRSVoxIndex = 0 ; seedRSVoxIndex < rsVoxAttributeList.size() ; seedRSVoxIndex++){
         bool hasBeenMDEV = false;
         // If the big RS voxel is in a patch, we continue
-        if(rsVoxIsInAPatch[seedRSVoxIndex] == true) continue;
+        if(rsVoxIsInAPatch[seedRSVoxIndex]) continue;
         // Defaut value for patch detection
         ppiCC = PPI::notAssigned;
         // If the RS voxel is not uniform
@@ -1150,22 +1150,22 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
             for(size_t voxelIdx : voxelsInRSVoxels[seedRSVoxIndex]) {
                 if constexpr (applyRSOnInternalVoxels) {voxelIdx = parentVoxelIdToVoxelId[voxelIdx];}
                 // If such a voxel is found, its PPI defines the CCppi
-                if(voxelIsInAPatch[voxelIdx] == false && voxFound == false) {
+                if(!voxelIsInAPatch[voxelIdx] && !voxFound) {
                     ppiCC = voxelsPPIs[voxelIdx];
                     voxelIsInAPatch[voxelIdx] = true;
                     voxelIdToCCId[voxelIdx] = CCidx;
                     voxFound = true;
                     hasBeenMDEV = true;
                 }
-                if(voxFound == true) {
-                    if(voxelIsInAPatch[voxelIdx] == false && voxelsPPIs[voxelIdx] == ppiCC){
+                if(voxFound) {
+                    if(!voxelIsInAPatch[voxelIdx] && voxelsPPIs[voxelIdx] == ppiCC){
                         voxelIsInAPatch[voxelIdx] = true;
                         voxelIdToCCId[voxelIdx] = CCidx;
                     }
                 }
             }
             // If such a voxel is not found, in this case, the RS voxel is already in a patch (all of its voxels are in a patch)
-            if(voxFound == false) {
+            if(!voxFound) {
                 rsVoxIsInAPatch[seedRSVoxIndex] = true;
                 continue;
             }
@@ -1192,7 +1192,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
             // For loop on the neighbors of the current RS voxel
             for(size_t adjRSVoxIdx : (*frame_->ADJList4PS)[idx]) {
                 // If the neighboring RS voxel is alreado in a patch, continue
-                if(rsVoxIsInAPatch[adjRSVoxIdx] == true) continue;
+                if(rsVoxIsInAPatch[adjRSVoxIdx]) continue;
                 // If the neighboring RS voxel is MDE-V
                 if(rsVoxAttributeList[adjRSVoxIdx].class_ == RSVoxClass::M_DIRECT_EDGE) {
                     bool hasAVoxPPI = false;
@@ -1200,14 +1200,14 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
                     for(auto voxelIdx : voxelsInRSVoxels[adjRSVoxIdx]) {
                         if constexpr (applyRSOnInternalVoxels) {voxelIdx = parentVoxelIdToVoxelId[voxelIdx];}
                         // If the voxel's PPI is the same as the CCppi
-                        if(voxelsPPIs[voxelIdx] == ppiCC && voxelIsInAPatch[voxelIdx] == false) {
+                        if(voxelsPPIs[voxelIdx] == ppiCC && !voxelIsInAPatch[voxelIdx]) {
                             // We put the voxel in the CC
                             voxelIsInAPatch[voxelIdx] = true;
                             voxelIdToCCId[voxelIdx] = CCidx;
                             hasAVoxPPI = true;
                         }
                     }
-                    if(hasAVoxPPI == true) {
+                    if(hasAVoxPPI) {
                         sharedFifo.emplace_back(adjRSVoxIdx);
                     }
                 // If the neighboring RS voxel is uniform (NE-V, IDE-V or SDE-V)    
@@ -1229,7 +1229,7 @@ inline void PatchGeneration::rsVoxelBasedConnectedComponentsCreation(const std::
         }
         ccToPPI.push_back(ppiCC);
         ++CCidx;
-        if(hasBeenMDEV == true) {
+        if(hasBeenMDEV) {
             seedRSVoxIndex--;
         }
     }
