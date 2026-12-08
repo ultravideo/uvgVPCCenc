@@ -61,7 +61,6 @@ namespace {
 
 /// kNN list of every voxel (query voxel first), shared by the normal computation and the normal orientation.
 /// TMC2 equivalent: PCCKdTree::search calls inside PCCNormalsGenerator3::computeNormal and addNeighbors (PCCNormalsGenerator.cpp).
-// TODO(lf): nearestNeighborCount should be static
 void computePointsNNList(std::vector<std::vector<size_t>>& voxelsNNList,
                                           const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry, const size_t& nnCount) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "computePointsNNList.\n");

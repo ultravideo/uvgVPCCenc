@@ -367,14 +367,13 @@ void buildRSNeighborLists(const std::vector<keyType>& filledRSVoxels, const std:
 /// TMC2 equivalent: PCCPatchSegmenter3::initialSegmentation (PCCPatchSegmenter.cpp).
 /// uvgVPCCenc does not implement TMC2 enhancedPP (enhanced projection plane weights).
 // TODO(lf): check if the initial segmentation can be done inside the precomputation of the refineSegmentation
-// TODO(lf): use auto& : ... everywhere instead of for loop (and try avoiding using pointCount or size())
 void PatchGeneration::initialSegmentation(std::vector<PPI>& voxelsPPIs, const std::vector<uvgutils::VectorN<double, 3>>& voxelsNormals,
                                           const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry, const size_t& frameId) {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("PATCH GENERATION", "Initial segmentation of frame " + std::to_string(frameId) + "\n");
     for (size_t voxelIndex = 0; voxelIndex < voxelsPPIs.size(); ++voxelIndex) {
         const uvgutils::VectorN<double, 3>& voxelNormal = voxelsNormals[voxelIndex];
 
-        size_t ppi = 0;  // TODO(lf): check if we don't call too many time array element in other for loops and use temp value like here
+        size_t ppi = 0;
         double bestScore = dotProduct(voxelNormal, projectionPlaneOrientations[0]);
         for (size_t ppIndex = 1; ppIndex < projectionPlaneOrientations.size(); ++ppIndex) {
             const double score = dotProduct(voxelNormal, projectionPlaneOrientations[ppIndex]);
@@ -481,8 +480,6 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
     std::vector<RSVoxelNeighborSpan> neighborSpans;
     std::vector<double> rsVoxWeightList(rsVoxCount);
 
-    std::array<size_t, 6> rsVoxExtendedScore{0}; //TODO(lf): can be move down ?
-
     const size_t bitMask = (1U << gbdrs) - 1;
     const size_t distanceSearch = p_->refineSegmentationMaxNNVoxelDistanceLUT;
 
@@ -506,6 +503,7 @@ void PatchGeneration::refineSegmentation(const std::shared_ptr<uvgvpcc_enc::Fram
             const RSVoxelNeighborSpan span = neighborSpans[rsVoxIdx];
             const std::span<const uint32_t> adjSpan(flatNeighbors.data() + span.offset, span.adjCount);
             const std::span<const uint32_t> idevSpan(flatNeighbors.data() + span.offset, span.idevCount);
+            std::array<size_t, 6> rsVoxExtendedScore{};
             computeExtendedScore(rsVoxExtendedScore, adjSpan, rsVoxAttributeList);
             updateAdjacentRSVoxelsClass(rsVoxAttributeList, rsVoxExtendedScore, idevSpan);            
 
@@ -671,8 +669,6 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<PPI>& voxelsPPIs, cons
     std::vector<RSVoxelNeighborSpan> neighborSpans;
     std::vector<size_t> nnVoxelCountList(rsVoxCount);
 
-    std::array<size_t, 6> rsVoxExtendedScore{0}; //TODO(lf): can be moved down?
-
     const size_t bitMask = (1U << gbdrs) - 1;
     const size_t distanceSearch = p_->refineSegmentationMaxNNVoxelDistanceLUT;
 
@@ -701,6 +697,7 @@ void PatchGeneration::refineSegmentation_SBPA(std::vector<PPI>& voxelsPPIs, cons
             // and keeps its PPIs when they all agree. With an empty neighbourhood, every score would be 0 and its voxels would take the
             // first PPI.
             const bool isolated = adjSpan.empty();
+            std::array<size_t, 6> rsVoxExtendedScore{};
             if (isolated) {
                 for (size_t k = 0; k < 6; ++k) {
                     rsVoxExtendedScore[k] = rsVoxAttributeList[rsVoxIdx].score_[k];

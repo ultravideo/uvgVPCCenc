@@ -36,7 +36,7 @@
 
 #include <algorithm>
 #include <array>
-#include <cassert>  //TODO(lf): everywhere, choose between assert or static_assert (can we add a rule in clang-format to check if the wrong one is used?)
+#include <cassert>
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
