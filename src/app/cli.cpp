@@ -129,7 +129,7 @@ size_t select_start_frame_auto(std::string& file_name) {
 }
 }  // anonymous namespace
 
-size_t stringToInt(const std::string s) {
+size_t stringToInt(const std::string& s) {
     size_t value = 0;
     const char* const end = s.data() + s.size();
     const auto [ptr, ec] = std::from_chars(s.data(), end, value);

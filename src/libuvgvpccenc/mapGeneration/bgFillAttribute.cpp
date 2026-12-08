@@ -419,7 +419,7 @@ void bgFillAttributeBlockDilation(const std::vector<uint8_t>& occupancyMap,
                         const int64_t y0 = yBlockOffset + v2;          // current pixel location on the occupancy map
                         const size_t location2 = u2 + v2 * blockSize;  // current pixel location on the block
                         if (iterations[location2] == iteration) {
-                            for (auto neighbor : neighbors) {
+                            for (const auto& neighbor : neighbors) {
                                 const int64_t x1 = x0 + neighbor[0];           // neighbor pixel location on the occupancy map
                                 const int64_t y1 = y0 + neighbor[1];           // neighbor pixel location on the occupancy map
                                 const int64_t u3 = u2 + neighbor[0];           // neighbor pixel location on the block
