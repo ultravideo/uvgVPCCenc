@@ -51,13 +51,15 @@ enum class PresetName {
     Medium,
     Slow,
     Veryslow,
+    Placebo,
     Nearlossless
 };
 
-inline constexpr std::array<std::pair<std::string_view, PresetName>, 7> presetNameTable{{
+inline constexpr std::array<std::pair<std::string_view, PresetName>, 8> presetNameTable{{
     {"ultrafast", PresetName::Ultrafast}, {"veryfast", PresetName::Veryfast},
     {"fast", PresetName::Fast},           {"medium", PresetName::Medium},
     {"slow", PresetName::Slow},           {"veryslow", PresetName::Veryslow},
+    {"placebo", PresetName::Placebo},
     {"nearlossless", PresetName::Nearlossless},
 }};
 

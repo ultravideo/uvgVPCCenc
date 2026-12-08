@@ -228,6 +228,36 @@ Preset preset_veryslow = {
 
 };
 
+// placebo: the best coding efficiency, at an encoding time that no practical use can afford. It is not part of the uvgVPCCenc
+// presets ladder (ultrafast to veryslow, all meant for practical encoding) nor of the CI.
+Preset preset_placebo = {
+    {"useSBPA", "False"},
+    {"sizeGOF", "16"},
+    {"doubleLayer", "True"},
+    {"geoBitDepthShiftVoxel", "0"},
+    {"geoBitDepthShiftRS", "1"},
+
+    {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
+    {"refineSegmentationLambda", "2.8"},
+    {"refineSegmentationIterationCount", "50"},
+
+    {"LPSminNAPValuePerCC", "50"},
+    {"PSMaxPropagationDistance", "1"},
+
+    {"occupancyEncodingPreset", "veryslow"},
+    {"geometryEncodingPreset", "veryslow"},
+    {"attributeEncodingPreset", "veryslow"},
+    {"occupancyMaskEncoding", "True"},
+    {"bypassBgFill", "True"},
+    {"maskedResidual", "pocs"},
+    {"geometryEncodingBitDepth", "10"},
+    {"attributeEncodingBitDepth", "10"},
+
+    {"refineSegmentationIDEVDist", "6"},
+    {"gpaTresholdIoU", "0.0"},
+    {"LPSRSVoxelDistancePropagation", "5"},
+};
+
 Preset preset_nearlossless = {
     {"sizeGOF", "16"},
     {"groupDilation", "True"},
@@ -337,6 +367,7 @@ void applyPreset(Parameters& param) {
     else if (param.presetName == PresetName::Medium) setPresetValues(preset_medium);
     else if (param.presetName == PresetName::Slow) setPresetValues(preset_slow);
     else if (param.presetName == PresetName::Veryslow) setPresetValues(preset_veryslow);
+    else if (param.presetName == PresetName::Placebo) setPresetValues(preset_placebo);
     else if (param.presetName == PresetName::Nearlossless) setPresetValues(preset_nearlossless);
     else assert(false);
     
@@ -349,6 +380,14 @@ void applyPreset(Parameters& param) {
     else if (param.mode == Mode::RA) setPresetValues(mode_RA);
     else if (param.mode == Mode::LD) setPresetValues(mode_LD);
     else assert(false);
+
+    if (param.presetName == PresetName::Placebo) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
+            "LIBRARY INTERFACE",
+            "The preset 'placebo' aims at the best coding efficiency, at an encoding time that no practical use can afford. It is a "
+            "theoretical preset, outside the uvgVPCCenc presets ladder (ultrafast to veryslow), which are meant for practical encoding. "
+            "Use 'veryslow' for the best coding efficiency in practice.\n");
+    }
 
     if (param.geoBitDepthInput < 9) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
