@@ -230,6 +230,9 @@ Preset preset_veryslow = {
 
 // placebo: the best coding efficiency, at an encoding time that no practical use can afford. It is not part of the uvgVPCCenc
 // presets ladder (ultrafast to veryslow, all meant for practical encoding) nor of the CI.
+// Tried: the Kvazaar placebo preset for the three videos instead of veryslow: a worse PCQM BD-rate in AI, RA and LD, and a slower
+// encoding. Kvazaar placebo only adds mv-rdo, cu-split-termination off and early-skip 0, which act on the inter pictures, the far
+// layers of AI included.
 Preset preset_placebo = {
     {"useSBPA", "False"},
     {"sizeGOF", "16"},
