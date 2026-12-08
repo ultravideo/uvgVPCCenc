@@ -63,7 +63,6 @@ void bgFillGeometryBlockDilation(const std::vector<uint8_t>& occupancyMap, const
                                                  const size_t gofMapsHeight,
                                                  std::vector<uint8_t>& geometryMap,
                                                  const size_t mapWidth,
-                                                 const uint8_t backgroundValue,
                                                  const bool fillUnoccupied) {
 
     // Algorithm from TMC2 (dilate), slight modifications in the implementation //
@@ -202,14 +201,13 @@ void bgFillGeometry(const std::vector<uint8_t>& occupancyMap, const std::vector<
     std::vector<uint8_t>& geometryMap) {
     const size_t blockSize = p_->occupancyMapDSResolution;
     const size_t mapWidth = p_->mapWidth;
-    const uint8_t backgroundValue = p_->mapGenerationBackgroundValueGeometry;
 
     if (blockSize == 2) {
-        bgFillGeometryBlockDilation<2>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue, !p_->bypassBgFill);
+        bgFillGeometryBlockDilation<2>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, !p_->bypassBgFill);
     } else if (blockSize == 4) {
-        bgFillGeometryBlockDilation<4>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue, !p_->bypassBgFill);
+        bgFillGeometryBlockDilation<4>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, !p_->bypassBgFill);
     } else if (blockSize == 1) {
-        bgFillGeometryBlockDilation<1>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, backgroundValue, !p_->bypassBgFill);
+        bgFillGeometryBlockDilation<1>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, !p_->bypassBgFill);
     } else {
         throw std::invalid_argument("Unsupported blockSize");
     }

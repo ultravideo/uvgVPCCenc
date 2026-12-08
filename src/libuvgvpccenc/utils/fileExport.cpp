@@ -461,8 +461,8 @@ void exportPointCloudPatchSegmentationBorder(const std::shared_ptr<FrameContext>
                     isBorder = true;
                 } else {
                     // Pixel next to an empty pixel
-                    const int du[4] = {-1, 1, 0, 0};
-                    const int dv[4] = {0, 0, -1, 1};
+                    const std::array<int, 4> du = {-1, 1, 0, 0};
+                    const std::array<int, 4> dv = {0, 0, -1, 1};
                     for (int k = 0; k < 4; ++k) {
                         const int uu = static_cast<int>(u) + du[k];
                         const int vv = static_cast<int>(v) + dv[k];
@@ -533,8 +533,8 @@ void exportPointCloudPatchSegmentationBorderBlank(const std::shared_ptr<FrameCon
                     isBorder = true;
                 } else {
                     // Pixel next to an empty pixel
-                    const int du[4] = {-1, 1, 0, 0};
-                    const int dv[4] = {0, 0, -1, 1};
+                    const std::array<int, 4> du = {-1, 1, 0, 0};
+                    const std::array<int, 4> dv = {0, 0, -1, 1};
                     for (int k = 0; k < 4; ++k) {
                         const int uu = static_cast<int>(u) + du[k];
                         const int vv = static_cast<int>(v) + dv[k];

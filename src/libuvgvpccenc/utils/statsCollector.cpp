@@ -111,7 +111,9 @@ void StatsCollector::collectData(size_t frameId, DataId id, size_t data) {
     }
 }
 
-static void removeJsonFooter(const std::string& filename) {
+namespace {
+
+void removeJsonFooter(const std::string& filename) {
     std::ifstream in(filename);
     if (!in.is_open()) return;
 
@@ -131,6 +133,8 @@ static void removeJsonFooter(const std::string& filename) {
     out << content;
     out.close();
 }
+
+}  // anonymous namespace
 
 void StatsCollector::writeToFile(const std::string& filename, const size_t gofId) const {
     const std::lock_guard<std::mutex> lock(mutex_);

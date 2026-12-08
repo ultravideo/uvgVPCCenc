@@ -373,8 +373,7 @@ inline PPI getPreviousPPI(const Vector2D& previousVector) {
 
 
 template<typename indexType>
-void internalPPIAttribution(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
-const std::vector<indexType>& childToParentX,
+void internalPPIAttribution(const std::vector<indexType>& childToParentX,
                          const std::vector<indexType>& childToParentY,
                          const std::vector<indexType>& childToParentZ, std::vector<PPI>& voxelsPPIs) {
     const size_t n = voxelsPPIs.size();
@@ -1032,7 +1031,7 @@ void finalPPIAttributionSlowPreset(const std::shared_ptr<uvgvpcc_enc::FrameConte
     // Slow preset pipeline:
     // 1) First propagate PPI from parents to children
     // 2) Then refine segmentation on all voxels
-    internalPPIAttribution<indexType>(frame,childToParentX, childToParentY, childToParentZ, voxelsPPIs);
+    internalPPIAttribution<indexType>(childToParentX, childToParentY, childToParentZ, voxelsPPIs);
 }
 
 }  // anonymous namespace

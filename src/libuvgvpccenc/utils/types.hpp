@@ -343,11 +343,11 @@ struct FrameContext {
 
 struct GOF {
     std::vector<std::shared_ptr<FrameContext>> frames;
-    size_t nbFrames;
+    size_t nbFrames = 0;
     size_t gofId;
 
-    size_t mapHeightGOF;
-    size_t mapHeightDSGOF;
+    size_t mapHeightGOF = 0;
+    size_t mapHeightDSGOF = 0;
 
     std::vector<uint8_t> bitstreamOccupancy;
     std::vector<uint8_t> bitstreamGeometry;
