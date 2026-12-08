@@ -205,7 +205,6 @@ Preset preset_slow = {
 };
 
 Preset preset_veryslow = { 
-    {"useSBPA", "False"},  // the reference PPI attribution (normals): slower than SBPA, better
     {"sizeGOF", "16"},
     {"doubleLayer", "True"},
     {"geoBitDepthShiftVoxel", "0"},
