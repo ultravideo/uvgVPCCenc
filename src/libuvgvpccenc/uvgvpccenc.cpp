@@ -176,6 +176,19 @@ void verifyConfig() {
             "VERIFY CONFIG", "The parameter 'maskedResidual' is used only with 'occupancyMaskEncoding'. It is ignored.\n");
     }
 
+    if (p_->groupDilation && !p_->doubleLayer) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
+            "VERIFY CONFIG", "The parameter 'groupDilation' has no effect in single layer (doubleLayer=false): it acts on the two layers "
+                             "of the maps.\n");
+    }
+
+    if (p_->groupDilation && p_->doubleLayer && apiInputParameters.find("groupDilation") != apiInputParameters.end() &&
+        geometryVideoMasked() && attributeVideoMasked()) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
+            "VERIFY CONFIG", "The parameter 'groupDilation' has no effect with 'occupancyMaskEncoding': the background pixels it changes "
+                             "are not coded in the masked geometry and attribute videos.\n");
+    }
+
     // Kvazaar is built for the bit depths 8 and 10 (KVZ_BIT_DEPTHS in dependencies/kvazaar/kvazaar.cmake). The FFmpeg videos are coded at
     // 8 bits (adaptToFFmpegEncoders).
     auto verifyEncodingBitDepth = [](const std::string& bitDepthName, const size_t bitDepth) {
@@ -849,6 +862,15 @@ void parseUvgvpccParameters() {
     }
     verifyRateConflicts();
     adaptToFFmpegEncoders();
+
+    // The background of a video coded without the occupancy mask costs bits: identical in both layers, it is cheaper.
+    if (p_->doubleLayer && !p_->groupDilation && apiInputParameters.find("groupDilation") == apiInputParameters.end() &&
+        (!geometryVideoMasked() || !attributeVideoMasked())) {
+        setParameterValue("groupDilation", "true", true);
+        uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
+            "API", "The parameter 'groupDilation' is set to true: the geometry or the attribute video is coded without the occupancy "
+                   "mask, and the group dilation makes its background identical in both layers.\n");
+    }
 
     if (p_->nbThreads == 0) {
         const std::string detectedThreadNumber = std::to_string(std::thread::hardware_concurrency());

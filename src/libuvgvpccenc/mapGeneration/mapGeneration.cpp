@@ -479,7 +479,8 @@ void RGB444toYUV420TMC2(std::vector<uint8_t>& img, const std::size_t& width, con
 namespace {
 
 /// Group dilation of the two layers: each pixel unoccupied in the downscaled occupancy map, i.e. not reconstructed by the decoder, takes
-/// the rounded mean of its two layer values in both layers, for the geometry map and the three planes of the RGB attribute map.
+/// the rounded mean of its two layer values in both layers, for the geometry map and the three planes of the RGB attribute map. A map
+/// whose video is coded with the occupancy mask is skipped: its unoccupied pixels are not coded.
 /// TMC2 equivalent: PCCEncoder::dilateGroupGeometryVideo and the attribute group dilation of PCCEncoder::encode (PCCEncoder.cpp).
 /// Differences from TMC2: applied once per frame after the background filling, on the RGB attribute maps before the YUV conversion.
 void groupDilation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame) {
@@ -493,6 +494,8 @@ void groupDilation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame) {
     std::vector<uint8_t>& geometryL2 = *frame->geometryMapL2;
     std::vector<uint8_t>& attributeL1 = *frame->attributeMapL1;
     std::vector<uint8_t>& attributeL2 = *frame->attributeMapL2;
+    const bool dilateGeometry = !geometryVideoMasked();
+    const bool dilateAttribute = !attributeVideoMasked();
     for (size_t y = 0; y < height; ++y) {
         const size_t rowDS = (y / ds) * widthDS;
         for (size_t x = 0; x < width; ++x) {
@@ -500,14 +503,18 @@ void groupDilation(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame) {
                 continue;
             }
             const size_t i = y * width + x;
-            const auto geometryMean = static_cast<uint8_t>((geometryL1[i] + geometryL2[i] + 1) >> 1U);
-            geometryL1[i] = geometryMean;
-            geometryL2[i] = geometryMean;
-            for (size_t c = 0; c < 3; ++c) {
-                const size_t j = i + c * planeSize;
-                const auto attributeMean = static_cast<uint8_t>((attributeL1[j] + attributeL2[j] + 1) >> 1U);
-                attributeL1[j] = attributeMean;
-                attributeL2[j] = attributeMean;
+            if (dilateGeometry) {
+                const auto geometryMean = static_cast<uint8_t>((geometryL1[i] + geometryL2[i] + 1) >> 1U);
+                geometryL1[i] = geometryMean;
+                geometryL2[i] = geometryMean;
+            }
+            if (dilateAttribute) {
+                for (size_t c = 0; c < 3; ++c) {
+                    const size_t j = i + c * planeSize;
+                    const auto attributeMean = static_cast<uint8_t>((attributeL1[j] + attributeL2[j] + 1) >> 1U);
+                    attributeL1[j] = attributeMean;
+                    attributeL2[j] = attributeMean;
+                }
             }
         }
     }

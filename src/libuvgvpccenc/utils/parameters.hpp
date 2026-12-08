@@ -292,6 +292,8 @@ struct Parameters {
     /// Double layer only: after the background filling, the pixels that the decoder does not reconstruct (unoccupied in the downscaled
     /// occupancy map) take the same value in both layers, the rounded mean of the two layers, for the geometry and the attribute maps.
     /// The far layer is predicted from the near layer, so identical backgrounds cost nothing.
+    /// Applied to the videos coded without the occupancy mask only, the background pixels of a masked video being not coded. Unless set
+    /// by the application, it is turned on in double layer when the geometry or the attribute video is not masked.
     /// TMC2 equivalent: groupDilation (true in the CTC), dilateGroupGeometryVideo and the attribute group dilation, with the same
     /// (a + b + 1) >> 1 rule.
     bool groupDilation = false;
@@ -482,8 +484,14 @@ struct Parameters {
 
 extern const Parameters* p_;  // Const pointer to a non-const Parameter struct instance in parameters.cpp
 
-/// The attribute video is coded with the occupancy mask: occupancyMaskEncoding, except in RGB 4:4:4, which Kvazaar does not mask.
-inline bool attributeVideoMasked() { return p_->occupancyMaskEncoding && p_->attributeEncodingFormat != "RGB444"; }
+/// The geometry video is coded with the occupancy mask: occupancyMaskEncoding, a Kvazaar feature.
+inline bool geometryVideoMasked() { return p_->occupancyMaskEncoding && p_->geometryEncoderName == "Kvazaar"; }
+
+/// The attribute video is coded with the occupancy mask: occupancyMaskEncoding, a Kvazaar feature, except in RGB 4:4:4, which Kvazaar
+/// does not mask.
+inline bool attributeVideoMasked() {
+    return p_->occupancyMaskEncoding && p_->attributeEncoderName == "Kvazaar" && p_->attributeEncodingFormat != "RGB444";
+}
 
 void initializeParameterMap(Parameters& param);
 void setParameterValue(const std::string& parameterName, const std::string& parameterValue, const bool& fromPreset);

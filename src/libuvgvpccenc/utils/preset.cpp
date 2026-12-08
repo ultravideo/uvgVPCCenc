@@ -49,9 +49,10 @@ using Preset = std::vector<std::pair<const char*, const char*>>;
 
 
 // NOLINTBEGIN(cert-err58-cpp,bugprone-throwing-static-initialization)
+// The presets leave groupDilation to the encoder: it is turned on in double layer when the geometry or the attribute video is coded
+// without the occupancy mask (RGB 4:4:4 attribute of the lossless presets, FFmpeg videos).
 Preset preset_ultrafast = { 
     {"sizeGOF", "8"},
-    {"groupDilation", "False"},
     {"doubleLayer", "False"},
     {"geoBitDepthShiftVoxel", "2"},
     {"geoBitDepthShiftRS", "3"},
@@ -79,7 +80,6 @@ Preset preset_ultrafast = {
 
 Preset preset_veryfast = {
     {"sizeGOF", "8"},
-    {"groupDilation", "False"},
     {"doubleLayer", "True"},
     {"geoBitDepthShiftVoxel", "2"},
     {"geoBitDepthShiftRS", "3"},
@@ -107,7 +107,6 @@ Preset preset_veryfast = {
 
 Preset preset_fast = {
     {"sizeGOF", "8"},
-    {"groupDilation", "False"},
     {"doubleLayer", "True"},
     {"geoBitDepthShiftVoxel", "1"},
     {"geoBitDepthShiftRS", "2"},
@@ -138,7 +137,6 @@ Preset preset_fast = {
 
 Preset preset_medium = {
     {"sizeGOF", "16"},
-    {"groupDilation", "True"},
     {"doubleLayer", "True"},
     {"geoBitDepthShiftVoxel", "1"},
     {"geoBitDepthShiftRS", "2"},
@@ -169,7 +167,6 @@ Preset preset_medium = {
 
 Preset preset_slow = {
     {"sizeGOF", "16"},
-    {"groupDilation", "True"},
     {"doubleLayer", "True"},
     {"geoBitDepthShiftVoxel", "0"},
     {"geoBitDepthShiftRS", "1"},
@@ -200,7 +197,6 @@ Preset preset_slow = {
 Preset preset_veryslow = { 
     {"useSBPA", "False"},  // the reference PPI attribution (normals): slower than SBPA, better
     {"sizeGOF", "16"},
-    {"groupDilation", "True"},
     {"doubleLayer", "True"},
     {"geoBitDepthShiftVoxel", "0"},
     {"geoBitDepthShiftRS", "1"},
@@ -263,7 +259,6 @@ Preset preset_placebo = {
 
 Preset preset_nearlossless = {
     {"sizeGOF", "16"},
-    {"groupDilation", "True"},
     {"doubleLayer", "True"},
     {"geoBitDepthShiftVoxel", "0"},
     {"geoBitDepthShiftRS", "1"},
