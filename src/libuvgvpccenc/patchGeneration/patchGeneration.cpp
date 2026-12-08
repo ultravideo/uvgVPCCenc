@@ -230,6 +230,4 @@ void PatchGeneration::generateFramePatches(std::shared_ptr<uvgvpcc_enc::FrameCon
                                            patchB.widthInPixel_, patchB.heightInPixel_, patchB.patchIndex_);
     });
 
-
-    // TODO(lf): try using noexcept to improve performance
 }

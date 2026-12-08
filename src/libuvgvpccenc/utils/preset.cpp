@@ -258,12 +258,12 @@ Preset preset_nearlossless = {
     {"geometryEncodingIsLossless", "True"},
     {"attributeEncodingIsLossless", "True"},
     {"useLosslessPS", "True"},
-    {"peakPerBlockBlockSize", "1"}, //TODO(lf): need to check that whatever happens it should bypass the peakPerBlockBlockSize defined by the presetVoxel size bellow.
+    {"peakPerBlockBlockSize", "1"},
     {"occupancyMapDSResolution", "1"},
     {"blockSizeBBPE","2"},
 };
 
-Preset inputBitDepthAdaptation_voxel9 = { //TODO(lf); voxelSizeAdaption
+Preset inputBitDepthAdaptation_voxel9 = {
     {"mapWidth", "576"},
     {"minimumMapHeight", "576"},
     {"LPSNAPValueFactorGeoBitDepthInput", "0.5"}, 

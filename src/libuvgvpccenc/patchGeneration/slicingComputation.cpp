@@ -894,7 +894,6 @@ inline PPI getUndefinedParentPpi(const std::vector<PPI>& voxelsPPIs, const PPI& 
     return ppiZ;
 }
 
-// TODO(lf): in the end handle all memory swap etc...
 template<typename indexType>
 void finalPPIAttributionFastPreset(const std::shared_ptr<uvgvpcc_enc::FrameContext>& frame,
                                    const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& voxelsGeometry,
