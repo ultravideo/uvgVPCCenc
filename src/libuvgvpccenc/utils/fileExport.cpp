@@ -451,7 +451,7 @@ void exportPointCloudPatchSegmentationBorder(const std::shared_ptr<FrameContext>
     std::vector<uvgutils::VectorN<uint8_t, 3>> attributes(frame->pointsGeometry.size());
     std::vector<bool> pointColored(frame->pointsGeometry.size(), false);
 
-    const uvgutils::VectorN<uint8_t, 3> borderColor = {42, 85, 185};  // couleur pour les bords
+    const uvgutils::VectorN<uint8_t, 3> borderColor = {42, 85, 185};  // colour of the patch borders
 
     for (const auto& patch : *frame->patchList) {
         const auto color = patchColors[patch.patchIndex_ % patchColors.size()];
@@ -466,11 +466,11 @@ void exportPointCloudPatchSegmentationBorder(const std::shared_ptr<FrameContext>
 
                 bool isBorder = false;
 
-                // Vérifie si on est sur le bord du rectangle
+                // Pixel on the edge of the patch rectangle
                 if (u == 0 || v == 0 || u == width - 1 || v == height - 1) {
                     isBorder = true;
                 } else {
-                    // Vérifie si un voisin a une valeur vide
+                    // Pixel next to an empty pixel
                     const int du[4] = {-1, 1, 0, 0};
                     const int dv[4] = {0, 0, -1, 1};
                     for (int k = 0; k < 4; ++k) {
@@ -487,7 +487,7 @@ void exportPointCloudPatchSegmentationBorder(const std::shared_ptr<FrameContext>
 
                 if (!isBorder) continue;
 
-                // Colorer uniquement les points de bordure
+                // Only the border points are coloured
                 const size_t ptIndexL1 = patch.depthPointIdxL1_[pos];
                 attributes[ptIndexL1] = borderColor;
                 pointColored[ptIndexL1] = true;
@@ -523,7 +523,7 @@ void exportPointCloudPatchSegmentationBorderBlank(const std::shared_ptr<FrameCon
     std::vector<uvgutils::VectorN<uint8_t, 3>> attributes(frame->pointsGeometry.size());
     std::vector<bool> pointColored(frame->pointsGeometry.size(), false);
 
-    const uvgutils::VectorN<uint8_t, 3> borderColor = {42, 85, 185};  // couleur pour les bords
+    const uvgutils::VectorN<uint8_t, 3> borderColor = {42, 85, 185};  // colour of the patch borders
 
     for (const auto& patch : *frame->patchList) {
         const auto color = patchColors[patch.patchIndex_ % patchColors.size()];
@@ -538,11 +538,11 @@ void exportPointCloudPatchSegmentationBorderBlank(const std::shared_ptr<FrameCon
 
                 bool isBorder = false;
 
-                // Vérifie si on est sur le bord du rectangle
+                // Pixel on the edge of the patch rectangle
                 if (u == 0 || v == 0 || u == width - 1 || v == height - 1) {
                     isBorder = true;
                 } else {
-                    // Vérifie si un voisin a une valeur vide
+                    // Pixel next to an empty pixel
                     const int du[4] = {-1, 1, 0, 0};
                     const int dv[4] = {0, 0, -1, 1};
                     for (int k = 0; k < 4; ++k) {
@@ -559,7 +559,7 @@ void exportPointCloudPatchSegmentationBorderBlank(const std::shared_ptr<FrameCon
 
                 if (!isBorder) continue;
 
-                // Colorer uniquement les points de bordure
+                // Only the border points are coloured
                 const size_t ptIndexL1 = patch.depthPointIdxL1_[pos];
                 attributes[ptIndexL1] = borderColor;
                 pointColored[ptIndexL1] = true;

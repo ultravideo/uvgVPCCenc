@@ -1062,8 +1062,7 @@ void PatchGeneration::childPPIAttribution(const std::shared_ptr<uvgvpcc_enc::Fra
     auto& voxChildIdToVoxParentId = *frame->voxChildIdToVoxParentId;
 
     for (indexType i = 0; i < n; ++i) {
-        // i est l'indice de l'enfant
-        // childToParentY.at(i) est l'indice du parent dans X
+        // i is a child voxel; childToParentX/Y/Z[i] is its parent voxel along each axis
         PPI& ppi = voxelsPPIs[i];
 
         if (isProjectionPlane(ppi)) continue;

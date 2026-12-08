@@ -272,7 +272,7 @@ void RGB444toYUV420Direct(std::vector<uint8_t>& img, const size_t& width, const 
     uint8_t* gChannel = rChannel + imageSize;
     uint8_t* bChannel = gChannel + imageSize;
 
-    // Écriture sur place : Y dans R, U au début de G, V temporairement au début de B
+    // In place: Y written over R, U at the start of G, V temporarily at the start of B
     uint8_t* yChannel = rChannel;
     uint8_t* uChannel = gChannel;
     uint8_t* vChannelTemp = bChannel;
