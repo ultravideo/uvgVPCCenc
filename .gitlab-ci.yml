@@ -18,10 +18,16 @@ build:
     - export PATH="${HOME}/bin:${PATH}"
     - cmake --preset=CI
     - cmake --build --preset=CI
-  artifacts:
+  # The build directory without Kvazaar, the object files and the test outputs, reused by the test jobs
+  artifacts: &build-artifacts
     paths:
-      - _build/CI/src/app/uvgVPCCenc
-    expire_in: 1 week
+      - _build/CI/
+    exclude:
+      - _build/CI/external/**/*
+      - _build/CI/bitstream/**/*
+      - _build/CI/**/*.o
+      - _build/CI/**/*.a
+    expire_in: 1 day
 
 # Build uvgVPCCenc with the V3C RTP output
 build-v3crtp:
@@ -30,10 +36,7 @@ build-v3crtp:
     - export PATH="${HOME}/bin:${PATH}"
     - cmake --preset=CI -DENABLE_V3CRTP=ON
     - cmake --build --preset=CI
-  artifacts:
-    paths:
-      - _build/CI/src/app/uvgVPCCenc
-    expire_in: 1 week
+  artifacts: *build-artifacts
 
 # Build uvgVPCCenc with the FFmpeg 2D encoders
 build-ffmpeg:
@@ -45,10 +48,7 @@ build-ffmpeg:
     - export PATH="${HOME}/bin:${PATH}"
     - cmake --preset=CI -DENABLE_FFMPEG=ON
     - cmake --build --preset=CI
-  artifacts:
-    paths:
-      - _build/CI/src/app/uvgVPCCenc
-    expire_in: 1 week
+  artifacts: *build-artifacts
 
 # Build uvgVPCCenc in Debug
 build-Debug:
@@ -70,8 +70,10 @@ build-Debug:
   script:
     - if [ -n "${APT_PACKAGES}" ]; then apt-get update && apt-get install -y ${APT_PACKAGES}; fi
     - export PATH="${HOME}/bin:${PATH}"
+    # The configuration downloads the CI sequences. The build directory of the needed build job is reused (its artifacts): the encoder
+    # is built only when no build job provides it (sanitizer presets).
     - cmake --preset=${CONFIGURE_PRESET} ${CONFIGURE_OPTIONS}
-    - cmake --build --preset=${CONFIGURE_PRESET}
+    - if [ ! -x _build/${CONFIGURE_PRESET}/src/app/uvgVPCCenc ]; then cmake --build --preset=${CONFIGURE_PRESET}; fi
     # The launcher is dropped when the runner refuses it (e.g. a personality change in a Docker container)
     - if [ -n "${CTEST_LAUNCHER}" ] && ! ${CTEST_LAUNCHER} true; then CTEST_LAUNCHER=""; fi
     - ${CTEST_LAUNCHER} ctest --preset=${TEST_PRESET}
@@ -122,6 +124,7 @@ test-ffmpeg:
 test-asan:
   <<: *test-template
   stage: test-sanitizers
+  needs: []  # own build with the sanitizer preset
   variables:
     CONFIGURE_PRESET: asan
     TEST_PRESET: asan-quick
@@ -129,6 +132,7 @@ test-asan:
 test-ubsan:
   <<: *test-template
   stage: test-sanitizers
+  needs: []  # own build with the sanitizer preset
   variables:
     CONFIGURE_PRESET: ubsan
     TEST_PRESET: ubsan-quick
@@ -138,6 +142,7 @@ test-ubsan:
 test-tsan:
   <<: *test-template
   stage: test-sanitizers
+  needs: []  # own build with the sanitizer preset
   variables:
     CONFIGURE_PRESET: tsan
     TEST_PRESET: tsan-quick

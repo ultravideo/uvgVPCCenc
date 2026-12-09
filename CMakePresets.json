@@ -159,7 +159,7 @@
          "hidden": true,
          "execution": {
             "stopOnFailure": false,
-            "jobs": 1,
+            "jobs": 4,
             "outputOnFailure": true,
             "noTestsAction": "error"
          }

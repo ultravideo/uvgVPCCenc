@@ -11,7 +11,8 @@ function(uvg_add_v3crtp_test name seq frames params ports sdp_dir)
     add_test(NAME v3crtp_${name}_encoding
         COMMAND uvgVPCCenc -i ${input} -n ${frames} -t 4 --dst-address=127.0.0.1 --dst-port=${ports} ${sdp_option}
                 --uvgvpcc "${params},logLevel=DEBUG")
-    set_tests_properties(v3crtp_${name}_encoding PROPERTIES TIMEOUT 300)
+    # The tests share the RTP ports and the SDP directory: one at a time, even when ctest runs tests in parallel.
+    set_tests_properties(v3crtp_${name}_encoding PROPERTIES TIMEOUT 300 RESOURCE_LOCK v3crtp_ports)
 endfunction()
 
 uvg_add_v3crtp_test(AI_1port ReadyForWinter 4 "presetName=veryfast,mode=AI,rate=32-42-4" "8890" "-")
