@@ -300,11 +300,11 @@ void EncoderKvazaar::encodeGOFMaps(const std::shared_ptr<uvgvpcc_enc::GOF>& gof)
     assert(maskList.empty() || maskList.size() == mapList.size());
 
     // The 8-bit maps are given to Kvazaar without a copy, except the occupancy maps when the geometry and attribute videos read them
-    // for their masks (occupancyMaskEncoding). In lossless without a mask, Kvazaar reconstructs into its source picture (its
+    // for their masks (geometryMaskEncoding, attributeMaskEncoding). In lossless without a mask, Kvazaar reconstructs into its source picture (its
     // reconstructed picture is a reference to the source, kvz_image_copy_ref in encoder_set_source_picture), so it writes into the
     // occupancy maps while the geometry and attribute encoders read them: a data race, even though the written values are the same.
     // Permanent: Kvazaar may use its source picture as it does; giving it the maps without a copy is the uvgVPCCenc choice.
-    const bool shareMaps = !(encoderType_ == OCCUPANCY && p_->occupancyMaskEncoding);
+    const bool shareMaps = !(encoderType_ == OCCUPANCY && (geometryVideoMasked() || attributeVideoMasked()));
     encodeVideoKvazaar(mapList, maskList, api, config, width, height, gofBitstream(gof), encoderName, video_.bitDepth, shareMaps,
                        video_.format);
     api->config_destroy(config);

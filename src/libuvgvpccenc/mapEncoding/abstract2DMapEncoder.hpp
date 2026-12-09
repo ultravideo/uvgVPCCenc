@@ -59,7 +59,7 @@ struct MapVideo {
     std::string mode;          ///< *EncodingMode: AI, RA or LD
     size_t bitDepth;           ///< *EncodingBitDepth, the bit depth at which the video is coded; the maps themselves are 8-bit
     size_t picturesPerFrame;   ///< 2 for the geometry and attribute videos in double layer (near and far layer pictures), otherwise 1
-    bool masked;               ///< Occupancy-masked coding (occupancyMaskEncoding): only the pixels of the occupied blocks matter
+    bool masked;               ///< Occupancy-masked coding (geometryMaskEncoding, attributeMaskEncoding): only the pixels of the occupied blocks matter
     bool lowDelayInRA;         ///< In RA, each picture is predicted from previous pictures only, as in LD (occupancy video, see mapVideo)
 };
 

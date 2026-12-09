@@ -190,8 +190,10 @@ void initializeParameterMap(Parameters& param) {
         {"attributeEncodingBitDepth", {UINT, "", &param.attributeEncodingBitDepth}},
         {"attributeFFmpeg", {STRING, "", &param.attributeFFmpeg}},
 
-        {"occupancyMaskEncoding", {BOOL, "", &param.occupancyMaskEncoding}},
-        {"bypassBgFill", {BOOL, "", &param.bypassBgFill}},
+        {"geometryMaskEncoding", {BOOL, "", &param.geometryMaskEncoding}},
+        {"attributeMaskEncoding", {BOOL, "", &param.attributeMaskEncoding}},
+        {"geometryBypassBgFill", {BOOL, "", &param.geometryBypassBgFill}},
+        {"attributeBypassBgFill", {BOOL, "", &param.attributeBypassBgFill}},
         {"maskedResidual", {STRING, "pocs,mean,zero", &param.maskedResidual}},
 
         // ___ Bitstream generation ___ //

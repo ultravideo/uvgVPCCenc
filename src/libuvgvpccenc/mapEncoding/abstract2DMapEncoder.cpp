@@ -57,7 +57,7 @@ MapVideo mapVideo(const ENCODER_TYPE& encoderType) {
         case GEOMETRY:
             return {"geometry",   p_->geometryEncodingNbThread,  p_->geometryEncodingPreset,  p_->geometryEncodingQp,
                     p_->geometryEncodingIsLossless,  p_->geometryEncodingFormat,  p_->geometryEncodingMode,  p_->geometryEncodingBitDepth,
-                    p_->doubleLayer ? 2U : 1U, p_->occupancyMaskEncoding, false};
+                    p_->doubleLayer ? 2U : 1U, geometryVideoMasked(), false};
         case ATTRIBUTE:
             return {"attribute",  p_->attributeEncodingNbThread, p_->attributeEncodingPreset, p_->attributeEncodingQp,
                     p_->attributeEncodingIsLossless, p_->attributeEncodingFormat, p_->attributeEncodingMode, p_->attributeEncodingBitDepth,

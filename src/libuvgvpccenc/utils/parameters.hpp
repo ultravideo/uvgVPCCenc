@@ -386,8 +386,8 @@ struct Parameters {
     /// "YUV420": the RGB attribute maps are converted to YUV 4:2:0 (useDirectAttributeMapConversion).
     /// "RGB444": the attribute maps are coded in RGB 4:4:4, without colour conversion, the planes in the G, B, R order of HEVC for RGB
     /// video; with a lossless attribute video (attributeEncodingIsLossless), the colours are then decoded exactly. The VPS signals the
-    /// HEVC444 codec group (ISO/IEC 23090-5 Annex A) for the three videos. Kvazaar masks only 4:2:0 and 4:0:0 videos, so the attribute
-    /// video is not masked and its background is filled (attributeBgFill) even with occupancyMaskEncoding and bypassBgFill.
+    /// HEVC444 codec group (ISO/IEC 23090-5 Annex A) for the three videos. Kvazaar masks only 4:2:0 and 4:0:0 videos: the attribute
+    /// video is not masked (attributeMaskEncoding).
     /// TMC2 equivalent: attributeVideo444 (0 in the lossy CTC, 1 in the lossless cfgs: HM InputColourSpaceConvert RGBtoGBR, codec group
     /// HEVC444).
     std::string attributeEncodingFormat = "YUV420";
@@ -408,17 +408,20 @@ struct Parameters {
     /// encoding setting of the video except the picture size and format, the threads and the GOP structure. See the README.
     std::string attributeFFmpeg;
 
-    // Use the occupancy map as a mask when Kvazaar encodes the geometry and attribute maps, so that the pixels of unoccupied blocks do
-    // not affect any encoding decision (kvz_picture::data_mask). Requires a Kvazaar version with data_mask support.
-    bool occupancyMaskEncoding = false;
+    // Use the occupancy map as a mask when Kvazaar encodes the geometry video, so that the pixels of unoccupied blocks do not affect any
+    // encoding decision (kvz_picture::data_mask, a Kvazaar feature: refused for an FFmpeg video).
+    bool geometryMaskEncoding = false;
+    // Same for the attribute video. Kvazaar masks only 4:2:0 and 4:0:0 videos: refused with attributeEncodingFormat RGB444.
+    bool attributeMaskEncoding = false;
 
-    // Skip the background filling of the unoccupied blocks of the geometry and attribute maps. Only the empty pixels inside occupied
-    // blocks, which the decoder reconstructs, are filled by the mean dilation of patchExtension (4-neighbour mean, ring by ring, inside
-    // the downscaled occupancy block), whatever attributeBgFill is.
-    // Meant for occupancyMaskEncoding, with which the encoder ignores the unoccupied blocks.
-    bool bypassBgFill = false;
+    // Skip the background filling of the unoccupied blocks of the geometry maps. Only the empty pixels inside occupied blocks, which the
+    // decoder reconstructs, are filled by the mean dilation (4-neighbour mean, ring by ring, inside the downscaled occupancy block).
+    // Meant for geometryMaskEncoding, with which the encoder ignores the unoccupied blocks; without it, they are coded unfilled.
+    bool geometryBypassBgFill = false;
+    // Same for the attribute maps, whatever attributeBgFill is. Meant for attributeMaskEncoding.
+    bool attributeBypassBgFill = false;
 
-    // Residual Kvazaar codes for the masked pixels with occupancyMaskEncoding (Kvazaar --mask-residual): "pocs" makes the block cheap to
+    // Residual Kvazaar codes for the masked pixels with geometryMaskEncoding or attributeMaskEncoding (Kvazaar --mask-residual): "pocs" makes the block cheap to
     // code, "mean" is the mean of the valid residual, "zero" is zero. Transform-skip and lossless blocks always use zero.
     std::string maskedResidual = "pocs";
 
@@ -484,14 +487,11 @@ struct Parameters {
 
 extern const Parameters* p_;  // Const pointer to a non-const Parameter struct instance in parameters.cpp
 
-/// The geometry video is coded with the occupancy mask: occupancyMaskEncoding, a Kvazaar feature.
-inline bool geometryVideoMasked() { return p_->occupancyMaskEncoding && p_->geometryEncoderName == "Kvazaar"; }
+/// The geometry video is coded with the occupancy mask (geometryMaskEncoding, a Kvazaar feature).
+inline bool geometryVideoMasked() { return p_->geometryMaskEncoding && p_->geometryEncoderName == "Kvazaar"; }
 
-/// The attribute video is coded with the occupancy mask: occupancyMaskEncoding, a Kvazaar feature, except in RGB 4:4:4, which Kvazaar
-/// does not mask.
-inline bool attributeVideoMasked() {
-    return p_->occupancyMaskEncoding && p_->attributeEncoderName == "Kvazaar" && p_->attributeEncodingFormat != "RGB444";
-}
+/// The attribute video is coded with the occupancy mask (attributeMaskEncoding, a Kvazaar feature).
+inline bool attributeVideoMasked() { return p_->attributeMaskEncoding && p_->attributeEncoderName == "Kvazaar"; }
 
 void initializeParameterMap(Parameters& param);
 void setParameterValue(const std::string& parameterName, const std::string& parameterValue, const bool& fromPreset);

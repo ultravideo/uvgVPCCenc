@@ -203,11 +203,11 @@ void bgFillGeometry(const std::vector<uint8_t>& occupancyMap, const std::vector<
     const size_t mapWidth = p_->mapWidth;
 
     if (blockSize == 2) {
-        bgFillGeometryBlockDilation<2>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, !p_->bypassBgFill);
+        bgFillGeometryBlockDilation<2>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, !p_->geometryBypassBgFill);
     } else if (blockSize == 4) {
-        bgFillGeometryBlockDilation<4>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, !p_->bypassBgFill);
+        bgFillGeometryBlockDilation<4>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, !p_->geometryBypassBgFill);
     } else if (blockSize == 1) {
-        bgFillGeometryBlockDilation<1>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, !p_->bypassBgFill);
+        bgFillGeometryBlockDilation<1>(occupancyMap, occupancyMapDS, gofMapsHeight, geometryMap, mapWidth, !p_->geometryBypassBgFill);
     } else {
         throw std::invalid_argument("Unsupported blockSize");
     }

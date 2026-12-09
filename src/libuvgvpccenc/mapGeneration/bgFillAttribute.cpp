@@ -616,9 +616,8 @@ void attributeBgFillBBPE(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>&
 /// TMC2 equivalent: the attributeBGFill switch of PCCEncoder::encode (PCCEncoder.cpp).
 /// uvgVPCCenc does not implement the TMC2 harmonic background fill (attributeBGFill 2).
 void bgFillAttribute(uvgvpcc_enc::FrameContext& frame, std::vector<uint8_t>& attributeMap) {
-    if (p_->bypassBgFill && attributeVideoMasked()) {
-        // Only the empty pixels of occupied blocks, see Parameters::bypassBgFill. An attribute video that is not masked (RGB 4:4:4) is
-        // filled whole: its unoccupied blocks are coded.
+    if (p_->attributeBypassBgFill) {
+        // Only the empty pixels of occupied blocks, see Parameters::attributeBypassBgFill.
         bgFillAttributeBlockDilation(*frame.occupancyMap, *frame.occupancyMapDS, frame.mapHeight, attributeMap, false);
         return;
     }

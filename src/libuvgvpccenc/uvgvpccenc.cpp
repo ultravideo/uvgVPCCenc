@@ -165,15 +165,20 @@ void verifyConfig() {
     verifyKvazaarQp(p_->geometryEncoderName, "geometryEncodingQp", p_->geometryEncodingQp);
     verifyKvazaarQp(p_->attributeEncoderName, "attributeEncodingQp", p_->attributeEncodingQp);
 
-    if (p_->bypassBgFill && !p_->occupancyMaskEncoding) {
-        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
-            "VERIFY CONFIG", "The parameter 'bypassBgFill' leaves the unoccupied blocks of the maps unfilled. Without "
-                             "'occupancyMaskEncoding' the encoder spends bits on them.\n");
+    for (const auto& [map, bypass, masked] : {std::tuple{std::string("geometry"), p_->geometryBypassBgFill, geometryVideoMasked()},
+                                              std::tuple{std::string("attribute"), p_->attributeBypassBgFill, attributeVideoMasked()}}) {
+        if (bypass && !masked) {
+            uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
+                "VERIFY CONFIG", "The parameter '" + map + "BypassBgFill' leaves the unoccupied blocks of the " + map +
+                                     " maps unfilled. The " + map + " video is not masked (" + map +
+                                     "MaskEncoding): the encoder spends bits on them.\n");
+        }
     }
 
-    if (p_->maskedResidual != "pocs" && !p_->occupancyMaskEncoding) {
+    if (p_->maskedResidual != "pocs" && !geometryVideoMasked() && !attributeVideoMasked()) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
-            "VERIFY CONFIG", "The parameter 'maskedResidual' is used only with 'occupancyMaskEncoding'. It is ignored.\n");
+            "VERIFY CONFIG", "The parameter 'maskedResidual' is used only with 'geometryMaskEncoding' or 'attributeMaskEncoding'. It is "
+                             "ignored.\n");
     }
 
     if (p_->groupDilation && !p_->doubleLayer) {
@@ -185,8 +190,8 @@ void verifyConfig() {
     if (p_->groupDilation && p_->doubleLayer && apiInputParameters.find("groupDilation") != apiInputParameters.end() &&
         geometryVideoMasked() && attributeVideoMasked()) {
         uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
-            "VERIFY CONFIG", "The parameter 'groupDilation' has no effect with 'occupancyMaskEncoding': the background pixels it changes "
-                             "are not coded in the masked geometry and attribute videos.\n");
+            "VERIFY CONFIG", "The parameter 'groupDilation' has no effect with 'geometryMaskEncoding' and 'attributeMaskEncoding': the "
+                             "background pixels it changes are not coded in the masked geometry and attribute videos.\n");
     }
 
     // Kvazaar is built for the bit depths 8 and 10 (KVZ_BIT_DEPTHS in dependencies/kvazaar/kvazaar.cmake). The FFmpeg videos are coded at
@@ -803,11 +808,6 @@ void adaptToFFmpegEncoders() {
         refuse("rate", "the geometry or attribute video is coded with FFmpeg: 'rate' sets the QPs of the Kvazaar videos. Set "
                        "'occupancyMapDSResolution', the QP of a Kvazaar video with its parameter (geometryEncodingQp, "
                        "attributeEncodingQp), and the QP of an FFmpeg video in its command line (see the README for the CTC rates).");
-        if (p_->bypassBgFill) {
-            adaptPresetValue("bypassBgFill", "false",
-                             "instead of the preset value: an FFmpeg encoder codes the unoccupied blocks of the maps, which the background "
-                             "filling makes cheap.");
-        }
     }
     for (const auto& [map, isFFmpeg, bitDepth] : {std::tuple{std::string("geometry"), geometryFFmpeg, p_->geometryEncodingBitDepth},
                                                   std::tuple{std::string("attribute"), attributeFFmpeg, p_->attributeEncodingBitDepth}}) {
@@ -824,16 +824,29 @@ void adaptToFFmpegEncoders() {
             "API", "The preset codes the attribute video losslessly: give the lossless option in 'attributeFFmpeg'.\n");
     }
 
-    // The occupancy-masked coding is a Kvazaar feature, used by the geometry and attribute videos.
+    // The occupancy-masked coding is a Kvazaar feature.
+    for (const auto& [map, isFFmpeg, masked, bypass] :
+         {std::tuple{std::string("geometry"), geometryFFmpeg, p_->geometryMaskEncoding, p_->geometryBypassBgFill},
+          std::tuple{std::string("attribute"), attributeFFmpeg, p_->attributeMaskEncoding, p_->attributeBypassBgFill}}) {
+        if (!isFFmpeg) {
+            continue;
+        }
+        const std::string reason = "the " + map + " video is coded with FFmpeg, and the occupancy-masked coding is a Kvazaar feature.";
+        refuse(map + "MaskEncoding", reason);
+        if (masked) {
+            replaceValue(map + "MaskEncoding", "false", "instead of the preset value: " + reason);
+        }
+        if (bypass) {
+            adaptPresetValue(map + "BypassBgFill", "false",
+                             "instead of the preset value: an FFmpeg encoder codes the unoccupied blocks of the " + map +
+                                 " maps, which the background filling makes cheap.");
+        }
+    }
     if (geometryFFmpeg && attributeFFmpeg) {
         const std::string reason = "neither the geometry nor the attribute video is coded with Kvazaar, the only 2D encoder that uses it.";
-        refuse("occupancyMaskEncoding", reason);
         refuse("maskedResidual", reason);
-        if (p_->occupancyMaskEncoding) {
-            replaceValue("occupancyMaskEncoding", "false", "instead of the preset value: " + reason);
-        }
         if (p_->maskedResidual != "pocs") {
-            replaceValue("maskedResidual", "pocs", "(its default value) instead of the preset value: occupancyMaskEncoding is false.");
+            replaceValue("maskedResidual", "pocs", "(its default value) instead of the preset value: no video is masked.");
         }
     }
     if (p_->occupancyEncoderName == "FFmpeg" && geometryFFmpeg && attributeFFmpeg) {
@@ -862,6 +875,24 @@ void parseUvgvpccParameters() {
     }
     verifyRateConflicts();
     adaptToFFmpegEncoders();
+
+    // Kvazaar masks only 4:2:0 and 4:0:0 videos.
+    if (p_->attributeEncodingFormat == "RGB444" && p_->attributeMaskEncoding) {
+        if (apiInputParameters.find("attributeMaskEncoding") != apiInputParameters.end()) {
+            throw std::invalid_argument("The parameter 'attributeMaskEncoding' is set while 'attributeEncodingFormat' is RGB444: Kvazaar "
+                                        "masks only 4:2:0 and 4:0:0 videos.");
+        }
+        setParameterValue("attributeMaskEncoding", "false", true);
+        uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
+            "API", "The parameter 'attributeMaskEncoding' is set to false instead of the preset value: Kvazaar masks only 4:2:0 and 4:0:0 "
+                   "videos, and the attribute video is RGB 4:4:4.\n");
+        if (p_->attributeBypassBgFill && apiInputParameters.find("attributeBypassBgFill") == apiInputParameters.end()) {
+            setParameterValue("attributeBypassBgFill", "false", true);
+            uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
+                "API", "The parameter 'attributeBypassBgFill' is set to false instead of the preset value: the attribute video is not "
+                       "masked, its unoccupied blocks are coded, which the background filling makes cheap.\n");
+        }
+    }
 
     // The background of a video coded without the occupancy mask costs bits: identical in both layers, it is cheaper.
     if (p_->doubleLayer && !p_->groupDilation && apiInputParameters.find("groupDilation") == apiInputParameters.end() &&
