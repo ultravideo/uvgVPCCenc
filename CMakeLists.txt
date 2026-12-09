@@ -10,8 +10,17 @@ set(uvgVPCCenc_URL "https://github.com/ultravideo/uvgVPCCenc")
 
 # Kvazaar master from GitHub; the occupancy mask (kvz_picture::data_mask, used by geometryMaskEncoding and attributeMaskEncoding) is added by
 # dependencies/kvazaar/occupancy_mask.patch until it is merged into Kvazaar master.
-set(KVAZAAR_REPO_URL "https://github.com/ultravideo/kvazaar.git" CACHE STRING "Kvazaar git repository")
-set(KVAZAAR_REPO_TAGS "96aa3ed05a9a86b422d307b8618c91d12919bc73" CACHE STRING "Kvazaar git commit, tag or branch")
+set(KVAZAAR_PINNED_URL "https://github.com/ultravideo/kvazaar.git")
+set(KVAZAAR_PINNED_TAGS "96aa3ed05a9a86b422d307b8618c91d12919bc73")
+set(KVAZAAR_REPO_URL "${KVAZAAR_PINNED_URL}" CACHE STRING "Kvazaar git repository")
+set(KVAZAAR_REPO_TAGS "${KVAZAAR_PINNED_TAGS}" CACHE STRING "Kvazaar git commit, tag or branch")
+# A cached value is kept when the pinned commit changes: a build directory configured before keeps its old Kvazaar.
+if(NOT KVAZAAR_REPO_URL STREQUAL KVAZAAR_PINNED_URL OR NOT KVAZAAR_REPO_TAGS STREQUAL KVAZAAR_PINNED_TAGS)
+    message(WARNING "Kvazaar is not the pinned one: KVAZAAR_REPO_URL=${KVAZAAR_REPO_URL} KVAZAAR_REPO_TAGS=${KVAZAAR_REPO_TAGS}, "
+                    "pinned ${KVAZAAR_PINNED_URL} ${KVAZAAR_PINNED_TAGS}. If you did not set them yourself, they are values cached by an "
+                    "earlier configuration, and dependencies/kvazaar/occupancy_mask.patch may not apply to that Kvazaar. Reconfigure with "
+                    "-U 'KVAZAAR_REPO_*', or use a new build directory.")
+endif()
 set(KVAZAAR_EXTRA_FLAGS "" CACHE STRING "Extra C and C++ compiler flags of Kvazaar, such as a sanitizer (tsan preset)")
 
 # Third-party header-only / lightweight dependencies
