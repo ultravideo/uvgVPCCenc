@@ -11,12 +11,11 @@ function(uvgvpcc_add_kvazaar_external target_name stdio_header output_header out
         GIT_TAG ${KVAZAAR_REPO_TAGS}
         # multilib.patch (8-bit and 10-bit Kvazaar in one library) is not applied: this Kvazaar builds several bit depths natively
         # (KVZ_BIT_DEPTHS below).
-        # Temporary: strategy_init_once.patch is the Kvazaar master commit 66657ed1 (GitHub issue #444), not yet in the pinned mask
-        # branch. Without it, every kvazaar_open rewrites the global SIMD strategy pointers while the other encoders of uvgVPCCenc
-        # encode through them, a data race. Remove the patch once the mask branch contains this commit (an already applied patch is
-        # skipped by kvazaar_apply_patch.cmake).
+        # Temporary: occupancy_mask.patch is the occupancy mask of Kvazaar (branch mask_pocs_16bit_master of the Ultra Video Group
+        # GitLab, squashed and rebased on the pinned master commit). Remove the patch once the mask is merged into Kvazaar master (an
+        # already applied patch is skipped by kvazaar_apply_patch.cmake).
         PATCH_COMMAND ${CMAKE_COMMAND}
-            -Dpatch_file=${CMAKE_SOURCE_DIR}/dependencies/kvazaar/strategy_init_once.patch
+            -Dpatch_file=${CMAKE_SOURCE_DIR}/dependencies/kvazaar/occupancy_mask.patch
             -Dsource_dir=<SOURCE_DIR>
             -P ${CMAKE_SOURCE_DIR}/dependencies/kvazaar/kvazaar_apply_patch.cmake
         BUILD_COMMAND ${CMAKE_COMMAND} -E copy "${stdio_header}" "<SOURCE_DIR>/src/stdio.h"
