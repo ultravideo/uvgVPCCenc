@@ -40,11 +40,13 @@
 KdTree::KdTree(const size_t& kdTreeMaxLeafSize, const std::vector<uvgutils::VectorN<typeGeometryInput, 3>>& pointsGeometry)
     : index_(std::make_unique<nanoflannAdaptorType>(3 /*dim*/, pointsGeometry, kdTreeMaxLeafSize /* max leaf */)) {}
 
-/// k nearest neighbors of a point, sorted by increasing distance (the query point itself comes first).
+/// k nearest neighbors of a point, sorted by increasing distance.
 /// TMC2 equivalent: PCCKdTree::search (PccLibCommon/source/PCCKdTree.cpp).
-/// The query point is one of the k neighbors, as in TMC2: PCCNormalsGenerator3::computeNormal includes it in the covariance, and so does
-/// computeNormal; the orientation skips it as the first result. The sorted order is needed: the query point must come first. The
-/// distances are doubles (nanoflannAdaptorType), although the coordinates are integers.
+/// The query point is its own first neighbor, at distance zero (the voxel positions are unique), as in TMC2:
+/// - the normal computation (computeNormal) keeps it in the covariance, as PCCNormalsGenerator3::computeNormal;
+/// - the normal orientation (addNeighborsSeed, addNeighbors) starts at the second neighbor, which needs the results sorted.
+/// nanoflann returns squared Euclidean distances (metric_L2_Simple): integers here, the coordinates being integers, but stored as doubles,
+/// the distance type of nanoflannAdaptorType. They are not used.
 void KdTree::knn(const uvgutils::VectorN<typeGeometryInput, 3>& queryPoint, const size_t nnCount,
                  std::vector<size_t>& nnIndices) const {
     std::vector<double> out_dists_sqr(nnCount);
