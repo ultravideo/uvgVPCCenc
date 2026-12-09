@@ -158,7 +158,9 @@ struct Patch {
     std::vector<typeGeometryInput> depthL1_;  // depth value First layer
     std::vector<typeGeometryInput> depthL2_;  // depth value Second layer
 
-    // Index of the point in the point cloud, to read its attribute during the attribute map generation
+    // Index of the point in the point cloud, to read its attribute during the attribute map generation. TMC2 keeps the same index
+    // (PCCPatch::depth0PCidx_) for its surfaceSeparation tool (off in the CTC): it lowers the surface thickness of a patch until the far
+    // layer points have colours close to those of their near layer points.
     std::vector<typeVoxelId> depthPointIdxL1_;
     std::vector<typeVoxelId> depthPointIdxL2_;
 
