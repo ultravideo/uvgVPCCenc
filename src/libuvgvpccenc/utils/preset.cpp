@@ -59,8 +59,8 @@ Preset preset_ultrafast = {
 
     {"applyRSOnInternalVoxels", "False"},   
     {"refineSegmentationMaxNNVoxelDistanceLUT", "2"},
-    {"refineSegmentationLambda", "4.2"},
-    {"refineSegmentationIterationCount", "2"},
+    {"refineSegmentationLambda", "3.5"},
+    {"refineSegmentationIterationCount", "4"},
     {"LPSminNAPValuePerCC", "150"},
     {"PSMaxPropagationDistance", "1"},
 
@@ -88,8 +88,8 @@ Preset preset_veryfast = {
 
     {"applyRSOnInternalVoxels", "False"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "2"},
-    {"refineSegmentationLambda", "4.2"},
-    {"refineSegmentationIterationCount", "2"},
+    {"refineSegmentationLambda", "3.5"},
+    {"refineSegmentationIterationCount", "4"},
 
     {"LPSminNAPValuePerCC", "150"},
     {"PSMaxPropagationDistance", "1"},
@@ -117,8 +117,8 @@ Preset preset_fast = {
 
     {"applyRSOnInternalVoxels", "False"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "5"},
-    {"refineSegmentationLambda", "3.8"},
-    {"refineSegmentationIterationCount", "3"},
+    {"refineSegmentationLambda", "5.0"},
+    {"refineSegmentationIterationCount", "6"},
 
     {"LPSminNAPValuePerCC", "100"},
     {"PSMaxPropagationDistance", "1"},
@@ -149,7 +149,7 @@ Preset preset_medium = {
 
     {"applyRSOnInternalVoxels", "False"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "5"},
-    {"refineSegmentationLambda", "3.5"},
+    {"refineSegmentationLambda", "5.0"},
     {"refineSegmentationIterationCount", "6"},
 
     {"LPSminNAPValuePerCC", "100"},
@@ -181,8 +181,8 @@ Preset preset_slow = {
 
     {"applyRSOnInternalVoxels", "True"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "7"},
-    {"refineSegmentationLambda", "3.2"},
-    {"refineSegmentationIterationCount", "16"},
+    {"refineSegmentationLambda", "5.0"},
+    {"refineSegmentationIterationCount", "20"},
 
     {"LPSminNAPValuePerCC", "50"},
     {"PSMaxPropagationDistance", "1"},
@@ -212,7 +212,7 @@ Preset preset_veryslow = {
 
     {"applyRSOnInternalVoxels", "True"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
-    {"refineSegmentationLambda", "2.8"},
+    {"refineSegmentationLambda", "5.0"},
     {"refineSegmentationIterationCount", "20"},
 
     {"LPSminNAPValuePerCC", "50"},
