@@ -38,7 +38,7 @@
 
 namespace uvgvpcc_enc {
 
-// lf: Use leaky singleton to ensure the CommonMemory instance is not destroy before any GOF is used.
+// Leaky singleton: the CommonMemory instance is never destroyed, so it outlives every GOF that uses it.
 CommonMemory& CommonMemory::get() {
     static CommonMemory* instance = new CommonMemory();
     return *instance;

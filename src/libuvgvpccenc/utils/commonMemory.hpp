@@ -46,7 +46,7 @@ namespace uvgvpcc_enc {
 class CommonMemory {
     
     public:
-    static CommonMemory& get();  // lf: leaky singleton
+    static CommonMemory& get();  // leaky singleton
     
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<size_t>, MAX_GOF_SIZE>>> mapFrameVoxChildIdToVoxParentIds;
     robin_hood::unordered_map<size_t,std::unique_ptr<std::array<std::vector<size_t>, MAX_GOF_SIZE>>> mapFrameParentPointsIndexInPGs;

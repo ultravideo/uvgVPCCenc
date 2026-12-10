@@ -288,8 +288,8 @@ inline void setInitialPatchL1(Patch& patch, const ConnectedComponent& cc, std::v
 
         //                                              extrD  --------------------> x axis
         // valid point for L1                             V                     v
-        // lf : if 0, then L1 hold the highest  values    |       XX--X--------XX       highest  values
-        // lf : if 1, then L1 hold the smallest values            XX--X--------XX   |   smallest values
+        // If 0, then L1 holds the highest  values    |       XX--X--------XX       highest  values
+        // If 1, then L1 holds the smallest values            XX--X--------XX   |   smallest values
         //                                                        ^                 ^
         //                                                                        extrD                 
 
@@ -307,8 +307,8 @@ inline void setInitialPatchL1(Patch& patch, const ConnectedComponent& cc, std::v
 template <bool ProjectionMode>
 inline void setPatchL1(Patch& patch, const int& extremum_D, const std::vector<typeGeometryInput>& peakPerBlock) {
     const size_t valueOverflowCheck =
-        (1U << 8U) - 1 - p_->surfaceThickness;  // lf: In TMC2, 8 corresponds to geometryNominal2dBitdepth, which probably refers to the
-                                                // geometry ouput (geometry maps use uint8)
+        (1U << 8U) - 1 - p_->surfaceThickness;  // In TMC2, 8 is geometryNominal2dBitdepth, the bit depth of the
+                                                // geometry maps (uint8)
 
     const size_t ppbShift = std::countr_zero(p_->peakPerBlockBlockSize);
     const size_t ppBlkShift = std::countr_zero(p_->patchPackingBlockSize);
@@ -407,7 +407,7 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
         if (patchDL1 == g_infiniteDepth) {
             pointIsInAPatch[pointIndex] = false;
             mapLocation1D.emplace(loc1D, pointIndex);
-            // lf: this point has been filtered (tmp_a>32). It will be processed during next iteration. There is no point in L1 here as the
+            // This point has been filtered (tmp_a>32). It will be processed during next iteration. There is no point in L1 here as the
             // filtering process is done on block of pixels.
             continue;
         }
@@ -422,7 +422,7 @@ inline void finalizePatch(const ConnectedComponent& cc, const std::shared_ptr<uv
         //        d =  ^~~~~~~~~~~~~~~^ = extremum_D - pt              
 
         if (patchDL1 == d) {
-            // lf: this point is part of L1
+            // This point is part of L1
             assert(patch.depthPointIdxL1_[p] == pointIndex);
             resamplePointSetLocation1D.emplace(loc1D);
             continue;
@@ -524,7 +524,7 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
         const typeGeometryInput patchDL1 = patch.depthL1_[p];
 
         if (patchDL1 == g_infiniteDepth) {
-            // lf: this point has been filtered (tmp_a>32). It will be processed during next iteration. There is no point in L1 here as the
+            // This point has been filtered (tmp_a>32). It will be processed during next iteration. There is no point in L1 here as the
             // filtering process is done on block of pixels.
             recycledPointIndices.push_back(pointIndex);
             continue;
@@ -539,7 +539,7 @@ inline void finalizePatchLPS(const ConnectedComponent& cc, const std::shared_ptr
         //        d =  ^~~~~~~~~~~~~~~^ = extremum_D - pt              
 
         if (patchDL1 == d) {
-            // lf: this point is part of L1
+            // This point is part of L1
             assert(patch.depthPointIdxL1_[p] == pointIndex);
             continue;
         }
@@ -1352,7 +1352,7 @@ void PatchGeneration::patchSegmentationLPS(const std::shared_ptr<uvgvpcc_enc::Fr
         // Voxelization OFF
 
     // Fast SBPA = external PPI Attribution
-    // lf: internal voxels are put in the same patch as their parent
+    // Internal voxels are put in the same patch as their parent
 
     std::vector<PPI> ccToPPI;
     ccToPPI.reserve(256);

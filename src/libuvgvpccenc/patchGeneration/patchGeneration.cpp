@@ -55,8 +55,8 @@
 
 using namespace uvgvpcc_enc;
 
-// lf : This applyVoxelsDataToPoints function is done in the other direction in TMC2 -> Iterating over the input points, computing the related
-// voxel coords and finding the voxel PPI through a map(voxelCoord, voxelPPI)
+// TMC2 does the opposite of applyVoxelsDataToPoints: it iterates over the input points, computes their voxel coordinates and finds the
+// voxel PPI through a map (voxel coordinates -> PPI).
 namespace {
 
 /// kNN list of every voxel (query voxel first), shared by the normal computation and the normal orientation.

@@ -184,7 +184,7 @@ void setKvazaarConfig(kvz_api* api, kvz_config* config, const MapVideo& video, c
         throw std::runtime_error(encoderName + ": unknown encoding mode '" + video.mode + "'. Only AI, RA and LD are available.");
     }
 
-    // lf : advice from Joose
+    // Advice from Joose (Kvazaar): with the Kvazaar veryslow preset, the attribute video also gets the most exhaustive mode decisions.
     if (encoderType == ATTRIBUTE && video.preset == "veryslow") {
         setKvazaarOption(api, config, "rd", "4");
         setKvazaarOption(api, config, "full-intra-search", "1");

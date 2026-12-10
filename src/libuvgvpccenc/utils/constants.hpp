@@ -67,7 +67,7 @@ constexpr size_t toIndex(const PPI ppi) { return static_cast<size_t>(ppi); }
 constexpr PPI toPPI(const size_t index) { return static_cast<PPI>(index); }
 constexpr bool isProjectionPlane(const PPI ppi) { return toIndex(ppi) < 6; }
 
-// lf: centralized memory handling //
+// Centralized memory handling //
 constexpr size_t MAX_GOF_SIZE = 16; 
 
 

@@ -66,7 +66,8 @@ void bgFillGeometryBlockDilation(const std::vector<uint8_t>& occupancyMap, const
                                                  const bool fillUnoccupied) {
 
     // Algorithm from TMC2 (dilate), slight modifications in the implementation //
-    // lf: We use the attribute background filling algorithm for the geometry map. We don't use the extensive geometry filling algorithm of TMC2 that relies on 3D neighboring searches within the input point-cloud.
+    // The attribute background filling algorithm is used for the geometry map, not the geometry filling of TMC2, which relies on 3D
+    // neighbour searches within the input point cloud.
 
     const size_t occupancyMapSizeU = mapWidth / BlockSize;
     const size_t occupancyMapSizeV = gofMapsHeight / BlockSize;

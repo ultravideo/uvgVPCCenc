@@ -408,8 +408,8 @@ void bgFillAttributeBlockDilation(const std::vector<uint8_t>& occupancyMap,
             std::fill(valuesG.begin(), valuesG.end(), 0);
             std::fill(valuesB.begin(), valuesB.end(), 0);
             size_t iteration = 1;
-            while (emptyPixelCount > 0 && iteration < pixelBlockCount) {  // lf : The second check avoid infinite loop due to imperfect
-                                                                          // detection of non zero pixel (c.f. previous comment).
+            while (emptyPixelCount > 0 && iteration < pixelBlockCount) {  // The second check avoids an infinite loop due to an imperfect
+                                                                          // detection of non-zero pixels (see the previous comment).
                 for (size_t v2 = 0; v2 < blockSize; ++v2) {
                     for (size_t u2 = 0; u2 < blockSize; ++u2) {
                         const int64_t x0 = xBlockOffset + u2;          // current pixel location on the occupancy map

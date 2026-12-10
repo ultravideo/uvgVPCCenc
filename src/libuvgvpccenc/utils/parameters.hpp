@@ -434,8 +434,6 @@ struct Parameters {
     bool displayBitstreamGenerationFps = false;
 
     // ___ Miscellaneous ___ //
-    // bool useEncoderCommand = false; // lf : All mention of this parameter has been commented. This might be usefull to support command line
-    // 2D encoder in the futur.
 
     //// Normal computation (TMC2-based algorithm), not used by default ////
     /// Number of nearest neighbours of the normal estimation (PCA). Reference path only (useSBPA = false).
