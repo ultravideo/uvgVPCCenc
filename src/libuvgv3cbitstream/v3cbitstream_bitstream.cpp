@@ -141,10 +141,10 @@ void uvg_bitstream_put_ue(bitstream_t* stream, uint32_t code_num) {
     uvg_bitstream_put(stream, value, num_bits);
 }
 
-// lf addition for inter patch packing
+// Signed Exp-Golomb code, used by the inter patch packing syntax.
 void uvg_bitstream_put_se(uvgv3cbitstream::bitstream_t* stream, int64_t val) {
     // ISO Spec 14.2.2: Mapping process for signed Exp-Golomb codes
-    uint32_t code_num = (val <= 0) ? static_cast<uint32_t>(-2 * val) : static_cast<uint32_t>(2 * val - 1);
+    const uint32_t code_num = (val <= 0) ? static_cast<uint32_t>(-2 * val) : static_cast<uint32_t>(2 * val - 1);
     uvgv3cbitstream::uvg_bitstream_put_ue(stream, code_num);
 }
 

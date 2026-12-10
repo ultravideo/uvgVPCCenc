@@ -69,7 +69,7 @@ struct AttrAccum {
 uvgFramePayload voxelize(const std::vector<std::array<double, 3>>& rawGeo,
                          const std::vector<uvgutils::VectorN<uint8_t, 3>>* rawAttr) {
     const size_t geoPrecision = p_->geoPrecisionInput;
-    const uint16_t maxCoord = static_cast<uint16_t>((1u << geoPrecision) - 1u);
+    const uint16_t maxCoord = static_cast<uint16_t>((1U << geoPrecision) - 1U);
     const size_t n = rawGeo.size();
 
     // Resolve bounds: NaN parameters mean compute the bounding box from the data.
@@ -84,8 +84,12 @@ uvgFramePayload voxelize(const std::vector<std::array<double, 3>>& rawGeo,
                           std::isnan(maxX) || std::isnan(maxY) || std::isnan(maxZ);
 
     if (needBbox && n > 0) {
-        double autoMinX = rawGeo[0][0], autoMinY = rawGeo[0][1], autoMinZ = rawGeo[0][2];
-        double autoMaxX = rawGeo[0][0], autoMaxY = rawGeo[0][1], autoMaxZ = rawGeo[0][2];
+        double autoMinX = rawGeo[0][0];
+        double autoMinY = rawGeo[0][1];
+        double autoMinZ = rawGeo[0][2];
+        double autoMaxX = rawGeo[0][0];
+        double autoMaxY = rawGeo[0][1];
+        double autoMaxZ = rawGeo[0][2];
         for (const auto& pt : rawGeo) {
             autoMinX = std::min(autoMinX, pt[0]);
             autoMinY = std::min(autoMinY, pt[1]);
@@ -180,13 +184,14 @@ uvgFramePayload voxelize(const std::vector<std::array<double, 3>>& rawGeo,
         result.geometry.reserve(insertionOrder.size());
         result.attribute.reserve(insertionOrder.size());
         for (const uint64_t key : insertionOrder) {
-            uint16_t x{}, y{}, z{};
+            uint16_t x{};
+            uint16_t y{};
+            uint16_t z{};
             unpackKey(key, x, y, z);
-            result.geometry.push_back({x, y, z});
+            result.geometry.emplace_back(x, y, z);
             const auto& acc = accumMap.at(key);
-            result.attribute.push_back({static_cast<uint8_t>(acc.r / acc.count),
-                                        static_cast<uint8_t>(acc.g / acc.count),
-                                        static_cast<uint8_t>(acc.b / acc.count)});
+            result.attribute.emplace_back(static_cast<uint8_t>(acc.r / acc.count), static_cast<uint8_t>(acc.g / acc.count),
+                                          static_cast<uint8_t>(acc.b / acc.count));
         }
         return result;
 
@@ -223,9 +228,11 @@ uvgFramePayload voxelize(const std::vector<std::array<double, 3>>& rawGeo,
         GeometryOnly result;
         result.geometry.reserve(insertionOrder.size());
         for (const uint64_t key : insertionOrder) {
-            uint16_t x{}, y{}, z{};
+            uint16_t x{};
+            uint16_t y{};
+            uint16_t z{};
             unpackKey(key, x, y, z);
-            result.geometry.push_back({x, y, z});
+            result.geometry.emplace_back(x, y, z);
         }
         return result;
     }
