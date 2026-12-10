@@ -11,17 +11,20 @@ uvg_add_ci_test(long ReadyForWinter 3 "presetName=medium,mode=RA,rate=32-42-4") 
 uvg_add_ci_test(long FlowerWave 3 "presetName=ultrafast,mode=AI,rate=32-42-4")                                                     # preset ultrafast, AI
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=AI,rate=32-42-4,dynamicMapHeight=false,minimumMapHeight=256")          # fixed map too small: patches discarded
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4" THREADS 16)                                           # 16 threads: same MD5 as with 4 threads
-uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,doubleLayer=false")                                    # single layer
-uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,attributeBgFill=patchExtension")                       # attribute background filled by patch extension
 uvg_add_ci_test(long ReadyForWinter 9 "presetName=veryfast,mode=LD,rate=32-42-4,sizeGOF=4,maxConcurrentFrames=4")                  # several GOFs, the last one shorter
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,swapPPI=false")                                        # first layer as the internal hull (swapPPI off)
-uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,blockSizeBBPE=4")                                      # fixed BBPE block size
-uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,groupDilation=true")                                   # group dilation of the two layers
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,interPatchPacking=false")                              # RA without inter patch packing
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-2")                                                      # occupancy map downscaled by 2
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,encoderInfoSEI=true")                                  # encoder information SEI
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,dynamicMapHeight=false")                               # fixed map height
-uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,attributeBgFill=none")                                 # no attribute background filling
+uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,geometryMaskEncoding=false,attributeMaskEncoding=false,geometryBypassBgFill=false,attributeBypassBgFill=false")  # maps coded without the occupancy mask: BBPE background filling, group dilation
+uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,geometryMaskEncoding=false,attributeMaskEncoding=false,geometryBypassBgFill=false,attributeBypassBgFill=false,attributeBgFill=patchExtension")  # without the mask, attribute background filled by patch extension
+uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,geometryMaskEncoding=false,attributeMaskEncoding=false,geometryBypassBgFill=false,attributeBypassBgFill=false,attributeBgFill=pushPull")  # without the mask, attribute background filled by push-pull
+uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,geometryMaskEncoding=false,attributeMaskEncoding=false,geometryBypassBgFill=false,attributeBypassBgFill=false,attributeBgFill=none")  # without the mask, no attribute background filling
+uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,geometryMaskEncoding=false,attributeMaskEncoding=false,geometryBypassBgFill=false,attributeBypassBgFill=false,blockSizeBBPE=4")  # without the mask, fixed BBPE block size
+uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,geometryMaskEncoding=false")                    # geometry video without the mask
+uvg_add_ci_test(long FlowerWave 3 "presetName=ultrafast,mode=RA,rate=32-42-4,groupDilation=true")                           # group dilation set in single layer: warning only
+uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,attributeEncodingFormat=RGB444")                # lossy RGB 4:4:4 attribute video, mask and bypass turned off
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=30-40-4")                                                      # rate outside the CTC rates
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4")                                                      # preset veryfast, RA
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,minLevel=8")                                           # depth quantization (minLevel 8)
@@ -49,9 +52,7 @@ uvg_add_ci_test(long CasualSquat 2 "presetName=ultrafast,mode=RA,rate=32-42-4") 
 uvg_add_ci_test(long FlowerWave 3 "presetName=medium,mode=RA,rate=32-42-4")                                                        # preset medium, RA
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,useLosslessPS=true")                                   # lossless patch segmentation
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4" THREADS 1)                                            # one thread: same MD5 as with 4 threads
-uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,geometryMaskEncoding=true,attributeMaskEncoding=true,geometryBypassBgFill=true,attributeBypassBgFill=true,maskedResidual=mean")  # occupancy-masked map encoding, residual mean, RA
 uvg_add_ci_test(long FlowerWave 3 "presetName=medium,mode=LD,rate=32-42-4")                                                        # preset medium, LD
-uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,attributeBgFill=pushPull")                             # attribute background filled by push-pull
 uvg_add_ci_test(long FlowerWave 3 "")                                                                                              # default preset, mode and rate
 uvg_add_ci_test(long BlueBackpack 2 "presetName=ultrafast,mode=AI,rate=16-22-2")                                                   # vox11, preset ultrafast, AI
 uvg_add_ci_test(long FlowerWave 3 "presetName=medium,mode=RA,rate=32-42-4,useSBPA=true,useLPS=false")                              # SBPA without LPS, preset medium, RA
@@ -64,13 +65,11 @@ uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,geom
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=AI,rate=32-42-4,useSBPA=false,useLPS=false,swapPPI=false")             # first layer as the internal hull (swapPPI off) (reference path)
 uvg_add_ci_test(long ReadyForWinter 9 "presetName=slow,mode=RA,rate=32-42-4,sizeGOF=4,maxConcurrentFrames=4")                      # several GOFs, the last one shorter
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,doubleLayer=false")                                        # single layer
+uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,geometryMaskEncoding=false,attributeMaskEncoding=false,geometryBypassBgFill=false,attributeBypassBgFill=false")  # maps coded without the occupancy mask, preset slow
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-2")                                                          # occupancy map downscaled by 2
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4")                                                          # preset slow, RA
-uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,geometryMaskEncoding=true,attributeMaskEncoding=true,geometryBypassBgFill=true,attributeBypassBgFill=true,maskedResidual=pocs")  # occupancy-masked map encoding, residual pocs, RA
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,minLevel=8")                                               # depth quantization (minLevel 8)
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,swapPPI=false")                                            # first layer as the internal hull (swapPPI off)
-uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,groupDilation=true")                                       # group dilation of the two layers
-uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,attributeBgFill=patchExtension")                           # attribute background filled by patch extension
 uvg_add_ci_test(long CasualSquat 2 "presetName=medium,mode=RA,rate=32-42-4")                                                       # vox11, preset medium, RA
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=AI,rate=32-42-4")                                                          # preset slow, AI
 uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=LD,rate=32-42-4")                                                          # preset slow, LD
@@ -78,9 +77,10 @@ uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,useDirec
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=AI,rate=32-42-4,useSBPA=false,useLPS=false,attributeBgFill=pushPull")  # attribute background filled by push-pull (reference path)
 uvg_add_ci_test(long FlowerWave 3 "presetName=veryfast,mode=RA,rate=32-42-4,attributeEncodingIsLossless=true")                     # lossless attribute video
 uvg_add_ci_test(long ReadyForWinter 2 "presetName=losslessSlow,mode=AI")                                                           # losslessSlow without rate
+uvg_add_ci_test(long ReadyForWinter 2 "presetName=losslessSlow,mode=AI,attributeEncodingFormat=YUV420")                     # lossless preset with a YUV420 attribute video: warning
+uvg_add_ci_test(long ReadyForWinter 2 "presetName=placebo,mode=RA,rate=32-42-4")                                            # vox9, preset placebo, RA
 uvg_add_ci_test(long CasualSquat 2 "presetName=veryfast,mode=RA,rate=32-42-4,useSBPA=false,useLPS=true")                           # LPS without SBPA, preset veryfast, RA
 uvg_add_ci_test(long CasualSquat 2 "presetName=veryfast,mode=RA,rate=32-42-4,useSBPA=true,useLPS=false")                           # SBPA without LPS, preset veryfast, RA
-uvg_add_ci_test(long FlowerWave 3 "presetName=slow,mode=RA,rate=32-42-4,attributeBgFill=pushPull")                                 # attribute background filled by push-pull
 uvg_add_ci_test(long FlowerWave 3 "presetName=medium,mode=RA,rate=32-42-4,useSBPA=false,useLPS=true")                              # LPS without SBPA, preset medium, RA
 uvg_add_ci_test(long BlueBackpack 2 "presetName=medium,mode=AI,rate=16-22-2")                                                      # vox11, preset medium, AI
 uvg_add_ci_test(long CasualSquat 2 "presetName=veryfast,mode=RA,rate=32-42-4,useSBPA=false,useLPS=false")                          # reference path (no SBPA, no LPS), preset veryfast, RA
