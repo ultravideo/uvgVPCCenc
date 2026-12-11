@@ -347,7 +347,8 @@ struct Parameters {
     /// Closest TMC2 equivalent: the lossless HM cfgs (cfg/hm, file names containing 'lossless').
     bool geometryEncodingIsLossless = false;
     /// Set by mode. AI: I/P pairs in double layer (period 2, gop 0), intra only otherwise; RA: hierarchical GOP of sizeGOP2DEncoding;
-    /// LD: low-delay GOP (lp-g2d2t2 in double layer, lp-g8d4t1 otherwise).
+    /// LD: low-delay GOP (each near layer refers to the previous near layer, each far layer to its own near layer in double layer; a P chain
+    /// otherwise). In lossy coding, the QP of each picture follows the CTC HM configurations of TMC2 (setCtcPictureQps, encoderKvazaar.cpp).
     /// TMC2 equivalent: geometryConfig (CTC AI hm/ctc-hm-geometry-ai.cfg, RA hm/ctc-hm-geometry-ra.cfg, LD hm/ctc-hm-geometry-ld.cfg).
     std::string geometryEncodingMode;
     /// Only YUV420 is accepted.
