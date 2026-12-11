@@ -115,12 +115,12 @@ Preset preset_fast = {
     {"geoBitDepthShiftVoxel", "1"},
     {"geoBitDepthShiftRS", "2"},
 
-    {"applyRSOnInternalVoxels", "False"},
+    {"applyRSOnInternalVoxels", "True"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "5"},
     {"refineSegmentationLambda", "5.0"},
     {"refineSegmentationIterationCount", "6"},
 
-    {"LPSminNAPValuePerCC", "100"},
+    {"LPSminNAPValuePerCC", "200"},
     {"PSMaxPropagationDistance", "1"},
     {"occupancyEncodingPreset", "fast"},
     {"geometryEncodingPreset", "fast"},
@@ -136,7 +136,7 @@ Preset preset_fast = {
     {"attributeEncodingBitDepth", "8"},
 
     {"refineSegmentationIDEVDist", "1"},
-    {"gpaTresholdIoU", "0.25"},
+    {"gpaTresholdIoU", "0.0"},
     {"LPSRSVoxelDistancePropagation", "2"},
 
 };
@@ -147,12 +147,12 @@ Preset preset_medium = {
     {"geoBitDepthShiftVoxel", "1"},
     {"geoBitDepthShiftRS", "2"},
 
-    {"applyRSOnInternalVoxels", "False"},
+    {"applyRSOnInternalVoxels", "True"},
     {"refineSegmentationMaxNNVoxelDistanceLUT", "5"},
     {"refineSegmentationLambda", "5.0"},
     {"refineSegmentationIterationCount", "6"},
 
-    {"LPSminNAPValuePerCC", "100"},
+    {"LPSminNAPValuePerCC", "200"},
     {"PSMaxPropagationDistance", "1"},
     {"occupancyEncodingPreset", "medium"},
     {"geometryEncodingPreset", "medium"},
@@ -168,7 +168,7 @@ Preset preset_medium = {
     {"attributeEncodingBitDepth", "8"},
 
     {"refineSegmentationIDEVDist", "1"},
-    {"gpaTresholdIoU", "0.15"},
+    {"gpaTresholdIoU", "0.0"},
     {"LPSRSVoxelDistancePropagation", "3"},
 
 };
@@ -180,11 +180,11 @@ Preset preset_slow = {
     {"geoBitDepthShiftRS", "1"},
 
     {"applyRSOnInternalVoxels", "True"},
-    {"refineSegmentationMaxNNVoxelDistanceLUT", "7"},
+    {"refineSegmentationMaxNNVoxelDistanceLUT", "9"},
     {"refineSegmentationLambda", "5.0"},
     {"refineSegmentationIterationCount", "20"},
 
-    {"LPSminNAPValuePerCC", "50"},
+    {"LPSminNAPValuePerCC", "200"},
     {"PSMaxPropagationDistance", "1"},
 
     {"occupancyEncodingPreset", "slow"},
@@ -199,13 +199,15 @@ Preset preset_slow = {
     {"attributeEncodingBitDepth", "10"},
 
     {"refineSegmentationIDEVDist", "2"},
-    {"gpaTresholdIoU", "0.05"},
+    {"gpaTresholdIoU", "0.0"},
     {"LPSRSVoxelDistancePropagation", "4"},
 
 };
 
 Preset preset_veryslow = { 
     {"sizeGOF", "16"},
+    // The random access 2D GOP of the CTC HM configurations of TMC2, with its QP hierarchy (setCtcPictureQps, encoderKvazaar.cpp).
+    {"sizeGOP2DEncoding", "16"},
     {"doubleLayer", "True"},
     {"geoBitDepthShiftVoxel", "0"},
     {"geoBitDepthShiftRS", "1"},
@@ -215,7 +217,7 @@ Preset preset_veryslow = {
     {"refineSegmentationLambda", "5.0"},
     {"refineSegmentationIterationCount", "20"},
 
-    {"LPSminNAPValuePerCC", "50"},
+    {"LPSminNAPValuePerCC", "200"},
     {"PSMaxPropagationDistance", "1"}, // TODO(lf): put it out, just for the lossless presets ?
 
     {"occupancyEncodingPreset", "veryslow"},
@@ -229,7 +231,7 @@ Preset preset_veryslow = {
     {"geometryEncodingBitDepth", "10"},
     {"attributeEncodingBitDepth", "10"},
 
-    {"refineSegmentationIDEVDist", "6"},
+    {"refineSegmentationIDEVDist", "2"},
     {"gpaTresholdIoU", "0.0"},
     {"LPSRSVoxelDistancePropagation", "5"},
 
