@@ -82,6 +82,7 @@ add_subdirectory(src/libuvgutils)
 add_subdirectory(src/libuvgformat)
 add_subdirectory(src/libuvgv3cbitstream)
 add_subdirectory(src/libuvgvpccenc)
+add_subdirectory(src/libuvgvpccgsenc)
 add_subdirectory(src/app)
 # add_subdirectory(examples)
 
@@ -164,7 +165,7 @@ install(TARGETS uvgvpccenc
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
   LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
-install(DIRECTORY ${CMAKE_SOURCE_DIR}/src/libuvgvpccenc/include/uvgvpcc DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/src/libuvgvpccenc/include/uvgvpccenc DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
 # Include test configuration script
 if(ENABLE_TESTING)
