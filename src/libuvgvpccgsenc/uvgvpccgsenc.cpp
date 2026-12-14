@@ -68,6 +68,8 @@ bool initializationDone = false;
 struct ThreadHandler {
     size_t gofId=0;
     std::shared_ptr<GOF> currentGOF = nullptr;
+    // Patch generation of the previous frame: with enableInterPatchSorting, a frame reads the patches of the previous one
+    std::shared_ptr<uvgutils::Job> previousFramePatchGenJob = nullptr;
 };
 
 ThreadHandler g_threadHandler;
@@ -378,6 +380,11 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, uvgv3cbitst
     g_threadHandler.currentGOF->setFrameMemoryPtrs(frame);
 
     auto patchGen = JOBF(g_threadHandler.currentGOF->gofId, frame->frameId, 0, PatchGeneration::generateFramePatches, frame);
+    if (frame->reference_frame_ != nullptr) {
+        // The patches of the reference frame must be final (generated, sorted and merged) before this frame reads them
+        patchGen->addDependency(g_threadHandler.previousFramePatchGenJob);
+    }
+    g_threadHandler.previousFramePatchGenJob = patchGen;
 
     auto patchPack = JOBF(g_threadHandler.currentGOF->gofId, frame->frameId, 1, PatchPacking::framePatchPacking, frame);
 
