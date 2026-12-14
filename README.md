@@ -213,6 +213,16 @@ With FFmpeg, ```rate``` is refused: set these parameters one by one, and move th
 
 Six presets for Voxel 9, 10, and 11, labeled Fast and Slow, have been created to clarify the encoding pipeline parametrization of uvgVPCCenc. These presets were manually crafted starting from Kvazaar's own presets and refined through extensive tool space exploration using stochastic methods. While they are not exhaustive and do not address certain features, such as single- and double-layer options, they provide a practical reference for parameter adjustments. Notably, such presets are exclusive to uvgVPCCenc and do not exist for TMC2.
 
+The Gaussian splat encoder (`--gsc`) has its own presets, set with `--uvgvpccgsenc presetName=<name>`. They only change the Kvazaar presets of the map videos, which take most of the encoding time:
+
+| presetName | Kvazaar preset (attributes / geometry) | Speed vs slow (20 threads) | BD-rate vs slow |
+|---|---|---|---|
+| `slow` (default) | veryslow / veryslow (TMC2 GS CTC anchor settings) | 1x | 0 |
+| `medium` | medium / fast | 2.0-2.9x | +4 to +7 % |
+| `fast` | veryfast / ultrafast | 3.1-4.3x | +10 to +15 % |
+
+Parameters given explicitly (e.g. `attributeEncodingPreset`) override the preset.
+
 ---
 
 ### Best practices for tuning uvgVPCCenc

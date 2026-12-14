@@ -53,13 +53,17 @@ struct opts_t {
     /** \brief Number of frames to encode */
     size_t nbFrames{};
     /** \brief Input geometry precision */
-    size_t inputGeoPrecision = 0; 
+    size_t inputGeoPrecision = 0;
+    /** \brief Input attribute precision */
+    size_t inputAttrPrecision = 0;
     /** \brief Frame number to start the encoding */
     size_t startFrame = std::numeric_limits<size_t>::max();
     /** \brief Maximum number of threads to be used */
     size_t threads{};
     /** \brief Encoder configuration */
     std::string uvgvpccParametersString{};
+    /** \brief GS encoder configuration */
+    std::string uvgvpccgsencParametersString{};
     /** \brief Format library configuration */
     std::string uvgformatParametersString{};
     /** \brief Print help */
@@ -78,6 +82,8 @@ struct opts_t {
     std::string sdpOutdir{};
     /** \brief FPS limit for reading input frames */
     size_t inputFramePerSecondLimiter = 0; // 0 means no input frame limiter (maxConcurrentFrames can still be a limiter)
+    /** \brief Use the Gaussian Splatting encoder instead of the V-PCC encoder */
+    bool gsc = false;
 
 };
 

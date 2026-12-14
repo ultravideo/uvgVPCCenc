@@ -19,6 +19,7 @@ target_compile_options(getoptLibrary PRIVATE -fPIC)
 
 target_link_libraries(uvgVPCCenc PRIVATE uvgutils)
 target_link_libraries(uvgVPCCenc PRIVATE uvgvpccenc)
+target_link_libraries(uvgVPCCenc PRIVATE uvgvpccgsenc)
 target_link_libraries(uvgVPCCenc PRIVATE uvgformat)
 
 # Add uvgV3CRTP to link targets if enabled

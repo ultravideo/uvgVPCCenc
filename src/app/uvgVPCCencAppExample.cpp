@@ -64,6 +64,7 @@
 #include "uvgutils/log.hpp"
 #include "uvgutils/utils.hpp"
 #include "uvgvpccenc/uvgvpccenc.hpp"
+#include "uvgvpccgsenc/uvgvpccgsenc.hpp"
 
 #ifdef ENABLE_V3CRTP
 #include <uvgv3crtp/v3c_api.h>
@@ -202,34 +203,71 @@ void inputReadThread(const std::shared_ptr<input_handler_args>& args) {
 /// @brief Application thread writing the final output bitstream.
 /// @param batches
 /// @param file Output file, opened by the caller before the encoding starts
-void file_writer(uvgvpcc_enc::API::v3c_unit_stream* batches, std::ofstream file) {
-    const char v3c_sample_stream_header = static_cast<char>((FORCED_V3C_SIZE_PRECISION - 1U) << 5U);
+template <typename StreamT>
+void file_writer(StreamT* output, std::ofstream file) {
+    size_t v3c_size_precision = FORCED_V3C_SIZE_PRECISION;
+    if constexpr (requires { output->v3c_unit_size_precision_bytes; }) {
+        if (output->v3c_unit_size_precision_bytes != 0) {
+            v3c_size_precision = output->v3c_unit_size_precision_bytes;
+        }
+    }
+    const char v3c_sample_stream_header = static_cast<char>((v3c_size_precision - 1U) << 5U);
     file.write(&v3c_sample_stream_header, 1);
 
     while (true) {
-        batches->available_chunks.acquire();
-        batches->io_mutex.lock();
-        const uvgvpcc_enc::API::v3c_unit_batch& batch = batches->v3c_unit_batches.front();
-        if (batch.v3c_units.empty()) {
-            uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("APPLICATION", "All batches written to file.\n");
-            file.close();
-            batches->io_mutex.unlock();
-            break;
+        output->available_chunks.acquire();
+        std::unique_lock lock(output->io_mutex);
+
+        if constexpr (requires { output->v3c_unit_batches; }) {
+            const auto& batch = output->v3c_unit_batches.front();
+            if (batch.v3c_units.empty()) {
+                uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("APPLICATION", "All batches written to file.\n");
+                file.close();
+                break;
+            }
+
+            for (const auto& unit : batch.v3c_units) {
+                std::array<char, FORCED_V3C_SIZE_PRECISION> size_field{};
+                create_bytes(unit.len, size_field.data(), FORCED_V3C_SIZE_PRECISION);
+                file.write(size_field.data(), static_cast<std::streamsize>(FORCED_V3C_SIZE_PRECISION));
+
+                // NOLINTNEXTLINE(concurrency-mt-unsafe)
+                file.write(unit.data.get(), static_cast<std::streamsize>(unit.len));
+            }
+
+            uvgutils::Logger::log<uvgutils::LogLevel::TRACE>(
+                "APPLICATION", "Wrote V3C batch to file, units " + std::to_string(batch.v3c_units.size()) + ".\n");
+
+            output->v3c_unit_batches.pop();
+        } else {
+            const auto& chunk = output->v3c_chunks.front();
+            if (chunk.data == nullptr && chunk.len == 0) {
+                uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("APPLICATION", "All chunks written to file.\n");
+                file.close();
+                break;
+            }
+
+            if (!chunk.v3c_unit_sizes.empty()) {
+                size_t offset = 0;
+                for (const size_t unit_size : chunk.v3c_unit_sizes) {
+                    std::vector<char> size_field(v3c_size_precision);
+                    create_bytes(unit_size, size_field.data(), v3c_size_precision);
+                    file.write(size_field.data(), static_cast<std::streamsize>(v3c_size_precision));
+
+                    // NOLINTNEXTLINE(concurrency-mt-unsafe)
+                    file.write(chunk.data.get() + static_cast<std::ptrdiff_t>(offset), static_cast<std::streamsize>(unit_size));
+                    offset += unit_size;
+                }
+            } else {
+                // Fallback for chunk producers that already serialize their own unit boundaries.
+                file.write(chunk.data.get(), static_cast<std::streamsize>(chunk.len));
+            }
+
+            uvgutils::Logger::log<uvgutils::LogLevel::TRACE>(
+                "APPLICATION", "Wrote V3C chunk to file, bytes " + std::to_string(chunk.len) + ".\n");
+
+            output->v3c_chunks.pop();
         }
-        for (const auto& unit : batch.v3c_units) {
-            std::array<char, FORCED_V3C_SIZE_PRECISION> size_field{};
-            create_bytes(unit.len, size_field.data(), FORCED_V3C_SIZE_PRECISION);
-            file.write(size_field.data(), static_cast<std::streamsize>(FORCED_V3C_SIZE_PRECISION));
-
-            // NOLINTNEXTLINE(concurrency-mt-unsafe)
-            file.write(unit.data.get(), static_cast<std::streamsize>(unit.len));
-        }
-
-        uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("APPLICATION",
-                                                         "Wrote V3C batch to file, units " + std::to_string(batch.v3c_units.size()) + ".\n");
-
-        batches->v3c_unit_batches.pop();
-        batches->io_mutex.unlock();
     }
 }
 
@@ -239,7 +277,7 @@ void file_writer(uvgvpcc_enc::API::v3c_unit_stream* batches, std::ofstream file)
 /// @param dst_port
 /// @param sdp_output_dir
 // NOLINTNEXTLINE(misc-unused-parameters)
-void v3c_sender(uvgvpcc_enc::API::v3c_unit_stream* batches, const std::string& dst_address, const std::vector<uint16_t>& dst_port,
+void v3c_sender(uvgv3cbitstream::v3c_unit_stream* batches, const std::string& dst_address, const std::vector<uint16_t>& dst_port,
                 const std::string& sdp_output_dir) {
 #ifdef ENABLE_V3CRTP
 
@@ -297,7 +335,7 @@ void v3c_sender(uvgvpcc_enc::API::v3c_unit_stream* batches, const std::string& d
         batches->available_chunks.acquire();
         batches->io_mutex.lock();
 
-        const uvgvpcc_enc::API::v3c_unit_batch& batch = batches->v3c_unit_batches.front();
+        const uvgv3cbitstream::v3c_unit_batch& batch = batches->v3c_unit_batches.front();
         if (batch.v3c_units.empty()) {
             uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("V3CRTP", "All batches sent.\n");
             batches->io_mutex.unlock();
@@ -483,6 +521,98 @@ void setParameters(const std::string& parametersCommand, const std::function<voi
     }
 }
 
+/// @brief Common encoding loop shared by both V-PCC and GS encoder paths.
+///
+/// Drives the frame semaphore, calls encodeFrame for each input frame, then
+/// signals end-of-stream to the output stream once the queue is drained.
+/// @tparam StreamT  v3c_unit_stream type (uvgvpcc_enc or uvgvpccgs_enc variant)
+/// @param output         The output stream written to by the encoder.
+/// @param in_args        Shared state with the input reader thread.
+/// @param inputTh        Input reader thread (joined on failure).
+/// @param encoderName    Display name used in error messages.
+/// @param encodeFrame    Encoder-specific frame submission callback.
+/// @param emptyQueue     Encoder-specific drain callback.
+/// @return EXIT_SUCCESS or EXIT_FAILURE.
+template <typename StreamT>
+int runFrameLoop(StreamT& output,
+                 const std::shared_ptr<input_handler_args>& in_args,
+                 std::thread& inputTh,
+                 const std::string& encoderName,
+                 const std::function<void(std::shared_ptr<uvgformat::uvgFrame>)>& encodeFrame,
+                 const std::function<void()>& emptyQueue,
+                 const std::function<void()>& stopEncoder) {
+    size_t frameRead = 0;
+    std::shared_ptr<uvgformat::uvgFrame> currFrame;
+    bool outputClosed = false;
+    auto signalOutputEnd = [&]() {
+        if (outputClosed) {
+            return;
+        }
+        const std::lock_guard lock(output.io_mutex);
+        if constexpr (requires { output.v3c_unit_batches; }) {
+            output.v3c_unit_batches.emplace();  // Push empty batch to signal end of data
+        } else {
+            output.v3c_chunks.emplace();
+        }
+        outputClosed = true;
+        output.available_chunks.release();
+    };
+    // The output writer threads are joined by the caller once the end of data is signaled.
+    auto stopAndJoinInput = [&]() {
+        // The encoder jobs still in flight write into 'output': they must end before it is destroyed.
+        stopEncoder();
+        in_args->stopRequested = true;
+        while (available_input_slot.try_acquire()) {
+        }
+        available_input_slot.release();
+
+        signalOutputEnd();
+
+        if (inputTh.joinable()) inputTh.join();
+    };
+
+    for (;;) {
+        filled_input_slot.acquire();
+        currFrame = in_args->frame_in;
+        in_args->frame_in = nullptr;
+        if (in_args->retval == Retval::Eof) {
+            break;
+        }
+        if (in_args->retval == Retval::Failure) {
+            stopAndJoinInput();
+            return EXIT_FAILURE;
+        }
+        available_input_slot.release();
+
+        try {
+            encodeFrame(currFrame);
+        } catch (const std::exception& e) {
+            // Only one try and catch block. All exceptions thrown by the library are catched here.
+            uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
+                "APPLICATION", "Caught exception using " + encoderName + ": " + std::string(e.what()) + "\n");
+            stopAndJoinInput();
+            return EXIT_FAILURE;
+        }
+        frameRead++;
+    }
+
+    // After all frames are encoded, an empty batch is pushed to output. It signals end of data to consumer threads.
+    try {
+        emptyQueue();
+    } catch (const std::exception& e) {
+        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("APPLICATION",
+                                                         "Caught exception using " + encoderName + ": " + std::string(e.what()) + "\n");
+        stopAndJoinInput();
+        return EXIT_FAILURE;
+    }
+    stopEncoder();
+    signalOutputEnd();
+
+    uvgutils::Logger::log<uvgutils::LogLevel::INFO>("APPLICATION",
+                                                    "Encoded " + std::to_string(frameRead) + " frames.\n");
+    return EXIT_SUCCESS;
+}
+
 }  // anonymous namespace
 
 /// @brief This example application offers a simple approach to working with the uvgVPCCenc library and highlights the essential setup steps
@@ -529,23 +659,35 @@ int main(const int argc, const char* const argv[]) {
         return EXIT_FAILURE;
     }
 
-    // The only way for the application to change the encoder parameters is through the uvgvpcc_enc::API::setParameter(...) function. //
+    // Format library init (common to both encoders)
     try {
-        setParameters(appParameters.uvgvpccParametersString, uvgvpcc_enc::API::setParameter);
-        uvgvpcc_enc::API::setParameter("geoBitDepthInput", std::to_string(appParameters.inputGeoPrecision));
-        uvgvpcc_enc::API::setParameter("nbThreads", std::to_string(appParameters.threads));
-
         setParameters(appParameters.uvgformatParametersString, uvgformat::API::setParameter);
         uvgformat::API::setParameter("geoPrecisionInput", std::to_string(appParameters.inputGeoPrecision));
+        uvgformat::API::setParameter("attrPrecisionInput", std::to_string(appParameters.inputAttrPrecision));
+        uvgformat::API::setParameter("nbThreads", std::to_string(appParameters.threads));
         uvgformat::API::initializeFormat();
     } catch (const std::exception& e) {
-        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("LIBRARY", "An exception was caught when setting parameters in the application.\n");
+        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("LIBRARY", "An exception was caught when setting format parameters.\n");
         uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("LIBRARY", std::string(e.what()) + "\n");
         return EXIT_FAILURE;
     }
 
+    // Encoder init — branching only for the parts that genuinely differ
     try {
-        uvgvpcc_enc::API::initializeEncoder();
+        if (appParameters.gsc) {
+            setParameters(appParameters.uvgvpccgsencParametersString, uvgvpccgs_enc::API::setParameter);
+            uvgvpccgs_enc::API::setParameter("geoPrecisionInput", std::to_string(appParameters.inputGeoPrecision));
+            uvgvpccgs_enc::API::setParameter("attrPrecisionInput", std::to_string(appParameters.inputAttrPrecision));
+            uvgvpccgs_enc::API::setParameter("nbThreadGSPart", std::to_string(appParameters.threads));
+            uvgvpccgs_enc::API::setParameter("geometryEncodingNbThread", std::to_string(appParameters.threads));
+            uvgvpccgs_enc::API::setParameter("attributeEncodingNbThread", std::to_string(appParameters.threads));
+            uvgvpccgs_enc::API::initializeEncoder();
+        } else {
+            setParameters(appParameters.uvgvpccParametersString, uvgvpcc_enc::API::setParameter);
+            uvgvpcc_enc::API::setParameter("geoBitDepthInput", std::to_string(appParameters.inputGeoPrecision));
+            uvgvpcc_enc::API::setParameter("nbThreads", std::to_string(appParameters.threads));
+            uvgvpcc_enc::API::initializeEncoder();
+        }
     } catch (const std::exception& e) {
         uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("LIBRARY", "An exception was caught during the initialization of the encoder.\n");
         uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("LIBRARY", e.what() + std::string("\n"));
@@ -558,7 +700,7 @@ int main(const int argc, const char* const argv[]) {
         return EXIT_SUCCESS;
     }
 
-    // Initialize the application input and output threads
+    // Input thread (common)
     const std::shared_ptr<input_handler_args> in_args = std::make_shared<input_handler_args>(appParameters, nullptr, Retval::Running);
     // The output file is opened before any thread starts: an output path that cannot be written is reported at once.
     std::ofstream outputFile;
@@ -571,87 +713,47 @@ int main(const int argc, const char* const argv[]) {
     }
 
     std::thread inputTh(&inputReadThread, in_args);
-    size_t frameRead = 0;
-    std::shared_ptr<uvgformat::uvgFrame> currFrame = nullptr;
     available_input_slot.release();
+    int ret = EXIT_SUCCESS;
 
-    uvgvpcc_enc::API::v3c_unit_stream output;  // Each encoded GOF is appended as an ordered batch of V3C units
-    std::thread file_writer_thread;
-    std::thread v3c_sender_thread;
-
-    if (!appParameters.outputPath.empty()) file_writer_thread = std::thread(file_writer, &output, std::move(outputFile));
-    if (!appParameters.dstAddress.empty())
-        v3c_sender_thread = std::thread(v3c_sender, &output, appParameters.dstAddress, appParameters.dstPort, appParameters.sdpOutdir);
-
-    bool outputClosed = false;
-    auto signalOutputEnd = [&]() {
-        if (outputClosed) {
-            return;
+    uvgv3cbitstream::v3c_unit_stream output;
+    const std::string encoderName = appParameters.gsc ? "uvgvpccgs_enc" : "uvgvpcc_enc";
+    const std::function<void(std::shared_ptr<uvgformat::uvgFrame>)> encodeFrame = [&](std::shared_ptr<uvgformat::uvgFrame> frame) {
+        if (appParameters.gsc) {
+            uvgvpccgs_enc::API::encodeFrame(frame, &output);
+        } else {
+            uvgvpcc_enc::API::encodeFrame(frame, &output);
         }
-        const std::lock_guard lock(output.io_mutex);
-        output.v3c_unit_batches.emplace();  // Push empty batch to signal end of data
-        outputClosed = true;
-        output.available_chunks.release();
+    };
+    const std::function<void()> emptyQueue = [&]() {
+        if (appParameters.gsc) {
+            uvgvpccgs_enc::API::emptyFrameQueue();
+        } else {
+            uvgvpcc_enc::API::emptyFrameQueue();
+        }
+    };
+    const std::function<void()> stopEncoder = [&]() {
+        if (appParameters.gsc) {
+            uvgvpccgs_enc::API::stopEncoder();
+        } else {
+            uvgvpcc_enc::API::stopEncoder();
+        }
     };
 
-    auto stopAndJoinThreads = [&]() {
-        // The encoder jobs still in flight write into 'output': they must end before it is destroyed.
-        uvgvpcc_enc::API::stopEncoder();
-        in_args->stopRequested = true;
-        while (available_input_slot.try_acquire()) {
-        }
-        available_input_slot.release();
-
-        signalOutputEnd();
-
-        if (inputTh.joinable()) inputTh.join();
-        if (file_writer_thread.joinable()) file_writer_thread.join();
-        if (v3c_sender_thread.joinable()) v3c_sender_thread.join();
-    };
-
-    // Main loop of the application, feeding one frame to the encoder at each iteration
-    for (;;) {
-        filled_input_slot.acquire();
-        currFrame = in_args->frame_in;
-        in_args->frame_in = nullptr;
-        if (in_args->retval == Retval::Eof) {
-            break;
-        }
-        if (in_args->retval == Retval::Failure) {
-            stopAndJoinThreads();
-            return EXIT_FAILURE;
-        }
-        available_input_slot.release();
-
-        try {
-            // Entry point of the uvgVPCCenc library
-            uvgvpcc_enc::API::encodeFrame(currFrame, &output);
-        } catch (const std::exception& e) {
-            // Only one try and catch block. All exceptions thrown by the library are catched here.
-            uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
-                "APPLICATION", "Caught exception using uvgvpcc_enc library: " + std::string(e.what()) + " failed after processing\n");
-            stopAndJoinThreads();
-            return EXIT_FAILURE;
-        }
-        frameRead++;
+    std::thread fw;
+    std::thread rtp;
+    if (!appParameters.outputPath.empty()) {
+        fw = std::thread(file_writer<uvgv3cbitstream::v3c_unit_stream>, &output, std::move(outputFile));
+    }
+    if (!appParameters.gsc && !appParameters.dstAddress.empty()) {
+        rtp = std::thread(v3c_sender, &output, appParameters.dstAddress, appParameters.dstPort, appParameters.sdpOutdir);
     }
 
-    // After all frames are encoded, an empty batch is pushed to output. It signals end of data to consumer threads.
-    try {
-        uvgvpcc_enc::API::emptyFrameQueue();
-    } catch (const std::exception& e) {
-        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("APPLICATION",
-                                                         "Caught exception using uvgvpcc_enc library: " + std::string(e.what()) + "\n");
-        stopAndJoinThreads();
-        return EXIT_FAILURE;
-    }
-    uvgvpcc_enc::API::stopEncoder();
-    signalOutputEnd();
+    ret = runFrameLoop(output, in_args, inputTh, encoderName, encodeFrame, emptyQueue, stopEncoder);
 
-    uvgutils::Logger::log<uvgutils::LogLevel::INFO>("APPLICATION", "Encoded " + std::to_string(frameRead) + " frames.\n");
+    if (fw.joinable()) fw.join();
+    if (rtp.joinable()) rtp.join();
 
     if (inputTh.joinable()) inputTh.join();
-    if (file_writer_thread.joinable()) file_writer_thread.join();
-    if (v3c_sender_thread.joinable()) v3c_sender_thread.join();
-    return EXIT_SUCCESS;
+    return ret;
 }

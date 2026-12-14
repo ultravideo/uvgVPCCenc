@@ -55,12 +55,13 @@ namespace cli {
 namespace {
 
 // NOLINTNEXTLINE(cert-err58-cpp,bugprone-throwing-static-initialization)
-const std::string short_options = "i:g:l:n:o:s:t:b:d:h";
-const std::array<struct option, 17> long_options{{{"input", required_argument, nullptr, 'i'},
+const std::string short_options = "i:g:a:l:n:o:s:t:b:d:h";
+const std::array<struct option, 20> long_options{{{"input", required_argument, nullptr, 'i'},
                                                   {"output", required_argument, nullptr, 'o'},
                                                   {"frames", required_argument, nullptr, 'n'},
                                                   {"start-frame", required_argument, nullptr, 's'},
                                                   {"geo-precision", required_argument, nullptr, 'g'},
+                                                  {"attr-precision", required_argument, nullptr, 'a'},
                                                   {"threads", required_argument, nullptr, 't'},
                                                   {"uvgvpcc", required_argument, nullptr, 0},
                                                   {"loop-input", required_argument, nullptr, 'l'},
@@ -72,6 +73,8 @@ const std::array<struct option, 17> long_options{{{"input", required_argument, n
                                                   {"sdp-outdir", required_argument, nullptr, 0},
                                                   {"input-fps-limiter", required_argument, nullptr, 0},
                                                   {"uvgformat", required_argument, nullptr, 0},
+                                                  {"gsc", no_argument, nullptr, 0},
+                                                  {"uvgvpccgsenc", required_argument, nullptr, 0},
                                                   {nullptr, 0, nullptr, 0}}};
 
 /**
@@ -191,6 +194,11 @@ bool opts_parse(cli::opts_t& opts, const int& argc, const std::span<const char* 
             if (opts.inputGeoPrecision == 0) {
                 throw std::runtime_error("Input error: Geometry precision is set to zero");
             }
+        } else if (name == "attr-precision") {
+            opts.inputAttrPrecision = stringToInt(optarg);
+            if (opts.inputAttrPrecision == 0) {
+                throw std::runtime_error("Input error: Attribute precision is set to zero");
+            }
         } else if (name == "frames") {
             opts.nbFrames = stringToInt(optarg);
             if (opts.nbFrames == 0) {
@@ -239,6 +247,10 @@ bool opts_parse(cli::opts_t& opts, const int& argc, const std::span<const char* 
             opts.inputFramePerSecondLimiter = stringToInt(optarg);
         } else if (name == "uvgformat") {
             opts.uvgformatParametersString = optarg;
+        } else if (name == "gsc") {
+            opts.gsc = true;
+        } else if (name == "uvgvpccgsenc") {
+            opts.uvgvpccgsencParametersString = optarg;
         } else {
             // Every option of long_options is handled above: unknown options are refused before this chain.
             throw std::logic_error("Input error: The option '" + name + "' is declared but not handled.");
@@ -337,11 +349,14 @@ void print_help(void) {
     std::cout << "  -n, --frames <number>        Number of frames to encode\n";
     std::cout << "  -s, --start-frame <number>   Frame number to start the encoding\n";
     std::cout << "  -g, --geo-precision <number> Geometry precision for encoding\n";
+    std::cout << "  -a, --attr-precision <number> Attribute precision for encoding\n";
     std::cout << "  -t, --threads <number>       Maximum number of threads to be used\n";
     std::cout << "  -l, --loop-input <number>    Number of input loop\n";
     std::cout << "  -d, --dummy-run <number>     Verify config without encoding\n";
     std::cout << "      --uvgvpcc <params>       Encoder configuration parameters\n";
+    std::cout << "      --uvgvpccgsenc <params>  GS encoder configuration parameters\n";
     std::cout << "      --uvgformat <params>     Format library configuration parameters\n";
+    std::cout << "      --gsc                    Use the Gaussian Splatting encoder\n";
     std::cout << "  -h, --help                   Show this help message\n";
     std::cout << "      --version                Show version information\n";
 #ifdef ENABLE_V3CRTP
