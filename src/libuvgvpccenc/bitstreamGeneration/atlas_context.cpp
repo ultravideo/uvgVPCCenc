@@ -223,13 +223,13 @@ atlas_tile_data_unit atlas_context::create_atlas_tile_data_unit(
         assert(patchUVG.patchType != uvgvpcc_enc::PatchType::P_INTER || refIdx != uvgvpcc_enc::INVALID_PATCH_INDEX);
 
         if (patchUVG.patchType == uvgvpcc_enc::PatchType::I_INTRA) {
-            pid.patchMode = static_cast<uint8_t>(APM::I_INTRA);
+            pid.atdu_patch_mode = APM::I_INTRA;
             pid.patch_data_unit_ = create_patch_data_unit(patchUVG, min_level);
         } else if (refIdx == uvgvpcc_enc::INVALID_PATCH_INDEX) {
-            pid.patchMode = static_cast<uint8_t>(APM::P_INTRA);
+            pid.atdu_patch_mode = APM::P_INTRA;
             pid.patch_data_unit_ = create_patch_data_unit(patchUVG, min_level);
         } else {
-            pid.patchMode = static_cast<uint8_t>(APM::P_INTER);
+            pid.atdu_patch_mode = APM::P_INTER;
             const uvgvpcc_enc::Patch& refPatchUVG = (*refFrameUVG->patchList)[refIdx];
             pid.inter_patch_data_unit_ = create_inter_patch_data_unit(patchUVG, refPatchUVG, min_level, ath, refIdx, predictorIdx);
             predictorIdx = static_cast<int64_t>(refIdx) + 1;
@@ -239,9 +239,9 @@ atlas_tile_data_unit atlas_context::create_atlas_tile_data_unit(
 
     patch_information_data end_patch;
     if (ath.ath_type == ATH::I_TILE) {
-        end_patch.patchMode = APM::I_END;
+        end_patch.atdu_patch_mode = APM::I_END;
     } else if(ath.ath_type == ATH::P_TILE) {
-        end_patch.patchMode = APM::P_END;
+        end_patch.atdu_patch_mode = APM::P_END;
     } else {
         assert(false);
     }
@@ -303,7 +303,8 @@ atlas_frame_parameter_set atlas_context::create_atlas_frame_parameter_set() {
     afps.afps_raw_3d_offset_bit_count_explicit_mode_flag = false;
     afps.afps_extension_present_flag = true;
     afps.afps_miv_extension_present_flag = false;
-    afps.afps_extension_7bits = 0;
+    afps.afps_vdmc_extension_present_flag = false;
+    afps.afps_extension_6bits = 0;
     return afps;
 }
 
@@ -353,7 +354,9 @@ atlas_sequence_parameter_set atlas_context::create_atlas_sequence_parameter_set(
     asps.asps_extension_present_flag = true;
     asps.asps_vpcc_extension_present_flag = true;
     asps.asps_miv_extension_present_flag = false;
-    asps.asps_extension_6bits = 0;
+    asps.asps_miv_2_extension_present_flag = false;
+    asps.asps_vdmc_extension_present_flag = false;
+    asps.asps_extension_4bits = 0;
     asps.asps_vpcc_remove_duplicate_point_enabled_flag = true;
     return asps;
 }
@@ -563,9 +566,9 @@ void atlas_context::exportToJson() const {
         json.open("patches", '[');
         for (const auto& pid : tile.atdu_.patch_information_data_) {
             json.open("", '{');
-            json.value("patch_mode", patchModeName(ath.ath_type, pid.patchMode));
-            const bool isEnd = pid.patchMode == uvgv3cbitstream::I_END;  // I_END == P_END: end of the patch list, no data
-            const bool isInter = ath.ath_type == uvgv3cbitstream::P_TILE && pid.patchMode == uvgv3cbitstream::P_INTER;
+            json.value("patch_mode", patchModeName(ath.ath_type, pid.atdu_patch_mode));
+            const bool isEnd = pid.atdu_patch_mode == uvgv3cbitstream::I_END;  // I_END == P_END: end of the patch list, no data
+            const bool isInter = ath.ath_type == uvgv3cbitstream::P_TILE && pid.atdu_patch_mode == uvgv3cbitstream::P_INTER;
             if (isInter) {
                 writeInterPatchDataUnit(json, pid.inter_patch_data_unit_);
             } else if (!isEnd) {

@@ -8,22 +8,17 @@
 
 namespace uvgv3cbitstream {
 
-constexpr int64_t VPS_EXT_MIV = 2;
-constexpr int64_t VPS_EXT_MIV_2 = 3;
-constexpr int64_t VPS_EXT_PACKED = 1;
-constexpr int64_t VPS_EXT_VDMC = 4;
-
 enum APM {
   I_INTRA = 0,
-  P_SKIP = 0,
   I_RAW = 1,
-  P_MERGE = 1,
   I_EOM = 2,
+  I_END = 14,
+  P_SKIP = 0,
+  P_MERGE = 1,
   P_INTER = 2,
   P_INTRA = 3,
   P_RAW = 4,
   P_EOM = 5,
-  I_END = 14,
   P_END = 14
 };
 
@@ -39,7 +34,11 @@ enum ATI {
   ATTR_TRANSPARENCY = 2,
   ATTR_REFLECTANCE = 3,
   ATTR_NORMAL = 4,
-  ATTR_UNSPECIFIED = 15
+  ATTR_SPHERICAL_HARMONICS = 5,
+  ATTR_SCALE = 6,
+  ATTR_ROTATION = 7,
+  ATTR_RESERVED = 8,
+  ATTR_CUSTOM = 15
 };
 
 enum CGI {
@@ -182,6 +181,16 @@ enum VUT {
   V3C_CAD = 6,
   V3C_BMD = 7,
   V3C_ADD = 8
+};
+
+// VPS extensiion types
+enum VPS_EXT {
+  VPS_EXT_UNSPECIFIED = 0,
+  VPS_EXT_PACKED = 1,
+  VPS_EXT_MIV = 2,
+  VPS_EXT_MIV_2 = 3,
+  VPS_EXT_VDMC = 4,
+  VPS_EXT_PACKED_2 = 5
 };
 
 } // namespace uvgv3cbitstream

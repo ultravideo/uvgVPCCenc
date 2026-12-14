@@ -37,6 +37,7 @@
 #include <cassert>
 #include <cstdlib>
 #include <cstring>
+#include <iostream>
 
 namespace uvgv3cbitstream {
 
@@ -96,7 +97,7 @@ void uvg_bitstream_writebyte(bitstream_t* const stream, const uint8_t byte) {
     stream->len += 1;
 }
 
-void uvg_bitstream_put(bitstream_t* const stream, const uint32_t data, uint8_t bits) {
+void uvg_bitstream_put(bitstream_t* const stream, const uint64_t data, uint8_t bits) {
     while (bits-- != 0) {
         stream->data <<= 1U;
         if ((data & 1UL <<bits) != 0U) {
@@ -133,11 +134,11 @@ uint64_t uvg_bitstream_tell(const bitstream_t* const stream) {
 }
 
 void uvg_bitstream_put_ue(bitstream_t* stream, uint32_t code_num) {
-    const unsigned code_num_log2 = uvg_math_floor_log2(code_num + 1);
-    const unsigned prefix = 1U << code_num_log2;
-    const unsigned suffix = code_num + 1 - prefix;
-    const unsigned num_bits = code_num_log2 * 2 + 1;
-    const unsigned value = prefix | suffix;
+    const uint64_t code_num_log2 = uvg_math_floor_log2(code_num + 1);
+    const uint64_t prefix = 1U << code_num_log2;
+    const uint64_t suffix = code_num + 1 - prefix;
+    const uint64_t num_bits = code_num_log2 * 2 + 1;
+    const uint64_t value = prefix | suffix;
     uvg_bitstream_put(stream, value, num_bits);
 }
 
@@ -149,20 +150,22 @@ void uvg_bitstream_put_se(uvgv3cbitstream::bitstream_t* stream, int64_t val) {
 }
 
 size_t uvg_calculate_ue_len(uint32_t number) {
-    const unsigned code_num_log2 = uvg_math_floor_log2(number + 1);
+    const uint64_t code_num_log2 = uvg_math_floor_log2(number + 1);
     return code_num_log2 * 2 + 1;
 }
 
-void uvg_bitstream_add_rbsp_trailing_bits(bitstream_t* const stream) {
-    uvg_bitstream_put(stream, 1, 1);
-    if ((stream->cur_bit & 7U) != 0) {
-        uvg_bitstream_put(stream, 0, 8 - (stream->cur_bit & 7U));
-    }
-}
+// void uvg_bitstream_add_rbsp_trailing_bits(bitstream_t* const stream) {
+//     uvg_bitstream_put(stream, (uint64_t) 1, 1);
+//     if ((stream->cur_bit & 7U) != 0) {
+//         uvg_bitstream_put(stream, (uint64_t) 0, 8 - (stream->cur_bit & 7U));
+//     }
+// }
 
-// byte_alignment() of ISO/IEC 23090-5: a bit equal to 1, then bits equal to 0 up to the byte boundary. The bit equal to 1 is written even
-// when the stream is already byte aligned, as in rbsp_trailing_bits(): the decoder always reads it.
-void uvg_bitstream_align(bitstream_t* const stream) { uvg_bitstream_add_rbsp_trailing_bits(stream); }
+// void uvg_bitstream_align(bitstream_t* const stream) {
+//     if ((stream->cur_bit & 7U) != 0) {
+//         uvg_bitstream_add_rbsp_trailing_bits(stream);
+//     }
+// }
 
 void uvg_bitstream_move(bitstream_t* const dst, bitstream_t* const src) {
     assert(dst->cur_bit == 0);

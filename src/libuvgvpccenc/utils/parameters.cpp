@@ -85,6 +85,7 @@ void initializeParameterMap(Parameters& param) {
 
         // ___ Activate or not some features ___ //
         {"lowDelayBitstream", {BOOL, "", &param.lowDelayBitstream}},
+        {"singleParamSets",   {BOOL, "", &param.singleParamSets}},
 
         // ___ Voxelization ___ //       (grid-based segmentation)
         {"geoBitDepthShiftVoxel", {UINT, "", &param.geoBitDepthShiftVoxel}},

@@ -1,6 +1,7 @@
 add_library(libuvgv3cbitstream STATIC
     v3cbitstream_bitstream.cpp
     v3cbitstream_writer.cpp
+    video_sub_bitstream.cpp
 )
 
 target_include_directories(libuvgv3cbitstream

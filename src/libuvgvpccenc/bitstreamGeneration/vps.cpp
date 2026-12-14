@@ -103,37 +103,37 @@ vps::vps(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG) {
     size_t vps_length_bits = 0;
     ptl_ = fill_ptl(vps_length_bits, computeLevelIdc(*gofUVG));
     gofId = gofUVG->gofId;
-    vps_v3c_parameter_set_id_ = gofUVG->gofId % 16;
-    vps_atlas_count_minus1_ = 0;
+    vps_v3c_parameter_set_id = gofUVG->gofId % 16;
+    vps_atlas_count_minus1 = 0;
     vps_length_bits += 18;
 
-    for (uint8_t k = 0; k < (vps_atlas_count_minus1_ + 1); k++) {
-        vps_atlas_id_.push_back(0);
-        vps_frame_width_.push_back(uvgvpcc_enc::p_->mapWidth);
-        vps_frame_height_.push_back(gofUVG->mapHeightGOF);
-        vps_length_bits += 6 + uvg_calculate_ue_len(vps_frame_width_.back()) + uvg_calculate_ue_len(vps_frame_height_.back());
+    for (uint8_t k = 0; k < (vps_atlas_count_minus1 + 1); k++) {
+        vps_atlas_id.push_back(0);
+        vps_frame_width.push_back(uvgvpcc_enc::p_->mapWidth);
+        vps_frame_height.push_back(gofUVG->mapHeightGOF);
+        vps_length_bits += 6 + uvg_calculate_ue_len(vps_frame_width.back()) + uvg_calculate_ue_len(vps_frame_height.back());
 
-        bool vps_map_count_minus1 = uvgvpcc_enc::p_->doubleLayer;
-        vps_map_count_minus1_.push_back(static_cast<uint8_t>(vps_map_count_minus1));
-        if (vps_map_count_minus1_.back() > 0) {
-            vps_multiple_map_streams_present_flag_.push_back(false);
+        bool mapCountMinus1 = uvgvpcc_enc::p_->doubleLayer;
+        vps_map_count_minus1.push_back(static_cast<uint8_t>(mapCountMinus1));
+        if (vps_map_count_minus1.back() > 0) {
+            vps_multiple_map_streams_present_flag.push_back(false);
         }
-        vps_map_absolute_coding_enabled_flag_.push_back({true});
-        vps_map_predictor_index_diff_.push_back({static_cast<uint16_t>(false)});
-        vps_length_bits += 4 + (vps_map_count_minus1_.back() > 0 ? 1 : 0);
+        vps_map_absolute_coding_enabled_flag.push_back({true});
+        vps_map_predictor_index_diff.push_back({static_cast<uint16_t>(false)});
+        vps_length_bits += 4 + (vps_map_count_minus1.back() > 0 ? 1 : 0);
 
-        for (uint8_t i = 1; i <= vps_map_count_minus1_.at(k); ++i) {
-            vps_map_absolute_coding_enabled_flag_.at(k).push_back(true);
-            if (!vps_map_absolute_coding_enabled_flag_.at(k).at(i)) {
-                vps_map_predictor_index_diff_.at(k).push_back(static_cast<uint16_t>(false));
+        for (uint8_t i = 1; i <= vps_map_count_minus1.at(k); ++i) {
+            vps_map_absolute_coding_enabled_flag.at(k).push_back(true);
+            vps_map_predictor_index_diff.at(k).push_back(0);  // one entry per map, written only when the map is not absolutely coded
+            if (!vps_map_absolute_coding_enabled_flag.at(k).at(i)) {
                 vps_length_bits += uvg_calculate_ue_len(0);
             }
         }
 
-        vps_auxiliary_video_present_flag_.push_back(false);
-        vps_occupancy_video_present_flag_.push_back(true);
-        vps_geometry_video_present_flag_.push_back(true);
-        vps_attribute_video_present_flag_.push_back(true);
+        vps_auxiliary_video_present_flag.push_back(false);
+        vps_occupancy_video_present_flag.push_back(true);
+        vps_geometry_video_present_flag.push_back(true);
+        vps_attribute_video_present_flag.push_back(true);
         vps_length_bits += 4;
 
         occupancy_information oi;
@@ -141,7 +141,7 @@ vps::vps(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG) {
         oi.oi_lossy_occupancy_compression_threshold = 0;
         // The occupancy video is always coded at 8 bits, its nominal bit depth: no conversion, the MSB alignment does not matter.
         oi.oi_occupancy_2d_bit_depth_minus1 = 7;
-        oi.oi_occupancy_MSB_align_flag = false;
+        oi.oi_occupancy_msb_align_flag = false;
         occupancy_info_.push_back(oi);
         vps_length_bits += 22;
 
@@ -149,7 +149,7 @@ vps::vps(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG) {
         gi.gi_geometry_codec_id = codec_group_;
         // The geometry maps are 8-bit: nominal 2D bit depth 8. The HEVC video may be coded at a higher bit depth (geometryEncodingBitDepth,
         // signalled in the SPS); the 8-bit samples are then shifted left at the Kvazaar input (encoderKvazaar.cpp), so the decoded samples
-        // are aligned on their most significant bits, and gi_geometry_MSB_align_flag is 1.
+        // are aligned on their most significant bits, and gi_geometry_msb_align_flag is 1.
         // ISO/IEC 23090-5:2020 Annex B.3.2 (informative) converts the decoded samples to the nominal bit depth: with the flag equal to 1 it
         // shifts them right by the bit depth difference; with the flag equal to 0 it clips them to the nominal range, which would
         // saturate shifted samples. Annex B allows other conversions of similar visual quality.
@@ -158,11 +158,11 @@ vps::vps(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG) {
         // them from 8 to 8 bits. The TMC2 decoder and uvgVPCCdec reconstruct the same points with either value of the flag.
         const size_t geometry_nominal_2d_bitdepth = 8;
         gi.gi_geometry_2d_bit_depth_minus1 = static_cast<uint8_t>(geometry_nominal_2d_bitdepth - 1);
-        gi.gi_geometry_MSB_align_flag = uvgvpcc_enc::p_->geometryEncodingBitDepth > geometry_nominal_2d_bitdepth;
+        gi.gi_geometry_msb_align_flag = uvgvpcc_enc::p_->geometryEncodingBitDepth > geometry_nominal_2d_bitdepth;
         gi.gi_geometry_3d_coordinates_bit_depth_minus1 = static_cast<uint8_t>(uvgvpcc_enc::p_->geoBitDepthInput);
         gi.gi_auxiliary_geometry_codec_id = codec_group_;
         geometry_info_.push_back(gi);
-        vps_length_bits += 19 + (vps_auxiliary_video_present_flag_.at(k) ? 8 : 0);
+        vps_length_bits += 19 + (vps_auxiliary_video_present_flag.at(k) ? 8 : 0);
 
         attribute_information ai;
         ai.ai_attribute_count = 1;
@@ -171,11 +171,11 @@ vps::vps(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG) {
             ai.ai_attribute_type_id.push_back(0);
             ai.ai_attribute_codec_id.push_back(codec_group_);
             ai.ai_auxiliary_attribute_codec_id.push_back(codec_group_);
-            vps_length_bits += 12 + (vps_auxiliary_video_present_flag_.at(k) ? 8 : 0);
+            vps_length_bits += 12 + (vps_auxiliary_video_present_flag.at(k) ? 8 : 0);
             ai.ai_attribute_map_absolute_coding_persistence_flag.push_back(false);
             ai.ai_attribute_dimension_minus1.push_back(2);
             const uint8_t d = ai.ai_attribute_dimension_minus1.at(i);
-            vps_length_bits += (vps_map_count_minus1_.at(k) > 0 ? 1 : 0) + 6;
+            vps_length_bits += (vps_map_count_minus1.at(k) > 0 ? 1 : 0) + 6;
             if (d != 0) {
                 vps_length_bits += 6;
             }
@@ -184,20 +184,15 @@ vps::vps(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG) {
             // 8-bit attribute maps, coded at attributeEncodingBitDepth: MSB alignment as for the geometry above.
             const size_t attribute_nominal_2d_bitdepth = 8;
             ai.ai_attribute_2d_bit_depth_minus1.push_back(static_cast<uint8_t>(attribute_nominal_2d_bitdepth - 1));
-            ai.ai_attribute_MSB_align_flag.push_back(uvgvpcc_enc::p_->attributeEncodingBitDepth > attribute_nominal_2d_bitdepth);
+            ai.ai_attribute_msb_align_flag.push_back(uvgvpcc_enc::p_->attributeEncodingBitDepth > attribute_nominal_2d_bitdepth);
             vps_length_bits += 6;
         }
         attribute_info_.push_back(ai);
     }
 
     vps_length_bits += 1;
-    vps_extension_present_flag_ = false;
-    vps_packing_information_present_flag_ = false;
-    vps_miv_extension_present_flag_ = false;
-    vps_extension_6bits_ = 0;
+    vps_extension_present_flag = false;
     vps_length_bytes_ = std::ceil(static_cast<float>(vps_length_bits) / 8.F);
-    vps_extension_length_minus1_ = 0;
-    vps_extension_data_byte_ = 0;
 }
 
 profile_tier_level vps::fill_ptl(size_t& len, uint8_t levelIdc) const {

@@ -149,7 +149,7 @@ struct Parameters {
     /// Experimental low-delay V3C output (writeV3cLdUnits), needs encoderInfoSEI. Not decodable by TMC2.
     /// TMC2 lowDelayEncoding is unrelated (a patch packing option).
     bool lowDelayBitstream = false;
-    
+    bool singleParamSets = false;  // Send VPS, ASPS, AFPS only in the first GOF
     
     /// Number of frames per GOF: one VPS/atlas sequence and one 2D encoder instance per GOF. At most MAX_GOF_SIZE (16).
     /// TMC2 equivalent: groupOfFramesSize (CTC 32).
@@ -370,7 +370,7 @@ struct Parameters {
     std::string geometryEncodingPuDepthInter;
     /// Bit depth at which Kvazaar codes the geometry video (8 or 10), signalled in the HEVC SPS: the prediction and the reconstruction
     /// run at this bit depth. The geometry maps stay 8-bit (V3C nominal 2D bit depth 8): their samples are scaled to this bit depth
-    /// at the Kvazaar input, as HM does from InputBitDepth 8 to InternalBitDepth; the VPS signals this alignment (gi_geometry_MSB_align_flag).
+    /// at the Kvazaar input, as HM does from InputBitDepth 8 to InternalBitDepth; the VPS signals this alignment (gi_geometry_msb_align_flag).
     /// TMC2 equivalent: InternalBitDepth of the HM configuration (CTC: 10).
     size_t geometryEncodingBitDepth = 8;
     /// The FFmpeg command line of the geometry video, used when geometryEncoderName is FFmpeg (build option ENABLE_FFMPEG): the encoder and
@@ -405,7 +405,7 @@ struct Parameters {
     std::string attributeEncodingPreset;
     /// Bit depth at which Kvazaar codes the attribute video (8 or 10), signalled in the HEVC SPS: the prediction and the reconstruction
     /// run at this bit depth. The attribute maps stay 8-bit (V3C nominal 2D bit depth 8): their samples are scaled to this bit depth
-    /// at the Kvazaar input, as HM does from InputBitDepth 8 to InternalBitDepth; the VPS signals this alignment (ai_attribute_MSB_align_flag).
+    /// at the Kvazaar input, as HM does from InputBitDepth 8 to InternalBitDepth; the VPS signals this alignment (ai_attribute_msb_align_flag).
     /// TMC2 equivalent: InternalBitDepth of the HM configuration (CTC: 10).
     size_t attributeEncodingBitDepth = 8;
     /// The FFmpeg command line of the attribute video, used when attributeEncoderName is FFmpeg (build option ENABLE_FFMPEG): the encoder and

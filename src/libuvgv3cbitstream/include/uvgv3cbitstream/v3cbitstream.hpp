@@ -39,6 +39,7 @@
 #include <mutex>
 #include <queue>
 #include <semaphore>
+#include <string>
 #include <vector>
 
 #include "atlas.hpp"
@@ -127,6 +128,7 @@ struct V3cGof {
     std::unique_ptr<std::vector<uint8_t>> ovd = nullptr;
     std::unique_ptr<std::vector<uint8_t>> gvd = nullptr;
     std::unique_ptr<std::vector<uint8_t>> avd = nullptr;
+    std::vector<std::unique_ptr<std::vector<uint8_t>>> vd = {};
 };
 
 struct SerializedUnit {
@@ -135,13 +137,15 @@ struct SerializedUnit {
     std::unique_ptr<char[]> data;
 };
 
+using AtlasInformationLogger = void (*)(size_t gofId, const std::string& logLine);
+
 static inline int ceilLog2(uint32_t x) { return (x == 0) ? -1 : floorLog2(x - 1) + 1; }
 
 void uvg_bitstream_init(bitstream_t* stream);
 uvg_data_chunk* uvg_bitstream_alloc_chunk();
 void uvg_bitstream_free_chunks(uvg_data_chunk* chunk);
 void uvg_bitstream_writebyte(bitstream_t* stream, uint8_t byte);
-void uvg_bitstream_put(bitstream_t* stream, uint32_t data, uint8_t bits);
+void uvg_bitstream_put(bitstream_t* stream, uint64_t data, uint8_t bits);
 uvg_data_chunk* uvg_bitstream_take_chunks(bitstream_t* stream);
 void uvg_bitstream_finalize(bitstream_t* stream);
 void uvg_bitstream_clear(bitstream_t* stream);
@@ -149,19 +153,22 @@ uint64_t uvg_bitstream_tell(const bitstream_t* stream);
 void uvg_bitstream_put_ue(bitstream_t* stream, uint32_t code_num);
 void uvg_bitstream_put_se(uvgv3cbitstream::bitstream_t* stream, int64_t val);
 size_t uvg_calculate_ue_len(uint32_t number);
-void uvg_bitstream_add_rbsp_trailing_bits(bitstream_t* stream);
-void uvg_bitstream_align(bitstream_t* stream);
+// void uvg_bitstream_add_rbsp_trailing_bits(bitstream_t* stream);
+// void uvg_bitstream_align(bitstream_t* stream);
 void uvg_bitstream_move(bitstream_t* dst, bitstream_t* src);
 void uvg_bitstream_copy_bytes(bitstream_t* stream, const uint8_t* bytes, uint32_t len);
 uint32_t uvg_bitstream_peek_last_byte(bitstream_t* stream);
+void setAtlasInformationLogger(AtlasInformationLogger logger);
 
 void prepareAtlasContext(AtlasContext& atlas);
 bool writeVps(bitstream_t* stream, const Vps& vps);
-void writeAtlasSubBitstream(bitstream_t* stream, const AtlasContext& atlas);
+void writeAtlasSubBitstream(bitstream_t* stream, const AtlasContext& atlas, bool include_param_sets = true);
 void writeAtlasParameterSetNals(bitstream_t* stream, const AtlasContext& atlas);
 void writeAtlasNal(bitstream_t* stream, const AtlasContext& atlas, size_t index);
-std::vector<SerializedUnit> writeV3cUnits(const V3cGof& gof);
+void writeAtlasEob(bitstream_t* stream, const AtlasContext& atlas);
+std::vector<SerializedUnit> writeV3cUnits(const V3cGof& gof, bool single_param_sets = false);
+std::vector<SerializedUnit> writeGSV3cUnits(const V3cGof& gof, bool single_param_sets = false);
 std::vector<SerializedUnit> writeV3cLdUnits(const V3cGof& gof, const std::vector<nal_info>& ovd_nals, const std::vector<nal_info>& gvd_nals,
-                                            const std::vector<nal_info>& avd_nals, bool double_layer);
+                                            const std::vector<nal_info>& avd_nals, bool double_layer, bool single_param_sets = false);
 
 }  // namespace uvgv3cbitstream

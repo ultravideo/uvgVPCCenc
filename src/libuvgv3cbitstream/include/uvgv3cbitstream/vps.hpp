@@ -78,14 +78,14 @@ struct profile_tier_level {
 struct occupancy_information {
     uint8_t oi_lossy_occupancy_compression_threshold = 0;
     uint8_t oi_occupancy_2d_bit_depth_minus1 = 10;
-    bool oi_occupancy_MSB_align_flag = false;
+    bool oi_occupancy_msb_align_flag = false;
     uint8_t oi_occupancy_codec_id = 0;
 };
 
 struct geometry_information {
     uint8_t gi_geometry_codec_id = 0;
     uint8_t gi_geometry_2d_bit_depth_minus1 = 10;
-    bool gi_geometry_MSB_align_flag = false;
+    bool gi_geometry_msb_align_flag = false;
     uint8_t gi_geometry_3d_coordinates_bit_depth_minus1 = 9;
     uint8_t gi_auxiliary_geometry_codec_id = 0;
 };
@@ -100,7 +100,55 @@ struct attribute_information {
     std::vector<uint8_t> ai_attribute_dimension_partitions_minus1 = {};
     std::vector<std::vector<uint16_t>> ai_attribute_partition_channels_minus1{};
     std::vector<uint8_t> ai_attribute_2d_bit_depth_minus1 = {};
-    std::vector<bool> ai_attribute_MSB_align_flag = {};
+    std::vector<bool> ai_attribute_msb_align_flag = {};
+};
+
+struct packing_information {
+    uint8_t pin_codec_id = 0;
+    bool pin_occupancy_present_flag = false;
+    bool pin_geometry_present_flag = false;
+    bool pin_attribute_present_flag = false;
+    // occupancy info
+    uint8_t pin_occupancy_2d_bit_depth_minus1 = 7;
+    bool pin_occupancy_msb_align_flag = false;
+    uint8_t pin_lossy_occupancy_compression_threshold = 0;
+    // geometry info
+    uint8_t pin_geometry_2d_bit_depth_minus1 = 10;
+    bool pin_geometry_msb_align_flag = false;
+    uint8_t pin_geometry_3d_coordinates_bit_depth_minus1 = 9;
+    // attribute info
+    uint8_t pin_attribute_count = 0;
+    std::vector<uint8_t> pin_attribute_type_id = {};
+    std::vector<uint8_t> pin_attribute_2d_bit_depth_minus1 = {};
+    std::vector<bool> pin_attribute_msb_align_flag = {};
+    std::vector<bool> pin_attribute_map_absolute_coding_persistence_flag = {};
+    std::vector<uint8_t> pin_attribute_dimension_minus1 = {};
+    std::vector<uint8_t> pin_attribute_dimension_partitions_minus1 = {};
+    std::vector<std::vector<uint16_t>> pin_attribute_partition_channels_minus1{};
+    //
+    uint8_t pin_regions_count_minus1 = 0;
+    uint8_t pin_packed_maps_count_minus1 = 0;
+    std::vector<uint8_t> pin_constituent_frame_count_minus1 = {};
+    std::vector<uint8_t> pin_region_constituent_frame_index = {};
+    std::vector<uint8_t> pin_packed_map_grid_columns_minus1 = {};
+    std::vector<uint8_t> pin_packed_map_grid_rows_minus1 = {};
+    bool pin_lod_enabled_flag = false;
+    uint8_t pin_lod_level_count_minus2 = 0;
+    std::vector<uint8_t> pin_region_lod_mask = {};
+    std::vector<uint8_t> pin_region_packed_map_index = {};
+    std::vector<uint8_t> pin_region_tile_id = {};
+    std::vector<uint8_t> pin_region_type_id_minus2 = {};
+    std::vector<uint16_t> pin_region_top_left_x = {};
+    std::vector<uint16_t> pin_region_top_left_y = {};
+    std::vector<uint16_t> pin_region_width_minus1 = {};
+    std::vector<uint16_t> pin_region_height_minus1 = {};
+    std::vector<uint16_t> pin_region_unpack_top_left_x = {};
+    std::vector<uint16_t> pin_region_unpack_top_left_y = {};
+    std::vector<bool> pin_region_rotation_flag = {};
+    std::vector<uint8_t> pin_region_map_index = {};
+    std::vector<bool> pin_region_auxiliary_data_flag = {};
+    std::vector<uint8_t> pin_region_attr_index = {};
+    std::vector<uint8_t> pin_region_attr_partition_index = {};
 };
 
 struct Vps {
@@ -116,28 +164,32 @@ struct Vps {
     size_t vps_length_bytes_ = 0;
     uint8_t codec_group_ = 0;
     profile_tier_level ptl_;
-    uint8_t vps_v3c_parameter_set_id_ = 0;
-    uint8_t vps_atlas_count_minus1_ = 0;
-    std::vector<uint8_t> vps_atlas_id_;
-    std::vector<size_t> vps_frame_width_;
-    std::vector<size_t> vps_frame_height_;
-    std::vector<uint8_t> vps_map_count_minus1_;
-    std::vector<bool> vps_multiple_map_streams_present_flag_;
-    std::vector<std::vector<bool>> vps_map_absolute_coding_enabled_flag_;
-    std::vector<std::vector<uint16_t>> vps_map_predictor_index_diff_;
-    std::vector<bool> vps_auxiliary_video_present_flag_;
-    std::vector<bool> vps_occupancy_video_present_flag_;
-    std::vector<bool> vps_geometry_video_present_flag_;
-    std::vector<bool> vps_attribute_video_present_flag_;
+    uint8_t vps_v3c_parameter_set_id = 0;
+    uint8_t vps_atlas_count_minus1 = 0;
+    std::vector<uint8_t> vps_atlas_id;
+    std::vector<size_t> vps_frame_width;
+    std::vector<size_t> vps_frame_height;
+    std::vector<uint8_t> vps_map_count_minus1;
+    std::vector<bool> vps_multiple_map_streams_present_flag;
+    std::vector<std::vector<bool>> vps_map_absolute_coding_enabled_flag;
+    std::vector<std::vector<uint16_t>> vps_map_predictor_index_diff;
+    std::vector<bool> vps_auxiliary_video_present_flag;
+    std::vector<bool> vps_occupancy_video_present_flag;
+    std::vector<bool> vps_geometry_video_present_flag;
+    std::vector<bool> vps_attribute_video_present_flag;
     std::vector<occupancy_information> occupancy_info_;
     std::vector<geometry_information> geometry_info_;
     std::vector<attribute_information> attribute_info_;
-    bool vps_extension_present_flag_ = false;
-    bool vps_packing_information_present_flag_ = false;
-    bool vps_miv_extension_present_flag_ = false;
-    uint8_t vps_extension_6bits_ = 0;
-    size_t vps_extension_length_minus1_ = 0;
-    uint8_t vps_extension_data_byte_ = 0;
+    std::vector<packing_information> packing_info_;
+    bool vps_extension_present_flag = false;
+    uint8_t vps_extension_count = 0;
+    bool vps_temporal_packing_enabled_flag = false;
+    uint8_t vps_temporal_packing_mode = 0;
+    bool vps_multiple_packed_maps_enabled_flag = false;
+    uint32_t vps_implicit_packing_mode = 0;
+    // TODO: support other extension types
+    const VPS_EXT vps_extension_type = VPS_EXT_PACKED_2;
+    const uint8_t vps_packed_ext_version_ = 2; // TODO: set based on vps_extension_type
 };
 
 }  // namespace uvgv3cbitstream

@@ -37,8 +37,10 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <fstream>
 #include <iomanip>
 #include <memory>
+#include <mutex>
 #include <sstream>
 #include <string>
 #include <utility>
@@ -58,7 +60,7 @@
 
 using namespace uvgvpcc_enc;
 
-void BitstreamGeneration::createV3CGOFBitstream(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG, uvgvpcc_enc::API::v3c_unit_stream* output) {
+void BitstreamGeneration::createV3CGOFBitstream(const std::shared_ptr<uvgvpcc_enc::GOF>& gofUVG, uvgv3cbitstream::v3c_unit_stream* output) {
     uvgutils::Logger::log<uvgutils::LogLevel::INFO>("BITSTREAM GENERATION",
                                                     "GOF " + std::to_string(gofUVG->gofId) + " : Create V3C GOF bitstream using uvgVPCC.\n");
 
@@ -103,15 +105,15 @@ void BitstreamGeneration::createV3CGOFBitstream(const std::shared_ptr<uvgvpcc_en
     gof.avd = std::move(bitstream_avd);
 
     const std::vector<uvgv3cbitstream::SerializedUnit> serialized_units =
-        p_->lowDelayBitstream ? uvgv3cbitstream::writeV3cLdUnits(gof, ovd_nals, gvd_nals, avd_nals, p_->doubleLayer)
-                                   : uvgv3cbitstream::writeV3cUnits(gof);
+        p_->lowDelayBitstream ? uvgv3cbitstream::writeV3cLdUnits(gof, ovd_nals, gvd_nals, avd_nals, p_->doubleLayer, p_->singleParamSets)
+                                   : uvgv3cbitstream::writeV3cUnits(gof, p_->singleParamSets);
 
-    uvgvpcc_enc::API::v3c_unit_batch batch;
+    uvgv3cbitstream::v3c_unit_batch batch;
     batch.v3c_units.reserve(serialized_units.size());
     for (const auto& unit : serialized_units) {
         auto data = std::make_unique<char[]>(unit.len);
         std::copy_n(unit.data.get(), static_cast<std::ptrdiff_t>(unit.len), data.get());
-        batch.v3c_units.emplace_back(static_cast<uvgvpcc_enc::API::VUT>(unit.type), unit.len, std::move(data));
+        batch.v3c_units.emplace_back(static_cast<uvgv3cbitstream::VUT>(unit.type), unit.len, std::move(data));
     }
     output->io_mutex.lock();
     output->v3c_unit_batches.push(std::move(batch));
