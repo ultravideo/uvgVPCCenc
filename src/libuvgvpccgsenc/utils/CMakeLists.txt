@@ -13,4 +13,3 @@ target_link_libraries(gsUtilsLibrary
     uvgutils
 )
 
-target_compile_options(gsUtilsLibrary PRIVATE -fPIC)

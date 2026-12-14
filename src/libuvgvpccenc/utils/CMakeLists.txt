@@ -17,4 +17,3 @@ target_link_libraries(utilsLibrary
     uvgutils
 )
 
-target_compile_options(utilsLibrary PRIVATE -fPIC)

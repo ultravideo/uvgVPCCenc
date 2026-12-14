@@ -9,4 +9,3 @@ target_link_libraries(gsMapGenerationLibrary
     uvgutils
 )
 
-target_compile_options(gsMapGenerationLibrary PRIVATE -fPIC)

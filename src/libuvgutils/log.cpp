@@ -35,9 +35,13 @@
 
 #include "uvgutils/log.hpp"
 
-// NOLINTNEXTLINE(hicpp-deprecated-headers)
-#include <stdio.h>  // Needed for vasprintf
+#ifdef _WIN32
+#include <io.h>  // _isatty, _fileno
+#else
 #include <unistd.h>  // isatty
+#endif
+
+#include <cstdio>
 
 #include <cstdarg>
 #include <cstdlib>
@@ -63,6 +67,14 @@ constexpr const char* BLD = "\x1B[1m";
 constexpr const char* RST = "\x1B[0m";
 constexpr const char* REDANDBLD = "\x1B[31m\x1B[1m";
 
+bool isTerminal(FILE* stream) {
+#ifdef _WIN32
+    return _isatty(_fileno(stream)) != 0;
+#else
+    return isatty(fileno(stream)) != 0;
+#endif
+}
+
 // Colors only for a terminal, and not when the NO_COLOR environment variable is set (https://no-color.org).
 bool useColors(const std::ostream* out) {
     // NOLINTNEXTLINE(concurrency-mt-unsafe)
@@ -71,11 +83,11 @@ bool useColors(const std::ostream* out) {
         return false;
     }
     if (out == &std::cerr) {
-        static const bool stderrIsTerminal = isatty(STDERR_FILENO) != 0;
+        static const bool stderrIsTerminal = isTerminal(stderr);
         return stderrIsTerminal;
     }
     if (out == &std::cout) {
-        static const bool stdoutIsTerminal = isatty(STDOUT_FILENO) != 0;
+        static const bool stdoutIsTerminal = isTerminal(stdout);
         return stdoutIsTerminal;
     }
     return false;
@@ -145,30 +157,26 @@ void Logger::printLogMessage(const std::string& context, LogLevel level, const s
 }
 // NOLINTBEGIN(cppcoreguidelines-pro-type-vararg,hicpp-vararg,cert-dcl50-cpp,cppcoreguidelines-pro-bounds-array-to-pointer-decay,hicpp-no-array-decay,cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)
 std::string Logger::printfStrToStdStr(const char* fmt, ...) {
-    char* str = nullptr;
     va_list args;
     va_start(args, fmt);
-    const int written = vasprintf(&str, fmt, args);
+    std::string result = vprintfStrToStdStr(fmt, args);
     va_end(args);
-    if (written == -1 || str == nullptr) {
-        uvgutils::Logger::log<LogLevel::ERROR>("LOGGER", "vasprintf error in printfStrToStdStr function.\n");
-        if (errorsAreFatal_) throw std::runtime_error("vasprintf error in printfStrToStdStr function.");
-        return {};
-    }
-    std::string result(str);
-    free(str);  // Free the allocated memory
     return result;
 }
 
 std::string Logger::vprintfStrToStdStr(const char* fmt, va_list args) {
-    char* str = nullptr;
-    if (vasprintf(&str, fmt, args) == -1 || str == nullptr) {
-        uvgutils::Logger::log<LogLevel::ERROR>("LOGGER", "vasprintf error in vprintfStrToStdStr function.\n");
-        if (errorsAreFatal_) throw std::runtime_error("vasprintf error in vprintfStrToStdStr function.");
+    // Two passes of the standard vsnprintf: the length, then the text
+    va_list argsCopy;
+    va_copy(argsCopy, args);
+    const int length = std::vsnprintf(nullptr, 0, fmt, argsCopy);
+    va_end(argsCopy);
+    if (length < 0) {
+        uvgutils::Logger::log<LogLevel::ERROR>("LOGGER", "vsnprintf error in vprintfStrToStdStr function.\n");
+        if (errorsAreFatal_) throw std::runtime_error("vsnprintf error in vprintfStrToStdStr function.");
         return {};
     }
-    std::string result(str);
-    free(str);  // Free the allocated memory
+    std::string result(static_cast<size_t>(length), '\0');
+    std::vsnprintf(result.data(), result.size() + 1, fmt, args);
     return result;
 }
 // NOLINTEND(cppcoreguidelines-pro-type-vararg,hicpp-vararg,cert-dcl50-cpp,cppcoreguidelines-pro-bounds-array-to-pointer-decay,hicpp-no-array-decay,cppcoreguidelines-owning-memory,cppcoreguidelines-no-malloc,hicpp-no-malloc)

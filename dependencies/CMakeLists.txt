@@ -17,7 +17,6 @@ FetchContent_MakeAvailable(miniply)
 
 add_library(miniplyLibrary STATIC ${miniply_SOURCE_DIR}/miniply.cpp)
 target_include_directories(miniplyLibrary PUBLIC ${miniply_SOURCE_DIR})
-target_compile_options(miniplyLibrary PRIVATE -fPIC)
 
 # ---------------------------------------------------------------------------
 # nanoflann  (https://github.com/jlblancoc/nanoflann)
@@ -113,8 +112,16 @@ message(STATUS "Kvazaar git repository: ${KVAZAAR_REPO_URL}")
 message(STATUS "Kvazaar tags: ${KVAZAAR_REPO_TAGS}")
 message(STATUS "Kvazaar EP_UPDATE_DISCONNECTED: ${KVAZAAR_EP_UPDATE_DISCONNECTED}")
 
-# Find system stdio.h (needed to build the kvazaar stdio wrapper)
-find_file(STDIO_INCLUDE_PATH stdio.h PATHS /usr/include /usr/local/include)
+# Find system stdio.h (needed to build the kvazaar stdio wrapper): also in the include directories of the C compiler, the macOS SDK
+# (no /usr/include on recent macOS) and the INCLUDE environment variable of MSVC
+set(STDIO_SEARCH_PATHS /usr/include /usr/local/include ${CMAKE_C_IMPLICIT_INCLUDE_DIRECTORIES})
+if(APPLE AND CMAKE_OSX_SYSROOT)
+    list(APPEND STDIO_SEARCH_PATHS ${CMAKE_OSX_SYSROOT}/usr/include)
+endif()
+if(WIN32 AND DEFINED ENV{INCLUDE})
+    list(APPEND STDIO_SEARCH_PATHS $ENV{INCLUDE})
+endif()
+find_file(STDIO_INCLUDE_PATH stdio.h PATHS ${STDIO_SEARCH_PATHS})
 if(NOT STDIO_INCLUDE_PATH)
     message(FATAL_ERROR "Could not find stdio.h")
 endif()
@@ -139,20 +146,20 @@ add_library(${STDIO_PREFIX}_stdio STATIC
 target_include_directories(${STDIO_PREFIX}_stdio PUBLIC
     ${CMAKE_CURRENT_BINARY_DIR}/include
 )
-target_compile_options(${STDIO_PREFIX}_stdio PRIVATE -fPIC)
 
 # Build Kvazaar as an external project
 include(${CMAKE_CURRENT_SOURCE_DIR}/kvazaar/kvazaar.cmake)
 
 set(KVAZAAR_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/include PARENT_SCOPE)
-set(KVAZAAR_LIBRARY     ${CMAKE_CURRENT_BINARY_DIR}/libkvazaar.a PARENT_SCOPE)
+set(KVAZAAR_LIBRARY_NAME ${CMAKE_STATIC_LIBRARY_PREFIX}kvazaar${CMAKE_STATIC_LIBRARY_SUFFIX})
+set(KVAZAAR_LIBRARY     ${CMAKE_CURRENT_BINARY_DIR}/${KVAZAAR_LIBRARY_NAME} PARENT_SCOPE)
 set(KVAZAAR_STDIO_LIB   ${STDIO_PREFIX}_stdio PARENT_SCOPE)
 
 uvgvpcc_add_kvazaar_external(
     kvazaar
     ${CMAKE_CURRENT_BINARY_DIR}/include/${STDIO_PREFIX}_stdio.h
     ${CMAKE_CURRENT_BINARY_DIR}/include/kvazaar.h
-    ${CMAKE_CURRENT_BINARY_DIR}/libkvazaar.a
+    ${CMAKE_CURRENT_BINARY_DIR}/${KVAZAAR_LIBRARY_NAME}
 )
 
 add_dependencies(kvazaar ${STDIO_PREFIX}_stdio)

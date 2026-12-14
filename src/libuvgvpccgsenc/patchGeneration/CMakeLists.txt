@@ -11,4 +11,3 @@ target_link_libraries(gsPatchGenerationLibrary
     nanoflann::nanoflann
 )
 
-target_compile_options(gsPatchGenerationLibrary PRIVATE -fPIC)

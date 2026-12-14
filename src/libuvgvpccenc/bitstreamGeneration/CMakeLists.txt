@@ -14,4 +14,3 @@ target_link_libraries(bitstreamGeneration
 )
 
 target_include_directories(bitstreamGeneration PRIVATE ${CMAKE_SOURCE_DIR}/src/libuvgv3cbitstream/include)
-target_compile_options(bitstreamGeneration PRIVATE -fPIC)

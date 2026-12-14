@@ -16,4 +16,3 @@ target_link_libraries(patchPackingLibrary
 # target_include_directories(patchPackingLibrary PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Optionally, add additional configurations, dependencies, or options
-target_compile_options(patchPackingLibrary PRIVATE -fPIC)

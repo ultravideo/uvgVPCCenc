@@ -15,7 +15,6 @@ add_executable(uvgVPCCenc
     cli.cpp
 )
 
-target_compile_options(getoptLibrary PRIVATE -fPIC)
 
 target_link_libraries(uvgVPCCenc PRIVATE uvgutils)
 target_link_libraries(uvgVPCCenc PRIVATE uvgvpccenc)

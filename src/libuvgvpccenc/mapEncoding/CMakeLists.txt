@@ -50,8 +50,6 @@ target_include_directories(mapEncodingLibrary PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
 
 # Optionally, add additional configurations, dependencies, or options
 add_dependencies(mapEncodingLibrary kvazaar)
-target_compile_options(mapEncodingLibrary PRIVATE -fPIC)
 target_link_libraries(mapEncodingLibrary PUBLIC ${KVAZAAR_LIBRARY} ${KVAZAAR_STDIO_LIB})
 
 # TODO(lf): following line might be useless (#gg)
-target_compile_options(catchLibLogLibrary PRIVATE -fPIC)

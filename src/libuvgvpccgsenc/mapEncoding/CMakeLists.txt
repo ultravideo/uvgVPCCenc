@@ -23,6 +23,5 @@ target_include_directories(gsMapEncodingLibrary PUBLIC
 )
 
 add_dependencies(gsMapEncodingLibrary kvazaar)
-target_compile_options(gsMapEncodingLibrary PRIVATE -fPIC)
 target_compile_definitions(gsMapEncodingLibrary PRIVATE KVZ_BIT_DEPTH=10)
 target_link_libraries(gsMapEncodingLibrary PUBLIC ${KVAZAAR_LIBRARY} ${KVAZAAR_STDIO_LIB})

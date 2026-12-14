@@ -9,4 +9,3 @@ target_link_libraries(gsPatchPackingLibrary
     uvgutils
 )
 
-target_compile_options(gsPatchPackingLibrary PRIVATE -fPIC)

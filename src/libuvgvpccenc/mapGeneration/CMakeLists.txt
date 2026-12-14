@@ -18,4 +18,3 @@ target_link_libraries(mapGenerationLibrary
 # target_include_directories(mapGenerationLibrary PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Optionally, add additional configurations, dependencies, or options
-target_compile_options(mapGenerationLibrary PRIVATE -fPIC)

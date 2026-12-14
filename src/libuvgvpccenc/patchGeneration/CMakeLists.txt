@@ -34,5 +34,3 @@ target_link_libraries(patchGenerationLibrary
 # target_include_directories(patchGenerationLibrary PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 # Optionally, add additional configurations, dependencies, or options
-target_compile_options(kdLibrary PRIVATE -fPIC)
-target_compile_options(patchGenerationLibrary PRIVATE -fPIC)

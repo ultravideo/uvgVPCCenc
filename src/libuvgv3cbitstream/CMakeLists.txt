@@ -10,4 +10,3 @@ target_include_directories(libuvgv3cbitstream
     PRIVATE
         ${CMAKE_CURRENT_SOURCE_DIR}
 )
-target_compile_options(libuvgv3cbitstream PRIVATE -fPIC)

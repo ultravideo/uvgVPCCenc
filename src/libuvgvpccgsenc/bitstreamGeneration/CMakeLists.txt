@@ -12,4 +12,3 @@ target_link_libraries(gsBitstreamGenerationLibrary
         uvgutils
 )
 
-target_compile_options(gsBitstreamGenerationLibrary PRIVATE -fPIC)

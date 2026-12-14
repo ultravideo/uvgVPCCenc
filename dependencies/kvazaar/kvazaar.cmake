@@ -3,6 +3,12 @@ include(ExternalProject)
 function(uvgvpcc_add_kvazaar_external target_name stdio_header output_header output_library)
     get_filename_component(output_header_dir "${output_header}" DIRECTORY)
     get_filename_component(output_library_dir "${output_library}" DIRECTORY)
+    get_filename_component(output_library_name "${output_library}" NAME)
+    # -fPIC does not exist with MSVC (CMAKE_POSITION_INDEPENDENT_CODE is passed too)
+    set(kvazaar_flags "${KVAZAAR_EXTRA_FLAGS}")
+    if(NOT MSVC)
+        set(kvazaar_flags "-fPIC ${kvazaar_flags}")
+    endif()
 
     ExternalProject_Add(
         ${target_name}
@@ -23,7 +29,7 @@ function(uvgvpcc_add_kvazaar_external target_name stdio_header output_header out
         INSTALL_COMMAND ${CMAKE_COMMAND} -E make_directory "${output_header_dir}"
                         COMMAND ${CMAKE_COMMAND} -E make_directory "${output_library_dir}"
                         COMMAND ${CMAKE_COMMAND} -E copy "<SOURCE_DIR>/src/kvazaar.h" "${output_header}"
-                        COMMAND ${CMAKE_COMMAND} -E copy "<BINARY_DIR>/libkvazaar.a" "${output_library}"
+                        COMMAND ${CMAKE_COMMAND} -E copy "<BINARY_DIR>/${output_library_name}" "${output_library}"
         BUILD_BYPRODUCTS "${output_library}"
         UPDATE_DISCONNECTED ${KVAZAAR_EP_UPDATE_DISCONNECTED}
         CMAKE_ARGS
@@ -32,8 +38,8 @@ function(uvgvpcc_add_kvazaar_external target_name stdio_header output_header out
             -DCMAKE_BUILD_TYPE=${CMAKE_BUILD_TYPE}
             -DKVZ_BIT_DEPTHS=8,10  # same bit depths as the multilib patch provided
             -DBUILD_TESTS=OFF
-            "-DCMAKE_C_FLAGS=-fPIC ${KVAZAAR_EXTRA_FLAGS}"
-            "-DCMAKE_CXX_FLAGS=-fPIC ${KVAZAAR_EXTRA_FLAGS}"
+            "-DCMAKE_C_FLAGS=${kvazaar_flags}"
+            "-DCMAKE_CXX_FLAGS=${kvazaar_flags}"
         LOG_DOWNLOAD ON
         LOG_UPDATE ON
         LOG_PATCH ON

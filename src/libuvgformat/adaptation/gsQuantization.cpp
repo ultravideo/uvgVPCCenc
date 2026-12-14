@@ -44,7 +44,9 @@
 #include <string>
 #include <utility>
 #include <vector>
-#if defined(__x86_64__) || defined(__i386__)
+// The AVX2+FMA path needs the GCC/Clang target attribute and CPU detection (not MSVC, not ARM)
+#if (defined(__x86_64__) || defined(__i386__)) && (defined(__GNUC__) || defined(__clang__))
+#define UVG_GS_AVX2_FMA 1
 #include <immintrin.h>
 #endif
 
@@ -519,7 +521,7 @@ void quantizeAttrRotation(const std::vector<float>& rotation_w, const std::vecto
 
 // BT.709 RGB→YCbCr in-place (the transform FDIS d20 infers when no gs_sh_transform is signalled, issue 399), applied to three parallel float arrays of length n.
 // Processes 8 elements per cycle with AVX2+FMA; scalar tail handles the remainder.
-#if defined(__x86_64__) || defined(__i386__)
+#ifdef UVG_GS_AVX2_FMA
 __attribute__((target("avx2,fma")))
 static void rgbToYuvBatch_avx2(float* __restrict__ r, float* __restrict__ g, float* __restrict__ b, size_t n) {
     const __m256 kr  = _mm256_set1_ps( 0.212600f);
@@ -553,11 +555,11 @@ static void rgbToYuvBatch_avx2(float* __restrict__ r, float* __restrict__ g, flo
         b[i] =  0.500000f * ri - 0.454153f * gi - 0.045847f * bi;
     }
 }
-#endif  // x86
+#endif  // UVG_GS_AVX2_FMA
 
 static void rgbToYuvBatch(float* r, float* g, float* b, size_t n) {
-#if defined(__x86_64__) || defined(__i386__)
-    if (__builtin_cpu_supports("avx2")) {
+#ifdef UVG_GS_AVX2_FMA
+    if (__builtin_cpu_supports("avx2") && __builtin_cpu_supports("fma")) {
         rgbToYuvBatch_avx2(r, g, b, n);
         return;
     }
