@@ -3,7 +3,11 @@ uvgVPCCenc
 
 uvgVPCCenc is an academic, open-source volumetric video encoder for the state-of-the-art Video-based Point Cloud Compression (V-PCC) standard. It serves as a research platform for new coding tool development and a practical V-PCC encoder for public use.
 
-uvgVPCCenc is being developed in C++ under the permissive BSD-3-Clause-Clear license. It accepts point cloud frames as input (with geometry being positive integers), supports all voxel sizes, and runs on Linux. uvgVPCCenc 1.0 implements a functional encoding pipeline using only essential coding tools and algorithms inspired by the TMC2 reference software. It prioritizes practical encoding by omitting tools, like geometry reconstruction and lossless tools.
+uvgVPCCenc is being developed in C++20 under the permissive BSD-3-Clause-Clear license. It accepts point cloud frames as input (with geometry being positive integers) and supports all voxel sizes. Its encoding pipeline is inspired by the TMC2 reference software, with its own fast algorithms for patch generation and map coding, and its bitstreams are decodable by TMC2 and [uvgVPCCdec](https://github.com/ultravideo/uvgVPCCdec).
+
+uvgVPCCenc also contains an experimental encoder for 3D Gaussian splats (`--gsc`), following the V-PCC amendment for Gaussian splats under development and its TMC2 implementation (see [Gaussian splat encoder](#gaussian-splat-encoder)).
+
+Platforms: Linux (GCC or Clang) is the main platform. macOS is built and tested by a CI job (bitstream MD5 tests). Windows is not tested yet.
 
 uvgVPCCenc is still under development. Speed and RD-quality will continue to improve.
 
@@ -27,12 +31,14 @@ https://ultravideo.fi/uvgvpccenc.html for more information.
   - [FFmpeg 2D encoders](#ffmpeg-2d-encoders)
   - [Presets](#presets)
   - [Best practices for tuning uvgVPCCenc](#best-practices-for-tuning-uvgvpccenc)
-  - [Version 1.1](#uvgvpccenc-version-11)
+- [Gaussian splat encoder](#gaussian-splat-encoder)
+- [Code structure](#code-structure)
+- [Version 1.1](#uvgvpccenc-version-11)
 - [Academic research](#academic-research)
 
 ## Compilation and testing
 ### Dependencies
-To compile the library and the application, please install ```CMake``` and ```g++```.
+To compile the libraries and the application, please install ```CMake``` (3.25 or later) and a C++20 compiler (```g++``` or ```clang++```). Kvazaar, the HEVC encoder of the 2D videos, and the other dependencies are downloaded and built during the compilation.
 On Debian/Ubuntu:
 ```
 sudo apt install cmake g++
@@ -129,7 +135,7 @@ The application option ```--uvgvpcc``` accept a string containing uvgVPCCenc par
     uvgVPCCenc -i <path_to_ply> -n 10 -o out.vpcc -t 20 --uvgvpcc rate=16-22-2,presetName=slow,mode=AI
 ```
 
-The list of uvgVPCCenc parameters that can be modified with the ```--uvgvpcc``` option is defined in the ```parameterMap``` initialized in [parameters.cpp](src/lib/utils/parameters.cpp).
+The list of uvgVPCCenc parameters that can be modified with the ```--uvgvpcc``` option is defined in the ```parameterMap``` initialized in [parameters.cpp](src/libuvgvpccenc/utils/parameters.cpp), with a short description of each parameter in [parameters.hpp](src/libuvgvpccenc/utils/parameters.hpp).
 
 #### V3C RTP Example:
 ```
@@ -154,9 +160,14 @@ To have a fix sending rate, the input frame rate (in fps) of the encoder can be 
     -n, --frames <number>             Number of frames to encode
     -s, --start-frame <number>        Frame number to start the encoding
     -g, --geo-precision <number>      Geometry precision for encoding
+    -a, --attr-precision <number>     Attribute precision (Gaussian splat encoder: 10)
     -t, --threads <number>            Maximum number of threads to be used (0 auto detection)
     -l, --loop-input <number>         Number of input loop (0 for inifinite loop)
-        --uvgvpcc <params>            Encoder configuration parameters (see next section)
+    -d, --dummy-run <number>          Check the configuration without encoding
+        --uvgvpcc <params>            Point cloud encoder parameters (see next section)
+        --gsc                         Use the Gaussian splat encoder
+        --uvgvpccgsenc <params>       Gaussian splat encoder parameters
+        --uvgformat <params>          Input loading and Gaussian splat preprocessing parameters
         --help                        Show this help message
         --version                     Show version information
         --input-fps-limiter <number>  Limit the frame rate (in frames per second) at which input frames are read
@@ -171,7 +182,7 @@ To have a fix sending rate, the input frame rate (in fps) of the encoder can be 
 
 The uvgVPCCenc library includes several options that can only be configured using the API function uvgvpcc_enc::API::setParameter(...). The example application provides the --uvgvpcc <string> option, which passes the specified parameter string to the setParameter API function.
 
-All user-accessible parameters for uvgVPCCenc are defined in the parameterMap variable, located in the file [parameters.cpp](src/lib/utils/parameters.cpp).
+All user-accessible parameters for uvgVPCCenc are defined in the parameterMap variable, located in the file [parameters.cpp](src/libuvgvpccenc/utils/parameters.cpp). Invalid combinations are refused when the encoder is initialized, with a message that names the parameter.
 
 Here are a selection of common uvgVPCCenc parameters:
 ```
@@ -275,7 +286,60 @@ the preset value.
 - 2D video coding: ```*EncodingPreset``` are Kvazaar presets; ```*MaskEncoding```, ```maskedResidual``` and ```*BypassBgFill``` code only the
   occupied blocks of the geometry and attribute videos.
 
-The Gaussian splat encoder (`--gsc`) has its own presets, set with `--uvgvpccgsenc presetName=<name>`. They differ in whether they use adaptive quantization (AQ) with importance scores, and in the Kvazaar presets of the map videos. All four code the maps with the occupancy mask (`maskEncoding`):
+---
+
+### Best practices for tuning uvgVPCCenc
+
+Volumetric video compression involves a trade-off between speed, quality, and bitrate. `uvgVPCCenc` provides flexible parameters to match your needs. The presets (`presetName`) offer general trade-offs, but they are not always optimal. Below are tuning tips depending on your goal.
+
+
+#### Achieving High Encoding Quality
+
+For the best visual quality, at the expense of slower encoding and higher bitrate:
+
+- Set `presetName=veryslow`.
+- Use low QP values, e.g., `rate=16-22-2` (down to `rate=1-1-2`).
+- For an exact reconstruction of the input, use `presetName=losslessSlow` (smallest bitstream) or `presetName=losslessFast` (fastest).
+
+
+#### Achieving High Encoding Speed (High FPS)
+
+If you want to maximize encoding speed and can trade off some compression efficiency:
+
+- Set `presetName=veryfast`, or `presetName=ultrafast` (single layer).
+- Use high QP values, e.g., `rate=32-42-4` (up to `rate=51-51-4`).
+- Give the encoder all the cores (`-t 0`) and read the input from a fast disk: at these speeds, loading the PLY files can limit the frame rate.
+
+
+#### Achieving Low Bitrate
+
+To reduce the bitrate while keeping quality and speed acceptable:
+
+- Set `presetName=slow` or `presetName=veryslow`, with `mode=RA`.
+- Use high QP values, e.g., `rate=32-42-4`.
+- Reduce the number of encoded points: disable double layer, `doubleLayer=false`.
+- The presets already let Kvazaar ignore the unoccupied parts of the geometry and attribute maps (`geometryMaskEncoding`, `attributeMaskEncoding`): the pixels outside the occupied blocks of the occupancy map do not affect any encoding decision.
+
+---
+
+
+
+## Gaussian splat encoder
+
+The Gaussian splat encoder codes 3D Gaussian splat PLY files (positions, opacity, scales, rotations and spherical harmonics, as written by the 3D Gaussian Splatting training code) following the V-PCC amendment for Gaussian splats and its TMC2 implementation. It is experimental: the amendment is not final, and its bitstream syntax will follow the standard text.
+
+Encoding is done in two steps, by two libraries:
+1. **Preprocessing** (`uvgformat`, option `--uvgformat`): the PLY file is loaded, the non-finite splats are dropped, and the attributes are quantized (optionally pruned and quantized adaptively from importance scores, see the presets below). The parameters are in [libuvgformat/utils/parameters.cpp](src/libuvgformat/utils/parameters.cpp).
+2. **Encoding** (`uvgvpccgsenc`, option `--uvgvpccgsenc`): patch generation and packing, map generation, 2D coding of the maps with Kvazaar, and V3C bitstream generation. The parameters are in [libuvgvpccgsenc/utils/parameters.cpp](src/libuvgvpccgsenc/utils/parameters.cpp).
+
+Example (geometry precision 18 bits, 10-bit attributes):
+```
+    uvgVPCCenc --gsc -i frame_%04d.ply -s 0 -n 16 -g 18 -a 10 -o out.vpcc --uvgvpccgsenc presetName=slow,rate=4-17-13 --uvgformat importanceScoresPath=frame_%04d.impScores.txt
+```
+- ```rate``` is ```<geometry QP>-<attribute QP>[-<spherical harmonics QP>]``` (the third value is not the occupancy precision as in the point cloud encoder).
+- The attribute precision must be 10. RTP output is not available with ```--gsc```.
+
+The Gaussian splat encoder has its own presets, set with `--uvgvpccgsenc presetName=<name>`. They differ in whether they use adaptive quantization (AQ) with importance scores, and in the Kvazaar presets of the map videos. All four code the maps with the occupancy mask (`maskEncoding`):
 
 | presetName | AQ | Kvazaar preset (attributes / geometry) |
 |---|---|---|
@@ -296,53 +360,16 @@ Parameters given explicitly (e.g. `attributeEncodingPreset`, `adaptiveQuantizati
 #### Importance-score computation
 The build fetches the MPEG GSC importance tool (https://github.com/MPEGGroup/mpeg-gsc-importance, tag release_mpeg156, BSD license, ISO/IEC) and GLM 1.0.1, and applies the patches of `dependencies/mpeg-gsc-importance/`: a faster rasterizer (AVX2 + FMA, approximate exponentials; the scores differ from the original tool in the last bits), an in-memory input without the unused SH coefficients, and a rasterizer split into views and bands, so that the threads share the bands of a view when they would otherwise wait (same scores). CMake options: `ENABLE_IMPORTANCE_SCORES` (default ON; OFF builds without it, `importanceScoresPath` still works) and `IMPORTANCE_USE_AVX2` (default ON; needs a CPU with AVX2 and FMA; OFF gives the scores of the original tool, more slowly).
 
+## Code structure
 
----
-
-### Best practices for tuning uvgVPCCenc
-
-Volumetric video compression involves a trade-off between speed, quality, and bitrate. `uvgVPCCenc` provides flexible parameters to match your needs. The presets (`presetName`) offer general trade-offs, but they are not always optimal. Below are tuning tips depending on your goal.
-
-
-#### Achieving High Encoding Quality
-
-For the best visual quality, at the expense of slower encoding and higher bitrate:
-
-- Set `presetName=slow`.
-- Use low QP values, e.g., `rate=16-22-2` (down to `rate=1-1-2`).
-
-- Enable lossless video encoding:
-  - `geometryEncodingIsLossless=true`
-  - `attributeEncodingIsLossless=true`
-
-Notice that full V-PCC lossless is not supported (some 3D points will still be lost due to 2D projection).
-
-
-#### Achieving High Encoding Speed (High FPS)
-
-If you want to maximize encoding speed and can trade off some compression efficiency:
-
-- Set `presetName=fast`.
-- Use high QP values, e.g., `rate=32-42-4` (up to `rate=51-51-4`).
-- Disable double layer: `doubleLayer=false`.
-- Lower internal geometry bit depth:
-  - `geoBitDepthShiftVoxel=1`
-  - `geoBitDepthShiftRS=2`
-
-
-#### Achieving Low Bitrate
-
-To reduce the bitrate while keeping quality and speed acceptable:
-
-- Set `presetName=slow`.
-- Use high QP values, e.g., `rate=32-42-4`.
-- Reduce the number of encoded points:
-  - Disable double layer: `doubleLayer=false`
-- Let Kvazaar ignore the unoccupied parts of the geometry and attribute maps: `geometryMaskEncoding=true,attributeMaskEncoding=true`. The pixels outside the occupied blocks of the occupancy map then do not affect any encoding decision. This requires a Kvazaar version with `kvz_picture::data_mask` support (see `KVAZAAR_REPO_URL` and `KVAZAAR_REPO_TAGS` in `CMakeLists.txt`).
-
----
-
-
+| Library | Role |
+|---|---|
+| `libuvgutils` | Logger, parameter parsing, thread queue and job manager |
+| `libuvgformat` | Input loading (point cloud and Gaussian splat PLY files), voxelization, Gaussian splat preprocessing |
+| `libuvgv3cbitstream` | V3C unit types and bitstream writer |
+| `libuvgvpccenc` | Point cloud (V-PCC) encoder, public API in [uvgvpccenc.hpp](src/libuvgvpccenc/include/uvgvpccenc/uvgvpccenc.hpp) |
+| `libuvgvpccgsenc` | Gaussian splat encoder, public API in [uvgvpccgsenc.hpp](src/libuvgvpccgsenc/include/uvgvpccgsenc/uvgvpccgsenc.hpp) |
+| `app` | Example command line application |
 
 ## uvgVPCCenc Version 1.1
 
