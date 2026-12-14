@@ -216,7 +216,64 @@ With FFmpeg, ```rate``` is refused: set these parameters one by one, and move th
 
 ### Presets
 
-Six presets for Voxel 9, 10, and 11, labeled Fast and Slow, have been created to clarify the encoding pipeline parametrization of uvgVPCCenc. These presets were manually crafted starting from Kvazaar's own presets and refined through extensive tool space exploration using stochastic methods. While they are not exhaustive and do not address certain features, such as single- and double-layer options, they provide a practical reference for parameter adjustments. Notably, such presets are exclusive to uvgVPCCenc and do not exist for TMC2.
+```presetName``` selects one of nine presets. The six presets from ```ultrafast``` to ```veryslow``` form the practical ladder: each one is
+slower than the previous one and gives a better rate-distortion trade-off. ```placebo``` gives the best BD-rate at an unreasonable encoding
+time (normals-based PPI attribution, many refine segmentation iterations); it is not meant for practical use and the encoder warns when it
+is selected. ```losslessFast``` and ```losslessSlow``` decode to the source exactly: the fastest and the smallest lossless encodings.
+
+- ```ultrafast```, ```veryfast```: real-time oriented (```veryfast``` targets real-time random access encoding of UVG-VPC voxel 10 on a
+  desktop machine); ```ultrafast``` codes a single layer.
+- ```fast```, ```medium```: one voxelization step less than the fastest presets.
+- ```slow```, ```veryslow```: no voxelization; ```veryslow``` gives the best BD-rate of the ladder, with the random access GOP of the CTC HM
+  configurations of TMC2.
+
+The parameters set by each preset are listed below (abbreviations: uf = ultrafast, vf = veryfast, f = fast, m = medium, s = slow,
+vs = veryslow, p = placebo, llF = losslessFast, llS = losslessSlow; 1 and 0 for true and false). The same values apply to every input voxel size: an
+overlay chosen from ```geoBitDepthInput``` sets the map size and scales the NAP threshold of LPS (```LPSNAPValueFactorGeoBitDepthInput```). ```mode``` (AI, RA, LD) sets the 2D coding structure and
+```rate``` sets the QPs; "rate" in the table means that the value comes from ```rate```. Any parameter given in ```--uvgvpcc``` overrides
+the preset value.
+
+|                                         | uf        | vf        | f         | m         | s         | vs        | p         | llF       | llS       |
+| --------------------------------------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- | --------- |
+| doubleLayer                             | 0         | 1         | 1         | 1         | 1         | 1         | 1         | 1         | 1         |
+| sizeGOF                                 | 8         | 8         | 8         | 16        | 16        | 16        | 16        | 8         | 16        |
+| geoBitDepthShiftVoxel                   | 2         | 2         | 1         | 1         | 0         | 0         | 0         | 0         | 0         |
+| geoBitDepthShiftRS                      | 3         | 3         | 2         | 2         | 1         | 1         | 1         | 1         | 1         |
+| useSBPA                                 | 1         | 1         | 1         | 1         | 1         | 1         | 0         | 1         | 1         |
+| refineSegmentationLambda                | 3.5       | 3.5       | 5.0       | 5.0       | 5.0       | 5.0       | 2.8       | 5.0       | 5.0       |
+| refineSegmentationIterationCount        | 4         | 4         | 6         | 6         | 20        | 20        | 50        | 3         | 3         |
+| refineSegmentationMaxNNVoxelDistanceLUT | 2         | 2         | 5         | 5         | 9         | 9         | 9         | 9         | 9         |
+| refineSegmentationIDEVDist              | 1         | 1         | 1         | 1         | 2         | 2         | 6         | 6         | 6         |
+| applyRSOnInternalVoxels                 | 0         | 0         | 1         | 1         | 1         | 1         | 0         | 1         | 1         |
+| LPSminNAPValuePerCC                     | 150       | 150       | 200       | 200       | 200       | 200       | 50        | 0         | 0         |
+| LPSRSVoxelDistancePropagation           | 1         | 1         | 2         | 3         | 4         | 5         | 5         | 5         | 5         |
+| PSMaxPropagationDistance                | 1         | 1         | 1         | 1         | 1         | 1         | 1         | 8         | 8         |
+| useLosslessPS                           | 0         | 0         | 0         | 0         | 0         | 0         | 0         | 1         | 1         |
+| peakPerBlockBlockSize                   | 2         | 2         | 2         | 2         | 2         | 2         | 2         | 1         | 1         |
+| gpaTresholdIoU                          | 0.3       | 0.3       | 0.0       | 0.0       | 0.0       | 0.0       | 0.0       | 0.0       | 0.0       |
+| occupancyMapDSResolution                | rate      | rate      | rate      | rate      | rate      | rate      | rate      | 1         | 1         |
+| blockSizeBBPE                           | rate      | rate      | rate      | rate      | rate      | rate      | rate      | 2         | 2         |
+| occupancyEncodingPreset                 | superfast | superfast | fast      | medium    | slow      | veryslow  | veryslow  | ultrafast | veryslow  |
+| geometryEncodingPreset                  | superfast | superfast | fast      | medium    | slow      | veryslow  | veryslow  | ultrafast | veryslow  |
+| attributeEncodingPreset                 | superfast | superfast | fast      | medium    | slow      | veryslow  | veryslow  | ultrafast | veryslow  |
+| geometryEncodingPuDepthInter            | -         | -         | 1-2       | 0-2       | -         | -         | -         | -         | -         |
+| sizeGOP2DEncoding                       | 8         | 8         | 8         | 8         | 8         | 16        | 8         | 8         | 8         |
+| geometryEncodingBitDepth                | 8         | 8         | 8         | 8         | 10        | 10        | 10        | 8         | 8         |
+| attributeEncodingBitDepth               | 8         | 8         | 8         | 8         | 10        | 10        | 10        | 8         | 8         |
+| attributeEncodingFormat                 | YUV420    | YUV420    | YUV420    | YUV420    | YUV420    | YUV420    | YUV420    | RGB444    | RGB444    |
+| geometryEncodingIsLossless              | 0         | 0         | 0         | 0         | 0         | 0         | 0         | 1         | 1         |
+| attributeEncodingIsLossless             | 0         | 0         | 0         | 0         | 0         | 0         | 0         | 1         | 1         |
+| geometryMaskEncoding                    | 1         | 1         | 1         | 1         | 1         | 1         | 1         | 1         | 1         |
+| attributeMaskEncoding                   | 1         | 1         | 1         | 1         | 1         | 1         | 1         | 0         | 0         |
+| maskedResidual                          | mean      | mean      | mean      | pocs      | pocs      | pocs      | pocs      | pocs      | pocs      |
+| geometryBypassBgFill                    | 1         | 1         | 1         | 1         | 1         | 1         | 1         | 1         | 1         |
+| attributeBypassBgFill                   | 1         | 1         | 1         | 1         | 1         | 1         | 1         | 0         | 0         |
+
+- PPI attribution: ```useSBPA``` (slice-based, else normals-based); refine segmentation: ```refineSegmentation*```, ```applyRSOnInternalVoxels```.
+- Patch segmentation: ```LPS*```, ```PSMaxPropagationDistance```, ```useLosslessPS```; patch packing: ```gpaTresholdIoU``` (inter-frame
+  patch matching in RA).
+- 2D video coding: ```*EncodingPreset``` are Kvazaar presets; ```*MaskEncoding```, ```maskedResidual``` and ```*BypassBgFill``` code only the
+  occupied blocks of the geometry and attribute videos.
 
 The Gaussian splat encoder (`--gsc`) has its own presets, set with `--uvgvpccgsenc presetName=<name>`. They differ in whether they use adaptive quantization (AQ) with importance scores, and in the Kvazaar presets of the map videos. All four code the maps with the occupancy mask (`maskEncoding`):
 
@@ -244,7 +301,7 @@ The build fetches the MPEG GSC importance tool (https://github.com/MPEGGroup/mpe
 
 ### Best practices for tuning uvgVPCCenc
 
-Volumetric video compression involves a trade-off between speed, quality, and bitrate. `uvgVPCCenc` provides flexible parameters to match your needs. While `presetName=fast` and `presetName=slow` offer general presets, they are not always optimal. Below are tuning tips depending on your goal.
+Volumetric video compression involves a trade-off between speed, quality, and bitrate. `uvgVPCCenc` provides flexible parameters to match your needs. The presets (`presetName`) offer general trade-offs, but they are not always optimal. Below are tuning tips depending on your goal.
 
 
 #### Achieving High Encoding Quality
