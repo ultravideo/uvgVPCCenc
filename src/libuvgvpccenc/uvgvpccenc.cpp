@@ -132,6 +132,14 @@ void verifyConfig() {
             "parameter is empty).");
     }
 
+    // TMC2 decodes the V3C units from one VPS to the next as one GOF, with new parameter sets and one video sub-bitstream per map type,
+    // while each GOF has its own 2D videos: the VPS and the atlas parameter sets must be sent with every GOF.
+    if (p_->singleParamSets) {
+        throw std::invalid_argument(
+            "singleParamSets is not supported by the point cloud encoder: the parameter sets are sent with every GOF, each GOF having its own "
+            "2D videos, as TMC2 decodes them.");
+    }
+
     // Each map type has its own 2D encoder. An FFmpeg encoder exists only in a build with ENABLE_FFMPEG and takes its settings from the
     // FFmpeg command line of its map; the three videos must share a V-PCC codec group (MapEncoding::initializeEncoderPointers).
     const auto verifyMapEncoder = [](const std::string& mapName, const std::string& encoderName, const std::string& ffmpegCommandLine) {

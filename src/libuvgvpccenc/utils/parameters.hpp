@@ -149,7 +149,7 @@ struct Parameters {
     /// Experimental low-delay V3C output (writeV3cLdUnits), needs encoderInfoSEI. Not decodable by TMC2.
     /// TMC2 lowDelayEncoding is unrelated (a patch packing option).
     bool lowDelayBitstream = false;
-    bool singleParamSets = false;  // Send VPS, ASPS, AFPS only in the first GOF
+    bool singleParamSets = false;  // Send VPS, ASPS, AFPS only in the first GOF. Refused by verifyConfig (see there)
     
     /// Number of frames per GOF: one VPS/atlas sequence and one 2D encoder instance per GOF. At most MAX_GOF_SIZE (16).
     /// TMC2 equivalent: groupOfFramesSize (CTC 32).
