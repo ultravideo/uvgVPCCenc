@@ -40,6 +40,7 @@
 #include <vector>
 #include <chrono>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <regex>
 #include <stdexcept>
@@ -63,7 +64,11 @@ namespace {
 
 Parameters param;
 std::unordered_map<std::string, std::string> apiInputParameters;
-bool initializationDone = false;
+// Lifecycle of the encoder, as in the point cloud encoder: setParameter... -> initializeEncoder -> encodeFrame... -> emptyFrameQueue ->
+// stopEncoder. One sequence per process.
+enum class EncoderState { Created, Initialized, Flushed, Stopped };
+EncoderState encoderState = EncoderState::Created;
+std::mutex apiCallMutex;
 
 struct ThreadHandler {
     size_t gofId=0;
@@ -294,35 +299,48 @@ const Parameters* p_ = &param;
 
 
 void API::setParameter(const std::string& parameterName, const std::string& parameterValue) {
-    if (initializationDone) {
-        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
-            "API", "The API function 'setParameter' can't be called after the API function 'initializeEncoder'.\n");
-        throw std::runtime_error("");
+    if (encoderState != EncoderState::Created) {
+        throw std::logic_error("The API function 'setParameter' can't be called after the API function 'initializeEncoder'.");
     }
     apiInputParameters.emplace(parameterName, parameterValue);
 }
 
 void API::initializeEncoder() {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("API", "Initialize the encoder.\n");
+    if (encoderState != EncoderState::Created) {
+        throw std::logic_error(
+            "The API function 'initializeEncoder' can only be called once. Encoding a second sequence in the same process is not supported.");
+    }
     uvgvpccgs_enc::initializeParameterMap(param);
     parseUvgvpccParameters();
     verifyConfig();
     MapEncoding::initializeStaticParameters();
     MapEncoding::initializeEncoderPointers();
     initializeContext();
-    initializationDone = true;
+    encoderState = EncoderState::Initialized;
 }
 
 
 
 void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, uvgv3cbitstream::v3c_unit_stream* output) {
-        static size_t nextFrameId = 0;
+    const std::lock_guard<std::mutex> lock(apiCallMutex);
+    switch (encoderState) {
+        case EncoderState::Created:
+            throw std::logic_error("The API function 'encodeFrame' can't be called before the API function 'initializeEncoder'.");
+        case EncoderState::Flushed:
+            throw std::logic_error(
+                "The API function 'encodeFrame' can't be called after the API function 'emptyFrameQueue', which ends the sequence.");
+        case EncoderState::Stopped:
+            throw std::logic_error("The API function 'encodeFrame' can't be called after the API function 'stopEncoder'.");
+        case EncoderState::Initialized:
+            break;
+    }
+    static size_t nextFrameId = 0;
     static std::shared_ptr<std::counting_semaphore<UINT16_MAX>> conccurentFrameSem =
         std::make_shared<std::counting_semaphore<UINT16_MAX>>(std::min(p_->maxConcurrentFrames, size_t(UINT16_MAX)));
 
     if (uvgframe == nullptr) {
-        uvgutils::Logger::log<uvgutils::LogLevel::ERROR>("API", "The frame is null.\n");
-        throw std::runtime_error("");
+        throw std::invalid_argument("encodeFrame: the frame argument is a null pointer (empty std::shared_ptr<uvgformat::uvgFrame>).");
     }
 
     // An exception thrown by a job is rethrown here, in the application thread. The frames in flight of a failed encoding may never be
@@ -403,13 +421,18 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, uvgv3cbitst
 }
 
 bool API::adaptiveQuantization() {
-    if (!initializationDone) {
+    if (encoderState == EncoderState::Created) {
         throw std::logic_error("The API function 'adaptiveQuantization' can't be called before the API function 'initializeEncoder'.");
     }
     return p_->adaptiveQuantization;
 }
 
 void API::emptyFrameQueue() {
+    const std::lock_guard<std::mutex> lock(apiCallMutex);
+    if (encoderState == EncoderState::Created || encoderState == EncoderState::Stopped) {
+        throw std::logic_error("The API function 'emptyFrameQueue' can only be called between 'initializeEncoder' and 'stopEncoder'.");
+    }
+    encoderState = EncoderState::Flushed;
     if (g_threadHandler.currentGOF != nullptr) {
         if (g_threadHandler.currentGOF->nbFrames < p_->sizeGOF) {
             uvgutils::JobManager::submitCurrentGOFJobs();
@@ -420,8 +443,14 @@ void API::emptyFrameQueue() {
     uvgutils::JobManager::threadQueue->rethrowJobException();
 }
 
+// Calling it before 'initializeEncoder' or a second time does nothing.
 void API::stopEncoder() {
-    // Placeholder — encoder teardown to be implemented.
+    if (encoderState == EncoderState::Initialized || encoderState == EncoderState::Flushed) {
+        uvgutils::JobManager::threadQueue->stop();
+    }
+    if (encoderState != EncoderState::Created) {
+        encoderState = EncoderState::Stopped;
+    }
 }
 
 }  // namespace uvgvpccgs_enc
