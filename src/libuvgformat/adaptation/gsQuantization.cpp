@@ -799,14 +799,12 @@ void compactAcBands(std::unordered_map<std::string, std::vector<float>>& rawAttr
 void adapt(std::vector<std::array<double, 3>>& rawGeo,
            std::unordered_map<std::string, std::vector<float>>& rawAttrs, uvgFramePayload& payload,
            AdaptMeta& adaptMeta) {
-    if (p_->attrPrecisionInput == 10) {
-        payload = GeometryGaussianSplatAttr10{};
-    } else if (p_->attrPrecisionInput == 8) {
-        payload = GeometryGaussianSplatAttr8{};
-    } else {
-        throw std::runtime_error(
-            "uvgformat::adaptation::adapt: Unsupported attrPrecisionInput value. Supported values are 8 and 16.");
+    // The attribute quantization and the Gaussian splat encoder work on 10-bit attributes only (the 8-bit payload is not produced)
+    if (p_->attrPrecisionInput != 10) {
+        throw std::runtime_error("uvgformat: attrPrecisionInput (" + std::to_string(p_->attrPrecisionInput) +
+                                 ") must be 10 for a Gaussian splat input.");
     }
+    payload = GeometryGaussianSplatAttr10{};
 
     bool hasScales = rawAttrs.contains("scale_0") && rawAttrs.contains("scale_1") && rawAttrs.contains("scale_2");
     bool hasRots = rawAttrs.contains("rot_0") && rawAttrs.contains("rot_1") && rawAttrs.contains("rot_2") && rawAttrs.contains("rot_3");
@@ -835,11 +833,6 @@ void adapt(std::vector<std::array<double, 3>>& rawGeo,
     compactAcBands(rawAttrs, rawAcBandCount, numAcBands, p_->interleaveSH);
     bool hasSHRest = numAcBands > 0;
 
-    // NOTE: geometry is always quantized via the Attr10 payload alternative (the geometry
-    // storage type uint32_t is identical between GeometryGaussianSplatAttr10 and Attr8, but
-    // this call unconditionally targets the Attr10 *type*). Carried over unchanged from the
-    // pre-existing behavior in io/gsLoader.cpp -- flagged separately, not fixed as part of
-    // this structural move.
     quantizeGeometry<uint32_t, GeometryGaussianSplatAttr10>(rawGeo, payload, adaptMeta);
 
     if (hasOpacity) {

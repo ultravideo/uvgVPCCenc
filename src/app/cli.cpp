@@ -272,6 +272,11 @@ bool opts_parse(cli::opts_t& opts, const int& argc, const std::span<const char* 
         throw std::runtime_error("Input error: At least one output should be specified (e.g. 'output' or 'dst-address')\n");
     }
 
+    // The RTP sender handles the V-PCC output only
+    if (opts.gsc && !opts.dstAddress.empty()) {
+        throw std::runtime_error("Input error: RTP streaming (dst-address) is not available with the Gaussian splat encoder (gsc).\n");
+    }
+
     // Check that the number of ports is valid
     if (!opts.dstAddress.empty()) {
         if (opts.sdpOutdir.empty() && opts.dstPort.size() != 1 && opts.dstPort.size() != 5) {

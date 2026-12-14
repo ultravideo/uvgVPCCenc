@@ -163,7 +163,7 @@ void inputReadThread(const std::shared_ptr<input_handler_args>& args) {
             frame = uvgformat::API::loadPly(std::string(pointCloudPath.data(), static_cast<size_t>(nbBytes)),
     appParameters.startFrame + (frameId % appParameters.nbFrames));
 
-        } catch (const std::runtime_error& e) {
+        } catch (const std::exception& e) {
             uvgutils::Logger::log<uvgutils::LogLevel::FATAL>(
                 "APPLICATION", "Could not load an input frame: " + std::string(e.what()) + "\n");
             returnValue = Retval::Failure;
