@@ -836,11 +836,7 @@ void adapt(std::vector<std::array<double, 3>>& rawGeo,
     quantizeGeometry<uint32_t, GeometryGaussianSplatAttr10>(rawGeo, payload, adaptMeta);
 
     if (hasOpacity) {
-        if (p_->attrPrecisionInput == 10) {
-            quantizeAttrOpacity<uint16_t, GeometryGaussianSplatAttr10>(rawAttrs["opacity"], payload, adaptMeta);
-        } else if (p_->attrPrecisionInput == 8) {
-            quantizeAttrOpacity<uint8_t, GeometryGaussianSplatAttr8>(rawAttrs["opacity"], payload, adaptMeta);
-        }
+        quantizeAttrOpacity<uint16_t, GeometryGaussianSplatAttr10>(rawAttrs["opacity"], payload, adaptMeta);
     }
 
     if (hasScales && hasRots && p_->rotationQuatCanonic) {
@@ -849,19 +845,11 @@ void adapt(std::vector<std::array<double, 3>>& rawGeo,
     }
 
     if (hasScales) {
-        if (p_->attrPrecisionInput == 10) {
-            quantizeAttrScale<uint16_t, GeometryGaussianSplatAttr10>(rawAttrs["scale_0"], rawAttrs["scale_1"], rawAttrs["scale_2"], payload, adaptMeta);
-        } else if (p_->attrPrecisionInput == 8) {
-            quantizeAttrScale<uint8_t, GeometryGaussianSplatAttr8>(rawAttrs["scale_0"], rawAttrs["scale_1"], rawAttrs["scale_2"], payload, adaptMeta);
-        }
+        quantizeAttrScale<uint16_t, GeometryGaussianSplatAttr10>(rawAttrs["scale_0"], rawAttrs["scale_1"], rawAttrs["scale_2"], payload, adaptMeta);
     }
 
     if (hasRots) {
-        if (p_->attrPrecisionInput == 10) {
-            quantizeAttrRotation<uint16_t, GeometryGaussianSplatAttr10>(rawAttrs["rot_0"], rawAttrs["rot_1"], rawAttrs["rot_2"], rawAttrs["rot_3"], payload, adaptMeta);
-        } else if (p_->attrPrecisionInput == 8) {
-            quantizeAttrRotation<uint8_t, GeometryGaussianSplatAttr8>(rawAttrs["rot_0"], rawAttrs["rot_1"], rawAttrs["rot_2"], rawAttrs["rot_3"], payload, adaptMeta);
-        }
+        quantizeAttrRotation<uint16_t, GeometryGaussianSplatAttr10>(rawAttrs["rot_0"], rawAttrs["rot_1"], rawAttrs["rot_2"], rawAttrs["rot_3"], payload, adaptMeta);
     }
 
     if (p_->interleaveSH) {
@@ -937,18 +925,10 @@ void adapt(std::vector<std::array<double, 3>>& rawGeo,
     // The SH quantization regions depend on the transformed AC bands (TMC2 GS: std ratio of the bands 1-9 to 11-13).
     const double stdRatio = (p_->enableShNonUniformQuantization && hasSHRest) ? shAcStdRatio(rawAttrs, numAcBands) : 0.0;
     if (hasSH0) {
-        if (p_->attrPrecisionInput == 10) {
-            quantizeAttrSHDC<uint16_t, GeometryGaussianSplatAttr10>(rawAttrs["f_dc_0"], rawAttrs["f_dc_1"], rawAttrs["f_dc_2"], payload, adaptMeta, stdRatio);
-        } else if (p_->attrPrecisionInput == 8) {
-            quantizeAttrSHDC<uint8_t, GeometryGaussianSplatAttr8>(rawAttrs["f_dc_0"], rawAttrs["f_dc_1"], rawAttrs["f_dc_2"], payload, adaptMeta, stdRatio);
-        }
+        quantizeAttrSHDC<uint16_t, GeometryGaussianSplatAttr10>(rawAttrs["f_dc_0"], rawAttrs["f_dc_1"], rawAttrs["f_dc_2"], payload, adaptMeta, stdRatio);
     }
     if (hasSHRest) {
-        if (p_->attrPrecisionInput == 10) {
-            quantizeAttrSHAC<uint16_t, GeometryGaussianSplatAttr10>(rawAttrs, payload, adaptMeta, numAcBands, stdRatio);
-        } else if (p_->attrPrecisionInput == 8) {
-            quantizeAttrSHAC<uint8_t, GeometryGaussianSplatAttr8>(rawAttrs, payload, adaptMeta, numAcBands, stdRatio);
-        }
+        quantizeAttrSHAC<uint16_t, GeometryGaussianSplatAttr10>(rawAttrs, payload, adaptMeta, numAcBands, stdRatio);
     }
 }
 

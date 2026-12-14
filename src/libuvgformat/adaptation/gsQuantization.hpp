@@ -52,8 +52,7 @@ namespace uvgformat::adaptation {
 ///
 /// Reads geoPrecisionInput, attrPrecisionInput, keepGeoRatio, rotationQuatCanonic,
 /// convertSHToYUV and interleaveSH from uvgformat::p_. Initializes `payload` to the
-/// GeometryGaussianSplatAttr10 or GeometryGaussianSplatAttr8 alternative (chosen by
-/// attrPrecisionInput), quantizes position to geoPrecisionInput bits and each present
+/// GeometryGaussianSplatAttr10 alternative (attrPrecisionInput must be 10), quantizes position to geoPrecisionInput bits and each present
 /// attribute to attrPrecisionInput bits using per-attribute bounding boxes, and records the
 /// bounds used into `adaptMeta` so the quantization can be inverted.
 /// All splats are preserved — no deduplication.
