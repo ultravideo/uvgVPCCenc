@@ -51,12 +51,23 @@ namespace uvgvpccgs_enc {
 
 /// @brief API of the uvgVPCCgsenc library
 namespace API {
+
+// The input frames come from uvgformat (uvgformat::API::loadPly), which loads and preprocesses the Gaussian splats (quantization, optional
+// pruning from importance scores). This library only encodes them.
+// Call order: setParameter... -> initializeEncoder -> encodeFrame... -> emptyFrameQueue -> stopEncoder. One sequence per process.
+// Errors are reported by exceptions derived from std::exception, with a message: std::logic_error for a call out of this order, other types
+// for an invalid parameter, an invalid frame or a failure during the encoding.
+
 void initializeEncoder();
+// Parameters are listed in src/libuvgvpccgsenc/utils/parameters.cpp. geoPrecisionInput and attrPrecisionInput are required.
 void setParameter(const std::string& parameterName, const std::string& parameterValue);
 /// @brief Whether the preset (or the application) enables adaptive quantization; the application passes it to uvgformat
 /// (parameter adaptiveQuantization). Valid after initializeEncoder().
 bool adaptiveQuantization();
+// Thread-safe: concurrent calls are serialized, and the frames are encoded in the order of the calls. The V3C units of each GOF are pushed
+// to output once the GOF is encoded.
 void encodeFrame(std::shared_ptr<uvgformat::uvgFrame> frame, uvgv3cbitstream::v3c_unit_stream* output);
+// Waits for the end of the encoding of all the frames given to encodeFrame. It ends the sequence: encodeFrame can't be called afterwards.
 void emptyFrameQueue();
 void stopEncoder();
 
