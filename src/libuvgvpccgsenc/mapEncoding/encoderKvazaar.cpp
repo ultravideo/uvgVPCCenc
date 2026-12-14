@@ -62,38 +62,44 @@ using namespace uvgvpccgs_enc;
 
 namespace {
 
-// TODO(lf): verify the return value for each api->config_parse (make a wrapper)
+// Sets one Kvazaar option; an unknown option or an invalid value is an error instead of being silently ignored.
+void setKvazaarOption(kvz_api* api, kvz_config* config, const char* name, const std::string& value) {
+    if (api->config_parse(config, name, value.c_str()) == 0) {
+        throw std::runtime_error(std::string("EncoderKvazaar: Kvazaar refused the option '") + name + "=" + value + "'.");
+    }
+}
+
 void setKvazaarConfig(kvz_api* api, kvz_config* config, size_t width, size_t height,
                       size_t qp, const std::string& preset, size_t nbThread, bool lossless, bool singleFrame) {
-    api->config_parse(config, "enable-logging", "1");  // TODO(lf): what about performance? Depends on log level.
-    api->config_parse(config, "psnr", "0");
-    api->config_parse(config, "hash", "none");
-    api->config_parse(config, "width", std::to_string(width).c_str());
-    api->config_parse(config, "height", std::to_string(height).c_str());
+    setKvazaarOption(api, config, "enable-logging", "1");  // TODO(lf): what about performance? Depends on log level.
+    setKvazaarOption(api, config, "psnr", "0");
+    setKvazaarOption(api, config, "hash", "none");
+    setKvazaarOption(api, config, "width", std::to_string(width));
+    setKvazaarOption(api, config, "height", std::to_string(height));
     if (!p_->encoderInfoSEI) {
-        api->config_parse(config, "info", "none");
+        setKvazaarOption(api, config, "info", "none");
     }
-    api->config_parse(config, "input-bitdepth", std::to_string(p_->encoder2Dbitdepth).c_str());
-    api->config_parse(config, "threads", std::to_string(nbThread).c_str());
-    api->config_parse(config, "preset", preset.c_str());
-    api->config_parse(config, "qp", std::to_string(qp).c_str());
-    api->config_parse(config, "deblock", "0");
+    setKvazaarOption(api, config, "input-bitdepth", std::to_string(p_->encoder2Dbitdepth));
+    setKvazaarOption(api, config, "threads", std::to_string(nbThread));
+    setKvazaarOption(api, config, "preset", preset);
+    setKvazaarOption(api, config, "qp", std::to_string(qp));
+    setKvazaarOption(api, config, "deblock", "0");
     if (lossless) {
-        api->config_parse(config, "lossless", "1");
+        setKvazaarOption(api, config, "lossless", "1");
     }
-    if (p_->maskEncoding && api->config_parse(config, "mask-residual", p_->maskedResidual.c_str()) == 0) {
-        throw std::runtime_error("EncoderKvazaar: this Kvazaar version has no 'mask-residual' option (maskEncoding).");
+    if (p_->maskEncoding) {
+        setKvazaarOption(api, config, "mask-residual", p_->maskedResidual);  // needs the Kvazaar version with the mask patch
     }
     // Only YUV420 is currently supported for GS maps.
-    api->config_parse(config, "input-format", "P420");
+    setKvazaarOption(api, config, "input-format", "P420");
     // A single-frame video is coded all-intra in either mode, as TMC2 GS codes its maps: with the RA settings, Kvazaar would still apply
     // the GOP structure to its only (intra) frame, and is slower.
     if (p_->mapEncodingMode == "AI" || singleFrame) {
-        api->config_parse(config, "period", "1");
-        api->config_parse(config, "gop", "0");
+        setKvazaarOption(api, config, "period", "1");
+        setKvazaarOption(api, config, "gop", "0");
     } else if (p_->mapEncodingMode == "RA") {
-        api->config_parse(config, "period", std::to_string(p_->intraFramePeriod).c_str());
-        api->config_parse(config, "gop", std::to_string(p_->sizeGOP2DEncoding).c_str());
+        setKvazaarOption(api, config, "period", std::to_string(p_->intraFramePeriod));
+        setKvazaarOption(api, config, "gop", std::to_string(p_->sizeGOP2DEncoding));
     } else {
         throw std::runtime_error("EncoderKvazaar: Unknown map encoding mode: '" + p_->mapEncodingMode +
                                  "'. Only AI and RA are currently available.");
