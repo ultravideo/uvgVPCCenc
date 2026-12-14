@@ -35,6 +35,9 @@
 
 #include "uvgvpccgsenc/uvgvpccgsenc.hpp"
 
+#include <algorithm>
+#include <utility>
+#include <vector>
 #include <chrono>
 #include <memory>
 #include <string>
@@ -213,6 +216,76 @@ void parseUvgvpccParameters() {
         setParameterValue("attributeEncodingNbThread", detectedThreadNumber, false);
     }
 }
+// Refuses the configurations that crash, hang or silently produce a wrong bitstream, and warns about options that have no effect.
+// Called once all parameters are set (preset, rate, user values, thread defaults).
+void verifyConfig() {
+    const auto error = [](const std::string& message) {
+        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("API", message + "\n");
+        throw std::invalid_argument(message);
+    };
+
+    // GOF and frame scheduling
+    if (p_->sizeGOF == 0 || p_->sizeGOF > MAX_GOF_SIZE) {
+        error("sizeGOF (" + std::to_string(p_->sizeGOF) + ") must be between 1 and " + std::to_string(MAX_GOF_SIZE) + ".");
+    }
+    // The frames of a GOF are released only once the whole GOF is encoded
+    if (p_->maxConcurrentFrames < p_->sizeGOF) {
+        error("maxConcurrentFrames (" + std::to_string(p_->maxConcurrentFrames) + ") must be at least sizeGOF (" +
+              std::to_string(p_->sizeGOF) + ").");
+    }
+
+    // Input and maps: the map pipeline stores 10-bit samples in 16-bit maps
+    if (p_->attrPrecisionInput != 10) {
+        error("attrPrecisionInput (" + std::to_string(p_->attrPrecisionInput) + ") must be 10: the Gaussian splat maps are 10-bit.");
+    }
+    if (p_->encoder2Dbitdepth != 10) {
+        error("encoder2Dbitdepth (" + std::to_string(p_->encoder2Dbitdepth) + ") must be 10: the Gaussian splat maps are 10-bit.");
+    }
+    if (p_->mapWidth == 0) {
+        error("mapWidth must be greater than 0.");
+    }
+    if (p_->enableGeometryPrediction && p_->geometryPredictionSegmentSize == 0) {
+        error("geometryPredictionSegmentSize must be greater than 0 when enableGeometryPrediction is set.");
+    }
+
+    // 2D encoding (Kvazaar would refuse these when opening the encoder, without telling why)
+    const auto checkQp = [&](const std::string& name, long long qp) {
+        if (qp > 51) {
+            error(name + " (" + std::to_string(qp) + ") must be at most 51.");
+        }
+    };
+    checkQp("geometryEncodingQp", static_cast<long long>(p_->geometryEncodingQp));
+    checkQp("attributeEncodingQp", static_cast<long long>(p_->attributeEncodingQp));
+    checkQp("attributeShEncodingQp", p_->attributeShEncodingQp);
+    if (p_->mapEncodingMode == "RA" && p_->sizeGOF > 1) {
+        if (p_->sizeGOP2DEncoding != 8 && p_->sizeGOP2DEncoding != 16) {
+            error("sizeGOP2DEncoding (" + std::to_string(p_->sizeGOP2DEncoding) + ") must be 8 or 16 in RA.");
+        }
+        if (p_->intraFramePeriod % p_->sizeGOP2DEncoding != 0) {
+            error("intraFramePeriod (" + std::to_string(p_->intraFramePeriod) + ") must be a multiple of sizeGOP2DEncoding (" +
+                  std::to_string(p_->sizeGOP2DEncoding) + ") in RA.");
+        }
+    }
+    static const std::vector<std::string> kvazaarPresets = {"ultrafast", "superfast", "veryfast", "faster", "fast",
+                                                            "medium",    "slow",      "slower",   "veryslow"};
+    for (const auto& [name, value] : {std::pair<std::string, std::string>{"geometryEncodingPreset", p_->geometryEncodingPreset},
+                                      std::pair<std::string, std::string>{"attributeEncodingPreset", p_->attributeEncodingPreset}}) {
+        if (std::find(kvazaarPresets.begin(), kvazaarPresets.end(), value) == kvazaarPresets.end()) {
+            error(name + " ('" + value + "') is not a Kvazaar preset (ultrafast, superfast, veryfast, faster, fast, medium, slow, "
+                  "slower, veryslow).");
+        }
+    }
+
+    // Not supported yet: the adaptation parameter sets of the GOFs after the first one would not be sent
+    if (p_->singleParamSets) {
+        error("singleParamSets is not supported by the Gaussian splat encoder yet.");
+    }
+
+    // Options without effect
+    if (apiInputParameters.contains("maskedResidual") && !p_->maskEncoding) {
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>("API", "maskedResidual has no effect without maskEncoding.\n");
+    }
+}
 }  // namespace
 
 const Parameters* p_ = &param;
@@ -231,6 +304,7 @@ void API::initializeEncoder() {
     uvgutils::Logger::log<uvgutils::LogLevel::TRACE>("API", "Initialize the encoder.\n");
     uvgvpccgs_enc::initializeParameterMap(param);
     parseUvgvpccParameters();
+    verifyConfig();
     MapEncoding::initializeStaticParameters();
     MapEncoding::initializeEncoderPointers();
     initializeContext();
