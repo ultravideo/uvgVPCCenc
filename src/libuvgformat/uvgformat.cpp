@@ -41,6 +41,7 @@
 #include <stdexcept>
 
 #include "uvgutils/log.hpp"
+#include "uvgutils/threadqueue.hpp"
 
 namespace uvgformat {
 
@@ -66,7 +67,7 @@ void setLogParameters() {
         std::begin(uvgutils::LogLevelStr), std::find(std::begin(uvgutils::LogLevelStr), std::end(uvgutils::LogLevelStr), p_->logLevel))));
 }
 
-void setGeoPrecisionInput() {
+void setPrecisionInput() {
     auto geoPrecisionInputIt = apiInputParameters.find("geoPrecisionInput");
     if (geoPrecisionInputIt == apiInputParameters.end()) {
         throw std::runtime_error("The parameter 'geoPrecisionInput' has to be defined.");
@@ -76,20 +77,32 @@ void setGeoPrecisionInput() {
     setParameterValue("geoPrecisionInput", geoPrecisionInputIt->second, false);
     uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("UVGFORMAT", "The geoPrecisionInput is set to '" + std::to_string(p_->geoPrecisionInput) + "'.\n");
 
+    auto attrPrecisionInputIt = apiInputParameters.find("attrPrecisionInput");
+    if (attrPrecisionInputIt == apiInputParameters.end()) {
+        throw std::runtime_error("The parameter 'attrPrecisionInput' has to be defined.");
+    }
+
+    // attrPrecisionInput has been defined by the application
+    setParameterValue("attrPrecisionInput", attrPrecisionInputIt->second, false);
+    uvgutils::Logger::log<uvgutils::LogLevel::INFO>("UVGFORMAT", "The attrPrecisionInput is set to '" + std::to_string(p_->attrPrecisionInput) + "'.\n");
+
 }
 
 void parseUvgformatParameters() {
     // Special parameters need to be handle first
     setLogParameters();
-    setGeoPrecisionInput();
+    setPrecisionInput();
 
     // Now that the preset is applied, all other parameters set by the application can overwrite the preset values.
     for (const auto& paramPair : apiInputParameters) {
-        if (paramPair.first == "geoPrecisionInput" || paramPair.first == "logLevel") {
+        if (paramPair.first == "geoPrecisionInput" || paramPair.first == "attrPrecisionInput" || paramPair.first == "logLevel") {
             // Those parameters have been handled at the top of this function
             continue;
         }
         setParameterValue(paramPair.first, paramPair.second, false);
+    }
+    if (p_->nbThreads == 0) {
+        setParameterValue("nbThreads", std::to_string(uvgutils::availableCpuCount()), false);
     }
 }
 

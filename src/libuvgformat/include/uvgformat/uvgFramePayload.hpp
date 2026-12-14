@@ -37,6 +37,8 @@
 
 #include <cstdint>
 #include <stdexcept>
+#include <string>
+#include <unordered_map>
 #include <variant>
 #include <vector>
 
@@ -56,15 +58,22 @@ struct GeometryRgb {
     std::vector<uvgutils::VectorN<uint8_t, 3>> attribute;
 };
 
-/// Point cloud with geometry, RGB color and pre-computed normals (reserved for future use).
-struct GeometryRgbNormals {
-    std::vector<uvgutils::VectorN<uint16_t, 3>> geometry;
-    std::vector<uvgutils::VectorN<uint8_t, 3>> attribute;
-    std::vector<uvgutils::VectorN<float, 3>> normals;
+/// Quantized 3D Gaussian Splatting point cloud.
+/// Geometry is quantized to geoPrecisionInput bits. Each attribute channel is
+/// independently quantized to attrPrecisionInput bits using its own bounding box.
+/// Attribute keys match the original PLY property names (e.g. "f_dc_0", "opacity").
+/// No deduplication is applied — all splats are preserved even at identical positions.
+template <typename G, typename A>
+struct GeometryGaussianSplatT {
+    std::vector<uvgutils::VectorN<G, 3>> geometry;
+    std::unordered_map<std::string, std::vector<A>> attributes;
 };
 
+using GeometryGaussianSplatAttr10 = GeometryGaussianSplatT<uint32_t, uint16_t>;
+using GeometryGaussianSplatAttr8 = GeometryGaussianSplatT<uint32_t, uint8_t>;
+
 /// Variant holding the active combination of point cloud attributes.
-using uvgFramePayload = std::variant<GeometryOnly, GeometryRgb, GeometryRgbNormals>;
+using uvgFramePayload = std::variant<GeometryOnly, GeometryRgb, GeometryGaussianSplatAttr10, GeometryGaussianSplatAttr8>;
 
 /// @brief Access the GeometryRgb alternative of an uvgFramePayload variant.
 /// @throws std::bad_variant_access if the active alternative is not GeometryRgb.

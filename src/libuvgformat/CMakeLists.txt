@@ -9,8 +9,12 @@ endif()
 set(LIB_SOURCES
     uvgformat.cpp
     io/plyLoader.cpp
+    io/gsPlyExtract.cpp
     utils/parameters.cpp
     adaptation/voxelization.cpp
+    adaptation/gsQuantization.cpp
+    adaptation/gsShKlt.cpp
+    adaptation/gsScalePowerTransform.cpp
 )
 
 if(BUILD_SHARED_LIBS)

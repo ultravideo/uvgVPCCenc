@@ -35,12 +35,62 @@
 
 #pragma once
 
+#include <array>
 #include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <string>
+#include <unordered_map>
+#include <utility>
+#include <vector>
 
 #include "uvgFramePayload.hpp"
+#include "uvgutils/utils.hpp"
 
 namespace uvgformat {
+
+struct ShKltGroup {
+    std::vector<int> bandIndices;
+    std::vector<double> mean;
+    std::vector<double> sigma;
+    std::vector<std::vector<double>> eigvec;
+};
+
+struct OpacityQuantRegions {
+    std::vector<int> transitionPoints;
+    std::vector<double> stepSizes;
+};
+
+struct ScaleQuantRegions {
+    std::array<std::vector<int>, 3> transitionPoints;
+    std::array<std::vector<double>, 3> stepSizes;
+};
+
+/// @brief Quantization metadata recorded when an adaptation step (voxelization
+/// or attribute quantization) was applied to a frame.
+///
+/// Allows the encoder or downstream consumers to invert the quantization and
+/// reconstruct approximate original coordinates/values.
+struct AdaptMeta {
+    bool shYUVColor = false;
+    bool shTransformSignalled = false;  // gs_sh_transform present: KLT groups (shKltAcGroups, DC PCA last) + BT.709 columns
+    bool shInterleaved = false;
+    uvgutils::VectorN<std::pair<double, double>, 3> geoBounds;
+    std::unordered_map<std::string, std::pair<float, float>> attrBounds;
+    std::vector<ShKltGroup> shKltAcGroups;
+    OpacityQuantRegions opacityRegions;
+    int shAcBandCount = 0;
+    ScaleQuantRegions scaleRegions;
+    std::unordered_map<std::string, OpacityQuantRegions> shRegions;  // per "SH<band>_<channel>": transition points, step sizes
+    bool scalePowerTransformUsed = false;
+    std::array<double, 3> scalePower = {0.0, 0.0, 0.0};
+    // gs_sh_mapping: coded SH component m holds the interleaved component shMappingTable[m] (coefficient * 3 +
+    // channel, DC = 0..2). Empty: the interleaved order, no explicit mapping.
+    std::vector<int> shMappingTable;
+    // Adaptive SH quantization (importance scores, TMC2 GS enableAdaptiveShQuantization): per point, in the payload
+    // order, the number of bits removed from the SH bit depth (rpdu_sh_bitdepth_delta of its patch). Empty: off.
+    std::vector<uint8_t> shBitDepthDelta;
+};
 
 /// @brief User-facing point cloud frame.
 ///
@@ -60,6 +110,9 @@ struct uvgFrame {
 
     /// The active point cloud payload (geometry + optional attributes).
     uvgFramePayload payload;
+
+    /// Quantization metadata, populated when an adaptation step was applied.
+    AdaptMeta adaptMeta;
 };
 
 }  // namespace uvgformat

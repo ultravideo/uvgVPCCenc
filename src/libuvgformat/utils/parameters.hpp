@@ -46,9 +46,11 @@
 namespace uvgformat {
 
 struct Parameters {
-    size_t geoPrecisionInput = 0;  // Must be set before initializeFormat().
+    size_t geoPrecisionInput = 0;   // Must be set before initializeFormat().
+    size_t attrPrecisionInput = 0;  // Required for Gaussian Splat loading. Bit depth for attribute quantization.
     std::string logLevel = "INFO";
     bool bypassFormatConversion = true;
+    size_t nbThreads = 0;  // threads of the Gaussian Splat loading and adaptation, 0 = the CPUs usable by the process
 
     // Voxelization adaptation
     bool enableVoxelization = false;
@@ -61,6 +63,27 @@ struct Parameters {
     double voxelMaxX = std::numeric_limits<double>::quiet_NaN();  // NaN = compute from data
     double voxelMaxY = std::numeric_limits<double>::quiet_NaN();
     double voxelMaxZ = std::numeric_limits<double>::quiet_NaN();
+    // Gaussian Splat specific parameters
+    bool rotationQuatCanonic = true;
+    bool convertSHToYUV = true;
+    bool interleaveSH = false;
+    bool enableShKlt = true;
+    bool enableShSortedMapping = true;  // AC components coded in decreasing std order, explicit gs_sh_mapping (TMC2 GS shExplicitMappingFlag)
+    bool enableShDcPca = true;  // PCA of the SH DC, signalled as an SH transform group (TMC2 GS gsdPcaDcFlag, m76858)
+    bool enableOpacityNonUniformQuantization = false;
+    bool enableScaleNonUniformQuantization = true;
+    bool enableScalePowerTransform = true;
+    bool enableShNonUniformQuantization = true;  // three quantization regions per SH channel, like TMC2 GS (m75025)
+    // Scale PLS (power transform, non-uniform sub-mode): keep the first segment below n1 (see gsScalePowerTransform.cpp);
+    // false = TMC2 GS behaviour.
+    bool scalePlsClampFirstSegment = true;
+    // Position range: false = cube of side 256 from the minimum (points beyond clamped), true = TMC2 GS (largest range).
+    bool positionRangeAsTmc2 = false;
+    bool fixedAttributeRanges = true;  // quantize SH, opacity, scale and rotation over the fixed ranges of TMC2 GS, else each channel min/max
+    // Importance scores (TMC2 GS adaptive SH quantization, CTC): printf pattern on the frame number of a text file with one
+    // score per Gaussian, in the PLY order. Empty = not used. The Gaussians with a score of 0 are dropped (TMC2 GS
+    // default, keepZeroShBitGaussians off).
+    std::string importanceScoresPath;
 };
 
 /// @brief Read-only view of the active parameters. nullptr until initializeFormat() is called.

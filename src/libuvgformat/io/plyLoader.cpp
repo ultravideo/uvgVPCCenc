@@ -47,6 +47,8 @@
 #include <vector>
 
 #include "adaptation/voxelization.hpp"
+#include "io/gsPlyExtract.hpp"
+#include "io/plyColumns.hpp"
 #include "miniply.h"
 #include "uvgformat/uvgFramePayload.hpp"
 #include "uvgformat/uvgFrame.hpp"
@@ -57,18 +59,6 @@
 namespace uvgformat {
 
 namespace {
-
-template <typename Src, bool Swap>
-Src readScalar(const uint8_t* src) {
-    std::array<uint8_t, sizeof(Src)> bytes{};
-    std::memcpy(bytes.data(), src, sizeof(Src));
-    if constexpr (Swap) {
-        std::reverse(bytes.begin(), bytes.end());
-    }
-    Src value;
-    std::memcpy(&value, bytes.data(), sizeof(Src));
-    return value;
-}
 
 /// @brief Convert one property column of the raw vertex rows into one channel of dst, with the same static_cast conversion as miniply.
 template <typename Dst, typename Src, bool Swap>
@@ -144,11 +134,14 @@ std::shared_ptr<uvgFrame> API::loadPly(const std::string& filePath, const size_t
         throw std::runtime_error("miniply : No vertex element (miniply::kPLYVertexElement) was found in this file : " + filePath);
     }
 
+    // Auto-detect 3D Gaussian Splatting files by the presence of the f_dc_0 property (loadGaussianSplat).
+    const bool isGaussianSplat = reader.find_property("f_dc_0") != miniply::kInvalidIndex;
+
     // Fast path on binary files whose vertex element is the last one: the vertex rows, stored at the end of the file, are read in a
     // single read and converted directly into the payload, instead of being copied row by row by miniply.
     const miniply::PLYElement& vertexElem = *reader.element();
-    const bool directRead = p_->bypassFormatConversion && reader.file_type() != miniply::PLYFileType::ASCII && vertexElem.fixedSize &&
-                            vertexIdx + 1 == reader.num_elements();
+    const bool directRead = (isGaussianSplat || p_->bypassFormatConversion) && reader.file_type() != miniply::PLYFileType::ASCII &&
+                            vertexElem.fixedSize && vertexIdx + 1 == reader.num_elements();
     const bool swapBytes = reader.file_type() == miniply::PLYFileType::BinaryBigEndian;
     std::unique_ptr<uint8_t[]> vertexRows;
     if (directRead) {
@@ -161,6 +154,10 @@ std::shared_ptr<uvgFrame> API::loadPly(const std::string& filePath, const size_t
         }
     } else if (!reader.load_element()) {
         throw std::runtime_error("miniply : Vertex element did not load correctly (file: " + filePath + ")");
+    }
+
+    if (isGaussianSplat) {
+        return loadGaussianSplat(reader, vertexRows.get(), swapBytes, filePath, frameNumber);
     }
 
     std::array<uint32_t, 3> indicesPos{};
@@ -300,7 +297,11 @@ std::shared_ptr<uvgFrame> API::loadPly(const std::string& filePath, const size_t
     }
 
     // Filter points that violate the bit-depth constraint.
-    auto& geo = std::visit([](auto& p) -> std::vector<uvgutils::VectorN<uint16_t, 3>>& { return p.geometry; }, result->payload);
+    // The non-voxelized PLY path always produces GeometryRgb or GeometryOnly (uint16_t geometry);
+    // use direct access rather than std::visit to avoid instantiating the visitor for the
+    // uint32_t Gaussian Splat alternatives in the variant.
+    auto& geo = hasColor ? std::get<GeometryRgb>(result->payload).geometry
+                         : std::get<GeometryOnly>(result->payload).geometry;
 
     const bool isCompliant = !std::any_of(geo.begin(), geo.end(), [geoPrecisionInput](const uvgutils::VectorN<uint16_t, 3>& point) {
         return (point[0] >> geoPrecisionInput) | (point[1] >> geoPrecisionInput) | (point[2] >> geoPrecisionInput);
