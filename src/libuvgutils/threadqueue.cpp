@@ -38,8 +38,10 @@
 #include <algorithm>
 #include <cassert>
 #include <chrono>
+#include <cmath>
 #include <cstddef>
 #include <deque>
+#include <fstream>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -48,7 +50,68 @@
 
 #include "uvgutils/log.hpp"
 
+#if defined(__linux__)
+#include <sched.h>
+#endif
+
 namespace uvgutils {
+
+#if defined(__linux__)
+namespace {
+
+// CPU limit of a cgroup v2 directory ("<quota> <period>" in cpu.max, "max" when unlimited), 0 when none.
+size_t cgroupV2CpuLimit(const std::string& dir) {
+    std::ifstream file(dir + "/cpu.max");
+    std::string quota;
+    double period = 0.0;
+    if (!(file >> quota >> period) || quota == "max" || period <= 0.0) return 0;
+    return static_cast<size_t>(std::ceil(std::stod(quota) / period));
+}
+
+// Smallest CPU limit set by the cgroups of this process (cgroup v2 hierarchy from /proc/self/cgroup, or the cgroup v1
+// cpu controller), 0 when there is none.
+size_t cgroupCpuLimit() {
+    size_t limit = 0;
+    const auto keep = [&limit](size_t l) {
+        if (l > 0 && (limit == 0 || l < limit)) limit = l;
+    };
+    std::ifstream cgroupFile("/proc/self/cgroup");
+    std::string line;
+    while (std::getline(cgroupFile, line)) {
+        if (line.rfind("0::", 0) != 0) continue;
+        std::string path = line.substr(3);
+        while (true) {  // the parents of the process cgroup can also limit it
+            keep(cgroupV2CpuLimit("/sys/fs/cgroup" + (path == "/" ? std::string() : path)));
+            if (path.empty() || path == "/") break;
+            path = path.substr(0, path.find_last_of('/'));
+        }
+    }
+    for (const std::string dir : {"/sys/fs/cgroup/cpu", "/sys/fs/cgroup/cpu,cpuacct"}) {
+        std::ifstream quotaFile(dir + "/cpu.cfs_quota_us");
+        std::ifstream periodFile(dir + "/cpu.cfs_period_us");
+        double quota = 0.0;
+        double period = 0.0;
+        if (quotaFile >> quota && periodFile >> period && quota > 0.0 && period > 0.0) {
+            keep(static_cast<size_t>(std::ceil(quota / period)));
+        }
+    }
+    return limit;
+}
+
+}  // namespace
+#endif
+
+size_t availableCpuCount() {
+    size_t count = std::thread::hardware_concurrency();
+#if defined(__linux__)
+    cpu_set_t set;
+    CPU_ZERO(&set);
+    if (sched_getaffinity(0, sizeof(set), &set) == 0) count = static_cast<size_t>(CPU_COUNT(&set));
+    const size_t limit = cgroupCpuLimit();
+    if (limit > 0) count = std::min(count, limit);
+#endif
+    return std::max(size_t(1), count);
+}
 
 std::string jobStateToStr(threadqueue_job_state s) {
     switch (s) {
