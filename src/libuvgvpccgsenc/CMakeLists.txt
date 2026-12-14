@@ -9,6 +9,7 @@ endif()
 
 # The encoder library (uvgvpccgsenc) is added with its API once all its stages are in.
 add_subdirectory(utils)
+add_subdirectory(bitstreamGeneration)
 add_subdirectory(patchGeneration)
 add_subdirectory(patchPacking)
 add_subdirectory(mapEncoding)
