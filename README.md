@@ -82,6 +82,11 @@ ctest --preset=Release-long
 
 Each test encodes a few frames of a CI sequence and checks the bitstream MD5 against a reference, to detect a bitstream change after a modification that was not supposed to make one. The quick tests take a few seconds and cover the main tools and modes; the long tests cover every maintained feature and run from the shortest to the longest. After an intended bitstream change, update the references with `tests/convertTestLogInListMD5.sh` (see [tests/CMakeLists.txt](tests/CMakeLists.txt)).
 
+With `-DENABLE_DECODED_MD5_TESTS=ON`, each bitstream is also decoded with [uvgVPCCdec](https://github.com/ultravideo/uvgVPCCdec) and the MD5 of the decoded point clouds is checked, as in the GitLab CI. The decoder is built from a pinned commit (it needs the libavcodec, cppzmq and OpenMP development packages, e.g. `sudo apt install pkg-config libavcodec-dev libzmq3-dev cppzmq-dev`), or given with `-DUVGVPCCDEC_EXECUTABLE=<path>`:
+```
+cmake --preset=Release -DENABLE_DECODED_MD5_TESTS=ON && cmake --build --preset=Release && ctest --preset=Release-quick
+```
+
 The quick tests also run under the sanitizers, as in the GitLab CI:
 ```
 cmake --preset=asan && cmake --build --preset=asan && ctest --preset=asan-quick

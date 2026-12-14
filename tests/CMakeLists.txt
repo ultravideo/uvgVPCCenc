@@ -49,17 +49,22 @@ function(uvg_ci_input_path out seq)
 endfunction()
 
 # Reference MD5 of a test, read from the CSV of its set ("test_name,md5_bitstream,md5_pc;" lines, md5_pc unused).
-function(uvg_get_ref_md5 out ref_file test_name)
+# Reference MD5 of a test in ref_file: column 1 is the bitstream MD5, column 2 the decoded point cloud MD5
+function(uvg_get_ref_md5 out ref_file test_name column)
     set(md5 "")
     if(EXISTS ${ref_file})
         file(STRINGS ${ref_file} lines REGEX "^${test_name},")
         if(lines)
             list(GET lines 0 line)
+            string(REPLACE ";" "" line "${line}")
             string(REPLACE "," ";" fields "${line}")
-            list(GET fields 1 md5)
+            list(LENGTH fields field_count)
+            if(field_count GREATER column)
+                list(GET fields ${column} md5)
+            endif()
         endif()
     endif()
-    if(md5 STREQUAL "")
+    if(md5 STREQUAL "" AND column EQUAL 1)
         get_filename_component(ref_dir ${ref_file} DIRECTORY)
         get_filename_component(ref_name ${ref_file} NAME)
         file(APPEND "${ref_dir}/missing_${ref_name}" "${test_name},,;\n")
@@ -108,7 +113,7 @@ function(uvg_add_ci_test set seq frames params)
     string(APPEND name "_${short_params}")
 
     uvg_ci_input_path(input ${seq})
-    uvg_get_ref_md5(md5 "${CMAKE_CURRENT_SOURCE_DIR}/ref_md5_${set}.csv" ${name})
+    uvg_get_ref_md5(md5 "${CMAKE_CURRENT_SOURCE_DIR}/ref_md5_${set}.csv" ${name} 1)
 
     # Declaration order: the cost decreases with each new test of the set, the MD5 test running right after its encoding.
     get_property(rank GLOBAL PROPERTY UVG_CI_RANK_${set})
@@ -133,7 +138,31 @@ function(uvg_add_ci_test set seq frames params)
         set(md5 "The md5 is missing for this test, this string makes the md5 comparison test fail.")
     endif()
     set_tests_properties(${name}_md5_bitstream PROPERTIES FIXTURES_REQUIRED ${name} PASS_REGULAR_EXPRESSION "^${md5}" COST ${cost_md5})
+
+    # Decoded point cloud MD5 (uvgVPCCdec): the bitstream must decode, to the reference point clouds
+    if(ENABLE_DECODED_MD5_TESTS)
+        uvg_get_ref_md5(md5_decoded "${CMAKE_CURRENT_SOURCE_DIR}/ref_md5_${set}.csv" ${name} 2)
+        if(md5_decoded STREQUAL "")
+            set(md5_decoded "The decoded md5 is missing for this test, this string makes the md5 comparison test fail.")
+        endif()
+        add_test(NAME ${name}_md5_decoded
+            COMMAND ${CMAKE_COMMAND} -DDECODER=${UVG_CI_DECODER} -DBITSTREAM=${bitstream} -DOUTPUT_DIR=${UVG_CI_DECODED_DIR}/${name}
+                    -P ${CMAKE_SOURCE_DIR}/tests/decodedMd5.cmake)
+        set_tests_properties(${name}_md5_decoded PROPERTIES FIXTURES_REQUIRED ${name}
+                             PASS_REGULAR_EXPRESSION "decoded_md5 ${md5_decoded}" COST ${cost_md5})
+    endif()
 endfunction()
+
+if(ENABLE_DECODED_MD5_TESTS)
+    set(UVG_CI_DECODED_DIR "${CMAKE_BINARY_DIR}/decoded")
+    if(UVGVPCCDEC_EXECUTABLE)
+        set(UVG_CI_DECODER ${UVGVPCCDEC_EXECUTABLE})
+    else()
+        include(${CMAKE_SOURCE_DIR}/dependencies/uvgvpccdec/uvgvpccdec.cmake)
+        set(UVG_CI_DECODER ${CMAKE_BINARY_DIR}/decoder/uvgVPCCdec)
+        uvgvpcc_add_uvgvpccdec_external(uvgvpccdec_external ${UVG_CI_DECODER})
+    endif()
+endif()
 
 if(ENABLE_CI_TESTING)
     uvg_download_ci_sequences()

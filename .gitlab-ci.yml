@@ -11,12 +11,15 @@ stages:
   - test
   - test-sanitizers
 
-# Build uvgVPCCenc
+# Build uvgVPCCenc, and uvgVPCCdec for the decoded point cloud MD5 tests of test-quick and test-long
 build:
   stage: build
+  variables:
+    APT_PACKAGES: &decoder-packages pkg-config libavcodec-dev libzmq3-dev cppzmq-dev
   script:
+    - apt-get update && apt-get install -y ${APT_PACKAGES}
     - export PATH="${HOME}/bin:${PATH}"
-    - cmake --preset=CI
+    - cmake --preset=CI -DENABLE_DECODED_MD5_TESTS=ON
     - cmake --build --preset=CI
   # The build directory without Kvazaar, the object files and the test outputs, reused by the test jobs
   artifacts: &build-artifacts
@@ -25,6 +28,7 @@ build:
     exclude:
       - _build/CI/external/**/*
       - _build/CI/bitstream/**/*
+      - _build/CI/decoded/**/*
       - _build/CI/**/*.o
       - _build/CI/**/*.a
     expire_in: 1 day
@@ -84,18 +88,23 @@ build-Debug:
       - _build/${CONFIGURE_PRESET}/bitstream/
     expire_in: 1 week
 
-# The main tools and modes, in a few seconds
+# The main tools and modes, in a few seconds. Each bitstream is also decoded with uvgVPCCdec, and the MD5 of the decoded point clouds
+# compared with its reference (third column of the reference CSV).
 test-quick:
   <<: *test-template
   variables:
+    APT_PACKAGES: *decoder-packages
     CONFIGURE_PRESET: CI
+    CONFIGURE_OPTIONS: -DENABLE_DECODED_MD5_TESTS=ON
     TEST_PRESET: CI-quick
 
-# Every maintained feature, from the shortest test to the longest
+# Every maintained feature, from the shortest test to the longest, with the decoded point cloud MD5 as in test-quick
 test-long:
   <<: *test-template
   variables:
+    APT_PACKAGES: *decoder-packages
     CONFIGURE_PRESET: CI
+    CONFIGURE_OPTIONS: -DENABLE_DECODED_MD5_TESTS=ON
     TEST_PRESET: CI-long
 
 # V3C RTP output (no MD5 check)

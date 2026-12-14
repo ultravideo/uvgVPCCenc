@@ -51,6 +51,10 @@ option(BUILD_SHARED_LIBS "Build using shared uvgVPCCenc library" ON)
 option(ENABLE_V3CRTP "Enable RTP support" OFF)
 # FFmpeg 2D encoders (occupancyEncoderName, geometryEncoderName, attributeEncoderName): needs the FFmpeg development libraries
 option(ENABLE_FFMPEG "Build the FFmpeg 2D encoders" OFF)
+# Regression tests also decode each bitstream with uvgVPCCdec and check the MD5 of the decoded point clouds. uvgVPCCdec is built from its
+# pinned commit (dependencies/uvgvpccdec) unless UVGVPCCDEC_EXECUTABLE gives one; it needs libavcodec, cppzmq and OpenMP.
+option(ENABLE_DECODED_MD5_TESTS "Check the MD5 of the decoded point clouds in the regression tests" OFF)
+set(UVGVPCCDEC_EXECUTABLE "" CACHE FILEPATH "uvgVPCCdec executable of the decoded MD5 tests (built from the pinned commit when empty)")
 
 project(uvgVPCCenc
   VERSION ${uvgVPCCenc_VER}
