@@ -1,0 +1,673 @@
+Fast approximate importance scores for the MPEG GSC importance tool, on release_mpeg156.
+
+Base: release_mpeg156 (47c7fa8). Apply from the repository root (includes the exact patch, do not apply both):
+  git apply mpeg-gsc-importance-156_fast-approx.patch      (or: patch -p1 < ...)
+Source: fork branch fast-approx-156, 3be8c3f (11018b2 + port of bab99dd), source/ only.
+
+- Everything of the exact patch, plus: exponent computed directly per pixel with FMA on the span of the row where
+  it can pass the threshold, float exp (about 1-2 ulp), FMA contraction allowed (-ffp-contract=fast; needs AVX2+FMA).
+- Not bit-identical: scores differ from release_mpeg156 in the last bits. 23 GS CTC frames: SH group parameters
+  identical, zero set differs on 7 frames (<= 49 Gaussians), SH shift on 21 frames (<= 122 Gaussians); same order as
+  fast-approx vs release_mpeg155 (<= 39 / <= 99). Wall time 115.4 s -> 43.5 s (x2.65).
+
+diff --git a/source/CMakeLists.txt b/source/CMakeLists.txt
+index 0a4af14..2c5a0ac 100644
+--- a/source/CMakeLists.txt
++++ b/source/CMakeLists.txt
+@@ -33,4 +33,14 @@ if(USE_OPENMP)
+   target_link_libraries(importance-scores PRIVATE OpenMP::OpenMP_CXX)
+ endif()
+ 
++# AVX2 + FMA rasterizer (x86-64), approximate: FMA contraction allowed everywhere (also outside Release, and over
++# the -ffp-contract=off of the Release flags above), float exp; the scores differ from the reference in the last bits.
++option(USE_AVX2 "AVX2 + FMA rasterizer (x86-64)" ON)
++if(NOT MSVC)
++  target_compile_options(importance-scores PRIVATE -ffp-contract=fast)
++  if(USE_AVX2)
++    target_compile_options(importance-scores PRIVATE -mavx2 -mfma)
++  endif()
++endif()
++
+ install(TARGETS importance-scores DESTINATION bin)
+diff --git a/source/importanceScores.cpp b/source/importanceScores.cpp
+index 3b76145..995f881 100644
+--- a/source/importanceScores.cpp
++++ b/source/importanceScores.cpp
+@@ -209,6 +209,7 @@ int main( int32_t argc, char *argv[] ) {
+     }
+     // Rendering
+     timer.tic( "Rasterize" );
++    rasterizer.prepare( pc );
+ #pragma omp parallel for
+     for ( int32_t viewpointIndex = 0; viewpointIndex < (int32_t)viewpoints.size(); viewpointIndex++ ) {
+       auto &viewpoint = viewpoints[viewpointIndex];
+diff --git a/source/rasterizer.cpp b/source/rasterizer.cpp
+index 17c9e3d..8a5f464 100644
+--- a/source/rasterizer.cpp
++++ b/source/rasterizer.cpp
+@@ -38,7 +38,12 @@
+ #include "pointcloud.hpp"
+ #include "viewpoints.hpp"
+ 
++#include <cstring>
+ #include <smmintrin.h>
++#if defined( __AVX2__ ) && defined( __FMA__ )
++#include <immintrin.h>
++#define IMPORTANCE_AVX2 1
++#endif
+ 
+ namespace {
+ 
+@@ -81,6 +86,47 @@ inline glm::vec3 deterministic_normalize(const glm::vec3& v) {
+   return v;
+ }
+ 
++#if defined( IMPORTANCE_AVX2 )
++// deterministic_exp (common.hpp), 8 floats at a time, same operations in the same order (no FMA): bit-identical for
++// x in [-87, 0], where 2^k is built from the exponent bits (k in [-126, 0]); the exponent here is in
++// [-log(255), 0]. Not valid for NaN (the caller takes the scalar path).
++inline __m256 deterministicExp8( __m256 x ) {
++  const __m256  kf = _mm256_round_ps( _mm256_add_ps( _mm256_mul_ps( x, _mm256_set1_ps( 1.4426950408889634f ) ),
++                                                     _mm256_set1_ps( 0.5f ) ),
++                                      _MM_FROUND_TO_NEG_INF | _MM_FROUND_NO_EXC );
++  const __m256  r  = _mm256_sub_ps( _mm256_sub_ps( x, _mm256_mul_ps( kf, _mm256_set1_ps( 0.6931457519f ) ) ),
++                                    _mm256_mul_ps( kf, _mm256_set1_ps( 1.4286067653e-6f ) ) );
++  __m256        p  = _mm256_set1_ps( 0.04166666f );
++  p                = _mm256_add_ps( _mm256_mul_ps( p, r ), _mm256_set1_ps( 0.16666667f ) );
++  p                = _mm256_add_ps( _mm256_mul_ps( p, r ), _mm256_set1_ps( 0.5f ) );
++  p                = _mm256_add_ps( _mm256_mul_ps( p, r ), _mm256_set1_ps( 1.0f ) );
++  p                = _mm256_add_ps( _mm256_mul_ps( p, r ), _mm256_set1_ps( 1.0f ) );
++  const __m256i k  = _mm256_cvttps_epi32( kf );
++  const __m256  two = _mm256_castsi256_ps( _mm256_slli_epi32( _mm256_add_epi32( k, _mm256_set1_epi32( 127 ) ), 23 ) );
++  p                = _mm256_mul_ps( p, two );
++  // std::max( p, 0.0f ): p unless p < 0
++  return _mm256_max_ps( _mm256_setzero_ps(), p );
++}
++
++// exp(x) for x in [-88, 0], float only: 2^n * p(r), r = x - n ln2 in [-ln2/2, ln2/2] (Cody-Waite), degree-6
++// polynomial (Cephes expf coefficients); about 1-2 ulp (not bit-identical to glibc's expf).
++inline __m256 expApprox8( __m256 x ) {
++  const __m256 n = _mm256_round_ps( _mm256_mul_ps( x, _mm256_set1_ps( 1.44269504088896341f ) ),
++                                    _MM_FROUND_TO_NEAREST_INT | _MM_FROUND_NO_EXC );
++  __m256       r = _mm256_fnmadd_ps( n, _mm256_set1_ps( 0.693359375f ), x );
++  r              = _mm256_fnmadd_ps( n, _mm256_set1_ps( -2.12194440e-4f ), r );
++  __m256 p       = _mm256_set1_ps( 1.9875691500e-4f );
++  p              = _mm256_fmadd_ps( p, r, _mm256_set1_ps( 1.3981999507e-3f ) );
++  p              = _mm256_fmadd_ps( p, r, _mm256_set1_ps( 8.3334519073e-3f ) );
++  p              = _mm256_fmadd_ps( p, r, _mm256_set1_ps( 4.1665795894e-2f ) );
++  p              = _mm256_fmadd_ps( p, r, _mm256_set1_ps( 1.6666665459e-1f ) );
++  p              = _mm256_fmadd_ps( p, r, _mm256_set1_ps( 5.0000001201e-1f ) );
++  p              = _mm256_fmadd_ps( p, _mm256_mul_ps( r, r ), _mm256_add_ps( r, _mm256_set1_ps( 1.0f ) ) );
++  const __m256i e = _mm256_slli_epi32( _mm256_add_epi32( _mm256_cvtps_epi32( n ), _mm256_set1_epi32( 127 ) ), 23 );
++  return _mm256_mul_ps( p, _mm256_castsi256_ps( e ) );
++}
++#endif
++
+ template <typename T>
+ T clamp( T value, T minimum, T maximum ) {
+   return value < minimum ? minimum : ( value > maximum ? maximum : value );
+@@ -124,6 +170,240 @@ glm::vec3 computeConic( glm::mat2 covar2d, float &radius ) {
+   return glm::vec3( covar2d[1][1] / det, -( covar2d[0][1] + covar2d[1][0] ) / ( 2.0 * det ), covar2d[0][0] / det );
+ }
+ 
++// True if every pixel of row `row` (bit set per done pixel, `words` 64-bit words per row) in [first, last] is done.
++bool rowRangeDone( const uint64_t *row, int32_t first, int32_t last ) {
++  int32_t firstWord = first >> 6, lastWord = last >> 6;
++  uint64_t firstMask = ~0ULL << ( first & 63 );
++  uint64_t lastMask  = ~0ULL >> ( 63 - ( last & 63 ) );
++  if ( firstWord == lastWord ) return ( row[firstWord] & ( firstMask & lastMask ) ) == ( firstMask & lastMask );
++  if ( ( row[firstWord] & firstMask ) != firstMask ) return false;
++  for ( int32_t w = firstWord + 1; w < lastWord; ++w ) {
++    if ( row[w] != ~0ULL ) return false;
++  }
++  return ( row[lastWord] & lastMask ) == lastMask;
++}
++
++// True if every pixel of `done` (one byte per pixel, 0 or 1) in [first, last] is done.
++inline bool rowRangeDoneBytes( const uint8_t *done, int32_t first, int32_t last ) {
++  int32_t u = first;
++  for ( ; u + 8 <= last + 1; u += 8 ) {
++    uint64_t bytes;
++    std::memcpy( &bytes, done + u, 8 );
++    if ( bytes != 0x0101010101010101ULL ) return false;
++  }
++  for ( ; u <= last; ++u ) {
++    if ( !done[u] ) return false;
++  }
++  return true;
++}
++
++// One pixel, the reference's operations: alpha from the exponent, front-to-back transmittance, score += (alpha T)^2.
++inline void blendPixel( float sigmaValue, float sigmaThreshold, float opacity, int32_t horizontal, uint64_t *doneRow,
++                        float *transmittanceRow, float &scoreSum ) {
++  const uint64_t bit = 1ULL << ( horizontal & 63 );
++  if ( ( doneRow[horizontal >> 6] & bit ) || sigmaValue < 0.0f || sigmaValue > sigmaThreshold ) return;
++  float alpha = std::min( opacity * deterministic_exp( -sigmaValue ), 0.999f );
++  if ( alpha < kAlphaThreshold ) return;
++  float currentTransmittance = transmittanceRow[horizontal];
++  float nextTransmittance    = currentTransmittance * ( 1.0f - alpha );
++  if ( nextTransmittance <= 1e-4f ) {
++    doneRow[horizontal >> 6] |= bit;
++  } else {
++    float visibility = alpha * currentTransmittance;
++    scoreSum += visibility * visibility;
++    transmittanceRow[horizontal] = nextTransmittance;
++  }
++}
++
++#if defined( IMPORTANCE_AVX2 )
++// 8 x 8 float transpose: in[k * 8 + l] -> out[l * stride + k] for k, l < 8.
++inline void transpose8( const float *in, float *out, size_t stride ) {
++  __m256 r0 = _mm256_load_ps( in + 0 ), r1 = _mm256_load_ps( in + 8 ), r2 = _mm256_load_ps( in + 16 ),
++         r3 = _mm256_load_ps( in + 24 ), r4 = _mm256_load_ps( in + 32 ), r5 = _mm256_load_ps( in + 40 ),
++         r6 = _mm256_load_ps( in + 48 ), r7 = _mm256_load_ps( in + 56 );
++  __m256 t0 = _mm256_unpacklo_ps( r0, r1 ), t1 = _mm256_unpackhi_ps( r0, r1 ), t2 = _mm256_unpacklo_ps( r2, r3 ),
++         t3 = _mm256_unpackhi_ps( r2, r3 ), t4 = _mm256_unpacklo_ps( r4, r5 ), t5 = _mm256_unpackhi_ps( r4, r5 ),
++         t6 = _mm256_unpacklo_ps( r6, r7 ), t7 = _mm256_unpackhi_ps( r6, r7 );
++  __m256 u0 = _mm256_shuffle_ps( t0, t2, 0x44 ), u1 = _mm256_shuffle_ps( t0, t2, 0xEE ),
++         u2 = _mm256_shuffle_ps( t1, t3, 0x44 ), u3 = _mm256_shuffle_ps( t1, t3, 0xEE ),
++         u4 = _mm256_shuffle_ps( t4, t6, 0x44 ), u5 = _mm256_shuffle_ps( t4, t6, 0xEE ),
++         u6 = _mm256_shuffle_ps( t5, t7, 0x44 ), u7 = _mm256_shuffle_ps( t5, t7, 0xEE );
++  _mm256_storeu_ps( out + 0 * stride, _mm256_permute2f128_ps( u0, u4, 0x20 ) );
++  _mm256_storeu_ps( out + 1 * stride, _mm256_permute2f128_ps( u1, u5, 0x20 ) );
++  _mm256_storeu_ps( out + 2 * stride, _mm256_permute2f128_ps( u2, u6, 0x20 ) );
++  _mm256_storeu_ps( out + 3 * stride, _mm256_permute2f128_ps( u3, u7, 0x20 ) );
++  _mm256_storeu_ps( out + 4 * stride, _mm256_permute2f128_ps( u0, u4, 0x31 ) );
++  _mm256_storeu_ps( out + 5 * stride, _mm256_permute2f128_ps( u1, u5, 0x31 ) );
++  _mm256_storeu_ps( out + 6 * stride, _mm256_permute2f128_ps( u2, u6, 0x31 ) );
++  _mm256_storeu_ps( out + 7 * stride, _mm256_permute2f128_ps( u3, u7, 0x31 ) );
++}
++
++// _mm256_permutevar8x32 indices that move the lanes set in an 8-bit mask to the front, in lane order.
++struct CompressTable {
++  alignas( 32 ) int32_t index[256][8];
++  CompressTable() {
++    for ( int m = 0; m < 256; ++m ) {
++      int n = 0;
++      for ( int l = 0; l < 8; ++l ) {
++        if ( m & ( 1 << l ) ) index[m][n++] = l;
++      }
++      while ( n < 8 ) index[m][n++] = 0;
++    }
++  }
++};
++const CompressTable kCompress;
++
++// 8-bit lane mask -> 8 bytes, 1 per lane set.
++struct ByteMaskTable {
++  uint64_t bytes[256];
++  ByteMaskTable() {
++    for ( int m = 0; m < 256; ++m ) {
++      bytes[m] = 0;
++      for ( int l = 0; l < 8; ++l ) {
++        if ( m & ( 1 << l ) ) bytes[m] |= 1ULL << ( 8 * l );
++      }
++    }
++  }
++};
++const ByteMaskTable kByteMask;
++
++// Pixels minimumU + k, k < end, of one row whose exponents are rowSigma[k]: 8 pixels at a time, each with the
++// reference's operations (blendPixel), without data-dependent branches (they were mispredicted most of the time).
++// The score terms (alpha T)^2 of the updated pixels are appended to terms[] in pixel order; the caller adds them to
++// the score in that order, as the reference does.
++// doneRow: done bits of the row (read by rowRangeDone); doneBytes: the same, one byte per pixel (the 8 pixels of a
++// group are read from bytes that no other group writes: with the bits, each group would wait for the previous one).
++inline void blendRowAvx2( const float *rowSigma, int32_t end, int32_t minimumU, float sigmaThreshold, float opacity,
++                          uint64_t *doneRow, uint8_t *doneBytes, float *transmittanceRow, float *terms,
++                          size_t &termCount ) {
++  const __m256  threshold8 = _mm256_set1_ps( sigmaThreshold );
++  const __m256  opacity8   = _mm256_set1_ps( opacity );
++  const __m256i laneIndex  = _mm256_setr_epi32( 0, 1, 2, 3, 4, 5, 6, 7 );
++  const __m256i laneBit    = _mm256_setr_epi32( 1, 2, 4, 8, 16, 32, 64, 128 );
++  for ( int32_t k = 0; k < end; k += 8 ) {
++    const __m256 sv     = _mm256_loadu_ps( rowSigma + k );
++    const __m256 valid  = _mm256_castsi256_ps( _mm256_cmpgt_epi32( _mm256_set1_epi32( end - k ), laneIndex ) );
++    __m256       inside = _mm256_and_ps( _mm256_cmp_ps( sv, _mm256_setzero_ps(), _CMP_GE_OQ ),
++                                         _mm256_cmp_ps( sv, threshold8, _CMP_LE_OQ ) );
++    const int    nan    = _mm256_movemask_ps( _mm256_and_ps( valid, _mm256_cmp_ps( sv, sv, _CMP_UNORD_Q ) ) );
++    if ( nan ) {  // NaN exponent (passes the reference's tests): scalar reference code for this group
++      for ( int32_t l = k; l < std::min( k + 8, end ); ++l ) {
++        float sigmaValue = rowSigma[l];
++        int32_t horizontal = minimumU + l;
++        const uint64_t bit = 1ULL << ( horizontal & 63 );
++        if ( ( doneRow[horizontal >> 6] & bit ) || sigmaValue < 0.0f || sigmaValue > sigmaThreshold ) continue;
++        float alpha = std::min( opacity * deterministic_exp( -sigmaValue ), 0.999f );
++        if ( alpha < kAlphaThreshold ) continue;
++        float currentTransmittance = transmittanceRow[horizontal];
++        float nextTransmittance    = currentTransmittance * ( 1.0f - alpha );
++        if ( nextTransmittance <= 1e-4f ) {
++          doneRow[horizontal >> 6] |= bit;
++          doneBytes[horizontal] = 1;
++        } else {
++          float visibility = alpha * currentTransmittance;
++          terms[termCount++] = visibility * visibility;
++          transmittanceRow[horizontal] = nextTransmittance;
++        }
++      }
++      continue;
++    }
++    inside = _mm256_and_ps( inside, valid );
++    if ( !_mm256_movemask_ps( inside ) ) continue;  // leading / trailing pixels of the row: well predicted
++    const int32_t u = minimumU + k;
++    const __m256i doneLanes = _mm256_cmpgt_epi32(
++        _mm256_cvtepu8_epi32( _mm_loadl_epi64( reinterpret_cast<const __m128i *>( doneBytes + u ) ) ), _mm256_setzero_si256() );
++    inside = _mm256_andnot_ps( _mm256_castsi256_ps( doneLanes ), inside );
++
++    // alpha = min(opacity * expf(-sigma), 0.999): minps returns the second operand unless the first is smaller, as
++    // std::min( a, b ) returns a unless b is smaller (same value when equal; no NaN here). Lanes that are not
++    // blended get exponent 0 (a far-out exponent would give subnormal intermediates, slow).
++    const __m256 e      = deterministicExp8( _mm256_and_ps( inside, _mm256_xor_ps( sv, _mm256_set1_ps( -0.0f ) ) ) );
++    const __m256 alpha  = _mm256_min_ps( _mm256_mul_ps( opacity8, e ), _mm256_set1_ps( 0.999f ) );
++    const __m256 used   = _mm256_and_ps( inside, _mm256_cmp_ps( alpha, _mm256_set1_ps( kAlphaThreshold ), _CMP_GE_OQ ) );
++    float *const tp     = transmittanceRow + u;
++    const __m256 cur    = _mm256_loadu_ps( tp );
++    const __m256 next   = _mm256_mul_ps( cur, _mm256_sub_ps( _mm256_set1_ps( 1.0f ), alpha ) );
++    const __m256 opaque = _mm256_and_ps( used, _mm256_cmp_ps( next, _mm256_set1_ps( 1e-4f ), _CMP_LE_OQ ) );
++    const __m256 update = _mm256_andnot_ps( opaque, used );
++    const uint64_t opaqueM = static_cast<uint64_t>( _mm256_movemask_ps( opaque ) );
++    const int      updateM = _mm256_movemask_ps( update );
++    {  // no branch: the stores only touch this group's pixels (and the bit words, read only by rowRangeDone)
++      const int32_t word = u >> 6, offset = u & 63;
++      doneRow[word] |= opaqueM << offset;
++      doneRow[word + 1] |= offset > 56 ? opaqueM >> ( 64 - offset ) : 0;
++      uint64_t bytes;
++      std::memcpy( &bytes, doneBytes + u, 8 );
++      bytes |= kByteMask.bytes[opaqueM];
++      std::memcpy( doneBytes + u, &bytes, 8 );
++    }
++    _mm256_storeu_ps( tp, _mm256_blendv_ps( cur, next, update ) );
++    const __m256 visibility = _mm256_mul_ps( alpha, cur );
++    const __m256 squared    = _mm256_mul_ps( visibility, visibility );
++    _mm256_storeu_ps( terms + termCount,
++                      _mm256_permutevar8x32_ps( squared, _mm256_load_si256( reinterpret_cast<const __m256i *>( kCompress.index[updateM] ) ) ) );
++    termCount += static_cast<size_t>( __builtin_popcount( updateM ) );
++  }
++}
++#endif
++
++// Pending score terms of some splats: terms[start, start + count) are added, in order, to scores[point]. The sums
++// of different splats are independent: 4 of them are interleaved so that their dependent additions overlap.
++struct PendingSum {
++  uint32_t point, start, count;
++};
++inline void flushSums( std::vector<PendingSum> &pending, const float *terms, std::vector<float> &scores ) {
++  size_t p = 0;
++  for ( ; p + 4 <= pending.size(); p += 4 ) {
++    const PendingSum &a = pending[p], &b = pending[p + 1], &c = pending[p + 2], &d = pending[p + 3];
++    float         sa = scores[a.point], sb = scores[b.point], sc = scores[c.point], sd = scores[d.point];
++    const float  *ta = terms + a.start, *tb = terms + b.start, *tc = terms + c.start, *td = terms + d.start;
++    const uint32_t common = std::min( std::min( a.count, b.count ), std::min( c.count, d.count ) );
++    for ( uint32_t i = 0; i < common; ++i ) {
++      sa += ta[i];
++      sb += tb[i];
++      sc += tc[i];
++      sd += td[i];
++    }
++    for ( uint32_t i = common; i < a.count; ++i ) sa += ta[i];
++    for ( uint32_t i = common; i < b.count; ++i ) sb += tb[i];
++    for ( uint32_t i = common; i < c.count; ++i ) sc += tc[i];
++    for ( uint32_t i = common; i < d.count; ++i ) sd += td[i];
++    scores[a.point] = sa;
++    scores[b.point] = sb;
++    scores[c.point] = sc;
++    scores[d.point] = sd;
++  }
++  for ( ; p < pending.size(); ++p ) {
++    float sum = scores[pending[p].point];
++    for ( uint32_t i = 0; i < pending[p].count; ++i ) sum += terms[pending[p].start + i];
++    scores[pending[p].point] = sum;
++  }
++  pending.clear();
++}
++
++// A Gaussian projected in a view: what the reference computes per Gaussian before its pixel loop.
++struct Splat {
++  float    screenX, screenY, sigmaXX, sigmaYY, sigmaXY, sigmaThreshold, opacity;
++  int32_t  minimumU, maximumU, minimumV, maximumV;
++  uint32_t point;
++};
++
++// Same arithmetic, in the same order, as the reference rasterizer (bit-identical scores); only the order of
++// independent work changes, and work that cannot change the result is skipped:
++// - the view is rasterized in bands of kBandRows full rows, top to bottom, each band with all its Gaussians in depth
++//   order: every pixel sees the same Gaussians in the same order, and each Gaussian's score still adds its pixels
++//   in row-major order (its rows of one band, then of the next), so the scores are unchanged; the band's
++//   transmittance fits in the cache (the full view's does not, and its random accesses dominated the time);
++// - Gaussians below the alpha threshold or outside the view are dropped before the bands;
++// - rows whose pixels in the bounding box are all done (transmittance below 1e-4) are skipped: each row starts its
++//   own incremental evaluation of the exponent, and a row only touches its own pixels;
++// - along a row, the exponent is a convex quadratic evaluated incrementally: once the increment is non-negative
++//   (it only grows, by 2 sigmaXX >= 0), the exponent can only grow, so after it exceeds the threshold no further
++//   pixel of the row can pass the test and the row ends;
++// - AVX2: the rows of a Gaussian share the same columns, so their incremental evaluations (serial along the row) run
++//   8 rows at a time, one row per lane; then each row's pixels are blended 8 at a time, rows in order.
++constexpr int32_t kBandRows = 64;
++
+ void accumulateTransmittanceSums( const Pointcloud            &pc,
+                                   const glm::mat4             &viewMatrix,
+                                   const glm::mat4             &projectionMatrix,
+@@ -131,26 +411,35 @@ void accumulateTransmittanceSums( const Pointcloud            &pc,
+                                   const glm::vec2             &window,
+                                   const glm::vec2             &halfWindow,
+                                   const std::vector<uint32_t> &sorted,
++                                  const std::vector<glm::mat3> &covariances,
+                                   std::vector<float>          &transmittanceSums ) {
+-  const int32_t        width  = static_cast<int32_t>( window.x );
+-  const int32_t        height = static_cast<int32_t>( window.y );
+-  std::vector<float>   transmittance( static_cast<size_t>( width ) * static_cast<size_t>( height ), 1.0f );
+-  std::vector<uint8_t> done( static_cast<size_t>( width ) * static_cast<size_t>( height ), 0 );
+-  const glm::mat3      viewMatrix3( viewMatrix );
+-
+-  for ( const auto &pointIndex : sorted ) {
+-    float       radius;
+-    const auto &gaussian     = pc[pointIndex];
+-    glm::vec4   viewPosition = viewMatrix * gaussian.xyz_;
+-    glm::vec4   clipPosition = projectionMatrix * viewPosition;
+-    glm::vec2   normalizedPosition( clipPosition.x / clipPosition.w, clipPosition.y / clipPosition.w );
+-    glm::mat3   covariance3D = computeCovariance3D( gaussian.rotate_, gaussian.scale_ );
+-    glm::mat2   covariance2D = computeCovariance2D( viewPosition.xyz(), covariance3D, viewMatrix3, focal, window );
+-    glm::vec3   conic        = computeConic( covariance2D, radius );
+-    glm::vec2   screen       = halfWindow * normalizedPosition + halfWindow;
+-    float       opacity      = gaussian.opacity_;
++  const int32_t   width  = static_cast<int32_t>( window.x );
++  const int32_t   height = static_cast<int32_t>( window.y );
++  const glm::mat3 viewMatrix3( viewMatrix );
++
++  // 1. Projection of every Gaussian, in depth order (the reference's per-Gaussian computations).
++  std::vector<Splat> splats;
++  splats.reserve( sorted.size() );
++  for ( size_t n = 0; n < sorted.size(); ++n ) {
++    // the Gaussians are visited in depth order, at random places in memory: fetch ahead
++    if ( n + 16 < sorted.size() ) {
++      __builtin_prefetch( &pc[sorted[n + 16]] );
++      __builtin_prefetch( &covariances[sorted[n + 16]] );
++    }
++    const uint32_t pointIndex = sorted[n];
++    const auto    &gaussian   = pc[pointIndex];
++    float       opacity  = gaussian.opacity_;
+     if ( opacity <= kAlphaThreshold ) continue;
+ 
++    float     radius;
++    glm::vec4 viewPosition = viewMatrix * gaussian.xyz_;
++    glm::vec4 clipPosition = projectionMatrix * viewPosition;
++    glm::vec2 normalizedPosition( clipPosition.x / clipPosition.w, clipPosition.y / clipPosition.w );
++    const glm::mat3 &covariance3D = covariances[pointIndex];  // computeCovariance3D, once per frame
++    glm::mat2 covariance2D = computeCovariance2D( viewPosition.xyz(), covariance3D, viewMatrix3, focal, window );
++    glm::vec3 conic        = computeConic( covariance2D, radius );
++    glm::vec2 screen       = halfWindow * normalizedPosition + halfWindow;
++
+     float       sigmaThreshold = deterministic_log( opacity / kAlphaThreshold );
+     const float sigmaXX        = 0.5f * conic.x;
+     const float sigmaYY        = 0.5f * conic.z;
+@@ -167,42 +456,173 @@ void accumulateTransmittanceSums( const Pointcloud            &pc,
+     int32_t minimumV = std::max( static_cast<int32_t>( deterministic_floor( screen.y - radiusV ) ), 0 );
+     int32_t maximumU = std::min( static_cast<int32_t>( deterministic_ceil( screen.x + radiusU ) ), width - 1 );
+     int32_t maximumV = std::min( static_cast<int32_t>( deterministic_ceil( screen.y + radiusV ) ), height - 1 );
++    if ( minimumU > maximumU || minimumV > maximumV ) continue;
++    splats.push_back( { screen.x, screen.y, sigmaXX, sigmaYY, sigmaXY, sigmaThreshold, opacity, minimumU, maximumU,
++                        minimumV, maximumV, pointIndex } );
++  }
+ 
+-    for ( int32_t vertical = minimumV; vertical <= maximumV; ++vertical ) {
+-      size_t row           = static_cast<size_t>( vertical ) * static_cast<size_t>( width );
+-      float  deltaY        = screen.y - static_cast<float>( vertical + 0.5f );
+-      float  rowCross      = sigmaXY * deltaY;
+-      float  rowQuadratic  = sigmaYY * deltaY * deltaY;
+-      float  initialDeltaX = screen.x - static_cast<float>( minimumU + 0.5f );
+-      float  sigma         = sigmaXX * initialDeltaX * initialDeltaX + rowCross * initialDeltaX + rowQuadratic;
+-      float  sigmaDelta    = -2.0f * sigmaXX * initialDeltaX + sigmaXX - rowCross;
+-
+-      for ( int32_t horizontal = minimumU; horizontal <= maximumU; ++horizontal ) {
+-        size_t pixelIndex = row + static_cast<size_t>( horizontal );
+-        float  sigmaValue = sigma;
+-        sigma += sigmaDelta;
+-        sigmaDelta += 2.0f * sigmaXX;
+-        if ( done[pixelIndex] != 0 || sigmaValue < 0.0f || sigmaValue > sigmaThreshold ) continue;
++  // 2. Splats of each band, depth order kept (counting sort by band).
++  const int32_t         bands = ( height + kBandRows - 1 ) / kBandRows;
++  std::vector<uint32_t> bandStart( static_cast<size_t>( bands ) + 1, 0 );
++  for ( const auto &splat : splats ) {
++    for ( int32_t b = splat.minimumV / kBandRows; b <= splat.maximumV / kBandRows; ++b ) bandStart[b + 1]++;
++  }
++  for ( int32_t b = 0; b < bands; ++b ) bandStart[b + 1] += bandStart[b];
++  std::vector<uint32_t> bandSplats( bandStart[bands] );
++  {
++    std::vector<uint32_t> fill( bandStart.begin(), bandStart.end() - 1 );
++    for ( uint32_t i = 0; i < splats.size(); ++i ) {
++      for ( int32_t b = splats[i].minimumV / kBandRows; b <= splats[i].maximumV / kBandRows; ++b ) bandSplats[fill[b]++] = i;
++    }
++  }
+ 
+-        float alpha = std::min( opacity * deterministic_exp( -sigmaValue ), 0.999f );
+-        if ( alpha < kAlphaThreshold ) continue;
++  // 3. Bands, top to bottom. One more done word per row and 8 more transmittance values: the 8-pixel groups may
++  //    read past the end of a row.
++  const size_t          words = ( static_cast<size_t>( width ) + 63 ) / 64 + 1;
++  std::vector<float>    transmittance( static_cast<size_t>( width ) * kBandRows + 8 );
++  std::vector<uint64_t> done( words * kBandRows );
++  const size_t          byteStride = static_cast<size_t>( width ) + 8;
++  std::vector<uint8_t>  doneBytes( byteStride * kBandRows );
++#if defined( IMPORTANCE_AVX2 )
++  const size_t       stride = ( static_cast<size_t>( width ) + 15 ) / 8 * 8;  // row buffer: >= width + 8, multiple of 8
++  std::vector<float> columnBuffer( stride * 8 + 64 ), rowBuffer( stride * 8 + 64 );
++  float *const       columns =
++      reinterpret_cast<float *>( ( reinterpret_cast<uintptr_t>( columnBuffer.data() ) + 31 ) & ~uintptr_t( 31 ) );
++  float *const rows = rowBuffer.data();
++  // score terms of the splats of a band not summed yet; flushed when a splat could overflow the buffer and at the
++  // end of the band (before the next band adds to the same scores)
++  const size_t            bandPixels = static_cast<size_t>( width ) * kBandRows;
++  std::vector<float>      terms( 2 * bandPixels + 8 );
++  std::vector<PendingSum> pending;
++  size_t                  termTotal = 0;
++#endif
++  for ( int32_t band = 0; band < bands; ++band ) {
++    const int32_t bandFirst = band * kBandRows;
++    const int32_t bandLast  = std::min( bandFirst + kBandRows, height ) - 1;
++    std::fill( transmittance.begin(), transmittance.end(), 1.0f );
++    std::fill( done.begin(), done.end(), 0 );
++    std::fill( doneBytes.begin(), doneBytes.end(), 0 );
++    for ( uint32_t n = bandStart[band]; n < bandStart[band + 1]; ++n ) {
++      const Splat  &splat          = splats[bandSplats[n]];
++      const float   sigmaXX        = splat.sigmaXX;
++      const float   sigmaYY        = splat.sigmaYY;
++      const float   sigmaXY        = splat.sigmaXY;
++      const float   sigmaThreshold = splat.sigmaThreshold;
++      const float   opacity        = splat.opacity;
++      const int32_t minimumU       = splat.minimumU;
++      const int32_t maximumU       = splat.maximumU;
++      const int32_t minimumV       = std::max( splat.minimumV, bandFirst );
++      const int32_t maximumV       = std::min( splat.maximumV, bandLast );
++      const bool    convex         = sigmaXX >= 0.0f;
++      const float   sigmaXX2       = 2.0f * sigmaXX;
++      auto doneRowOf          = [&]( int32_t vertical ) { return &done[static_cast<size_t>( vertical - bandFirst ) * words]; };
++      auto transmittanceRowOf = [&]( int32_t vertical ) {
++        return &transmittance[static_cast<size_t>( vertical - bandFirst ) * static_cast<size_t>( width )];
++      };
+ 
+-        float currentTransmittance = transmittance[pixelIndex];
+-        float nextTransmittance    = currentTransmittance * ( 1.0f - alpha );
+-        if ( nextTransmittance <= 1e-4f ) {
+-          done[pixelIndex] = 1;
+-        } else {
+-          float visibility = alpha * currentTransmittance;
+-          transmittanceSums[pointIndex] += visibility * visibility;
+-          transmittance[pixelIndex] = nextTransmittance;
++#if defined( IMPORTANCE_AVX2 )
++      // Approximate version (branch fast-approx): exponent computed directly per pixel (FMA), only on the span of
++      // the row where it can pass the threshold (roots of the quadratic, +-1 pixel), float expf, score summed in a
++      // vector. Rounding differs from the reference (the scores differ in the last bits).
++      const __m256  threshold8 = _mm256_set1_ps( sigmaThreshold );
++      const __m256  opacity8   = _mm256_set1_ps( opacity );
++      const __m256  sxx8       = _mm256_set1_ps( sigmaXX );
++      const __m256  laneF      = _mm256_setr_ps( 0.5f, 1.5f, 2.5f, 3.5f, 4.5f, 5.5f, 6.5f, 7.5f );
++      const __m256i laneIndex  = _mm256_setr_epi32( 0, 1, 2, 3, 4, 5, 6, 7 );
++      __m256        acc        = _mm256_setzero_ps();
++      for ( int32_t vertical = minimumV; vertical <= maximumV; ++vertical ) {
++        const float deltaY       = splat.screenY - ( static_cast<float>( vertical ) + 0.5f );
++        const float rowCross     = sigmaXY * deltaY;
++        const float rowQuadratic = sigmaYY * deltaY * deltaY;
++        // pixels whose exponent sigmaXX dx^2 + rowCross dx + rowQuadratic can be <= threshold, dx = screenX - (u + 0.5)
++        int32_t first = minimumU, last = maximumU;
++        if ( sigmaXX > 0.0f ) {
++          const float disc = rowCross * rowCross - 4.0f * sigmaXX * ( rowQuadratic - sigmaThreshold );
++          if ( disc < 0.0f ) continue;
++          const float root = std::sqrt( disc ), inv = 0.5f / sigmaXX;
++          const float dxLow = ( -rowCross - root ) * inv, dxHigh = ( -rowCross + root ) * inv;
++          first = std::max( first, static_cast<int32_t>( std::floor( splat.screenX - 0.5f - dxHigh ) ) - 1 );
++          last  = std::min( last, static_cast<int32_t>( std::ceil( splat.screenX - 0.5f - dxLow ) ) + 1 );
++          if ( first > last ) continue;
++        }
++        uint8_t *doneRow = &doneBytes[static_cast<size_t>( vertical - bandFirst ) * byteStride];
++        if ( rowRangeDoneBytes( doneRow, first, last ) ) continue;
++        float *const transmittanceRow = transmittanceRowOf( vertical );
++        const __m256 cross8 = _mm256_set1_ps( rowCross ), quad8 = _mm256_set1_ps( rowQuadratic );
++        for ( int32_t u = first; u <= last; u += 8 ) {
++          const __m256 valid  = _mm256_castsi256_ps( _mm256_cmpgt_epi32( _mm256_set1_epi32( last - u + 1 ), laneIndex ) );
++          const __m256 dx     = _mm256_sub_ps( _mm256_set1_ps( splat.screenX - static_cast<float>( u ) ), laneF );
++          const __m256 sv     = _mm256_fmadd_ps( _mm256_fmadd_ps( sxx8, dx, cross8 ), dx, quad8 );
++          const __m256i doneLanes = _mm256_cmpgt_epi32(
++              _mm256_cvtepu8_epi32( _mm_loadl_epi64( reinterpret_cast<const __m128i *>( doneRow + u ) ) ), _mm256_setzero_si256() );
++          const __m256 pass = _mm256_andnot_ps(
++              _mm256_castsi256_ps( doneLanes ),
++              _mm256_and_ps( valid, _mm256_and_ps( _mm256_cmp_ps( sv, _mm256_setzero_ps(), _CMP_GE_OQ ),
++                                                   _mm256_cmp_ps( sv, threshold8, _CMP_LE_OQ ) ) ) );
++          if ( !_mm256_movemask_ps( pass ) ) continue;
++          const __m256 e      = expApprox8( _mm256_and_ps( pass, _mm256_xor_ps( sv, _mm256_set1_ps( -0.0f ) ) ) );
++          const __m256 alpha  = _mm256_min_ps( _mm256_mul_ps( opacity8, e ), _mm256_set1_ps( 0.999f ) );
++          const __m256 used   = _mm256_and_ps( pass, _mm256_cmp_ps( alpha, _mm256_set1_ps( kAlphaThreshold ), _CMP_GE_OQ ) );
++          float *const tp     = transmittanceRow + u;
++          const __m256 cur    = _mm256_loadu_ps( tp );
++          const __m256 next   = _mm256_mul_ps( cur, _mm256_sub_ps( _mm256_set1_ps( 1.0f ), alpha ) );
++          const __m256 opaque = _mm256_and_ps( used, _mm256_cmp_ps( next, _mm256_set1_ps( 1e-4f ), _CMP_LE_OQ ) );
++          const __m256 update = _mm256_andnot_ps( opaque, used );
++          _mm256_storeu_ps( tp, _mm256_blendv_ps( cur, next, update ) );
++          uint64_t bytes;
++          std::memcpy( &bytes, doneRow + u, 8 );
++          bytes |= kByteMask.bytes[_mm256_movemask_ps( opaque )];
++          std::memcpy( doneRow + u, &bytes, 8 );
++          const __m256 visibility = _mm256_mul_ps( alpha, cur );
++          acc = _mm256_add_ps( acc, _mm256_and_ps( update, _mm256_mul_ps( visibility, visibility ) ) );
++        }
++      }
++      {
++        alignas( 32 ) float a[8];
++        _mm256_store_ps( a, acc );
++        transmittanceSums[splat.point] += ( ( a[0] + a[1] ) + ( a[2] + a[3] ) ) + ( ( a[4] + a[5] ) + ( a[6] + a[7] ) );
++      }
++#else
++      float scoreSum = transmittanceSums[splat.point];  // local copy, written back after the splat
++      for ( int32_t vertical = minimumV; vertical <= maximumV; ++vertical ) {
++        uint64_t *doneRow = doneRowOf( vertical );
++        if ( rowRangeDone( doneRow, minimumU, maximumU ) ) continue;
++        float *transmittanceRow = transmittanceRowOf( vertical );
++        float  deltaY           = splat.screenY - static_cast<float>( vertical + 0.5f );
++        float  rowCross         = sigmaXY * deltaY;
++        float  rowQuadratic     = sigmaYY * deltaY * deltaY;
++        float  initialDeltaX    = splat.screenX - static_cast<float>( minimumU + 0.5f );
++        float  sigma            = sigmaXX * initialDeltaX * initialDeltaX + rowCross * initialDeltaX + rowQuadratic;
++        float  sigmaDelta       = -2.0f * sigmaXX * initialDeltaX + sigmaXX - rowCross;
++        for ( int32_t horizontal = minimumU; horizontal <= maximumU; ++horizontal ) {
++          float sigmaValue = sigma;
++          float step       = sigmaDelta;
++          sigma += sigmaDelta;
++          sigmaDelta += sigmaXX2;
++          if ( convex && step >= 0.0f && sigmaValue > sigmaThreshold ) break;
++          blendPixel( sigmaValue, sigmaThreshold, opacity, horizontal, doneRow, transmittanceRow, scoreSum );
+         }
+       }
++      transmittanceSums[splat.point] = scoreSum;
++#endif
+     }
++#if defined( IMPORTANCE_AVX2 )
++    flushSums( pending, terms.data(), transmittanceSums );
++    termTotal = 0;
++#endif
+   }
+ }
+ 
+ }  // namespace
+ 
++void Rasterizer::prepare( const Pointcloud &pc ) {
++  covariances_.resize( pc.size() );
++#pragma omp parallel for
++  for ( int32_t i = 0; i < static_cast<int32_t>( pc.size() ); ++i ) {
++    covariances_[i] = computeCovariance3D( pc[i].rotate_, pc[i].scale_ );
++  }
++}
++
+ void Rasterizer::computeTransmittanceSums( const Pointcloud   &pc,
+                                            const Viewpoint    &viewpoint,
+                                            std::vector<float> &transmittanceSums ) {
+@@ -251,5 +671,5 @@ void Rasterizer::computeTransmittanceSums( const Pointcloud   &pc,
+   const glm::vec2 halfWindow( width * 0.5f, height * 0.5f );
+   auto            sorted = pc.sort( projMat * viewMat, nearFar, true );
+ 
+-  accumulateTransmittanceSums( pc, viewMat, projMat, focal, window, halfWindow, sorted, transmittanceSums );
++  accumulateTransmittanceSums( pc, viewMat, projMat, focal, window, halfWindow, sorted, covariances_, transmittanceSums );
+ }
+\ No newline at end of file
+diff --git a/source/rasterizer.hpp b/source/rasterizer.hpp
+index d22a63c..e1d028b 100644
+--- a/source/rasterizer.hpp
++++ b/source/rasterizer.hpp
+@@ -42,5 +42,10 @@ class Viewpoint;
+ 
+ class Rasterizer {
+  public:
++  // View-independent data of the frame (3D covariance of every Gaussian); call once per frame before the views.
++  void prepare( const Pointcloud &pc );
+   void computeTransmittanceSums( const Pointcloud &pc, const Viewpoint &viewpoint, std::vector<float> &transSums );
++
++ private:
++  std::vector<glm::mat3> covariances_;
+ };
+\ No newline at end of file
+diff --git a/source/util/pointcloud.hpp b/source/util/pointcloud.hpp
+index 04a6ffb..dddb3cd 100644
+--- a/source/util/pointcloud.hpp
++++ b/source/util/pointcloud.hpp
+@@ -390,27 +390,28 @@ class Pointcloud {
+     fflush( stdout );
+   }
+ 
++  // Indices of the Gaussians between the near and far planes, by increasing (inverse) or decreasing depth, equal
++  // depths by increasing index: the order of std::stable_sort of the indices on the depth. The (depth, index) pairs
++  // are sorted with std::sort on the depth, then the index (same order, faster; the pairs are contiguous in memory).
+   std::vector<uint32_t> sort( const glm::mat4 &modelViewProj, const glm::vec2 &nearFar, bool inverse = false ) const {
+-    int32_t               numPoints = size();
+-    int32_t               count     = 0;
+-    std::vector<float>    depth( numPoints );
+-    std::vector<uint32_t> index( numPoints );
++    int32_t                                  numPoints = size();
++    std::vector<std::pair<float, uint32_t>> items;
++    items.reserve( numPoints );
+     for ( int32_t i = 0; i < numPoints; ++i ) {
+       glm::vec4 p = modelViewProj * gaussianData_[i].xyz_;
+-      if ( p.z > nearFar.x && p.z < nearFar.y ) {
+-        depth[count] = p.z;
+-        index[count] = i;
+-        count++;
+-      }
++      if ( p.z > nearFar.x && p.z < nearFar.y ) items.emplace_back( p.z, static_cast<uint32_t>( i ) );
+     }
+-    std::vector<uint32_t> indices( count );
+-    std::iota( indices.begin(), indices.end(), 0 );
++    using Item = std::pair<float, uint32_t>;
+     if ( inverse )
+-      std::stable_sort( indices.begin(), indices.end(), [&]( uint32_t a, uint32_t b ) { return depth[a] < depth[b]; } );
++      std::sort( items.begin(), items.end(), []( const Item &a, const Item &b ) {
++        return a.first < b.first || ( !( b.first < a.first ) && a.second < b.second );
++      } );
+     else
+-      std::stable_sort( indices.begin(), indices.end(), [&]( uint32_t a, uint32_t b ) { return depth[a] > depth[b]; } );
+-    std::vector<uint32_t> sorted( count );
+-    std::transform( indices.begin(), indices.end(), sorted.begin(), [&]( uint32_t idx ) { return index[idx]; } );
++      std::sort( items.begin(), items.end(), []( const Item &a, const Item &b ) {
++        return a.first > b.first || ( !( b.first > a.first ) && a.second < b.second );
++      } );
++    std::vector<uint32_t> sorted( items.size() );
++    std::transform( items.begin(), items.end(), sorted.begin(), []( const Item &item ) { return item.second; } );
+     return sorted;
+   }
+ 

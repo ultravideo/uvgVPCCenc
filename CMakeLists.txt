@@ -32,6 +32,15 @@ set(NANOFLANN_REPO_TAG "v1.5.1")
 set(ROBINHOOD_REPO_URL "https://github.com/martinus/robin-hood-hashing.git")
 set(ROBINHOOD_REPO_TAG "3.11.5")
 
+# Importance scores of the GS adaptive quantization: MPEG GSC importance tool, public mirror, release_mpeg156,
+# patched by dependencies/mpeg-gsc-importance/*.patch (fast approximate rasterizer, AVX2 + FMA; in-memory input).
+option(ENABLE_IMPORTANCE_SCORES "Compute the GS importance scores in the encoder (mpeg-gsc-importance)" ON)
+option(IMPORTANCE_USE_AVX2 "AVX2 + FMA importance-score rasterizer (x86-64)" ON)
+set(IMPORTANCE_REPO_URL "https://github.com/MPEGGroup/mpeg-gsc-importance.git")
+set(IMPORTANCE_REPO_TAG "47c7fa8af3f3e546f7feb0944262b78885523af1")  # tag release_mpeg156
+set(GLM_REPO_URL "https://github.com/g-truc/glm.git")
+set(GLM_REPO_TAG "1.0.1")
+
 set(KVAZAAR_EP_UPDATE_DISCONNECTED ON)
 set(PCCSUM_EP_UPDATE_DISCONNECTED ON)
 set(TMC2_EP_UPDATE_DISCONNECTED ON)
@@ -79,6 +88,9 @@ add_subdirectory(dependencies)
 
 # Run subdirectory make files
 add_subdirectory(src/libuvgutils)
+if(ENABLE_IMPORTANCE_SCORES)
+    add_subdirectory(src/libuvgimportance)
+endif()
 add_subdirectory(src/libuvgformat)
 add_subdirectory(src/libuvgv3cbitstream)
 add_subdirectory(src/libuvgvpccenc)

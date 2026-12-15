@@ -1,0 +1,146 @@
+In-memory input for uvgVPCCenc, on release_mpeg156 (47c7fa8) + fast_approx.patch.
+
+- Pointcloud::setGaussians: fills the Gaussians from the PLY values held by the encoder, with the same
+  activations as Pointcloud::read (opacity sigmoid and scale exp with deterministic_exp, normalized rotation),
+  so the scores equal the ones of the tool reading the PLY file.
+- GaussianData without the SH coefficients (unused by the rasterizer): 64 instead of 320 bytes per Gaussian.
+  read() skips the SH properties; write() (never called by the tool) and the SH part of trace() are removed.
+  Scores unchanged.
+
+--- a/source/util/pointcloud.hpp
++++ b/source/util/pointcloud.hpp
+@@ -40,7 +40,7 @@
+   glm::vec4 xyz_;
+   glm::vec4 scale_;
+   glm::quat rotate_;
+-  glm::vec4 sh_[16];
++  // The SH coefficients (sh_[16], 256 of 320 bytes per Gaussian) are not stored: the rasterizer does not use them.
+   float     opacity_;
+ };
+ 
+@@ -106,6 +106,23 @@
+   inline const auto         &getCameraPosition() const { return cameraPosition_; }
+   inline auto               &getCameraPosition() { return cameraPosition_; }
+ 
++  // Fills the Gaussians from the PLY values as stored (one array per property, n values each), with the same
++  // activations as read(): opacity sigmoid and scale exp with deterministic_exp, normalized rotation (rot_0 = w).
++  // Only the properties used by the rasterizer are set (position, opacity, scale, rotation).
++  void setGaussians( size_t n, const float *x, const float *y, const float *z, const float *opacity,
++                     const float *scale0, const float *scale1, const float *scale2, const float *rot0,
++                     const float *rot1, const float *rot2, const float *rot3 ) {
++    gaussianData_.assign( n, GaussianData{} );
++    for ( size_t i = 0; i < n; i++ ) {
++      auto &dst    = gaussianData_[i];
++      dst.xyz_     = glm::vec4( x[i], y[i], z[i], 1 );
++      dst.opacity_ = 1.0 / ( 1.0 + deterministic_exp( -opacity[i] ) );
++      dst.scale_   = glm::vec4( deterministic_exp( scale0[i] ), deterministic_exp( scale1[i] ),
++                                deterministic_exp( scale2[i] ), 0 );
++      dst.rotate_  = glm::normalize( glm::quat( rot0[i], rot1[i], rot2[i], rot3[i] ) );
++    }
++  }
++
+   bool read( const std::string &path, int32_t frameIndex, bool verbose = false ) {
+     auto filename = createFilename( path, frameIndex );
+     if ( !exist( filename ) ) {
+@@ -258,7 +275,6 @@
+     } else if ( bLittleEndian ) {
+       std::vector<unsigned char> pC;
+       pC.resize( iIndex );
+-      std::array<float, 48> pSh;
+       if ( iNumHeader > 0 ) { inputPly.ignore( iNumHeader * iSizeHeader ); }
+       for ( size_t i = 0; i < static_cast<size_t>( iNumPoints ); i++ ) {
+         auto &dst = gaussianData_[i];
+@@ -275,10 +291,7 @@
+         // dst.normal_[1] = pCast[k + 1]( pC.data() + pIndex[k + 1] );  // ny
+         // dst.normal_[2] = pCast[k + 2]( pC.data() + pIndex[k + 2] );  // nz
+         k += 3;
+-        for ( int j = 0; j < 48; j++, k++ ) {
+-          float sh = pCast[k]( pC.data() + pIndex[k] );  // sh
+-          pSh[j]   = sh;
+-        }
++        k += 48;  // sh (not stored)
+ 
+         dst.opacity_ = 1.0 / ( 1.0 + deterministic_exp( -pCast[k]( pC.data() + pIndex[k] ) ) );  // o
+         k++;
+@@ -294,14 +307,6 @@
+         float qz    = pCast[k + 3]( pC.data() + pIndex[k + 3] );
+         dst.rotate_ = glm::normalize( glm::quat( qw, qx, qy, qz ) );
+         k += 4;
+-        dst.sh_[0][0] = pSh[0];
+-        dst.sh_[0][1] = pSh[1];
+-        dst.sh_[0][2] = pSh[2];
+-        for ( size_t sh_idx = 1; sh_idx < 16; ++sh_idx ) {
+-          dst.sh_[sh_idx][0] = pSh[3 + sh_idx - 1];
+-          dst.sh_[sh_idx][1] = pSh[3 + sh_idx + 14];
+-          dst.sh_[sh_idx][2] = pSh[3 + sh_idx + 29];
+-        }
+       }
+       pC.clear();
+     }
+@@ -309,55 +314,7 @@
+     return true;
+   }
+ 
+-  bool write( const std::string &path, int32_t frameIndex ) {
+-    auto          filename = createFilename( path, frameIndex );
+-    std::ofstream file( filename, std::ios::out | std::ios::binary );
+-    if ( !file.is_open() ) { throw std::runtime_error( "Error: can't open: " + filename ); }
+-    file << "ply\n";
+-    file << "format binary_little_endian 1.0\n";
+-    file << "element vertex " << gaussianData_.size() << "\n";
+-    file << "property float x\n";
+-    file << "property float y\n";
+-    file << "property float z\n";
+-    file << "property float nx\n";
+-    file << "property float ny\n";
+-    file << "property float nz\n";
+-    for ( int i = 0; i < 3; ++i ) file << "property float f_dc_" << i << "\n";
+-    for ( int i = 0; i < 45; ++i ) file << "property float f_rest_" << i << "\n";
+-    file << "property float opacity\n";
+-    file << "property float scale_0\n";
+-    file << "property float scale_1\n";
+-    file << "property float scale_2\n";
+-    file << "property float rot_0\n";
+-    file << "property float rot_1\n";
+-    file << "property float rot_2\n";
+-    file << "property float rot_3\n";
+-    file << "end_header\n";
+-
+-    std::array<float, 48> sh;
+-    std::array<float, 3>  normal{};
+-    for ( const auto &data : gaussianData_ ) {
+-      sh[0] = data.sh_[0][0];
+-      sh[1] = data.sh_[0][1];
+-      sh[2] = data.sh_[0][2];
+-      for ( size_t sh_idx = 1; sh_idx < 16; ++sh_idx ) {
+-        sh[3 + sh_idx - 1]  = data.sh_[sh_idx][0];
+-        sh[3 + sh_idx + 14] = data.sh_[sh_idx][1];
+-        sh[3 + sh_idx + 29] = data.sh_[sh_idx][2];
+-      }
+-      file.write( reinterpret_cast<const char *>( &data.xyz_ ), sizeof( data.xyz_ ) );
+-      file.write( reinterpret_cast<const char *>( normal.data() ), sizeof( normal ) );
+-      file.write( reinterpret_cast<const char *>( sh.data() ), sizeof( sh ) );
+-      file.write( reinterpret_cast<const char *>( &data.opacity_ ), sizeof( data.opacity_ ) );
+-      file.write( reinterpret_cast<const char *>( &data.scale_ ), sizeof( data.scale_ ) );
+-      file.write( reinterpret_cast<const char *>( &data.rotate_[3] ), sizeof( data.rotate_[3] ) );
+-      file.write( reinterpret_cast<const char *>( &data.rotate_[0] ), sizeof( data.rotate_[0] ) );
+-      file.write( reinterpret_cast<const char *>( &data.rotate_[1] ), sizeof( data.rotate_[1] ) );
+-      file.write( reinterpret_cast<const char *>( &data.rotate_[2] ), sizeof( data.rotate_[2] ) );
+-    }
+-    file.close();
+-    return true;
+-  }
++  // write() removed: it saved the SH coefficients, which are no longer stored (the tool never calls it).
+ 
+   std::pair<glm::vec3, glm::vec3> getBoundingBox() {
+     glm::vec4 minBound = gaussianData_[0].xyz_;
+@@ -379,9 +336,6 @@
+       printf( "o: %6.2f ", gs.opacity_ );
+       printf( "s: %6.2f %6.2f %6.2f ", gs.scale_[0], gs.scale_[1], gs.scale_[2] );
+       printf( "r: %6.2f %6.2f %6.2f %6.2f ", gs.rotate_[0], gs.rotate_[1], gs.rotate_[2], gs.rotate_[3] );
+-      printf( "dc: %6.2f %6.2f %6.2f ", gs.sh_[0].x, gs.sh_[0].x, gs.sh_[0].x );
+-      printf( "rest: %6.2f %6.2f %6.2f ", gs.sh_[1].y, gs.sh_[1].y, gs.sh_[1].y );
+-      printf( " %6.2f %6.2f %6.2f ", gs.sh_[2].z, gs.sh_[2].z, gs.sh_[2].z );
+       printf( "\n" );
+     }
+     auto [minBound, maxBound] = getBoundingBox();

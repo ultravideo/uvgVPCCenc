@@ -84,6 +84,10 @@ struct Parameters {
     // score per Gaussian, in the PLY order. Empty = not used. The Gaussians with a score of 0 are dropped (TMC2 GS
     // default, keepZeroShBitGaussians off).
     std::string importanceScoresPath;
+    // Importance scores computed by the encoder (mpeg-gsc-importance, release_mpeg156 + patches; ENABLE_IMPORTANCE_SCORES):
+    // printf pattern on the frame number of the colmap folder of the training views (cameras.bin, images.bin), e.g.
+    // .../colmap_data/frame_%04d/sparse. Same scores as the importance-scores tool on the gsTools camera-position PLY.
+    std::string importanceColmapPath;
 };
 
 /// @brief Read-only view of the active parameters. nullptr until initializeFormat() is called.

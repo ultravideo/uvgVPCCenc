@@ -93,6 +93,7 @@ void initializeParameterMap(Parameters& param) {
         {"scalePlsClampFirstSegment", {BOOL, "", &param.scalePlsClampFirstSegment}},
         {"positionRangeAsTmc2", {BOOL, "", &param.positionRangeAsTmc2}},
         {"importanceScoresPath", {STRING, "", &param.importanceScoresPath}},
+        {"importanceColmapPath", {STRING, "", &param.importanceColmapPath}},
     };
 }
 

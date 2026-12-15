@@ -24,6 +24,10 @@ else()
 endif()
 
 target_link_libraries(uvgformat PRIVATE miniplyLibrary uvgutils)
+if(ENABLE_IMPORTANCE_SCORES)
+  target_link_libraries(uvgformat PRIVATE uvgimportance)
+  target_compile_definitions(uvgformat PRIVATE UVG_ENABLE_IMPORTANCE_SCORES)
+endif()
 
 if(TARGET miniplyLibrary)
   target_compile_options(miniplyLibrary PRIVATE $<$<CXX_COMPILER_ID:GNU,Clang>:-fno-sanitize=alignment>)

@@ -88,6 +88,20 @@ void setPrecisionInput() {
 
 }
 
+// The importance scores come from one source at most.
+void checkImportanceParameters() {
+    const bool fromFile = !p_->importanceScoresPath.empty();
+    const bool fromColmap = !p_->importanceColmapPath.empty();
+    if (fromFile && fromColmap) {
+        throw std::invalid_argument("Both importanceScoresPath and importanceColmapPath are set: give only one source of importance scores.");
+    }
+#if !defined(UVG_ENABLE_IMPORTANCE_SCORES)
+    if (fromColmap) {
+        throw std::invalid_argument("importanceColmapPath: uvgVPCCenc is built without ENABLE_IMPORTANCE_SCORES; use importanceScoresPath.");
+    }
+#endif
+}
+
 void parseUvgformatParameters() {
     // Special parameters need to be handle first
     setLogParameters();
@@ -104,6 +118,7 @@ void parseUvgformatParameters() {
     if (p_->nbThreads == 0) {
         setParameterValue("nbThreads", std::to_string(uvgutils::availableCpuCount()), false);
     }
+    checkImportanceParameters();
 }
 
 }  // anonymous namespace

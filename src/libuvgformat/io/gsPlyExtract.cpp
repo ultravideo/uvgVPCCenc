@@ -35,6 +35,7 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -54,6 +55,10 @@
 #include "utils/parameters.hpp"
 #include "uvgformat/uvgFrame.hpp"
 #include "uvgformat/uvgFramePayload.hpp"
+
+#if defined(UVG_ENABLE_IMPORTANCE_SCORES)
+#include "uvgimportance/importance.hpp"
+#endif
 
 namespace uvgformat {
 
@@ -118,14 +123,19 @@ constexpr size_t kBlockRows = 4096;
 size_t blockCount(size_t n) { return (n + kBlockRows - 1) / kBlockRows; }
 
 // Importance scores of one frame (TMC2 GS readImportanceScores): one value per line in the PLY order, blank lines skipped.
-std::vector<double> readImportanceScores(size_t frameNumber, size_t pointCount) {
-    const std::string& pattern = p_->importanceScoresPath;
+// The file or folder name of a printf pattern (parameter `name`) for a frame number.
+std::string patternPath(const std::string& pattern, const char* name, size_t frameNumber) {
     const int len = std::snprintf(nullptr, 0, pattern.c_str(), frameNumber);  // NOLINT(cppcoreguidelines-pro-type-vararg)
     if (len < 0) {
-        throw std::runtime_error("loadGaussianSplat: invalid importanceScoresPath pattern '" + pattern + "'.");
+        throw std::runtime_error(std::string("loadGaussianSplat: invalid ") + name + " pattern '" + pattern + "'.");
     }
-    std::string fileName(static_cast<size_t>(len), '\0');
-    std::snprintf(fileName.data(), fileName.size() + 1, pattern.c_str(), frameNumber);  // NOLINT(cppcoreguidelines-pro-type-vararg)
+    std::string path(static_cast<size_t>(len), '\0');
+    std::snprintf(path.data(), path.size() + 1, pattern.c_str(), frameNumber);  // NOLINT(cppcoreguidelines-pro-type-vararg)
+    return path;
+}
+
+std::vector<double> readImportanceScores(size_t frameNumber, size_t pointCount) {
+    const std::string fileName = patternPath(p_->importanceScoresPath, "importanceScoresPath", frameNumber);
     std::ifstream ifs(fileName);
     if (!ifs.is_open()) {
         throw std::runtime_error("loadGaussianSplat: cannot open the importance scores file " + fileName);
@@ -146,6 +156,53 @@ std::vector<double> readImportanceScores(size_t frameNumber, size_t pointCount) 
     uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>("UVGFORMAT", "loadGaussianSplat: importance scores from " + fileName + "\n");
     return scores;
 }
+
+#if defined(UVG_ENABLE_IMPORTANCE_SCORES)
+// Importance scores computed from the training views of the frame's colmap folder (importanceColmapPath): the scores of
+// the importance-scores tool (release_mpeg156 + dependencies/mpeg-gsc-importance patches) on the PLY with the gsTools
+// camera positions, from the PLY values as read (before any splat is dropped).
+std::vector<double> computeImportanceScores(size_t frameNumber,
+                                            const std::vector<std::array<double, 3>>& rawGeo,
+                                            const std::unordered_map<std::string, std::vector<float>>& rawAttrs) {
+    const auto start = std::chrono::steady_clock::now();
+    const std::string sparseDir = patternPath(p_->importanceColmapPath, "importanceColmapPath", frameNumber);
+    const std::vector<uvgimportance::View> views = uvgimportance::readColmap(sparseDir);
+
+    const size_t n = rawGeo.size();
+    std::vector<float> x(n);
+    std::vector<float> y(n);
+    std::vector<float> z(n);
+    for (size_t i = 0; i < n; ++i) {  // the PLY floats, exactly (read as double)
+        x[i] = static_cast<float>(rawGeo[i][0]);
+        y[i] = static_cast<float>(rawGeo[i][1]);
+        z[i] = static_cast<float>(rawGeo[i][2]);
+    }
+    const auto column = [&](const char* name) {
+        const auto it = rawAttrs.find(name);
+        if (it == rawAttrs.end()) {
+            throw std::runtime_error(std::string("loadGaussianSplat: importance scores need the property ") + name + ".");
+        }
+        return it->second.data();
+    };
+    uvgimportance::GaussianColumns g;
+    g.count = n;
+    g.x = x.data();
+    g.y = y.data();
+    g.z = z.data();
+    g.opacity = column("opacity");
+    g.scale = {column("scale_0"), column("scale_1"), column("scale_2")};
+    g.rot = {column("rot_0"), column("rot_1"), column("rot_2"), column("rot_3")};
+    const std::vector<float> scores = uvgimportance::computeScores(g, views, p_->nbThreads);
+
+    const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    uvgutils::Logger::log<uvgutils::LogLevel::INFO>("UVGFORMAT", "Importance scores of frame " + std::to_string(frameNumber) + ": " +
+                                                                     std::to_string(views.size()) + " views from " + sparseDir + ", " +
+                                                                     std::to_string(seconds) + " s.\n");
+    // float -> double is exact. The importanceScoresPath route reads the tool's text (9 significant digits), a
+    // monotone one-to-one map of the floats: the zero test and the sort (the decisions) see the same order.
+    return {scores.begin(), scores.end()};
+}
+#endif
 
 // Drops the splats with a non-finite position or attribute value and, with importance scores, the splats of score 0 (TMC2 GS
 // pruning of the Gaussians whose adaptive SH bit depth is 0). The scores are compacted too.
@@ -395,6 +452,11 @@ std::shared_ptr<uvgFrame> loadGaussianSplat(miniply::PLYReader& reader,
     if (!p_->importanceScoresPath.empty()) {
         importanceScores = readImportanceScores(frameNumber, n);
     }
+#if defined(UVG_ENABLE_IMPORTANCE_SCORES)
+    if (!p_->importanceColmapPath.empty()) {
+        importanceScores = computeImportanceScores(frameNumber, rawGeo, rawAttrs);
+    }
+#endif
     dropPoints(rawGeo, rawAttrs, importanceScores);
     if (!importanceScores.empty()) {
         result->adaptMeta.shBitDepthDelta = shBitDepthDeltas(importanceScores, static_cast<int>(p_->attrPrecisionInput));

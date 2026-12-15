@@ -61,6 +61,43 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(robin_hood)
 
+# ---------------------------------------------------------------------------
+# mpeg-gsc-importance (https://github.com/MPEGGroup/mpeg-gsc-importance) + GLM, sources only: the importance library is
+# built by src/libuvgimportance (the upstream CMakeLists.txt builds the command-line tool). SOURCE_SUBDIR points to a
+# folder that does not exist, so FetchContent_MakeAvailable does not add the upstream projects.
+# ---------------------------------------------------------------------------
+if(ENABLE_IMPORTANCE_SCORES)
+    message(STATUS "mpeg-gsc-importance git repository: ${IMPORTANCE_REPO_URL}")
+    message(STATUS "mpeg-gsc-importance tag: ${IMPORTANCE_REPO_TAG}")
+
+    FetchContent_Declare(
+        glm
+        GIT_REPOSITORY ${GLM_REPO_URL}
+        GIT_TAG        ${GLM_REPO_TAG}
+        GIT_SHALLOW    TRUE
+        SOURCE_SUBDIR  no-cmake
+    )
+    # The patch step reruns when its command changes: the hash of the patches is part of it.
+    file(GLOB IMPORTANCE_PATCHES ${CMAKE_CURRENT_SOURCE_DIR}/mpeg-gsc-importance/*.patch)
+    set(IMPORTANCE_PATCH_HASH "")
+    foreach(patch_file IN LISTS IMPORTANCE_PATCHES)
+        file(SHA256 ${patch_file} patch_hash)
+        string(APPEND IMPORTANCE_PATCH_HASH ${patch_hash})
+    endforeach()
+    string(SHA256 IMPORTANCE_PATCH_HASH "${IMPORTANCE_PATCH_HASH}")
+    FetchContent_Declare(
+        mpeg_gsc_importance
+        GIT_REPOSITORY ${IMPORTANCE_REPO_URL}
+        GIT_TAG        ${IMPORTANCE_REPO_TAG}
+        SOURCE_SUBDIR  no-cmake
+        UPDATE_DISCONNECTED TRUE
+        PATCH_COMMAND  ${CMAKE_COMMAND} -Dsource_dir=<SOURCE_DIR> -Dpatch_dir=${CMAKE_CURRENT_SOURCE_DIR}/mpeg-gsc-importance
+                       -Dpatch_hash=${IMPORTANCE_PATCH_HASH}
+                       -P ${CMAKE_CURRENT_SOURCE_DIR}/mpeg-gsc-importance/apply_patches.cmake
+    )
+    FetchContent_MakeAvailable(glm mpeg_gsc_importance)
+endif()
+
 
 # Environment variable overrides for Kvazaar
 if(DEFINED ENV{UVGVPCC_KVAZAAR_REPO_URL} AND NOT "$ENV{UVGVPCC_KVAZAAR_REPO_URL}" STREQUAL "")
