@@ -627,11 +627,15 @@ ShChannelQuantization<T> quantizeShChannel(const std::vector<float>& values, std
             const double v = values[p];
             const int r = (v > thHigh) ? 2 : ((v > thLow) ? 1 : 0);
             double index = (v - regionStart[r]) / steps[r] + regionStartIdx[r];
+            int pointMaxVal = maxVal;
             if (!shift.empty()) {
                 index /= std::exp2(shift[p]);
+                // Saturate to the point's reduced bit depth (TMC2 cca08068, issue 401): an index near maxVal can
+                // round up to 2^(bitDepth - shift), which the decoder scales back to maxVal + 1, past the range.
+                pointMaxVal = (1 << std::max(0, static_cast<int>(p_->attrPrecisionInput) - shift[p])) - 1;
             }
             const double q = std::round(index);
-            quantized[p] = static_cast<T>(std::clamp(static_cast<int>(q), 0, maxVal));
+            quantized[p] = static_cast<T>(std::clamp(static_cast<int>(q), 0, pointMaxVal));
         }
         return {std::move(quantized),
                 {static_cast<float>(regionStart[0]), static_cast<float>(thHigh + (maxVal - tpHigh) * steps[2])},
