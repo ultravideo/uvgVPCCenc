@@ -158,7 +158,7 @@ void setPreset() {
         setParameterValue("presetName", presetNameIt->second, false);
         uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The presetName is set to '" + p_->presetName + "'.\n");
     } else {  // default: the TMC2 GS CTC anchor settings
-        setParameterValue("presetName", "slow", false);
+        setParameterValue("presetName", "veryslow", false);
         uvgutils::Logger::log<uvgutils::LogLevel::INFO>("API", "The presetName is set by default to '" + p_->presetName + "'.\n");
     }
     applyPreset(param);
@@ -319,6 +319,13 @@ void API::encodeFrame(std::shared_ptr<uvgformat::uvgFrame> uvgframe, uvgv3cbitst
     if (g_threadHandler.currentGOF->nbFrames == p_->sizeGOF) {
         uvgutils::JobManager::submitCurrentGOFJobs();
     }
+}
+
+bool API::adaptiveQuantization() {
+    if (!initializationDone) {
+        throw std::logic_error("The API function 'adaptiveQuantization' can't be called before the API function 'initializeEncoder'.");
+    }
+    return p_->adaptiveQuantization;
 }
 
 void API::emptyFrameQueue() {

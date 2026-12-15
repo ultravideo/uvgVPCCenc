@@ -88,6 +88,9 @@ struct Parameters {
     // printf pattern on the frame number of the colmap folder of the training views (cameras.bin, images.bin), e.g.
     // .../colmap_data/frame_%04d/sparse. Same scores as the importance-scores tool on the gsTools camera-position PLY.
     std::string importanceColmapPath;
+    // Adaptive quantization (importance scores): set by the GS encoder preset (veryslow, slow). On: exactly one of
+    // importanceColmapPath and importanceScoresPath. Off: neither.
+    bool adaptiveQuantization = false;
 };
 
 /// @brief Read-only view of the active parameters. nullptr until initializeFormat() is called.

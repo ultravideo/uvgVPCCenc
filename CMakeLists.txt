@@ -32,7 +32,7 @@ set(NANOFLANN_REPO_TAG "v1.5.1")
 set(ROBINHOOD_REPO_URL "https://github.com/martinus/robin-hood-hashing.git")
 set(ROBINHOOD_REPO_TAG "3.11.5")
 
-# Importance scores of the GS adaptive quantization: MPEG GSC importance tool, public mirror, release_mpeg156,
+# Importance scores of the GS presets with AQ (veryslow, slow): MPEG GSC importance tool, public mirror, release_mpeg156,
 # patched by dependencies/mpeg-gsc-importance/*.patch (fast approximate rasterizer, AVX2 + FMA; in-memory input).
 option(ENABLE_IMPORTANCE_SCORES "Compute the GS importance scores in the encoder (mpeg-gsc-importance)" ON)
 option(IMPORTANCE_USE_AVX2 "AVX2 + FMA importance-score rasterizer (x86-64)" ON)

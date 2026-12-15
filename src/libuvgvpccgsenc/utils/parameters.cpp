@@ -61,7 +61,8 @@ void initializeParameterMap(Parameters& param) {
         // ___ General parameters __ //
         {"geoPrecisionInput", {UINT, "", &param.geoPrecisionInput}},
         {"attrPrecisionInput", {UINT, "", &param.attrPrecisionInput}},
-        {"presetName", {STRING, "slow,medium,fast", &param.presetName}},
+        {"presetName", {STRING, "veryslow,slow,fast,ultrafast", &param.presetName}},
+        {"adaptiveQuantization", {BOOL, "", &param.adaptiveQuantization}},
         {"sizeGOF", {UINT, "", &param.sizeGOF}},  // TODO(lf)merge both gof size param ?
         {"nbThreadGSPart", {UINT, "", &param.nbThreadGSPart}},
         {"maxConcurrentFrames", {UINT, "", &param.maxConcurrentFrames}},

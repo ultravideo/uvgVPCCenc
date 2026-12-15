@@ -659,16 +659,26 @@ int main(const int argc, const char* const argv[]) {
         return EXIT_FAILURE;
     }
 
-    // Format library init (common to both encoders)
-    try {
-        setParameters(appParameters.uvgformatParametersString, uvgformat::API::setParameter);
-        uvgformat::API::setParameter("geoPrecisionInput", std::to_string(appParameters.inputGeoPrecision));
-        uvgformat::API::setParameter("attrPrecisionInput", std::to_string(appParameters.inputAttrPrecision));
-        uvgformat::API::setParameter("nbThreads", std::to_string(appParameters.threads));
-        uvgformat::API::initializeFormat();
-    } catch (const std::exception& e) {
-        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("LIBRARY", "An exception was caught when setting format parameters.\n");
-        uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("LIBRARY", std::string(e.what()) + "\n");
+    // Format library init (common to both encoders). In GS mode, after the encoder: its preset decides the adaptive
+    // quantization (importance scores) of the format library.
+    const auto initializeFormat = [&]() {
+        try {
+            setParameters(appParameters.uvgformatParametersString, uvgformat::API::setParameter);
+            uvgformat::API::setParameter("geoPrecisionInput", std::to_string(appParameters.inputGeoPrecision));
+            uvgformat::API::setParameter("attrPrecisionInput", std::to_string(appParameters.inputAttrPrecision));
+            uvgformat::API::setParameter("nbThreads", std::to_string(appParameters.threads));
+            if (appParameters.gsc) {
+                uvgformat::API::setParameter("adaptiveQuantization", uvgvpccgs_enc::API::adaptiveQuantization() ? "true" : "false");
+            }
+            uvgformat::API::initializeFormat();
+        } catch (const std::exception& e) {
+            uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("LIBRARY", "An exception was caught when setting format parameters.\n");
+            uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("LIBRARY", std::string(e.what()) + "\n");
+            return false;
+        }
+        return true;
+    };
+    if (!appParameters.gsc && !initializeFormat()) {
         return EXIT_FAILURE;
     }
 
@@ -692,6 +702,9 @@ int main(const int argc, const char* const argv[]) {
         uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("LIBRARY", "An exception was caught during the initialization of the encoder.\n");
         uvgutils::Logger::log<uvgutils::LogLevel::FATAL>("LIBRARY", e.what() + std::string("\n"));
         cli::print_usage();
+        return EXIT_FAILURE;
+    }
+    if (appParameters.gsc && !initializeFormat()) {
         return EXIT_FAILURE;
     }
 

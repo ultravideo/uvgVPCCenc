@@ -46,28 +46,40 @@ namespace {
 
 using Preset = std::vector<std::pair<const char*, const char*>>;
 
-// Only the Kvazaar presets matter for speed: map encoding is ~80 % of the time at 20 threads. Measured on
-// manwithfruit / plant / lego (r01-r04, BD-rate RGB vs slow) and r01 -t 20 wall time (plan
-// 2026-11-29-0930_gs-presets.md). The geometry video is lossless: its preset changes its size only (<= 0.4 %).
-// The other speed knobs (Morton point order, square patches) cost 2-23 % for at most ~7 % of the time.
+// The four GS presets of the paper (uvgVPCCenc GS, Table "presets"): adaptive quantization (importance scores) and the
+// Kvazaar presets of the attribute and geometry videos. Disabling AQ changes speed and BD-rate more than a faster Kvazaar
+// preset, so veryslow/slow keep AQ and fast/ultrafast drop it; within each pair the Kvazaar presets set the trade-off.
+// All use the occupancy mask in Kvazaar (maskEncoding). Point order, patch packing and SH degree are the same in all
+// four: varying them gave no competitive trade-off. The geometry video is lossless: its preset changes its size only.
 
 // NOLINTBEGIN(cert-err58-cpp,bugprone-throwing-static-initialization)
-// TMC2 GS CTC anchor settings (default). Kvazaar slower: 0.8x the time for +0.9-3.3 %, not worth a preset.
-const Preset preset_slow = {
-    {"geometryEncodingPreset", "veryslow"},
+// TMC2 GS CTC anchor settings + AQ (default).
+const Preset preset_veryslow = {
+    {"adaptiveQuantization", "true"},
+    {"maskEncoding", "true"},
     {"attributeEncodingPreset", "veryslow"},
+    {"geometryEncodingPreset", "veryslow"},
 };
 
-// 2.0-2.9x faster, BD-rate +3.9 / +6.7 / +5.7 % (lego / plant / manwithfruit).
-const Preset preset_medium = {
-    {"geometryEncodingPreset", "fast"},
-    {"attributeEncodingPreset", "medium"},
-};
-
-// 3.1-4.3x faster, BD-rate +9.6 / +12.2 / +15.4 %. Kvazaar's fast, faster and ultrafast are no better here.
-const Preset preset_fast = {
-    {"geometryEncodingPreset", "ultrafast"},
+const Preset preset_slow = {
+    {"adaptiveQuantization", "true"},
+    {"maskEncoding", "true"},
     {"attributeEncodingPreset", "veryfast"},
+    {"geometryEncodingPreset", "ultrafast"},
+};
+
+const Preset preset_fast = {
+    {"adaptiveQuantization", "false"},
+    {"maskEncoding", "true"},
+    {"attributeEncodingPreset", "medium"},
+    {"geometryEncodingPreset", "fast"},
+};
+
+const Preset preset_ultrafast = {
+    {"adaptiveQuantization", "false"},
+    {"maskEncoding", "true"},
+    {"attributeEncodingPreset", "veryfast"},
+    {"geometryEncodingPreset", "ultrafast"},
 };
 // NOLINTEND(cert-err58-cpp,bugprone-throwing-static-initialization)
 
@@ -80,14 +92,16 @@ void setPresetValues(const Preset& preset) {
 }  // anonymous namespace
 
 void applyPreset(const Parameters& param) {
-    if (param.presetName == "slow") {
+    if (param.presetName == "veryslow") {
+        setPresetValues(preset_veryslow);
+    } else if (param.presetName == "slow") {
         setPresetValues(preset_slow);
-    } else if (param.presetName == "medium") {
-        setPresetValues(preset_medium);
     } else if (param.presetName == "fast") {
         setPresetValues(preset_fast);
+    } else if (param.presetName == "ultrafast") {
+        setPresetValues(preset_ultrafast);
     } else {
-        throw std::invalid_argument("Unknown GS presetName '" + param.presetName + "'.");
+        throw std::invalid_argument("Unknown GS presetName '" + param.presetName + "' (veryslow, slow, fast, ultrafast).");
     }
 }
 

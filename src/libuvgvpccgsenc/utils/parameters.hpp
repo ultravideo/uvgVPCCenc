@@ -45,7 +45,10 @@ namespace uvgvpccgs_enc {
 struct Parameters {
     size_t geoPrecisionInput = 0;   // Must be set before initializeFormat().
     size_t attrPrecisionInput = 0;  // Required for Gaussian Splat loading. Bit depth for attribute quantization.
-    std::string presetName;
+    std::string presetName;  // veryslow (default), slow, fast, ultrafast (utils/preset.cpp)
+    // Adaptive quantization with importance scores (set by the preset: on for veryslow and slow). The scores come from
+    // uvgformat (importanceColmapPath or importanceScoresPath); the application passes this value to uvgformat.
+    bool adaptiveQuantization = false;
     size_t sizeGOF = 1;
     size_t nbThreadGSPart = 0;       // 0 means the actual number of detected threads
     size_t maxConcurrentFrames = 0;  // 0 means the actual value is set to 4 times sizeGOF

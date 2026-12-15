@@ -213,15 +213,27 @@ With FFmpeg, ```rate``` is refused: set these parameters one by one, and move th
 
 Six presets for Voxel 9, 10, and 11, labeled Fast and Slow, have been created to clarify the encoding pipeline parametrization of uvgVPCCenc. These presets were manually crafted starting from Kvazaar's own presets and refined through extensive tool space exploration using stochastic methods. While they are not exhaustive and do not address certain features, such as single- and double-layer options, they provide a practical reference for parameter adjustments. Notably, such presets are exclusive to uvgVPCCenc and do not exist for TMC2.
 
-The Gaussian splat encoder (`--gsc`) has its own presets, set with `--uvgvpccgsenc presetName=<name>`. They only change the Kvazaar presets of the map videos, which take most of the encoding time:
+The Gaussian splat encoder (`--gsc`) has its own presets, set with `--uvgvpccgsenc presetName=<name>`. They differ in whether they use adaptive quantization (AQ) with importance scores, and in the Kvazaar presets of the map videos. All four code the maps with the occupancy mask (`maskEncoding`):
 
-| presetName | Kvazaar preset (attributes / geometry) | Speed vs slow (20 threads) | BD-rate vs slow |
-|---|---|---|---|
-| `slow` (default) | veryslow / veryslow (TMC2 GS CTC anchor settings) | 1x | 0 |
-| `medium` | medium / fast | 2.0-2.9x | +4 to +7 % |
-| `fast` | veryfast / ultrafast | 3.1-4.3x | +10 to +15 % |
+| presetName | AQ | Kvazaar preset (attributes / geometry) |
+|---|---|---|
+| `veryslow` (default) | on | veryslow / veryslow (TMC2 GS CTC anchor settings) |
+| `slow` | on | veryfast / ultrafast |
+| `fast` | off | medium / fast |
+| `ultrafast` | off | veryfast / ultrafast |
 
-Parameters given explicitly (e.g. `attributeEncodingPreset`) override the preset.
+AQ drops the Gaussians with an importance score of 0 and codes the spherical harmonics of the less important ones on fewer bits (TMC2 GS adaptive SH quantization). With `veryslow` and `slow`, give the source of the importance scores, exactly one of:
+
+- `--uvgformat importanceColmapPath=<pattern>`: the encoder computes the scores from the training views of each frame, the colmap folder with `cameras.bin` and `images.bin`, as a printf pattern on the frame number, e.g. `.../colmap_data/frame_%04d/sparse` for the MPEG GSC CTC sequences. The scores are those of the [MPEG GSC importance tool](https://github.com/MPEGGroup/mpeg-gsc-importance) (release_mpeg156, fast approximate rasterizer, see below) on the PLY with the camera positions of gsTools `camera`.
+- `--uvgformat importanceScoresPath=<pattern>`: a text file per frame with one score per Gaussian, as written by the importance tool.
+
+`fast` and `ultrafast` do not use importance scores; setting a source with them is an error.
+
+Parameters given explicitly (e.g. `attributeEncodingPreset`, `adaptiveQuantization`) override the preset.
+
+#### Importance-score computation
+The build fetches the MPEG GSC importance tool (https://github.com/MPEGGroup/mpeg-gsc-importance, tag release_mpeg156, BSD license, ISO/IEC) and GLM 1.0.1, and applies the patches of `dependencies/mpeg-gsc-importance/`: a faster rasterizer (AVX2 + FMA, approximate exponentials; the scores differ from the original tool in the last bits), an in-memory input without the unused SH coefficients, and a rasterizer split into views and bands, so that the threads share the bands of a view when they would otherwise wait (same scores). CMake options: `ENABLE_IMPORTANCE_SCORES` (default ON; OFF builds without it, `importanceScoresPath` still works) and `IMPORTANCE_USE_AVX2` (default ON; needs a CPU with AVX2 and FMA; OFF gives the scores of the original tool, more slowly).
+
 
 ---
 

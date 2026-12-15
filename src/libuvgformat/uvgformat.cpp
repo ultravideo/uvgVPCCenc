@@ -88,12 +88,22 @@ void setPrecisionInput() {
 
 }
 
-// The importance scores come from one source at most.
+// Adaptive quantization needs the importance scores from exactly one source; without it, a source is a mistake.
 void checkImportanceParameters() {
     const bool fromFile = !p_->importanceScoresPath.empty();
     const bool fromColmap = !p_->importanceColmapPath.empty();
-    if (fromFile && fromColmap) {
-        throw std::invalid_argument("Both importanceScoresPath and importanceColmapPath are set: give only one source of importance scores.");
+    if (p_->adaptiveQuantization) {
+        if (fromFile && fromColmap) {
+            throw std::invalid_argument("Both importanceScoresPath and importanceColmapPath are set: give only one source of importance scores.");
+        }
+        if (!fromFile && !fromColmap) {
+            throw std::invalid_argument(
+                "Adaptive quantization (presets veryslow and slow) needs the importance scores: set importanceColmapPath (colmap folder "
+                "of the training views, e.g. .../colmap_data/frame_%04d/sparse) or importanceScoresPath.");
+        }
+    } else if (fromFile || fromColmap) {
+        throw std::invalid_argument(std::string(fromFile ? "importanceScoresPath" : "importanceColmapPath") +
+                                    " is set but adaptive quantization is off (presets fast and ultrafast): use the preset veryslow or slow.");
     }
 #if !defined(UVG_ENABLE_IMPORTANCE_SCORES)
     if (fromColmap) {

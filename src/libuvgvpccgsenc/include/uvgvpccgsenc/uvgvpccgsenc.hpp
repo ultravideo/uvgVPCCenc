@@ -53,6 +53,9 @@ namespace uvgvpccgs_enc {
 namespace API {
 void initializeEncoder();
 void setParameter(const std::string& parameterName, const std::string& parameterValue);
+/// @brief Whether the preset (or the application) enables adaptive quantization; the application passes it to uvgformat
+/// (parameter adaptiveQuantization). Valid after initializeEncoder().
+bool adaptiveQuantization();
 void encodeFrame(std::shared_ptr<uvgformat::uvgFrame> frame, uvgv3cbitstream::v3c_unit_stream* output);
 void emptyFrameQueue();
 void stopEncoder();
