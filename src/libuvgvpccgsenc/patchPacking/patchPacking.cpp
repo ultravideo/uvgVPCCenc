@@ -65,7 +65,7 @@ void framePatchPacking(std::shared_ptr<FrameContext> frame) {
             patch.get().PosX_ = posX;
             patch.get().PosY_ = posY;
             posX += patch.get().width_;
-            rowMaxHeight = std::max(rowMaxHeight, patch.get().height_);
+            rowMaxHeight = std::max<size_t>(rowMaxHeight, patch.get().height_);
             if (posX == p_->mapWidth) {
                 posY += rowMaxHeight;
                 rowMaxHeight = 0;
@@ -119,7 +119,7 @@ void framePatchPacking(std::shared_ptr<FrameContext> frame) {
             p.width_ = std::min(1UL << static_cast<size_t>(std::ceil(std::log2(std::sqrt(static_cast<double>(nPixels))))), p_->mapWidth);
         }
         if (p_->rawPatchDataArrangementMethod == 0) {
-            p.height_ = std::max(1UL, (nPixels + p.width_ - 1) / p.width_);
+            p.height_ = std::max<uint64_t>(1, (nPixels + p.width_ - 1) / p.width_);
         } else if (p_->rawPatchDataArrangementMethod == 1) {
             const size_t compHeight = static_cast<size_t>(std::ceil(static_cast<double>(p.point_indices_.size()) / static_cast<double>(p.width_)));
             p.height_ = std::max(1UL, compHeight * nbComponentsPerPatch);
