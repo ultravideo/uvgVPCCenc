@@ -71,7 +71,15 @@ void parallelFor(size_t count, size_t nbThreads, const Body& body) {
     };
     std::vector<std::thread> threads;
     threads.reserve(nbThreads - 1);
-    for (size_t t = 1; t < nbThreads; ++t) threads.emplace_back(worker);
+    try {
+        for (size_t t = 1; t < nbThreads; ++t) threads.emplace_back(worker);
+    } catch (...) {
+        // A thread could not be created: the started ones are stopped and joined before the error goes up (a joinable thread
+        // destroyed would terminate the program)
+        next = count;
+        for (auto& thread : threads) thread.join();
+        throw;
+    }
     worker();
     for (auto& thread : threads) thread.join();
     if (error) std::rethrow_exception(error);
