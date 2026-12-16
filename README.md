@@ -232,8 +232,8 @@ slower than the previous one and gives a better rate-distortion trade-off. ```pl
 time (normals-based PPI attribution, many refine segmentation iterations); it is not meant for practical use and the encoder warns when it
 is selected. ```losslessFast``` and ```losslessSlow``` decode to the source exactly: the fastest and the smallest lossless encodings.
 
-- ```ultrafast```, ```veryfast```: real-time oriented (```veryfast``` targets real-time random access encoding of UVG-VPC voxel 10 on a
-  desktop machine); ```ultrafast``` codes a single layer.
+- ```ultrafast```, ```veryfast```: real-time oriented (```veryfast``` targets real-time random access encoding of voxel 10 point clouds,
+  UVG-VPC and CTC, on a desktop machine); ```ultrafast``` codes a single layer.
 - ```fast```, ```medium```: one voxelization step less than the fastest presets.
 - ```slow```, ```veryslow```: no voxelization; ```veryslow``` gives the best BD-rate of the ladder, with the random access GOP of the CTC HM
   configurations of TMC2.
@@ -256,7 +256,7 @@ the preset value.
 | refineSegmentationMaxNNVoxelDistanceLUT | 2         | 2         | 5         | 5         | 9         | 9         | 9         | 9         | 9         |
 | refineSegmentationIDEVDist              | 1         | 1         | 1         | 1         | 2         | 2         | 6         | 6         | 6         |
 | applyRSOnInternalVoxels                 | 0         | 0         | 1         | 1         | 1         | 1         | 0         | 1         | 1         |
-| LPSminNAPValuePerCC                     | 150       | 150       | 200       | 200       | 200       | 200       | 50        | 0         | 0         |
+| LPSminNAPValuePerCC                     | 250       | 250       | 200       | 200       | 200       | 200       | 50        | 0         | 0         |
 | LPSRSVoxelDistancePropagation           | 1         | 1         | 2         | 3         | 4         | 5         | 5         | 5         | 5         |
 | PSMaxPropagationDistance                | 1         | 1         | 1         | 1         | 1         | 1         | 1         | 8         | 8         |
 | useLosslessPS                           | 0         | 0         | 0         | 0         | 0         | 0         | 0         | 1         | 1         |
@@ -264,9 +264,9 @@ the preset value.
 | gpaTresholdIoU                          | 0.3       | 0.3       | 0.0       | 0.0       | 0.0       | 0.0       | 0.0       | 0.0       | 0.0       |
 | occupancyMapDSResolution                | rate      | rate      | rate      | rate      | rate      | rate      | rate      | 1         | 1         |
 | blockSizeBBPE                           | rate      | rate      | rate      | rate      | rate      | rate      | rate      | 2         | 2         |
-| occupancyEncodingPreset                 | superfast | superfast | fast      | medium    | slow      | veryslow  | veryslow  | ultrafast | veryslow  |
-| geometryEncodingPreset                  | superfast | superfast | fast      | medium    | slow      | veryslow  | veryslow  | ultrafast | veryslow  |
-| attributeEncodingPreset                 | superfast | superfast | fast      | medium    | slow      | veryslow  | veryslow  | ultrafast | veryslow  |
+| occupancyEncodingPreset                 | ultrafast | ultrafast | fast      | medium    | slow      | veryslow  | veryslow  | ultrafast | veryslow  |
+| geometryEncodingPreset                  | ultrafast | ultrafast | fast      | medium    | slow      | veryslow  | veryslow  | ultrafast | veryslow  |
+| attributeEncodingPreset                 | ultrafast | ultrafast | fast      | medium    | slow      | veryslow  | veryslow  | ultrafast | veryslow  |
 | geometryEncodingPuDepthInter            | -         | -         | 1-2       | 0-2       | -         | -         | -         | -         | -         |
 | sizeGOP2DEncoding                       | 8         | 8         | 8         | 8         | 8         | 16        | 8         | 8         | 8         |
 | geometryEncodingBitDepth                | 8         | 8         | 8         | 8         | 10        | 10        | 10        | 8         | 8         |
