@@ -7,7 +7,7 @@ uvgVPCCenc is being developed in C++20 under the permissive BSD-3-Clause-Clear l
 
 uvgVPCCenc also contains an experimental encoder for 3D Gaussian splats (`--gsc`), following the V-PCC amendment for Gaussian splats under development and its TMC2 implementation (see [Gaussian splat encoder](#gaussian-splat-encoder)).
 
-Platforms: Linux (GCC or Clang) is the main platform. macOS is built and tested by a CI job (bitstream MD5 tests). Windows is not tested yet.
+Platforms: Linux (GCC or Clang) is the main platform. macOS is supported: a CI job builds it and checks that the test sequences encode and decode without error, but the output on macOS is not bit-exact with Linux, so the bitstream and decoded point cloud MD5 are not compared there. Windows is not tested yet.
 
 uvgVPCCenc is still under development. Speed and RD-quality will continue to improve.
 
