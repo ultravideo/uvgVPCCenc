@@ -4,7 +4,7 @@ include(ExternalProject)
 # libavcodec (pkg-config), cppzmq and OpenMP development packages. Always built in Release: the sanitizer flags of the encoder presets
 # are not passed to it.
 set(UVGVPCCDEC_PINNED_URL "https://github.com/ultravideo/uvgVPCCdec.git")
-set(UVGVPCCDEC_PINNED_TAG "20ec1a48c362b3cc5ef39a69305a6b7bf990971f")
+set(UVGVPCCDEC_PINNED_TAG "ca85d8db9f748930edc228cf0f30a458e8b2745f")
 
 function(uvgvpcc_add_uvgvpccdec_external target_name output_executable)
     ExternalProject_Add(
