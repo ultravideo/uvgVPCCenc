@@ -55,6 +55,9 @@ option(ENABLE_FFMPEG "Build the FFmpeg 2D encoders" OFF)
 # pinned commit (dependencies/uvgvpccdec) unless UVGVPCCDEC_EXECUTABLE gives one; it needs libavcodec, cppzmq and OpenMP.
 option(ENABLE_DECODED_MD5_TESTS "Check the MD5 of the decoded point clouds in the regression tests" OFF)
 set(UVGVPCCDEC_EXECUTABLE "" CACHE FILEPATH "uvgVPCCdec executable of the decoded MD5 tests (built from the pinned commit when empty)")
+# Off: the tests only check that each sequence encodes (and decodes, with ENABLE_DECODED_MD5_TESTS) without error. For the platforms
+# whose output is not bit-exact with Linux (macOS).
+option(ENABLE_MD5_CHECKS "Compare the bitstream and decoded point cloud MD5 with their references in the regression tests" ON)
 
 project(uvgVPCCenc
   VERSION ${uvgVPCCenc_VER}

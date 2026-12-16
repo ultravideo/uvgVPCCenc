@@ -128,6 +128,29 @@ test-ffmpeg:
     CONFIGURE_OPTIONS: -DENABLE_FFMPEG=ON
     TEST_PRESET: CI-ffmpeg
 
+# macOS: builds the encoder and uvgVPCCdec on the macOS runner (tag macOS), and checks that the quick and long test sequences encode and
+# decode without error. The MD5 are not compared: the output on macOS is not bit-exact with Linux. Shell executor: the global git URL
+# rewrite of the default before_script is not applied there (Kvazaar is fetched from GitHub over HTTPS). The tools installed with Homebrew
+# (CMake >= 3.25) are in /opt/homebrew/bin, which is not always in the PATH of a runner shell; the Xcode command line tools are needed too.
+# The runner is an ARM Mac: the GS importance scores are not built, their rasterizer uses x86 SSE4.1 instructions.
+test-macos:
+  stage: test
+  needs: []
+  tags:
+    - macOS
+  before_script: []
+  script:
+    - export PATH="/opt/homebrew/bin:${PATH}"
+    - cmake --preset=CI -DENABLE_IMPORTANCE_SCORES=OFF -DENABLE_DECODED_MD5_TESTS=ON -DENABLE_MD5_CHECKS=OFF
+    - cmake --build --preset=CI -j 8
+    - ctest --preset=CI-quick
+    - ctest --preset=CI-long
+  artifacts:
+    when: always
+    paths:
+      - _build/CI/Testing/Temporary/LastTest.log
+    expire_in: 1 week
+
 # The quick tests under the sanitizers, as the Kvazaar CI does. The sanitizers do not change the encoder output, so the MD5 tests still
 # apply. Kvazaar itself is not instrumented.
 test-asan:

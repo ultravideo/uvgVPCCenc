@@ -133,23 +133,30 @@ function(uvg_add_ci_test set seq frames params)
     # selecting the MD5 test alone (-R) also runs its encoding.
     set_tests_properties(${name}_encoding PROPERTIES TIMEOUT ${ARG_TIMEOUT} COST ${cost_encoding} FIXTURES_SETUP ${name})
 
-    add_test(NAME ${name}_md5_bitstream COMMAND ${CMAKE_COMMAND} -E md5sum ${bitstream})
-    if(md5 STREQUAL "")
-        set(md5 "The md5 is missing for this test, this string makes the md5 comparison test fail.")
-    endif()
-    set_tests_properties(${name}_md5_bitstream PROPERTIES FIXTURES_REQUIRED ${name} PASS_REGULAR_EXPRESSION "^${md5}" COST ${cost_md5})
-
-    # Decoded point cloud MD5 (uvgVPCCdec): the bitstream must decode, to the reference point clouds
-    if(ENABLE_DECODED_MD5_TESTS)
-        uvg_get_ref_md5(md5_decoded "${CMAKE_CURRENT_SOURCE_DIR}/ref_md5_${set}.csv" ${name} 2)
-        if(md5_decoded STREQUAL "")
-            set(md5_decoded "The decoded md5 is missing for this test, this string makes the md5 comparison test fail.")
+    if(ENABLE_MD5_CHECKS)
+        add_test(NAME ${name}_md5_bitstream COMMAND ${CMAKE_COMMAND} -E md5sum ${bitstream})
+        if(md5 STREQUAL "")
+            set(md5 "The md5 is missing for this test, this string makes the md5 comparison test fail.")
         endif()
-        add_test(NAME ${name}_md5_decoded
-            COMMAND ${CMAKE_COMMAND} -DDECODER=${UVG_CI_DECODER} -DBITSTREAM=${bitstream} -DOUTPUT_DIR=${UVG_CI_DECODED_DIR}/${name}
-                    -P ${CMAKE_SOURCE_DIR}/tests/decodedMd5.cmake)
-        set_tests_properties(${name}_md5_decoded PROPERTIES FIXTURES_REQUIRED ${name}
-                             PASS_REGULAR_EXPRESSION "decoded_md5 ${md5_decoded}" COST ${cost_md5})
+        set_tests_properties(${name}_md5_bitstream PROPERTIES FIXTURES_REQUIRED ${name} PASS_REGULAR_EXPRESSION "^${md5}" COST ${cost_md5})
+    endif()
+
+    # Decoding with uvgVPCCdec: the bitstream must decode, to the reference point clouds when the MD5 are checked
+    if(ENABLE_DECODED_MD5_TESTS)
+        set(decoding_command ${CMAKE_COMMAND} -DDECODER=${UVG_CI_DECODER} -DBITSTREAM=${bitstream} -DOUTPUT_DIR=${UVG_CI_DECODED_DIR}/${name}
+                             -P ${CMAKE_SOURCE_DIR}/tests/decodedMd5.cmake)
+        if(ENABLE_MD5_CHECKS)
+            uvg_get_ref_md5(md5_decoded "${CMAKE_CURRENT_SOURCE_DIR}/ref_md5_${set}.csv" ${name} 2)
+            if(md5_decoded STREQUAL "")
+                set(md5_decoded "The decoded md5 is missing for this test, this string makes the md5 comparison test fail.")
+            endif()
+            add_test(NAME ${name}_md5_decoded COMMAND ${decoding_command})
+            set_tests_properties(${name}_md5_decoded PROPERTIES FIXTURES_REQUIRED ${name}
+                                 PASS_REGULAR_EXPRESSION "decoded_md5 ${md5_decoded}" COST ${cost_md5})
+        else()
+            add_test(NAME ${name}_decoding COMMAND ${decoding_command})
+            set_tests_properties(${name}_decoding PROPERTIES FIXTURES_REQUIRED ${name} COST ${cost_md5})
+        endif()
     endif()
 endfunction()
 
