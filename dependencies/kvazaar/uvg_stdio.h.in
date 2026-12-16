@@ -31,7 +31,13 @@
  ****************************************************************************/
 
 #pragma once
+// This wrapper replaces the stdio.h of Kvazaar. With libc++ (macOS), <cstdio> requires the stdio.h of libc++, which #include_next
+// finds after this one; MSVC has no #include_next and takes the C library header found by CMake.
+#if defined(_MSC_VER)
 #include "@STDIO_INCLUDE_PATH@"
+#else
+#include_next <stdio.h>
+#endif
 
 // Global variable to hold the log callback function
 typedef int (*lib_log_callback)(FILE* stream, const char* log_content, ...);
