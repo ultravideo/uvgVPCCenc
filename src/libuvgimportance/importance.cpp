@@ -37,6 +37,7 @@
 #include "uvgimportance/importance.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <condition_variable>
 #include <cstdint>
 #include <cstdlib>
@@ -296,7 +297,8 @@ std::vector<float> scoresByBand(const Pointcloud& pc, const Viewpoints& viewpoin
 
 }  // anonymous namespace
 
-std::vector<float> computeScores(const GaussianColumns& g, const std::vector<View>& views, size_t threads) {
+std::vector<float> computeScores(const GaussianColumns& g, const std::vector<View>& views, size_t threads, float downscaleFactor,
+                                 int downscaleMinWidth) {
     if (views.empty()) {
         throw std::runtime_error("uvgimportance::computeScores: no view");
     }
@@ -308,7 +310,16 @@ std::vector<float> computeScores(const GaussianColumns& g, const std::vector<Vie
     viewpoints.resize(views.size());
     for (size_t i = 0; i < views.size(); ++i) {
         const CameraPosition el = toCameraPosition(views[i]);
-        viewpoints[static_cast<int32_t>(i)].set(el.pos(), el.view(), el.up(), el.focal_, el.width_, el.height_, el.center_);
+        if (downscaleFactor > 1.0F && el.width_ > 0 && el.height_ > 0) {
+            // The tool's makeDownscaledViewpoint (--downscaleFactor > 1), same arithmetic.
+            const int32_t downscaledWidth = static_cast<int32_t>(std::round(static_cast<double>(el.width_) / downscaleFactor));
+            const int32_t newWidth = std::max(downscaleMinWidth, std::max(downscaledWidth, 1));
+            const float ratio = static_cast<float>(newWidth) / static_cast<float>(el.width_);
+            const int32_t newHeight = std::max(static_cast<int32_t>(std::round(static_cast<double>(el.height_) * ratio)), 1);
+            viewpoints[static_cast<int32_t>(i)].set(el.pos(), el.view(), el.up(), el.focal_ * ratio, newWidth, newHeight, el.center_ * ratio);
+        } else {
+            viewpoints[static_cast<int32_t>(i)].set(el.pos(), el.view(), el.up(), el.focal_, el.width_, el.height_, el.center_);
+        }
     }
 
     // 3D covariances of the Gaussians (view independent), in parallel chunks.

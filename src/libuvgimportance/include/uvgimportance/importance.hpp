@@ -71,8 +71,11 @@ struct GaussianColumns {
 };
 
 /// Importance score of each Gaussian: the transmittance-weighted contribution summed over the views (in view order),
-/// identical to the `importance-scores` tool given the same views in a camera-position PLY (no downscaling).
-/// threads: 0 = hardware concurrency.
-std::vector<float> computeScores(const GaussianColumns& gaussians, const std::vector<View>& views, size_t threads);
+/// identical to the `importance-scores` tool given the same views in a camera-position PLY and the same
+/// --downscaleFactor / --downscaleMinWidth. downscaleFactor > 1: each view is rasterized at width
+/// max(downscaleMinWidth, round(width / downscaleFactor)), as the tool (the MPEG GSC CTC anchor uses 2, minimum width
+/// 1920); downscaleFactor <= 1: original resolution. threads: 0 = hardware concurrency.
+std::vector<float> computeScores(const GaussianColumns& gaussians, const std::vector<View>& views, size_t threads,
+                                 float downscaleFactor = 2.0F, int downscaleMinWidth = 1920);
 
 }  // namespace uvgimportance

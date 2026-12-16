@@ -88,6 +88,11 @@ struct Parameters {
     // printf pattern on the frame number of the colmap folder of the training views (cameras.bin, images.bin), e.g.
     // .../colmap_data/frame_%04d/sparse. Same scores as the importance-scores tool on the gsTools camera-position PLY.
     std::string importanceColmapPath;
+    // importanceColmapPath: rasterization resolution of the views, as the tool's --downscaleFactor / --downscaleMinWidth
+    // (width max(minWidth, round(width / factor)); factor <= 1: original resolution). Default: the MPEG GSC CTC anchor
+    // (--downscaleFactor=2, minimum width 1920 by default).
+    double importanceDownscaleFactor = 2.0;
+    size_t importanceDownscaleMinWidth = 1920;
     // Adaptive quantization (importance scores): set by the GS encoder preset (veryslow, slow). On: exactly one of
     // importanceColmapPath and importanceScoresPath. Off: neither.
     bool adaptiveQuantization = false;

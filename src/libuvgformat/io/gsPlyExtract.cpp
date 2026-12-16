@@ -193,7 +193,8 @@ std::vector<double> computeImportanceScores(size_t frameNumber,
     g.opacity = column("opacity");
     g.scale = {column("scale_0"), column("scale_1"), column("scale_2")};
     g.rot = {column("rot_0"), column("rot_1"), column("rot_2"), column("rot_3")};
-    const std::vector<float> scores = uvgimportance::computeScores(g, views, p_->nbThreads);
+    const std::vector<float> scores = uvgimportance::computeScores(g, views, p_->nbThreads, static_cast<float>(p_->importanceDownscaleFactor),
+                                                                    static_cast<int>(p_->importanceDownscaleMinWidth));
 
     const double seconds = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     uvgutils::Logger::log<uvgutils::LogLevel::INFO>("UVGFORMAT", "Importance scores of frame " + std::to_string(frameNumber) + ": " +

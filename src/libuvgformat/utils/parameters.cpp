@@ -94,6 +94,8 @@ void initializeParameterMap(Parameters& param) {
         {"positionRangeAsTmc2", {BOOL, "", &param.positionRangeAsTmc2}},
         {"importanceScoresPath", {STRING, "", &param.importanceScoresPath}},
         {"importanceColmapPath", {STRING, "", &param.importanceColmapPath}},
+        {"importanceDownscaleFactor", {DOUBLE, "", &param.importanceDownscaleFactor}},
+        {"importanceDownscaleMinWidth", {UINT, "", &param.importanceDownscaleMinWidth}},
         {"adaptiveQuantization", {BOOL, "", &param.adaptiveQuantization}},
     };
 }
