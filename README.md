@@ -369,6 +369,7 @@ The build fetches the MPEG GSC importance tool (https://github.com/MPEGGroup/mpe
 | `libuvgv3cbitstream` | V3C unit types and bitstream writer |
 | `libuvgvpccenc` | Point cloud (V-PCC) encoder, public API in [uvgvpccenc.hpp](src/libuvgvpccenc/include/uvgvpccenc/uvgvpccenc.hpp) |
 | `libuvgvpccgsenc` | Gaussian splat encoder, public API in [uvgvpccgsenc.hpp](src/libuvgvpccgsenc/include/uvgvpccgsenc/uvgvpccgsenc.hpp) |
+| `libuvgimportance` | Importance scores of the Gaussian splats from the training views, for the adaptive quantization |
 | `app` | Example command line application |
 
 ## uvgVPCCenc Version 1.1
