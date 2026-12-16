@@ -44,6 +44,7 @@
 #include "utils/constants.hpp"
 #include "utils/gsMapPacking.hpp"
 #include "utils/parameters.hpp"
+#include "uvgutils/parallelFor.hpp"
 #include "uvgutils/threadqueue.hpp"
 
 namespace uvgvpccgs_enc {

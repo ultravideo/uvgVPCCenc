@@ -44,6 +44,7 @@
 
 #include "adaptation/symEigen.hpp"
 #include "utils/parameters.hpp"
+#include "uvgutils/parallelFor.hpp"
 #include "uvgutils/threadqueue.hpp"
 
 namespace uvgformat::adaptation {

@@ -53,6 +53,7 @@
 #include "adaptation/gsScalePowerTransform.hpp"
 #include "adaptation/gsShKlt.hpp"
 #include "uvgutils/log.hpp"
+#include "uvgutils/parallelFor.hpp"
 #include "uvgutils/threadqueue.hpp"
 #include "utils/parameters.hpp"
 #include "uvgformat/uvgFrame.hpp"

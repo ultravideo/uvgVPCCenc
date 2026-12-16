@@ -43,6 +43,7 @@
 
 #include "nanoflann.hpp"
 #include "utils/parameters.hpp"
+#include "uvgutils/parallelFor.hpp"
 #include "uvgutils/threadqueue.hpp"
 
 namespace uvgvpccgs_enc {

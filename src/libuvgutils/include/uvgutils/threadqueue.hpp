@@ -35,7 +35,6 @@
 
 #pragma once
 
-#include <algorithm>
 #include <atomic>
 #include <cassert>
 #include <chrono>
@@ -56,37 +55,6 @@ namespace uvgutils {
 /// (containers report the host's CPU count through std::thread::hardware_concurrency); elsewhere hardware_concurrency.
 /// At least 1.
 size_t availableCpuCount();
-
-/// \brief Calls body(i) for every i in [0, count) on up to nbThreads threads, the calling thread included. The indices
-/// are handed out one at a time in increasing order, so the most expensive items should come first. The calls must
-/// not depend on each other (each writes its own output); the first exception thrown by a call is rethrown here once
-/// all threads have stopped.
-template <typename Body>
-void parallelFor(size_t count, size_t nbThreads, const Body& body) {
-    nbThreads = std::max(size_t(1), std::min(nbThreads, count));
-    if (nbThreads == 1) {
-        for (size_t i = 0; i < count; ++i) body(i);
-        return;
-    }
-    std::atomic<size_t> next{0};
-    std::exception_ptr error;
-    std::mutex errorMutex;
-    const auto worker = [&]() {
-        try {
-            for (size_t i = next++; i < count; i = next++) body(i);
-        } catch (...) {
-            const std::lock_guard<std::mutex> lock(errorMutex);
-            if (!error) error = std::current_exception();
-            next = count;
-        }
-    };
-    std::vector<std::thread> threads;
-    threads.reserve(nbThreads - 1);
-    for (size_t t = 1; t < nbThreads; ++t) threads.emplace_back(worker);
-    worker();
-    for (auto& thread : threads) thread.join();
-    if (error) std::rethrow_exception(error);
-}
 
 enum threadqueue_job_state {
     /**

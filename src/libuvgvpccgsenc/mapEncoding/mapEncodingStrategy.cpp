@@ -41,6 +41,7 @@
 #include <vector>
 
 #include "encoderKvazaar.hpp"
+#include "uvgutils/parallelFor.hpp"
 #include "uvgutils/threadqueue.hpp"
 #include "utils/constants.hpp"
 #include "utils/gsMapPacking.hpp"
