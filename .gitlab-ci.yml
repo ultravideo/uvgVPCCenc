@@ -15,7 +15,7 @@ stages:
 build:
   stage: build
   variables:
-    APT_PACKAGES: &decoder-packages pkg-config libavcodec-dev libzmq3-dev cppzmq-dev
+    APT_PACKAGES: &decoder-packages pkg-config libavcodec-dev libavformat-dev libzmq3-dev cppzmq-dev
   script:
     - apt-get update && apt-get install -y ${APT_PACKAGES}
     - export PATH="${HOME}/bin:${PATH}"
