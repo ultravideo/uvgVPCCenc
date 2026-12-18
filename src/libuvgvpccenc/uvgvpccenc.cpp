@@ -767,7 +767,8 @@ void verifyRateConflicts() {
 // - a 2D encoding parameter set by the application for such a video would be ignored: it is a configuration error, as 'rate', which sets
 //   the QPs of the geometry and attribute videos;
 // - the 2D encoding values of the preset are adapted where they change the maps or their signalling, with an INFO message.
-// The command line itself is checked by the FFmpeg encoder (EncoderFFmpeg), except the lossless coding of the occupancy video.
+// The command line itself is checked by the FFmpeg encoder (EncoderFFmpeg), except the lossless coding of the occupancy video, which
+// only gets a warning.
 void adaptToFFmpegEncoders() {
     const auto refuse = [](const std::string& name, const std::string& reason) {
         if (apiInputParameters.find(name) != apiInputParameters.end()) {
@@ -805,7 +806,7 @@ void adaptToFFmpegEncoders() {
         refuse("geometryEncodingPuDepthInter", "the geometry video is coded with FFmpeg: this Kvazaar setting does not apply to it.");
     }
     if (p_->occupancyEncoderName == "FFmpeg") {
-        uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
+        uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
             "API", "The occupancy video is coded with FFmpeg: its command line must make a lossless coding (with libx265: "
                    "'-x265-params lossless=1'). uvgVPCCenc does not check it, and a decoder reconstructs the occupancy map of a lossy "
                    "video without notice.\n");
