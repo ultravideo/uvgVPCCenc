@@ -1,0 +1,5 @@
+<map id="uvgvpcc_enc::API::stopEncoder" name="uvgvpcc_enc::API::stopEncoder">
+<area shape="rect" id="Node000001" title="Insure a proper end of the encoder execution. Calling it before &#39;initializeEncoder&#39; or a second time ..." alt="" coords="108,5,330,33"/>
+<area shape="rect" id="Node000002" href="$uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh..." alt="" coords="5,5,60,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="90,20,60,22,60,17,95,18"/>
+</map>

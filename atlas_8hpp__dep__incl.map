@@ -1,37 +1,61 @@
 <map id="src/libuvgv3cbitstream/include/uvgv3cbitstream/atlas.hpp" name="src/libuvgv3cbitstream/include/uvgv3cbitstream/atlas.hpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="605,5,791,60"/>
-<area shape="rect" id="Node000002" href="$v3cbitstream_8hpp.html" title=" " alt="" coords="605,108,791,163"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="701,74,701,108,695,108,695,74"/>
-<area shape="rect" id="Node000003" href="$v3cbitstream__bitstream_8cpp.html" title=" " alt="" coords="5,211,215,251"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="591,156,226,213,215,215,215,210,226,208,590,151"/>
-<area shape="rect" id="Node000004" href="$v3cbitstream__writer_8cpp.html" title=" " alt="" coords="239,211,421,251"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="592,166,405,213,404,208,591,161"/>
-<area shape="rect" id="Node000005" href="$atlas__context_8hpp.html" title=" " alt="" coords="445,211,660,251"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="647,172,584,213,581,208,644,168"/>
-<area shape="rect" id="Node000007" href="$bitstreamGeneration_8cpp.html" title=" " alt="" coords="787,387,1047,427"/>
-<area shape="poly" id="edge7_Node000002_Node000007" title=" " alt="" coords="703,176,708,214,720,258,738,300,765,337,804,365,846,384,844,389,801,369,761,341,733,303,714,259,703,215,698,177"/>
-<area shape="rect" id="Node000008" href="$video__sub__bitstream_8hpp.html" title=" " alt="" coords="736,211,999,251"/>
-<area shape="poly" id="edge8_Node000002_Node000008" title=" " alt="" coords="759,167,834,208,832,213,756,171"/>
-<area shape="rect" id="Node000010" href="$libuvgvpccenc_2bitstreamGeneration_2vps_8hpp.html" title=" " alt="" coords="1023,211,1229,251"/>
-<area shape="poly" id="edge11_Node000002_Node000010" title=" " alt="" coords="805,157,1040,208,1039,213,804,162"/>
-<area shape="rect" id="Node000012" href="$uvgvpccenc_8hpp.html" title=" " alt="" coords="1428,211,1640,251"/>
-<area shape="poly" id="edge14_Node000002_Node000012" title=" " alt="" coords="805,146,1428,215,1427,220,805,151"/>
-<area shape="rect" id="Node000006" href="$atlas__context_8cpp.html" title=" " alt="" coords="397,299,610,339"/>
-<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="537,264,517,300,512,297,533,261"/>
-<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="585,258,637,304,681,336,747,365,815,384,814,389,745,370,678,341,633,308,581,262"/>
-<area shape="poly" id="edge9_Node000008_Node000007" title=" " alt="" coords="815,260,793,278,776,300,770,319,776,337,789,353,804,365,839,384,837,389,801,370,785,356,772,340,765,319,772,297,789,274,812,256"/>
-<area shape="rect" id="Node000009" href="$video__sub__bitstream_8cpp.html" title=" " alt="" coords="786,299,1047,339"/>
-<area shape="poly" id="edge10_Node000008_Node000009" title=" " alt="" coords="887,261,908,297,903,300,883,264"/>
-<area shape="poly" id="edge12_Node000010_Node000007" title=" " alt="" coords="1115,265,1093,304,1061,341,1020,369,977,389,975,384,1017,364,1058,337,1088,300,1110,262"/>
-<area shape="rect" id="Node000011" href="$vps_8cpp.html" title=" " alt="" coords="1122,299,1327,339"/>
-<area shape="poly" id="edge13_Node000010_Node000011" title=" " alt="" coords="1160,258,1205,296,1201,300,1156,262"/>
-<area shape="poly" id="edge16_Node000012_Node000007" title=" " alt="" coords="1475,259,1391,301,1367,322,1356,332,1340,341,1267,367,1191,386,1116,398,1047,405,1046,399,1115,392,1190,380,1266,362,1338,336,1353,328,1364,318,1389,296,1472,254"/>
-<area shape="rect" id="Node000013" href="$uvgVPCCencAppExample_8cpp.html" title=" " alt="" coords="1402,306,1666,331"/>
-<area shape="poly" id="edge15_Node000012_Node000013" title=" " alt="" coords="1537,265,1537,306,1531,306,1531,265"/>
-<area shape="rect" id="Node000014" href="$bitstreamGeneration_8hpp.html" title=" " alt="" coords="1690,299,1951,339"/>
-<area shape="poly" id="edge17_Node000012_Node000014" title=" " alt="" coords="1611,252,1759,296,1757,301,1609,257"/>
-<area shape="rect" id="Node000015" href="$uvgvpccenc_8cpp.html" title=" " alt="" coords="1781,394,2028,419"/>
-<area shape="poly" id="edge20_Node000012_Node000015" title=" " alt="" coords="1654,231,1745,237,1837,248,1915,267,1945,281,1965,297,1973,310,1974,324,1963,351,1943,376,1921,396,1918,392,1939,373,1958,349,1968,323,1967,311,1961,300,1942,285,1913,272,1836,253,1744,242,1654,236"/>
-<area shape="poly" id="edge18_Node000014_Node000007" title=" " alt="" coords="1677,341,1332,375,1047,398,1047,393,1331,370,1676,336"/>
-<area shape="poly" id="edge19_Node000014_Node000015" title=" " alt="" coords="1851,347,1895,392,1891,395,1847,350"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="1415,5,1601,67"/>
+<area shape="rect" id="Node000002" href="$v3cbitstream_8hpp.html" title=" " alt="" coords="1349,115,1536,177"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1484,79,1463,117,1459,112,1480,82"/>
+<area shape="rect" id="Node000008" href="$v3cbitstream__writer_8cpp.html" title=" " alt="" coords="2022,233,2204,278"/>
+<area shape="poly" id="edge35_Node000001_Node000008" title=" " alt="" coords="1607,70,2056,232,2050,233,1606,75"/>
+<area shape="rect" id="Node000003" href="$video__sub__bitstream_8hpp.html" title=" " alt="" coords="1741,334,1931,396"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="1493,184,1537,223,1551,241,1560,256,1570,270,1587,284,1645,306,1743,337,1738,337,1643,311,1584,289,1566,274,1556,259,1547,244,1533,227,1492,189"/>
+<area shape="rect" id="Node000005" href="$libuvgvpccenc_2bitstreamGeneration_2bitstreamGeneration_8cpp.html" title=" " alt="" coords="456,452,715,497"/>
+<area shape="poly" id="edge11_Node000002_Node000005" title=" " alt="" coords="1331,151,1227,161,1100,174,964,196,830,227,756,245,696,258,669,269,645,284,621,305,597,336,584,364,579,396,583,454,578,451,574,395,579,363,592,333,617,302,642,279,667,264,694,253,755,239,829,222,963,190,1099,169,1226,155,1336,150"/>
+<area shape="rect" id="Node000007" href="$v3cbitstream__bitstream_8cpp.html" title=" " alt="" coords="1597,233,1805,278"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="1530,180,1652,233,1647,232,1529,186"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="1551,155,1764,180,1888,199,2010,222,2045,233,2039,232,2009,227,1887,205,1764,186,1551,160"/>
+<area shape="rect" id="Node000009" href="$libuvgvpccenc_2bitstreamGeneration_2atlas__context_8hpp.html" title=" " alt="" coords="29,233,243,278"/>
+<area shape="poly" id="edge8_Node000002_Node000009" title=" " alt="" coords="1332,152,885,176,597,198,306,227,244,236,242,231,305,222,596,192,885,171,1337,150"/>
+<area shape="rect" id="Node000011" href="$libuvgvpccenc_2bitstreamGeneration_2vps_8hpp.html" title=" " alt="" coords="318,233,522,278"/>
+<area shape="poly" id="edge12_Node000002_Node000011" title=" " alt="" coords="1332,152,1179,162,981,176,761,197,542,227,502,235,500,230,541,222,761,192,980,171,1179,157,1337,151"/>
+<area shape="rect" id="Node000013" href="$uvgvpccenc_8hpp.html" title=" " alt="" coords="841,233,1052,278"/>
+<area shape="poly" id="edge15_Node000002_Node000013" title=" " alt="" coords="1332,171,1047,235,1046,230,1337,170"/>
+<area shape="rect" id="Node000017" href="$libuvgvpccgsenc_2bitstreamGeneration_2atlas__context_8hpp.html" title=" " alt="" coords="1101,225,1261,286"/>
+<area shape="poly" id="edge22_Node000002_Node000017" title=" " alt="" coords="1358,182,1256,227,1254,222,1352,184"/>
+<area shape="rect" id="Node000019" href="$libuvgvpccgsenc_2bitstreamGeneration_2vps_8hpp.html" title=" " alt="" coords="1362,225,1523,286"/>
+<area shape="poly" id="edge25_Node000002_Node000019" title=" " alt="" coords="1444,190,1445,226,1441,222,1441,194"/>
+<area shape="rect" id="Node000021" href="$uvgvpccgsenc_8hpp.html" title=" " alt="" coords="1829,225,1997,286"/>
+<area shape="poly" id="edge28_Node000002_Node000021" title=" " alt="" coords="1551,164,1680,190,1818,222,1831,228,1826,228,1817,227,1678,195,1551,169"/>
+<area shape="rect" id="Node000004" href="$video__sub__bitstream_8cpp.html" title=" " alt="" coords="1742,452,1930,497"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="1838,410,1838,454,1834,450,1834,413"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="1728,396,1581,418,1458,428,1349,432,1247,431,1037,430,914,435,770,447,709,455,708,449,769,441,914,429,1037,425,1247,426,1349,426,1458,423,1581,413,1723,397"/>
+<area shape="rect" id="Node000006" href="$libuvgvpccgsenc_2bitstreamGeneration_2bitstreamGeneration_8cpp.html" title=" " alt="" coords="1478,444,1666,506"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="1750,402,1647,446,1645,441,1745,403"/>
+<area shape="poly" id="edge10_Node000009_Node000005" title=" " alt="" coords="66,288,41,309,20,336,12,352,8,367,10,380,19,394,39,405,76,416,188,435,324,451,458,464,453,465,324,456,187,441,75,421,37,410,15,398,5,382,3,366,7,350,15,333,37,305,69,283"/>
+<area shape="rect" id="Node000010" href="$libuvgvpccenc_2bitstreamGeneration_2atlas__context_8cpp.html" title=" " alt="" coords="30,343,242,388"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="137,291,139,343,133,342,135,296"/>
+<area shape="poly" id="edge13_Node000011_Node000005" title=" " alt="" coords="357,284,329,309,308,336,300,352,297,366,299,380,307,394,329,411,364,427,458,453,452,453,363,432,326,416,303,398,294,381,292,366,295,350,303,333,325,305,353,287"/>
+<area shape="rect" id="Node000012" href="$libuvgvpccenc_2bitstreamGeneration_2vps_8cpp.html" title=" " alt="" coords="318,343,522,388"/>
+<area shape="poly" id="edge14_Node000011_Node000012" title=" " alt="" coords="422,292,422,344,418,341,418,296"/>
+<area shape="poly" id="edge17_Node000013_Node000005" title=" " alt="" coords="823,261,777,271,727,286,680,307,638,336,617,363,602,394,589,454,585,450,597,393,612,360,634,332,677,302,725,281,776,266,828,260"/>
+<area shape="rect" id="Node000014" href="$uvgVPCCencAppExample_8cpp.html" title=" " alt="" coords="1219,351,1482,379"/>
+<area shape="poly" id="edge16_Node000013_Node000014" title=" " alt="" coords="1043,280,1304,351,1299,351,1043,285"/>
+<area shape="rect" id="Node000015" href="$libuvgvpccenc_2bitstreamGeneration_2bitstreamGeneration_8hpp.html" title=" " alt="" coords="648,343,909,388"/>
+<area shape="poly" id="edge18_Node000013_Node000015" title=" " alt="" coords="903,286,814,345,811,340,898,287"/>
+<area shape="rect" id="Node000016" href="$uvgvpccenc_8cpp.html" title=" " alt="" coords="781,461,1027,489"/>
+<area shape="poly" id="edge21_Node000013_Node000016" title=" " alt="" coords="942,291,924,397,909,462,905,458,919,395,938,295"/>
+<area shape="poly" id="edge19_Node000015_Node000005" title=" " alt="" coords="729,395,625,454,623,449,724,396"/>
+<area shape="poly" id="edge20_Node000015_Node000016" title=" " alt="" coords="816,395,891,461,886,460,814,400"/>
+<area shape="poly" id="edge24_Node000017_Node000006" title=" " alt="" coords="1179,300,1186,350,1194,374,1209,394,1226,407,1252,419,1321,438,1401,453,1480,465,1475,465,1400,458,1320,444,1250,424,1224,412,1205,398,1190,376,1180,352,1176,304"/>
+<area shape="rect" id="Node000018" href="$libuvgvpccgsenc_2bitstreamGeneration_2atlas__context_8cpp.html" title=" " alt="" coords="984,334,1144,396"/>
+<area shape="poly" id="edge23_Node000017_Node000018" title=" " alt="" coords="1140,296,1098,336,1096,331,1135,298"/>
+<area shape="poly" id="edge26_Node000019_Node000006" title=" " alt="" coords="1473,297,1497,333,1559,445,1554,443,1492,336,1471,302"/>
+<area shape="rect" id="Node000020" href="$libuvgvpccgsenc_2bitstreamGeneration_2vps_8cpp.html" title=" " alt="" coords="1557,334,1717,396"/>
+<area shape="poly" id="edge27_Node000019_Node000020" title=" " alt="" coords="1511,291,1585,334,1580,333,1510,297"/>
+<area shape="poly" id="edge29_Node000021_Node000014" title=" " alt="" coords="1816,287,1634,323,1439,353,1438,348,1633,317,1811,287"/>
+<area shape="rect" id="Node000022" href="$libuvgvpccgsenc_2bitstreamGeneration_2bitstreamGeneration_8hpp.html" title=" " alt="" coords="2207,334,2395,396"/>
+<area shape="poly" id="edge30_Node000021_Node000022" title=" " alt="" coords="2012,284,2197,332,2209,337,2204,337,2195,337,2012,289"/>
+<area shape="rect" id="Node000023" href="$uvgvpccgsenc_8cpp.html" title=" " alt="" coords="2290,452,2443,497"/>
+<area shape="poly" id="edge34_Node000021_Node000023" title=" " alt="" coords="2013,283,2112,288,2230,289,2287,293,2338,300,2380,312,2410,332,2419,347,2423,363,2418,395,2404,427,2385,454,2383,450,2399,424,2413,394,2417,363,2414,349,2406,336,2378,317,2337,305,2286,298,2230,295,2112,294,2013,289"/>
+<area shape="rect" id="Node000024" href="$libuvgvpccgsenc_2patchPacking_2patchPacking_8cpp.html" title=" " alt="" coords="1955,343,2183,388"/>
+<area shape="poly" id="edge33_Node000021_Node000024" title=" " alt="" coords="1970,293,2041,343,2036,342,1969,298"/>
+<area shape="poly" id="edge31_Node000022_Node000006" title=" " alt="" coords="2194,396,2062,418,1960,426,1858,432,1730,447,1666,457,1666,452,1729,441,1858,427,1960,421,2062,413,2189,397"/>
+<area shape="poly" id="edge32_Node000022_Node000023" title=" " alt="" coords="2329,407,2356,453,2351,451,2326,412"/>
 </map>

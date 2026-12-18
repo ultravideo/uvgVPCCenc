@@ -1,0 +1,7 @@
+<map id="Abstract2DMapEncoder::exportGofBitstream" name="Abstract2DMapEncoder::exportGofBitstream">
+<area shape="rect" id="Node000001" title="Writes the GOF bitstream of this video in the intermediate files, when exportIntermediateFiles is set..." alt="" coords="298,24,471,68"/>
+<area shape="rect" id="Node000002" href="$classEncoderFFmpeg.html#a5aaf55a14764423ad9c645a070e95890" title=" " alt="" coords="5,5,250,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="280,35,250,35,250,29,285,35"/>
+<area shape="rect" id="Node000003" href="$classEncoderKvazaar.html#a7ad02c30c21ef1f790bca3bcc6309288" title=" " alt="" coords="5,57,250,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="280,56,251,62,250,56,285,56"/>
+</map>

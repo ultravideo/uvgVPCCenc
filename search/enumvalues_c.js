@@ -1,29 +1,4 @@
 var searchData=
 [
-  ['p_5fend_0',['P_END',['../namespaceuvgv3cbitstream.html#a23519f874e8625bb8e36d86dd713c0c1a6e038b5970a5709725d41125eb5d3ad6',1,'uvgv3cbitstream']]],
-  ['p_5feom_1',['P_EOM',['../namespaceuvgv3cbitstream.html#a23519f874e8625bb8e36d86dd713c0c1a4fe1566380eda4d7f1fc2427dad11fce',1,'uvgv3cbitstream']]],
-  ['p_5finter_2',['P_INTER',['../namespaceuvgv3cbitstream.html#a23519f874e8625bb8e36d86dd713c0c1a3577bd561793e69ca48082ea2d549056',1,'uvgv3cbitstream']]],
-  ['p_5fintra_3',['P_INTRA',['../namespaceuvgv3cbitstream.html#a23519f874e8625bb8e36d86dd713c0c1ae39a49ab11f3c96a0328186465fef8de',1,'uvgv3cbitstream']]],
-  ['p_5fmerge_4',['P_MERGE',['../namespaceuvgv3cbitstream.html#a23519f874e8625bb8e36d86dd713c0c1a4e33a1da923e0c5735dcef35027744e6',1,'uvgv3cbitstream']]],
-  ['p_5fraw_5',['P_RAW',['../namespaceuvgv3cbitstream.html#a23519f874e8625bb8e36d86dd713c0c1a3ae0f81aecf2fbaf7fc2ead1a64f7084',1,'uvgv3cbitstream']]],
-  ['p_5fskip_6',['P_SKIP',['../namespaceuvgv3cbitstream.html#a23519f874e8625bb8e36d86dd713c0c1a2bdef54c7184c10795444cab652bf7c5',1,'uvgv3cbitstream']]],
-  ['p_5ftile_7',['P_TILE',['../namespaceuvgv3cbitstream.html#a6b96627b35a2bfef38a6f7945248b0aca89ee827d4945569c9f8c3429cf195b87',1,'uvgv3cbitstream']]],
-  ['patch_5forientation_5fdefault_8',['PATCH_ORIENTATION_DEFAULT',['../patchPacking_8hpp.html#afee61bea53c45f55d210667ab24e2f7ba37ee07b0f34e3afa12d10a40104bd8d5',1,'patchPacking.hpp']]],
-  ['patch_5forientation_5fmirror_9',['PATCH_ORIENTATION_MIRROR',['../patchPacking_8hpp.html#afee61bea53c45f55d210667ab24e2f7ba8fd1b70acfd1f42912e5c0039169b0bd',1,'patchPacking.hpp']]],
-  ['patch_5forientation_5fmrot180_10',['PATCH_ORIENTATION_MROT180',['../patchPacking_8hpp.html#afee61bea53c45f55d210667ab24e2f7ba2de59b601b3dc3bcc22d6e77d41443bb',1,'patchPacking.hpp']]],
-  ['patch_5forientation_5fmrot270_11',['PATCH_ORIENTATION_MROT270',['../patchPacking_8hpp.html#afee61bea53c45f55d210667ab24e2f7ba1a7155e2c54b623df92ef5cfe7e91369',1,'patchPacking.hpp']]],
-  ['patch_5forientation_5fmrot90_12',['PATCH_ORIENTATION_MROT90',['../patchPacking_8hpp.html#afee61bea53c45f55d210667ab24e2f7ba1b60f0d89baf7e56d5b298409b24d579',1,'patchPacking.hpp']]],
-  ['patch_5forientation_5frot180_13',['PATCH_ORIENTATION_ROT180',['../patchPacking_8hpp.html#afee61bea53c45f55d210667ab24e2f7ba8090d3e071c30cb2fa1391b123611350',1,'patchPacking.hpp']]],
-  ['patch_5forientation_5frot270_14',['PATCH_ORIENTATION_ROT270',['../patchPacking_8hpp.html#afee61bea53c45f55d210667ab24e2f7ba047c2bbf3b1cf1679be6491e99a841ec',1,'patchPacking.hpp']]],
-  ['patch_5forientation_5frot90_15',['PATCH_ORIENTATION_ROT90',['../patchPacking_8hpp.html#afee61bea53c45f55d210667ab24e2f7ba0880847a211f0b6946a94230e8d3c028',1,'patchPacking.hpp']]],
-  ['patch_5forientation_5fswap_16',['PATCH_ORIENTATION_SWAP',['../patchPacking_8hpp.html#afee61bea53c45f55d210667ab24e2f7ba0e714ee8532577476817fa0200832747',1,'patchPacking.hpp']]],
-  ['ppi0_17',['ppi0',['../namespaceuvgvpcc__enc.html#a438ef88972527efe2497ebae7692e6caa114e2017e2c4fe3312f1106000ecf769',1,'uvgvpcc_enc']]],
-  ['ppi1_18',['ppi1',['../namespaceuvgvpcc__enc.html#a438ef88972527efe2497ebae7692e6caa5d1e37283e93ac35e46268e042f545cf',1,'uvgvpcc_enc']]],
-  ['ppi2_19',['ppi2',['../namespaceuvgvpcc__enc.html#a438ef88972527efe2497ebae7692e6caaa6da940dd43af255382a97a8a6924438',1,'uvgvpcc_enc']]],
-  ['ppi3_20',['ppi3',['../namespaceuvgvpcc__enc.html#a438ef88972527efe2497ebae7692e6caa9d1ae4f98aadf0a06200c2aa7413018a',1,'uvgvpcc_enc']]],
-  ['ppi4_21',['ppi4',['../namespaceuvgvpcc__enc.html#a438ef88972527efe2497ebae7692e6caa98e774ae15b2c7f6d12098e55e4372ba',1,'uvgvpcc_enc']]],
-  ['ppi5_22',['ppi5',['../namespaceuvgvpcc__enc.html#a438ef88972527efe2497ebae7692e6caa1793df69f4e3d1a0c902ceb9282980ef',1,'uvgvpcc_enc']]],
-  ['ppiblank_23',['ppiBlank',['../namespaceuvgvpcc__enc.html#a438ef88972527efe2497ebae7692e6caa1ed52b123196a56bea8601a0d40bb00f',1,'uvgvpcc_enc']]],
-  ['ppichange_24',['PpiChange',['../statsCollector_8hpp.html#af6688161228b34d1f9a62b334b4e79e3afe6e2187794c8f62f149a44e47ba003c',1,'statsCollector.hpp']]],
-  ['profiling_25',['PROFILING',['../namespaceuvgutils.html#af527d264e2f0277159b52e943f27eb7dad4e245e32ce1419d1a8ffa7dc85d1790',1,'uvgutils']]]
+  ['occupancy_0',['OCCUPANCY',['../libuvgvpccenc_2mapEncoding_2abstract2DMapEncoder_8hpp.html#a1b74a587d70be7153895572ded560de4a8b18dbf065aa2ac73e51fa136a4e673d',1,'abstract2DMapEncoder.hpp']]]
 ];

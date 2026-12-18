@@ -1,0 +1,9 @@
+<map id="uvgutils::log" name="uvgutils::log">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,48,107,76"/>
+<area shape="rect" id="Node000002" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="155,48,308,76"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="107,60,142,61,137,63,108,65"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="360,5,538,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="308,47,348,44,343,45,309,53"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="356,75,542,119"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="309,72,344,80,338,80,308,77"/>
+</map>

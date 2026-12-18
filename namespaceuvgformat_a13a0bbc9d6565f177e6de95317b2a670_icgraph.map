@@ -1,0 +1,6 @@
+<map id="uvgformat::loadGaussianSplat" name="uvgformat::loadGaussianSplat">
+<area shape="rect" id="Node000001" title="Load a 3D Gaussian Splatting PLY file from an already&#45;opened miniply reader positioned on the vertex ..." alt="" coords="228,29,446,57"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="377,14,364,10,337,8,311,10,297,15,294,20,300,30,295,28,288,20,294,11,310,5,337,3,365,5,382,14"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgformat_1_1API.html#a7e36e3ab9f014545372eb5d6f44eb523" title="Load a point cloud frame from a PLY file." alt="" coords="5,29,180,57"/>
+<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="209,43,180,46,180,41,215,43"/>
+</map>

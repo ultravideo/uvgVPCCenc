@@ -1,0 +1,15 @@
+<map id="PatchGeneration::sliceBasedPPIAttribution" name="PatchGeneration::sliceBasedPPIAttribution">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,92,212,137"/>
+<area shape="rect" id="Node000002" href="$namespaceFileExport.html#a9c5b9b7600699ce5f6f06193fe6c1187" title=" " alt="" coords="260,92,466,137"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="212,112,247,114,242,115,213,117"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="518,48,672,76"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="465,89,512,81,518,80,466,94"/>
+<area shape="rect" id="Node000006" href="$namespaceuvgvpcc__enc.html#afe36ce49fa77964fac5506d001efc52a" title=" " alt="" coords="514,100,676,128"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="466,112,501,114,496,115,467,117"/>
+<area shape="rect" id="Node000007" href="$namespaceuvgutils.html#a0abc693a4c9342061a1247ee333c53eb" title=" " alt="" coords="529,152,661,180"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="466,135,518,149,512,148,465,140"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="729,5,906,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="672,48,716,43,711,44,673,53"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="724,75,911,119"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="672,72,711,80,706,80,672,77"/>
+</map>

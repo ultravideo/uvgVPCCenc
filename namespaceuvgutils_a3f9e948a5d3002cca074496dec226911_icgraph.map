@@ -1,0 +1,36 @@
+<map id="uvgutils::parallelFor" name="uvgutils::parallelFor">
+<area shape="rect" id="Node000001" title="Calls body(i) for every i in [0, count) on up to nbThreads threads, the calling thread included...." alt="" coords="635,319,786,346"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgformat_1_1adaptation.html#a2c8e17e41368d86a62209b2790206b6d" title="Quantize raw (float/double) Gaussian Splat geometry and attributes using the active library parameter..." alt="" coords="111,101,278,146"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="705,302,696,246,676,173,661,136,641,101,616,70,586,44,552,25,522,13,493,9,465,9,404,23,331,44,301,56,272,70,225,102,221,99,270,66,299,51,329,39,403,17,464,4,493,3,523,8,555,20,589,40,620,66,645,98,666,134,681,171,701,245,710,304"/>
+<area shape="rect" id="Node000003" href="$namespaceuvgformat_1_1adaptation.html#a3b33920001090881094df94921166d39" title=" " alt="" coords="375,54,542,99"/>
+<area shape="poly" id="edge3_Node000001_Node000003" title=" " alt="" coords="699,303,684,262,661,210,628,158,608,134,586,113,565,100,543,91,542,86,567,96,589,109,612,130,632,155,665,208,689,260,704,305"/>
+<area shape="rect" id="Node000004" href="$namespaceuvgformat_1_1adaptation.html#a2cbdb4d72c797a1d0eb58660c7e16c82" title=" " alt="" coords="375,148,542,192"/>
+<area shape="poly" id="edge5_Node000001_Node000004" title=" " alt="" coords="688,306,645,256,617,229,586,207,543,188,543,183,589,202,621,225,649,252,693,306"/>
+<area shape="rect" id="Node000005" href="$namespaceuvgformat_1_1adaptation.html#af9b1b342844b28440054781cf784e9e3" title=" " alt="" coords="330,241,587,286"/>
+<area shape="poly" id="edge8_Node000001_Node000005" title=" " alt="" coords="642,315,587,301,545,289,545,284,588,295,647,314"/>
+<area shape="rect" id="Node000006" href="$classuvgvpccgs__enc_1_1GroupedPackedStrategy.html#a0695eb2d95535aa5c4f42402183f7436" title=" " alt="" coords="344,310,573,355"/>
+<area shape="poly" id="edge10_Node000001_Node000006" title=" " alt="" coords="617,333,574,335,573,330,622,332"/>
+<area shape="rect" id="Node000007" href="$namespaceuvgformat_1_1adaptation.html#a0855e9fc72ff271519bc8c3541482c89" title=" " alt="" coords="368,404,549,448"/>
+<area shape="poly" id="edge11_Node000001_Node000007" title=" " alt="" coords="655,353,522,405,520,401,659,351"/>
+<area shape="rect" id="Node000008" href="$namespaceuvgvpccgs__enc_1_1PatchGeneration.html#aec5e9b6f9257679234d31aaa48e0f5e4" title="Generate patches for a single GS frame." alt="" coords="341,566,576,611"/>
+<area shape="poly" id="edge13_Node000001_Node000008" title=" " alt="" coords="703,359,689,405,665,458,632,511,612,535,589,556,570,568,568,563,586,552,608,531,628,508,661,455,684,403,700,363"/>
+<area shape="rect" id="Node000011" href="$namespaceuvgformat.html#a13a0bbc9d6565f177e6de95317b2a670" title="Load a 3D Gaussian Splatting PLY file from an already&#45;opened miniply reader positioned on the vertex ..." alt="" coords="350,659,568,686"/>
+<area shape="poly" id="edge16_Node000001_Node000011" title=" " alt="" coords="706,360,695,417,673,487,639,560,616,595,589,625,560,646,527,661,525,656,557,642,586,621,612,591,634,558,668,485,690,416,703,364"/>
+<area shape="rect" id="Node000013" href="$namespaceuvgformat_1_1adaptation.html#ac1f40e0cf22524ac0da7e1f559ddeeb9" title=" " alt="" coords="374,497,544,542"/>
+<area shape="poly" id="edge19_Node000001_Node000013" title=" " alt="" coords="691,357,647,411,589,463,556,483,523,499,520,494,554,478,586,458,643,407,687,360"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="219,86,211,82,195,80,180,81,171,86,167,92,168,101,163,100,162,91,167,82,178,76,195,74,212,77,224,84"/>
+<area shape="poly" id="edge4_Node000003_Node000002" title=" " alt="" coords="357,96,280,111,278,106,361,92"/>
+<area shape="poly" id="edge6_Node000004_Node000002" title=" " alt="" coords="357,154,280,141,278,136,362,151"/>
+<area shape="poly" id="edge7_Node000004_Node000004" title=" " alt="" coords="498,133,485,129,459,126,435,128,420,133,414,139,416,148,411,146,409,137,418,128,434,123,459,121,486,123,504,132"/>
+<area shape="poly" id="edge9_Node000005_Node000005" title=" " alt="" coords="498,226,485,222,459,220,435,221,420,226,414,232,416,241,411,240,409,231,418,222,434,216,459,214,486,217,504,225"/>
+<area shape="poly" id="edge12_Node000007_Node000007" title=" " alt="" coords="498,389,485,385,459,382,435,384,420,389,414,395,416,404,411,402,409,393,418,384,434,379,459,377,486,379,504,388"/>
+<area shape="rect" id="Node000009" href="$namespaceuvgvpccgs__enc_1_1API.html#a8b2aff24c551d946e08c83192034da1e" title=" " alt="" coords="120,566,270,611"/>
+<area shape="poly" id="edge14_Node000008_Node000009" title=" " alt="" coords="323,589,270,591,269,586,328,588"/>
+<area shape="rect" id="Node000010" href="$uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh..." alt="" coords="5,575,60,602"/>
+<area shape="poly" id="edge15_Node000009_Node000010" title=" " alt="" coords="103,590,61,591,59,586,107,587"/>
+<area shape="poly" id="edge17_Node000011_Node000011" title=" " alt="" coords="500,643,487,640,459,637,432,639,418,644,414,650,421,659,416,657,409,650,414,640,431,634,459,632,488,635,506,644"/>
+<area shape="rect" id="Node000012" href="$namespaceuvgformat_1_1API.html#a7e36e3ab9f014545372eb5d6f44eb523" title="Load a point cloud frame from a PLY file." alt="" coords="108,659,282,686"/>
+<area shape="poly" id="edge18_Node000011_Node000012" title=" " alt="" coords="331,673,282,675,282,670,336,673"/>
+<area shape="poly" id="edge20_Node000013_Node000002" title=" " alt="" coords="367,490,347,479,328,462,297,424,271,381,249,336,232,291,208,208,199,149,200,143,214,206,237,289,254,334,276,379,301,421,332,459,350,475,372,490"/>
+<area shape="poly" id="edge21_Node000013_Node000013" title=" " alt="" coords="498,482,485,478,459,476,435,477,420,482,414,488,416,498,411,495,409,487,418,478,434,472,459,470,486,473,504,482"/>
+</map>

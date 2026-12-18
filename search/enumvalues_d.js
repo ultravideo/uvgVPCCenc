@@ -1,10 +1,24 @@
 var searchData=
 [
-  ['s_5fdirect_5fedge_0',['S_DIRECT_EDGE',['../utilsPatchGeneration_8hpp.html#a0d28d3ba3f42ec77cba289dae8c76f9aaa6e24de26ad4ca9840f537ef6debbca3',1,'utilsPatchGeneration.hpp']]],
-  ['scorecomputations_1',['ScoreComputations',['../statsCollector_8hpp.html#af6688161228b34d1f9a62b334b4e79e3a5067b0077d923792eeaf93bc58cf5112',1,'statsCollector.hpp']]],
-  ['singleedge_2',['SingleEdge',['../statsCollector_8hpp.html#af6688161228b34d1f9a62b334b4e79e3afa3aab7237fa6be10b9c4b64e9d29f1d',1,'statsCollector.hpp']]],
-  ['singleedge_5fr_3',['SingleEdge_R',['../statsCollector_8hpp.html#af6688161228b34d1f9a62b334b4e79e3a7582d59fc9d7aea9ef415b5f6fe1a70b',1,'statsCollector.hpp']]],
-  ['skip_5ftile_4',['SKIP_TILE',['../namespaceuvgv3cbitstream.html#a6b96627b35a2bfef38a6f7945248b0acafd26c8493194807dd2110a89ba5f13db',1,'uvgv3cbitstream']]],
-  ['skippedvoxels_5',['SkippedVoxels',['../statsCollector_8hpp.html#af6688161228b34d1f9a62b334b4e79e3a7f04a4c9a63d1280e14c0df5828b5c97',1,'statsCollector.hpp']]],
-  ['string_6',['STRING',['../namespaceuvgutils.html#a11e6e7c5fdd7b0ef075e430cc3ccc454a1e39752940c13527fa0b2f63893835c3',1,'uvgutils']]]
+  ['p_0',['P',['../namespaceuvgvpcc__enc.html#a93eede55908c08900a3ceb10824bd1d0a44c29edb103a2872f519ad0c9a0fdaaa',1,'uvgvpcc_enc']]],
+  ['p_5fend_1',['P_END',['../namespaceuvgv3cbitstream.html#a23519f874e8625bb8e36d86dd713c0c1a6e038b5970a5709725d41125eb5d3ad6',1,'uvgv3cbitstream']]],
+  ['p_5feom_2',['P_EOM',['../namespaceuvgv3cbitstream.html#a23519f874e8625bb8e36d86dd713c0c1a4fe1566380eda4d7f1fc2427dad11fce',1,'uvgv3cbitstream']]],
+  ['p_5finter_3',['P_INTER',['../namespaceuvgv3cbitstream.html#a23519f874e8625bb8e36d86dd713c0c1a3577bd561793e69ca48082ea2d549056',1,'uvgv3cbitstream::P_INTER'],['../namespaceuvgvpcc__enc.html#ae37c919317b51a6e780003844da22c8bab62c4cc0b48ca8d2fb77932036edeea0',1,'uvgvpcc_enc::P_INTER']]],
+  ['p_5fintra_4',['P_INTRA',['../namespaceuvgv3cbitstream.html#a23519f874e8625bb8e36d86dd713c0c1ae39a49ab11f3c96a0328186465fef8de',1,'uvgv3cbitstream::P_INTRA'],['../namespaceuvgvpcc__enc.html#ae37c919317b51a6e780003844da22c8bac562bd98778872877bb9a03cf7723db8',1,'uvgvpcc_enc::P_INTRA']]],
+  ['p_5fmerge_5',['P_MERGE',['../namespaceuvgv3cbitstream.html#a23519f874e8625bb8e36d86dd713c0c1a4e33a1da923e0c5735dcef35027744e6',1,'uvgv3cbitstream']]],
+  ['p_5fraw_6',['P_RAW',['../namespaceuvgv3cbitstream.html#a23519f874e8625bb8e36d86dd713c0c1a3ae0f81aecf2fbaf7fc2ead1a64f7084',1,'uvgv3cbitstream']]],
+  ['p_5fskip_7',['P_SKIP',['../namespaceuvgv3cbitstream.html#a23519f874e8625bb8e36d86dd713c0c1a2bdef54c7184c10795444cab652bf7c5',1,'uvgv3cbitstream']]],
+  ['p_5ftile_8',['P_TILE',['../namespaceuvgv3cbitstream.html#a6b96627b35a2bfef38a6f7945248b0aca89ee827d4945569c9f8c3429cf195b87',1,'uvgv3cbitstream']]],
+  ['patchextension_9',['PatchExtension',['../namespaceuvgvpcc__enc.html#a6fa8937b9a8ace7e961b1941a88b52f5a7ad0ff90f9f495dfd562a1b8f4334848',1,'uvgvpcc_enc']]],
+  ['placebo_10',['Placebo',['../namespaceuvgvpcc__enc.html#a487a206e3bc8bae1d38899f3dea6ad6ba6f8ce038bc50a5372fcaf86e4b300bb6',1,'uvgvpcc_enc']]],
+  ['ppi0_11',['ppi0',['../namespaceuvgvpcc__enc.html#a438ef88972527efe2497ebae7692e6caa114e2017e2c4fe3312f1106000ecf769',1,'uvgvpcc_enc']]],
+  ['ppi1_12',['ppi1',['../namespaceuvgvpcc__enc.html#a438ef88972527efe2497ebae7692e6caa5d1e37283e93ac35e46268e042f545cf',1,'uvgvpcc_enc']]],
+  ['ppi2_13',['ppi2',['../namespaceuvgvpcc__enc.html#a438ef88972527efe2497ebae7692e6caaa6da940dd43af255382a97a8a6924438',1,'uvgvpcc_enc']]],
+  ['ppi3_14',['ppi3',['../namespaceuvgvpcc__enc.html#a438ef88972527efe2497ebae7692e6caa9d1ae4f98aadf0a06200c2aa7413018a',1,'uvgvpcc_enc']]],
+  ['ppi4_15',['ppi4',['../namespaceuvgvpcc__enc.html#a438ef88972527efe2497ebae7692e6caa98e774ae15b2c7f6d12098e55e4372ba',1,'uvgvpcc_enc']]],
+  ['ppi5_16',['ppi5',['../namespaceuvgvpcc__enc.html#a438ef88972527efe2497ebae7692e6caa1793df69f4e3d1a0c902ceb9282980ef',1,'uvgvpcc_enc']]],
+  ['ppiblank_17',['ppiBlank',['../namespaceuvgvpcc__enc.html#a438ef88972527efe2497ebae7692e6caa1ed52b123196a56bea8601a0d40bb00f',1,'uvgvpcc_enc']]],
+  ['ppichange_18',['PpiChange',['../statsCollector_8hpp.html#af6688161228b34d1f9a62b334b4e79e3afe6e2187794c8f62f149a44e47ba003c',1,'statsCollector.hpp']]],
+  ['profiling_19',['PROFILING',['../namespaceuvgutils.html#af527d264e2f0277159b52e943f27eb7dad4e245e32ce1419d1a8ffa7dc85d1790',1,'uvgutils']]],
+  ['pushpull_20',['PushPull',['../namespaceuvgvpcc__enc.html#a6fa8937b9a8ace7e961b1941a88b52f5ae5914f527c36b22ce79ba8231491b63f',1,'uvgvpcc_enc']]]
 ];

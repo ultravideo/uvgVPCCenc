@@ -1,0 +1,9 @@
+<map id="voxelization" name="voxelization">
+<area shape="rect" id="Node000001" title=" " alt="" coords="587,14,688,42"/>
+<area shape="rect" id="Node000002" href="$classPatchGeneration.html#a6873fb428a0c637c9d5f7e229d42b3b3" title=" " alt="" coords="345,5,539,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="569,28,540,30,540,25,575,28"/>
+<area shape="rect" id="Node000003" href="$namespaceuvgvpcc__enc_1_1API.html#a69b67f40ff544ba840a735dc965ec185" title="Entry point of the uvgVPCCenc library. Take as input a uvgFrame. Create all the jobs for processing t..." alt="" coords="108,5,297,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="327,28,297,30,297,25,332,28"/>
+<area shape="rect" id="Node000004" href="$uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh..." alt="" coords="5,14,60,42"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="90,29,60,30,60,25,94,27"/>
+</map>

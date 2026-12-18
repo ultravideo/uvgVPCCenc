@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['uvg_5fdata_5fchunk_0',['uvg_data_chunk',['../namespaceuvgv3cbitstream.html#af3512c8cd13b3e540c2cd33d9c65c11c',1,'uvgv3cbitstream']]],
-  ['uvgframepayload_1',['uvgFramePayload',['../namespaceuvgformat.html#ac2a61068b3b0ba16fd4191bcdc06a82e',1,'uvgformat']]]
+  ['nal_5finfo_0',['nal_info',['../video__sub__bitstream_8hpp.html#a70028a468fbeb2586e00d1c911bccd22',1,'video_sub_bitstream.hpp']]],
+  ['nanoflannadaptortype_1',['nanoflannAdaptorType',['../kdTree_8hpp.html#a26562815ad654df370f346b78ba76c65',1,'kdTree.hpp']]]
 ];

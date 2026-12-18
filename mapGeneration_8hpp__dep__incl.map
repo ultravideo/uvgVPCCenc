@@ -1,7 +1,0 @@
-<map id="src/libuvgvpccenc/mapGeneration/mapGeneration.hpp" name="src/libuvgvpccenc/mapGeneration/mapGeneration.hpp">
-<area shape="rect" id="Node000001" title=" " alt="" coords="140,5,383,45"/>
-<area shape="rect" id="Node000002" href="$mapGeneration_8cpp.html" title=" " alt="" coords="5,93,248,133"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="221,55,158,95,155,91,218,51"/>
-<area shape="rect" id="Node000003" href="$uvgvpccenc_8cpp.html" title=" " alt="" coords="273,101,519,126"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="304,51,379,98,376,103,301,55"/>
-</map>

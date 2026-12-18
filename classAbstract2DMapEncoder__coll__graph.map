@@ -1,3 +1,5 @@
 <map id="Abstract2DMapEncoder" name="Abstract2DMapEncoder">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,207,111"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,374,205,647"/>
+<area shape="rect" id="Node000002" href="$structMapVideo.html" title=" " alt="" coords="35,5,176,301"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="106,298,108,357,103,357,105,303"/>
 </map>

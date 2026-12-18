@@ -1,7 +1,7 @@
 <map id="Abstract2DMapEncoder" name="Abstract2DMapEncoder">
-<area shape="rect" id="Node000001" title=" " alt="" coords="90,5,291,111"/>
-<area shape="rect" id="Node000002" href="$classEncoderFFmpeg.html" title=" " alt="" coords="5,159,179,264"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="152,124,128,160,124,157,147,121"/>
-<area shape="rect" id="Node000003" href="$classEncoderKvazaar.html" title=" " alt="" coords="203,159,376,264"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="234,121,258,157,253,160,230,124"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="89,5,289,301"/>
+<area shape="rect" id="Node000002" href="$classEncoderFFmpeg.html" title=" " alt="" coords="5,349,177,488"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="131,313,119,350,114,348,128,317"/>
+<area shape="rect" id="Node000003" href="$classEncoderKvazaar.html" title=" " alt="" coords="201,349,373,488"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="250,312,264,350,259,348,248,317"/>
 </map>

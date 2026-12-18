@@ -1,0 +1,7 @@
+<map id="uvgvpccgs_enc::PatchPacking::framePatchPacking" name="uvgvpccgs_enc::PatchPacking::framePatchPacking">
+<area shape="rect" id="Node000001" title="Pack patches for all frames in a GOF into 2D atlas frames." alt="" coords="305,5,518,50"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgvpccgs__enc_1_1API.html#a8b2aff24c551d946e08c83192034da1e" title=" " alt="" coords="108,5,257,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="287,28,257,30,257,25,292,28"/>
+<area shape="rect" id="Node000003" href="$uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh..." alt="" coords="5,14,60,42"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="90,29,60,30,60,25,95,27"/>
+</map>

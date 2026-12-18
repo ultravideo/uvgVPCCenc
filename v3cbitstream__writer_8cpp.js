@@ -1,0 +1,25 @@
+var v3cbitstream__writer_8cpp =
+[
+    [ "uvgv3cbitstream::create_unit", "namespaceuvgv3cbitstream.html#a2a187afbc78915ba7b9a41d23c3c1f0d", null ],
+    [ "uvgv3cbitstream::prepareAtlasContext", "namespaceuvgv3cbitstream.html#af66f960dd4e0b6fb93b2f8e6a946509d", null ],
+    [ "uvgv3cbitstream::setAtlasInformationLogger", "namespaceuvgv3cbitstream.html#a816a9cf368edd3dad647f85dafe939fb", null ],
+    [ "uvgv3cbitstream::write_atlas_adaptation_parameter_set", "namespaceuvgv3cbitstream.html#aa45371ce24df6c55ed82766eb84598b1", null ],
+    [ "uvgv3cbitstream::write_atlas_frame_parameter_set", "namespaceuvgv3cbitstream.html#af3e7048cc236db014f9800b89d6edb28", null ],
+    [ "uvgv3cbitstream::write_atlas_seq_parameter_set", "namespaceuvgv3cbitstream.html#a33bd35011bd343fa9acbea5deba6294c", null ],
+    [ "uvgv3cbitstream::write_atlas_tile_data_unit", "namespaceuvgv3cbitstream.html#a05670dbc2d776a31473d19267a030280", null ],
+    [ "uvgv3cbitstream::write_atlas_tile_header", "namespaceuvgv3cbitstream.html#a72201e2f5707ea3770cf847589fe73fc", null ],
+    [ "uvgv3cbitstream::write_atlas_tile_layer_rbsp", "namespaceuvgv3cbitstream.html#adcaea731d08f72d59024bbd3548b964d", null ],
+    [ "uvgv3cbitstream::write_common_v3c_header", "namespaceuvgv3cbitstream.html#a26879600de14856b598f746bc46f49f6", null ],
+    [ "uvgv3cbitstream::write_inter_patch_data_unit", "namespaceuvgv3cbitstream.html#ab8a39149533c62499575f7c0f532b555", null ],
+    [ "uvgv3cbitstream::write_nal_hdr", "namespaceuvgv3cbitstream.html#afedd030feb162b2c4701c08f512ce7fd", null ],
+    [ "uvgv3cbitstream::write_patch_data_unit", "namespaceuvgv3cbitstream.html#a5905ed709b5d0c6bbe1d1e55b8706307", null ],
+    [ "uvgv3cbitstream::write_raw_patch_data_unit", "namespaceuvgv3cbitstream.html#a8fc792bc98e6a6974798d684a5d866ec", null ],
+    [ "uvgv3cbitstream::writeAtlasEob", "namespaceuvgv3cbitstream.html#a3a80f4e3edfa799af175346986bbff9c", null ],
+    [ "uvgv3cbitstream::writeAtlasNal", "namespaceuvgv3cbitstream.html#ac3001d252dbfa0c2f1beac4d872caf78", null ],
+    [ "uvgv3cbitstream::writeAtlasParameterSetNals", "namespaceuvgv3cbitstream.html#afc97b268c429b4a991a4630dfcc8959f", null ],
+    [ "uvgv3cbitstream::writeAtlasSubBitstream", "namespaceuvgv3cbitstream.html#a52d513cbcbd46164069c1af07cb9ade4", null ],
+    [ "uvgv3cbitstream::writeGSV3cUnits", "namespaceuvgv3cbitstream.html#abd38ba275c8ee515cd07363840e16dec", null ],
+    [ "uvgv3cbitstream::writeV3cLdUnits", "namespaceuvgv3cbitstream.html#a1543807636482f3b2d4d866aa96587f3", null ],
+    [ "uvgv3cbitstream::writeV3cUnits", "namespaceuvgv3cbitstream.html#ab372974ab5d09e3e2f7a93c4e3b16d58", null ],
+    [ "uvgv3cbitstream::writeVps", "namespaceuvgv3cbitstream.html#ad7ea0fa4361e2e55f3d256edd9bd6c80", null ]
+];

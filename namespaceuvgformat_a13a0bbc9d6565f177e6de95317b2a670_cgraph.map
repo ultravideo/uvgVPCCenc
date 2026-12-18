@@ -1,0 +1,16 @@
+<map id="uvgformat::loadGaussianSplat" name="uvgformat::loadGaussianSplat">
+<area shape="rect" id="Node000001" title="Load a 3D Gaussian Splatting PLY file from an already&#45;opened miniply reader positioned on the vertex ..." alt="" coords="5,74,224,102"/>
+<area shape="poly" id="edge3_Node000001_Node000001" title=" " alt="" coords="71,74,64,65,70,55,87,49,115,47,144,50,162,58,156,59,143,55,114,52,88,54,73,59,70,65,76,73"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgformat.html#a4b7f4927a53e4174b9c1defea0d18d6e" title="Convert count values of one property column (first value at src, one every rowStride bytes) to dst[0]..." alt="" coords="272,5,464,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="175,71,259,53,254,55,177,76"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="291,74,444,102"/>
+<area shape="poly" id="edge4_Node000001_Node000004" title=" " alt="" coords="224,85,278,87,273,88,225,90"/>
+<area shape="rect" id="Node000007" href="$namespaceuvgutils.html#a3f9e948a5d3002cca074496dec226911" title="Calls body(i) for every i in [0, count) on up to nbThreads threads, the calling thread included...." alt="" coords="293,126,443,154"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="186,99,284,121,279,123,186,105"/>
+<area shape="rect" id="Node000003" href="$namespaceuvgformat.html#a022bcb7419c1e6ed935632799fe2ec33" title=" " alt="" coords="522,14,688,42"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="464,25,509,27,504,28,465,30"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="516,65,694,110"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="444,85,504,87,498,88,445,90"/>
+<area shape="rect" id="Node000006" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="512,135,698,179"/>
+<area shape="poly" id="edge6_Node000004_Node000006" title=" " alt="" coords="422,99,465,112,518,130,513,130,463,117,421,105"/>
+</map>

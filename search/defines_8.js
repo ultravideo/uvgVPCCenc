@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['required_5fargument_0',['required_argument',['../getopt_8h.html#a6ece8d8dfa8378778f7290fdaba5b8bc',1,'getopt.h']]]
+  ['permute_0',['PERMUTE',['../getopt_8c.html#afa24fc8ec6768f343ef635a259e37c54',1,'getopt.c']]],
+  ['print_5ferror_1',['PRINT_ERROR',['../getopt_8c.html#aa0004d1735f5c5a47cd385525c5bdbc0',1,'getopt.c']]]
 ];

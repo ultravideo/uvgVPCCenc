@@ -1,0 +1,7 @@
+<map id="uvgformat::adaptation::shAcTop10Correlation" name="uvgformat::adaptation::shAcTop10Correlation">
+<area shape="rect" id="Node000001" title=" " alt="" coords="221,29,391,74"/>
+<area shape="poly" id="edge3_Node000001_Node000001" title=" " alt="" coords="340,14,328,10,306,8,286,10,273,15,268,21,269,30,265,27,263,19,270,10,284,5,306,3,329,5,345,14"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgformat_1_1adaptation.html#a2c8e17e41368d86a62209b2790206b6d" title="Quantize raw (float/double) Gaussian Splat geometry and attributes using the active library parameter..." alt="" coords="5,29,173,74"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="203,52,173,54,173,49,208,51"/>
+<area shape="poly" id="edge2_Node000002_Node000002" title=" " alt="" coords="123,14,111,10,89,8,69,10,56,15,51,21,53,29,47,28,46,19,53,10,68,5,89,3,113,5,128,14"/>
+</map>

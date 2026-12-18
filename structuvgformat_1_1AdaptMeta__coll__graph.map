@@ -1,0 +1,11 @@
+<map id="uvgformat::AdaptMeta" name="uvgformat::AdaptMeta">
+<area shape="rect" id="Node000001" title="Quantization metadata recorded when an adaptation step (voxelization or attribute quantization) was a..." alt="" coords="195,413,394,708"/>
+<area shape="rect" id="Node000002" href="$classuvgutils_1_1VectorN.html" title=" " alt="" coords="24,144,156,340"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="152,337,193,398,188,399,152,342"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,5,175,95"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="90,107,93,144,88,144,90,112"/>
+<area shape="rect" id="Node000004" href="$structuvgformat_1_1OpacityQuantRegions.html" title=" " alt="" coords="180,194,408,289"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="295,287,297,396,292,395,293,291"/>
+<area shape="rect" id="Node000005" href="$structuvgformat_1_1ScaleQuantRegions.html" title=" " alt="" coords="432,194,644,289"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="505,287,406,419,402,415,501,291"/>
+</map>

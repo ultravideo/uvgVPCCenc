@@ -1,0 +1,23 @@
+<map id="src/libuvgvpccgsenc/utils/parameters.hpp" name="src/libuvgvpccgsenc/utils/parameters.hpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="48,5,208,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,174,75,201"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="119,51,57,161,53,158,114,49"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="99,174,157,201"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="130,49,131,159,125,157,126,52"/>
+<area shape="rect" id="Node000004" href="$parameterManager_8hpp.html" title=" " alt="" coords="219,98,448,126"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="183,48,289,91,284,93,182,53"/>
+<area shape="poly" id="edge4_Node000004_Node000002" title=" " alt="" coords="279,129,90,176,89,170,278,124"/>
+<area shape="poly" id="edge7_Node000004_Node000003" title=" " alt="" coords="299,126,173,173,171,168,294,126"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="181,174,267,201"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="316,125,257,167,255,162,311,127"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="291,174,376,201"/>
+<area shape="poly" id="edge6_Node000004_Node000006" title=" " alt="" coords="335,124,335,160,331,156,331,128"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="400,174,523,201"/>
+<area shape="poly" id="edge8_Node000004_Node000007" title=" " alt="" coords="357,124,428,166,423,166,356,129"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="547,174,602,201"/>
+<area shape="poly" id="edge9_Node000004_Node000008" title=" " alt="" coords="378,124,535,173,529,173,377,129"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="626,174,723,201"/>
+<area shape="poly" id="edge10_Node000004_Node000009" title=" " alt="" coords="395,124,614,172,609,173,394,129"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="746,174,806,201"/>
+<area shape="poly" id="edge11_Node000004_Node000010" title=" " alt="" coords="448,123,581,142,734,173,729,173,580,147,448,129"/>
+</map>

@@ -1,5 +1,6 @@
 var searchData=
 [
-  ['quantizersizex_0',['quantizerSizeX',['../structuvgvpcc__enc_1_1Parameters.html#a2ed0df7ddf3c9bf85a08f52dbdf7d330',1,'uvgvpcc_enc::Parameters']]],
-  ['quantizersizey_1',['quantizerSizeY',['../structuvgvpcc__enc_1_1Parameters.html#a7b29172ab460a334978a336a4ce0a407',1,'uvgvpcc_enc::Parameters']]]
+  ['qp_0',['qp',['../structMapVideo.html#a7ae1f5aea04629c407296a874dd76780',1,'MapVideo']]],
+  ['quantized_1',['quantized',['../structuvgformat_1_1adaptation_1_1ScalePowerTransformResult.html#a06f2a0d2f17f375c40fabbaf98b68c73',1,'uvgformat::adaptation::ScalePowerTransformResult']]],
+  ['quaternion_2',['quaternion',['../structuvgimportance_1_1View.html#a7c6542f04daa70ab43a3f6497ba844e7',1,'uvgimportance::View']]]
 ];

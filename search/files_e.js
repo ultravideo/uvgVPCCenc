@@ -1,7 +1,7 @@
 var searchData=
 [
-  ['threadqueue_2ecpp_0',['threadqueue.cpp',['../threadqueue_8cpp.html',1,'']]],
-  ['threadqueue_2ehpp_1',['threadqueue.hpp',['../threadqueue_8hpp.html',1,'']]],
-  ['types_2ecpp_2',['types.cpp',['../types_8cpp.html',1,'']]],
-  ['types_2ehpp_3',['types.hpp',['../types_8hpp.html',1,'']]]
+  ['slicingcomputation_2ecpp_0',['slicingComputation.cpp',['../slicingComputation_8cpp.html',1,'']]],
+  ['statscollector_2ecpp_1',['statsCollector.cpp',['../statsCollector_8cpp.html',1,'']]],
+  ['statscollector_2ehpp_2',['statsCollector.hpp',['../statsCollector_8hpp.html',1,'']]],
+  ['symeigen_2ehpp_3',['symEigen.hpp',['../symEigen_8hpp.html',1,'']]]
 ];

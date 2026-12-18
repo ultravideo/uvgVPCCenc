@@ -1,0 +1,9 @@
+<map id="uvgformat::adaptation::symeigen::symEigenDecomposeJacobi" name="uvgformat::adaptation::symeigen::symEigenDecomposeJacobi">
+<area shape="rect" id="Node000001" title=" " alt="" coords="436,21,678,82"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgformat_1_1adaptation.html#a2cbdb4d72c797a1d0eb58660c7e16c82" title=" " alt="" coords="221,29,388,74"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="418,52,389,54,388,49,423,52"/>
+<area shape="poly" id="edge4_Node000002_Node000002" title=" " alt="" coords="338,14,326,10,304,8,284,10,272,15,267,21,268,30,263,27,262,19,269,10,283,5,304,3,328,5,343,14"/>
+<area shape="rect" id="Node000003" href="$namespaceuvgformat_1_1adaptation.html#a2c8e17e41368d86a62209b2790206b6d" title="Quantize raw (float/double) Gaussian Splat geometry and attributes using the active library parameter..." alt="" coords="5,29,173,74"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="202,52,173,54,173,49,207,51"/>
+<area shape="poly" id="edge3_Node000003_Node000003" title=" " alt="" coords="123,15,111,10,89,8,69,10,57,15,52,21,53,29,48,28,46,19,53,10,68,5,89,3,112,5,128,14"/>
+</map>

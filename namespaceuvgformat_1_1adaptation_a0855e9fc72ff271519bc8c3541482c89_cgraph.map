@@ -1,0 +1,6 @@
+<map id="uvgformat::adaptation::findOptimalScalePower" name="uvgformat::adaptation::findOptimalScalePower">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,29,186,74"/>
+<area shape="poly" id="edge1_Node000001_Node000001" title=" " alt="" coords="55,28,53,19,60,10,74,5,96,3,119,5,134,14,129,14,117,10,95,8,76,10,63,15,58,21,60,29"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgutils.html#a3f9e948a5d3002cca074496dec226911" title="Calls body(i) for every i in [0, count) on up to nbThreads threads, the calling thread included...." alt="" coords="234,38,384,66"/>
+<area shape="poly" id="edge2_Node000001_Node000002" title=" " alt="" coords="186,49,221,51,215,52,186,54"/>
+</map>

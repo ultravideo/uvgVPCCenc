@@ -1,3 +1,7 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="Node000000" href="$structuvgformat_1_1GeometryOnly.html" title="Geometry&#45;only point cloud (no color or normals)." alt="" coords="5,5,199,31"/>
+<area shape="rect" id="Node000000" title=" " alt="" coords="5,61,89,89"/>
+<area shape="rect" id="Node000001" href="$classuvgutils_1_1VectorN.html" title=" " alt="" coords="137,5,280,67"/>
+<area shape="poly" id="edge3_Node000000_Node000001" title=" " alt="" coords="103,59,138,52,134,55,105,64"/>
+<area shape="rect" id="Node000002" href="$classuvgutils_1_1VectorN.html" title=" " alt="" coords="137,91,280,136"/>
+<area shape="poly" id="edge4_Node000000_Node000002" title=" " alt="" coords="104,86,139,96,134,97,104,91"/>
 </map>

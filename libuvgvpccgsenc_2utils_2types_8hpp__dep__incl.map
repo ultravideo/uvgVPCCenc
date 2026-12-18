@@ -1,0 +1,24 @@
+<map id="src/libuvgvpccgsenc/utils/types.hpp" name="src/libuvgvpccgsenc/utils/types.hpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="494,5,646,50"/>
+<area shape="rect" id="Node000002" href="$libuvgvpccgsenc_2utils_2commonMemory_8hpp.html" title=" " alt="" coords="202,98,396,143"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="488,56,365,100,363,95,493,54"/>
+<area shape="rect" id="Node000004" href="$libuvgvpccgsenc_2utils_2types_8cpp.html" title=" " alt="" coords="223,199,376,244"/>
+<area shape="poly" id="edge10_Node000001_Node000004" title=" " alt="" coords="530,59,331,201,328,196,524,59"/>
+<area shape="rect" id="Node000005" href="$gsMapPacking_8hpp.html" title=" " alt="" coords="618,98,796,143"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="616,56,677,98,672,97,615,61"/>
+<area shape="rect" id="Node000011" href="$uvgvpccgsenc_8cpp.html" title=" " alt="" coords="820,98,973,143"/>
+<area shape="poly" id="edge11_Node000001_Node000011" title=" " alt="" coords="661,51,823,98,817,98,661,57"/>
+<area shape="rect" id="Node000003" href="$libuvgvpccgsenc_2utils_2commonMemory_8cpp.html" title=" " alt="" coords="5,199,199,244"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="245,149,146,201,144,196,240,151"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="301,156,302,200,297,197,297,160"/>
+<area shape="rect" id="Node000006" href="$libuvgvpccgsenc_2bitstreamGeneration_2vps_8cpp.html" title=" " alt="" coords="399,191,560,252"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="646,149,550,193,548,187,641,150"/>
+<area shape="rect" id="Node000007" href="$libuvgvpccgsenc_2mapEncoding_2encoderKvazaar_8cpp.html" title=" " alt="" coords="583,199,832,244"/>
+<area shape="poly" id="edge6_Node000005_Node000007" title=" " alt="" coords="709,156,709,201,705,197,705,160"/>
+<area shape="rect" id="Node000008" href="$mapEncodingStrategy_8cpp.html" title=" " alt="" coords="855,199,1141,244"/>
+<area shape="poly" id="edge7_Node000005_Node000008" title=" " alt="" coords="786,145,937,199,932,198,785,151"/>
+<area shape="rect" id="Node000009" href="$libuvgvpccgsenc_2mapGeneration_2mapGeneration_8cpp.html" title=" " alt="" coords="1165,199,1423,244"/>
+<area shape="poly" id="edge8_Node000005_Node000009" title=" " alt="" coords="812,140,984,164,1153,188,1197,199,1192,198,1152,193,983,170,812,146"/>
+<area shape="rect" id="Node000010" href="$gsMapPacking_8cpp.html" title=" " alt="" coords="1447,199,1624,244"/>
+<area shape="poly" id="edge9_Node000005_Node000010" title=" " alt="" coords="812,140,907,151,988,157,1126,160,1263,165,1343,173,1436,188,1472,199,1466,198,1435,193,1342,179,1263,170,1126,165,988,162,907,156,812,146"/>
+</map>

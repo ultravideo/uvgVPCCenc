@@ -1,11 +1,11 @@
 <map id="atlas_context" name="atlas_context">
-<area shape="rect" id="Node000001" title=" " alt="" coords="87,1149,276,1215"/>
-<area shape="rect" id="Node000002" href="$structuvgv3cbitstream_1_1AtlasContext.html" title=" " alt="" coords="73,955,289,1100"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="184,1114,184,1149,179,1149,179,1114"/>
-<area shape="rect" id="Node000003" href="$structuvgv3cbitstream_1_1atlas__sequence__parameter__set.html" title=" " alt="" coords="5,495,200,892"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="152,892,163,938,158,939,147,893"/>
-<area shape="rect" id="Node000004" href="$structuvgv3cbitstream_1_1atlas__frame__parameter__set.html" title=" " alt="" coords="224,502,448,885"/>
-<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="250,886,224,941,219,939,245,884"/>
-<area shape="rect" id="Node000005" href="$structuvgv3cbitstream_1_1atlas__frame__tile__information.html" title=" " alt="" coords="247,5,425,432"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="339,432,339,486,333,486,333,432"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="50,1472,238,1567"/>
+<area shape="rect" id="Node000002" href="$structuvgv3cbitstream_1_1AtlasContext.html" title=" " alt="" coords="38,1105,251,1423"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="146,1435,147,1474,142,1472,143,1440"/>
+<area shape="rect" id="Node000003" href="$structuvgv3cbitstream_1_1atlas__sequence__parameter__set.html" title=" " alt="" coords="5,572,198,1021"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="123,1018,131,1089,126,1089,122,1023"/>
+<area shape="rect" id="Node000004" href="$structuvgv3cbitstream_1_1atlas__frame__parameter__set.html" title=" " alt="" coords="223,561,445,1032"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="240,1029,217,1091,213,1089,237,1034"/>
+<area shape="rect" id="Node000005" href="$structuvgv3cbitstream_1_1atlas__frame__tile__information.html" title=" " alt="" coords="245,5,422,488"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="334,485,336,544,331,544,333,491"/>
 </map>

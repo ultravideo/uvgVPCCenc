@@ -1,3 +1,5 @@
 <map id="uvgvpcc_enc::FrameContext" name="uvgvpcc_enc::FrameContext">
-<area shape="rect" id="Node000001" title="Encoder&#45;internal per&#45;frame state." alt="" coords="5,5,204,311"/>
+<area shape="rect" id="Node000001" title="Encoder&#45;internal per&#45;frame state." alt="" coords="5,285,200,625"/>
+<area shape="rect" id="Node000002" href="$structuvgvpcc__enc_1_1FlatCSR.html" title=" " alt="" coords="26,5,180,189"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="103,186,105,268,100,268,102,192"/>
 </map>

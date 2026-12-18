@@ -1,0 +1,24 @@
+<map id="uvgv3cbitstream::writeAtlasSubBitstream" name="uvgv3cbitstream::writeAtlasSubBitstream">
+<area shape="rect" id="Node000001" title=" " alt="" coords="952,109,1157,154"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgv3cbitstream.html#abd38ba275c8ee515cd07363840e16dec" title=" " alt="" coords="689,75,904,119"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="933,116,904,114,904,109,939,116"/>
+<area shape="rect" id="Node000007" href="$namespaceuvgv3cbitstream.html#ab372974ab5d09e3e2f7a93c4e3b16d58" title=" " alt="" coords="698,144,895,189"/>
+<area shape="poly" id="edge7_Node000001_Node000007" title=" " alt="" coords="939,147,895,156,895,150,934,148"/>
+<area shape="rect" id="Node000003" href="$classuvgvpccgs__enc_1_1BitstreamGeneration.html#aae52b2a7c5224cac881e58b8ae53e244" title=" " alt="" coords="381,75,641,119"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="671,97,642,100,641,94,676,97"/>
+<area shape="rect" id="Node000004" href="$namespaceuvgvpccgs__enc_1_1API.html#a5693ae7781fc52c77f9b207354e71b1b" title=" " alt="" coords="143,5,298,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="397,71,298,49,298,43,402,70"/>
+<area shape="rect" id="Node000006" href="$namespaceuvgvpccgs__enc_1_1API.html#a8b2aff24c551d946e08c83192034da1e" title=" " alt="" coords="146,75,295,119"/>
+<area shape="poly" id="edge5_Node000003_Node000006" title=" " alt="" coords="363,98,296,100,295,94,368,96"/>
+<area shape="rect" id="Node000005" href="$uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh..." alt="" coords="5,118,60,146"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="127,54,109,65,74,92,48,119,43,116,70,88,106,60,130,50"/>
+<area shape="poly" id="edge6_Node000006_Node000005" title=" " alt="" coords="129,116,61,129,59,124,132,111"/>
+<area shape="rect" id="Node000008" href="$classBitstreamGeneration.html#a59c0433712b1cadb85c83c6836382506" title=" " alt="" coords="417,144,605,189"/>
+<area shape="poly" id="edge8_Node000007_Node000008" title=" " alt="" coords="680,167,606,169,606,164,685,166"/>
+<area shape="rect" id="Node000009" href="$namespaceuvgvpcc__enc_1_1API.html#a75dacaf2d79b4a549ecb2a91ae8a6105" title="This function is called when all frames to be processed have been sent to the encoder...." alt="" coords="108,144,333,189"/>
+<area shape="poly" id="edge9_Node000008_Node000009" title=" " alt="" coords="399,167,334,169,333,164,404,166"/>
+<area shape="rect" id="Node000010" href="$namespaceuvgvpcc__enc_1_1API.html#a69b67f40ff544ba840a735dc965ec185" title="Entry point of the uvgVPCCenc library. Take as input a uvgFrame. Create all the jobs for processing t..." alt="" coords="126,213,315,258"/>
+<area shape="poly" id="edge11_Node000008_Node000010" title=" " alt="" coords="405,192,316,216,315,210,399,193"/>
+<area shape="poly" id="edge10_Node000009_Node000005" title=" " alt="" coords="90,144,61,139,59,134,94,141"/>
+<area shape="poly" id="edge12_Node000010_Node000005" title=" " alt="" coords="115,207,106,203,70,176,45,149,46,143,74,172,109,199,121,206"/>
+</map>

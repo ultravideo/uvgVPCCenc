@@ -1,15 +1,21 @@
 var searchData=
 [
-  ['init_0',['init',['../classStatsCollector.html#aea34765bec5ebb50627843a793ce317d',1,'StatsCollector']]],
-  ['initgofmapgeneration_1',['initGOFMapGeneration',['../classMapGeneration.html#a32d71a02253eecb06527a202de6cd543',1,'MapGeneration']]],
-  ['initialize_5fatlas_5fcontext_2',['initialize_atlas_context',['../classatlas__context.html#ac6d1b6e1b0782e62993f7f85ec8c9faf',1,'atlas_context']]],
-  ['initializeencoder_3',['initializeEncoder',['../namespaceuvgvpcc__enc_1_1API.html#a3adde30edb633723ea38c3860bc86007',1,'uvgvpcc_enc::API']]],
-  ['initializeencoderpointers_4',['initializeEncoderPointers',['../namespaceMapEncoding.html#ae2fd75da68f88eb71dfe916dc6919d96',1,'MapEncoding']]],
-  ['initializeformat_5',['initializeFormat',['../namespaceuvgformat_1_1API.html#a417455ee762b1841897f1563158d2819',1,'uvgformat::API']]],
-  ['initializelogcallback_6',['initializelogcallback',['../classEncoderFFmpeg.html#a5a3535ae20fbc6e9f8dcb739d17f06b1',1,'EncoderFFmpeg::initializeLogCallback()'],['../classEncoderKvazaar.html#adab91d200e76091ec41f96afc9eea4d0',1,'EncoderKvazaar::initializeLogCallback()']]],
-  ['initializeparametermap_7',['initializeparametermap',['../namespaceuvgformat.html#a2568823882ea5703cebc29d7fcbf1f1b',1,'uvgformat::initializeParameterMap()'],['../namespaceuvgvpcc__enc.html#a8eec80eff55cd4c2169744feac8f1209',1,'uvgvpcc_enc::initializeParameterMap()']]],
-  ['initializestaticparameters_8',['initializeStaticParameters',['../namespaceMapEncoding.html#a753a10eed2e5de0e3ada8c3f30e9369b',1,'MapEncoding']]],
-  ['initthreadqueue_9',['initthreadqueue',['../structuvgutils_1_1JobManager.html#a9468548ab318b43c7bf73045fc292dc1',1,'uvgutils::JobManager::initThreadQueue()'],['../classuvgutils_1_1ThreadQueue.html#a8231a9e4e6152fae7b4c1e5587cc42e1',1,'uvgutils::ThreadQueue::initThreadQueue()']]],
-  ['instance_10',['instance',['../classStatsCollector.html#a102a082d230f66193d083d8d136378c4',1,'StatsCollector']]],
-  ['isready_11',['isReady',['../classuvgutils_1_1Job.html#a3a2897ab701efdf9cf0b975fcd7ee1ea',1,'uvgutils::Job']]]
+  ['init_0',['init',['../classStatsCollector.html#a3df5db91835ca0a62eacece73c4ca28e',1,'StatsCollector']]],
+  ['initencoders_1',['initEncoders',['../classuvgvpccgs__enc_1_1IMapEncodingStrategy.html#a4e6ba1dd8b8b6b691731cf58fc10d4b0',1,'uvgvpccgs_enc::IMapEncodingStrategy::initEncoders()'],['../classuvgvpccgs__enc_1_1UnpackedMapEncodingStrategy.html#ab23278fa0a3b3329df6f9f2282990225',1,'uvgvpccgs_enc::UnpackedMapEncodingStrategy::initEncoders()'],['../classuvgvpccgs__enc_1_1PackedAllTogetherStrategy.html#a5c5ac26da44e0549eaeb2bfc990dc57f',1,'uvgvpccgs_enc::PackedAllTogetherStrategy::initEncoders()'],['../classuvgvpccgs__enc_1_1GroupedPackedStrategy.html#a54281d26354f28e2e313da09bbe7d262',1,'uvgvpccgs_enc::GroupedPackedStrategy::initEncoders()']]],
+  ['initgofmapgeneration_2',['initGOFMapGeneration',['../classMapGeneration.html#a32d71a02253eecb06527a202de6cd543',1,'MapGeneration::initGOFMapGeneration()'],['../namespaceuvgvpccgs__enc_1_1MapGeneration.html#a1132e3342737b3cab8ed84bc3da01123',1,'uvgvpccgs_enc::MapGeneration::initGOFMapGeneration()']]],
+  ['initialize_5fatlas_5fcontext_3',['initialize_atlas_context',['../classatlas__context.html#ac6d1b6e1b0782e62993f7f85ec8c9faf',1,'atlas_context::initialize_atlas_context()'],['../classuvgvpccgs__enc_1_1atlas__context.html#a9daff9b6c1ebb84bf58d3da611329dd8',1,'uvgvpccgs_enc::atlas_context::initialize_atlas_context()']]],
+  ['initializeencoder_4',['initializeEncoder',['../namespaceuvgvpcc__enc_1_1API.html#a3adde30edb633723ea38c3860bc86007',1,'uvgvpcc_enc::API::initializeEncoder()'],['../namespaceuvgvpccgs__enc_1_1API.html#a198eab1d6178c9f2e7627fdaf38592a4',1,'uvgvpccgs_enc::API::initializeEncoder()']]],
+  ['initializeencoderpointers_5',['initializeEncoderPointers',['../namespaceMapEncoding.html#ae2fd75da68f88eb71dfe916dc6919d96',1,'MapEncoding::initializeEncoderPointers()'],['../namespaceuvgvpccgs__enc_1_1MapEncoding.html#a9790bfbb25e08ddaec24c1695c119a66',1,'uvgvpccgs_enc::MapEncoding::initializeEncoderPointers()']]],
+  ['initializeformat_6',['initializeFormat',['../namespaceuvgformat_1_1API.html#a417455ee762b1841897f1563158d2819',1,'uvgformat::API']]],
+  ['initializelogcallback_7',['initializeLogCallback',['../classEncoderFFmpeg.html#a5a3535ae20fbc6e9f8dcb739d17f06b1',1,'EncoderFFmpeg::initializeLogCallback()'],['../classEncoderKvazaar.html#adab91d200e76091ec41f96afc9eea4d0',1,'EncoderKvazaar::initializeLogCallback()'],['../classuvgvpccgs__enc_1_1EncoderKvazaar.html#adab91d200e76091ec41f96afc9eea4d0',1,'uvgvpccgs_enc::EncoderKvazaar::initializeLogCallback()']]],
+  ['initializeparametermap_8',['initializeParameterMap',['../namespaceuvgformat.html#a2568823882ea5703cebc29d7fcbf1f1b',1,'uvgformat::initializeParameterMap()'],['../namespaceuvgvpcc__enc.html#a8eec80eff55cd4c2169744feac8f1209',1,'uvgvpcc_enc::initializeParameterMap()'],['../namespaceuvgvpccgs__enc.html#a1bd7906835279692b26e0ca93b859aae',1,'uvgvpccgs_enc::initializeParameterMap()']]],
+  ['initializestaticparameters_9',['initializeStaticParameters',['../namespaceMapEncoding.html#a753a10eed2e5de0e3ada8c3f30e9369b',1,'MapEncoding::initializeStaticParameters()'],['../namespaceuvgvpccgs__enc_1_1MapEncoding.html#af47c71ba1eb05cf2f28d0c9f7bb0b20b',1,'uvgvpccgs_enc::MapEncoding::initializeStaticParameters()']]],
+  ['initthreadqueue_10',['initThreadQueue',['../structuvgutils_1_1JobManager.html#a9468548ab318b43c7bf73045fc292dc1',1,'uvgutils::JobManager::initThreadQueue()'],['../classuvgutils_1_1ThreadQueue.html#a8231a9e4e6152fae7b4c1e5587cc42e1',1,'uvgutils::ThreadQueue::initThreadQueue()']]],
+  ['instance_11',['instance',['../classStatsCollector.html#a102a082d230f66193d083d8d136378c4',1,'StatsCollector']]],
+  ['isffmpegavailable_12',['isFFmpegAvailable',['../namespaceMapEncoding.html#ab757ee61fdaaf8fa8f5e44da6c57621b',1,'MapEncoding']]],
+  ['islosslesspreset_13',['isLosslessPreset',['../namespaceuvgvpcc__enc.html#a205f199e9815c81549ded067707920c2',1,'uvgvpcc_enc']]],
+  ['ispackedbefore_14',['isPackedBefore',['../namespaceuvgvpcc__enc.html#a43eee95fc4602c058f1247f8a33d65aa',1,'uvgvpcc_enc']]],
+  ['isprojectionplane_15',['isProjectionPlane',['../namespaceuvgvpcc__enc.html#a3757d6a3fc3c6c2cb70c8b74368030f1',1,'uvgvpcc_enc']]],
+  ['isready_16',['isReady',['../classuvgutils_1_1Job.html#a3a2897ab701efdf9cf0b975fcd7ee1ea',1,'uvgutils::Job']]],
+  ['isshslot_17',['isShSlot',['../namespaceuvgvpccgs__enc.html#a7e31554615d53f83a51aa0e389649099',1,'uvgvpccgs_enc']]]
 ];

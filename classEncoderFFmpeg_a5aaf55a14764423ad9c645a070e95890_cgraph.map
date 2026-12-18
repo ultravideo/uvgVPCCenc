@@ -1,13 +1,31 @@
 <map id="EncoderFFmpeg::encodeGOFMaps" name="EncoderFFmpeg::encodeGOFMaps">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,77,251,102"/>
-<area shape="rect" id="Node000002" href="$namespaceFileExport.html#a1dd387de242c49e6c29330cef47cd738" title=" " alt="" coords="305,5,500,45"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="183,74,302,46,303,51,184,79"/>
-<area shape="rect" id="Node000004" href="$namespaceFileExport.html#a303ebe8ace06be8e35f50ac2ee1c2b18" title=" " alt="" coords="301,69,504,109"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="251,87,287,87,287,92,251,92"/>
-<area shape="rect" id="Node000005" href="$namespaceFileExport.html#a7f638e98ce327128e84bd34f78bf98bc" title=" " alt="" coords="299,133,507,173"/>
-<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="184,100,303,128,302,133,183,105"/>
-<area shape="rect" id="Node000003" href="$namespaceuvgutils.html#a0abc693a4c9342061a1247ee333c53eb" title=" " alt="" coords="555,77,688,102"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="473,43,565,70,563,75,471,48"/>
-<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="504,87,541,87,541,92,504,92"/>
-<area shape="poly" id="edge6_Node000005_Node000003" title=" " alt="" coords="471,131,563,103,565,108,473,136"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,222,250,250"/>
+<area shape="rect" id="Node000002" href="$classAbstract2DMapEncoder.html#a43273d7ab165cfb07d04486f5c10b05a" title="Writes the GOF bitstream of this video in the intermediate files, when exportIntermediateFiles is set..." alt="" coords="298,75,471,119"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="148,219,213,177,296,129,312,124,307,127,299,134,216,181,151,223"/>
+<area shape="rect" id="Node000010" href="$classAbstract2DMapEncoder.html#a6320ad094506d6cc6475c9b5290771c3" title="The GOF bitstream of this video." alt="" coords="298,144,471,189"/>
+<area shape="poly" id="edge13_Node000001_Node000010" title=" " alt="" coords="180,219,286,192,282,195,183,224"/>
+<area shape="rect" id="Node000011" href="$classAbstract2DMapEncoder.html#afb228fcbbbeaf0a8abca4639a3370102" title="The maps of the GOF, one per picture of the video: frame after frame, near layer then far layer in do..." alt="" coords="298,213,471,258"/>
+<area shape="poly" id="edge14_Node000001_Node000011" title=" " alt="" coords="249,233,285,235,280,237,251,238"/>
+<area shape="rect" id="Node000012" href="$classAbstract2DMapEncoder.html#a5652ea0defcdf17aa8224ef61656b601" title=" " alt="" coords="298,283,471,327"/>
+<area shape="poly" id="edge15_Node000001_Node000012" title=" " alt="" coords="182,247,287,277,282,279,181,253"/>
+<area shape="rect" id="Node000013" href="$classAbstract2DMapEncoder.html#a42d53918a4544680e31155f6f04e55e7" title=" " alt="" coords="298,352,471,397"/>
+<area shape="poly" id="edge16_Node000001_Node000013" title=" " alt="" coords="150,247,216,290,299,337,312,346,307,345,296,342,213,294,149,253"/>
+<area shape="rect" id="Node000003" href="$namespaceFileExport.html#a1dd387de242c49e6c29330cef47cd738" title=" " alt="" coords="526,5,719,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="462,72,531,54,526,56,465,77"/>
+<area shape="rect" id="Node000008" href="$namespaceFileExport.html#a303ebe8ace06be8e35f50ac2ee1c2b18" title=" " alt="" coords="522,75,723,119"/>
+<area shape="poly" id="edge7_Node000002_Node000008" title=" " alt="" coords="471,94,509,96,504,98,472,100"/>
+<area shape="rect" id="Node000009" href="$namespaceFileExport.html#a7f638e98ce327128e84bd34f78bf98bc" title=" " alt="" coords="519,144,726,189"/>
+<area shape="poly" id="edge10_Node000002_Node000009" title=" " alt="" coords="463,117,531,139,526,140,464,123"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="774,58,928,86"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="719,44,763,54,758,55,720,49"/>
+<area shape="rect" id="Node000007" href="$namespaceuvgutils.html#a0abc693a4c9342061a1247ee333c53eb" title=" " alt="" coords="785,110,917,138"/>
+<area shape="poly" id="edge6_Node000003_Node000007" title=" " alt="" coords="700,48,728,60,752,77,776,95,791,104,785,103,773,99,749,82,725,65,700,53"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="980,15,1158,59"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="928,57,967,53,962,54,929,62"/>
+<area shape="rect" id="Node000006" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="976,84,1162,129"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="928,81,963,89,958,89,928,87"/>
+<area shape="poly" id="edge8_Node000008_Node000004" title=" " alt="" coords="723,83,761,81,756,83,724,88"/>
+<area shape="poly" id="edge9_Node000008_Node000007" title=" " alt="" coords="723,106,772,114,767,115,724,111"/>
+<area shape="poly" id="edge11_Node000009_Node000004" title=" " alt="" coords="698,141,725,129,749,113,773,96,786,93,791,91,776,101,752,117,728,134,700,146"/>
+<area shape="poly" id="edge12_Node000009_Node000007" title=" " alt="" coords="726,144,772,138,767,139,728,149"/>
 </map>

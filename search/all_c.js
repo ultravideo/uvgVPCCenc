@@ -1,12 +1,13 @@
 var searchData=
 [
-  ['kdtree_0',['kdtree',['../classKdTree.html',1,'KdTree'],['../classKdTree.html#a1ed190951d4eeaf9ae45795eb4d720a5',1,'KdTree::KdTree()']]],
-  ['kdtree_2ecpp_1',['kdTree.cpp',['../kdTree_8cpp.html',1,'']]],
-  ['kdtree_2ehpp_2',['kdTree.hpp',['../kdTree_8hpp.html',1,'']]],
-  ['kdtreemaxleafsize_3',['kdTreeMaxLeafSize',['../structuvgvpcc__enc_1_1Parameters.html#a2644e2391399513e8dfa92142acde95f',1,'uvgvpcc_enc::Parameters']]],
-  ['keepgeoratio_4',['keepGeoRatio',['../structuvgformat_1_1Parameters.html#aa9f04039b6e4e655d65f99015c5c578c',1,'uvgformat::Parameters']]],
-  ['knn_5',['knn',['../classKdTree.html#ae3fa20e77d0294978ca988e8db51c5d2',1,'KdTree']]],
-  ['knndist_6',['knnDist',['../classKdTree.html#a2b721a8a88544c7fb154e2885308151e',1,'KdTree']]],
-  ['kvazaar_5flib_5flog_5fcallback_7',['kvazaar_lib_log_callback',['../catchLibLog_8cpp.html#adbbbbd21939ee7e3d31fde350c5fda01',1,'kvazaar_lib_log_callback(FILE *, const char *log_content,...):&#160;catchLibLog.cpp'],['../catchLibLog_8hpp.html#a5f8748abe42651fef063d6dfa8bc5d7d',1,'kvazaar_lib_log_callback(FILE *stream, const char *log_content,...):&#160;catchLibLog.cpp']]],
-  ['kvazaar_5flog_5fcallback_8',['kvazaar_log_callback',['../catchLibLog_8hpp.html#a18e01b27828632c683a608a7b7b2ce92',1,'catchLibLog.hpp']]]
+  ['job_0',['Job',['../classuvgutils_1_1Job.html',1,'uvgutils::Job'],['../classuvgutils_1_1Job.html#a67a3542c39812bb8c26e7a43c6a0d248',1,'uvgutils::Job::Job(std::string name, std::size_t priority, JobFunction func)'],['../classuvgutils_1_1Job.html#a05e3aa0a59ebb28fe34d91ab72eb3783',1,'uvgutils::Job::Job(std::string name, std::size_t priority, Func &amp;&amp;func, Args &amp;&amp;... args)']]],
+  ['jobf_1',['JOBF',['../jobManagement_8hpp.html#a8e97b02884a44ca755a06d45f890b87f',1,'jobManagement.hpp']]],
+  ['jobfunction_2',['JobFunction',['../classuvgutils_1_1Job.html#a93ccd4ff06ac659bc5db500db94daaa8',1,'uvgutils::Job']]],
+  ['jobg_3',['JOBG',['../jobManagement_8hpp.html#a67213a44f9d8f5aad015a902f0c8eb79',1,'jobManagement.hpp']]],
+  ['jobkey_4',['jobKey',['../classuvgutils_1_1jobKey.html',1,'uvgutils::jobKey'],['../classuvgutils_1_1jobKey.html#a22ada2286f63f456476abc0f5df2cd66',1,'uvgutils::jobKey::jobKey(const size_t &amp;gofId, const size_t &amp;frameId, const std::string &amp;funcName)'],['../classuvgutils_1_1jobKey.html#a79fb35ba096f1a4373a2d1045f4fa677',1,'uvgutils::jobKey::jobKey(const size_t &amp;gofId, const std::string &amp;funcName)']]],
+  ['jobmanagement_2ecpp_5',['jobManagement.cpp',['../jobManagement_8cpp.html',1,'']]],
+  ['jobmanagement_2ehpp_6',['jobManagement.hpp',['../jobManagement_8hpp.html',1,'']]],
+  ['jobmanager_7',['JobManager',['../structuvgutils_1_1JobManager.html',1,'uvgutils']]],
+  ['jobstatetostr_8',['jobStateToStr',['../namespaceuvgutils.html#ab91367f5f20b6033f5dcedabbfe60193',1,'uvgutils']]],
+  ['jobtiming_9',['JobTiming',['../structuvgutils_1_1JobTiming.html',1,'uvgutils']]]
 ];

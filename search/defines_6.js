@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['optional_5fargument_0',['optional_argument',['../getopt_8h.html#acca06c0a947656bd8b395bf1084ffb72',1,'getopt.h']]]
+  ['no_5fargument_0',['no_argument',['../getopt_8h.html#a3bc1d5f667b5b4ca4b4abb685dc874ce',1,'getopt.h']]]
 ];

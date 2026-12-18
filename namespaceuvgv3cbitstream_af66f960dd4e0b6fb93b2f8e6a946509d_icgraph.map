@@ -1,5 +1,7 @@
 <map id="uvgv3cbitstream::prepareAtlasContext" name="uvgv3cbitstream::prepareAtlasContext">
-<area shape="rect" id="Node000001" title=" " alt="" coords="228,5,419,45"/>
-<area shape="rect" id="Node000002" href="$classatlas__context.html#ac6d1b6e1b0782e62993f7f85ec8c9faf" title=" " alt="" coords="5,5,180,45"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="214,28,180,28,180,23,214,23"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="227,44,416,89"/>
+<area shape="rect" id="Node000002" href="$classatlas__context.html#ac6d1b6e1b0782e62993f7f85ec8c9faf" title=" " alt="" coords="5,5,179,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="209,48,179,45,179,40,214,47"/>
+<area shape="rect" id="Node000003" href="$classuvgvpccgs__enc_1_1atlas__context.html#a9daff9b6c1ebb84bf58d3da611329dd8" title=" " alt="" coords="12,74,172,136"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="209,85,173,94,172,89,214,84"/>
 </map>

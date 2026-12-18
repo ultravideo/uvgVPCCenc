@@ -1,5 +1,11 @@
 <map id="FileExport::exportPointCloudPatchSegmentationBorder" name="FileExport::exportPointCloudPatchSegmentationBorder">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,212,45"/>
-<area shape="rect" id="Node000002" href="$namespaceuvgutils.html#a0abc693a4c9342061a1247ee333c53eb" title=" " alt="" coords="260,13,393,38"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="213,23,246,23,246,28,213,28"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,67,212,111"/>
+<area shape="rect" id="Node000002" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="260,48,413,76"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="211,74,247,73,242,74,212,80"/>
+<area shape="rect" id="Node000005" href="$namespaceuvgutils.html#a0abc693a4c9342061a1247ee333c53eb" title=" " alt="" coords="270,100,402,128"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="212,98,258,105,253,105,212,103"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="466,5,643,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="413,47,453,44,448,45,414,53"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="461,75,647,119"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="414,72,449,80,443,80,413,77"/>
 </map>

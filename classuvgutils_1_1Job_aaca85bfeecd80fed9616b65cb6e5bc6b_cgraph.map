@@ -1,5 +1,11 @@
 <map id="uvgutils::Job::execute" name="uvgutils::Job::execute">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,167,31"/>
-<area shape="rect" id="Node000002" href="$classuvgutils_1_1Job.html#aee2a092b1e73b8a9d770b6c8b3402baf" title=" " alt="" coords="215,5,385,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="167,15,201,15,201,21,167,21"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,32,166,60"/>
+<area shape="rect" id="Node000002" href="$classuvgutils_1_1Job.html#aee2a092b1e73b8a9d770b6c8b3402baf" title=" " alt="" coords="214,5,383,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="166,33,201,31,196,33,167,38"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="222,57,375,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="166,53,209,60,204,61,166,58"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="436,14,613,59"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="375,57,423,52,417,53,376,62"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="431,84,617,128"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="375,80,419,89,413,89,375,86"/>
 </map>

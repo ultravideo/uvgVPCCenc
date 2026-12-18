@@ -1,10 +1,16 @@
 <map id="uvgutils::JobManager::getJob" name="uvgutils::JobManager::getJob">
-<area shape="rect" id="Node000001" title=" " alt="" coords="383,37,541,77"/>
-<area shape="rect" id="Node000002" href="$namespaceuvgvpcc__enc_1_1API.html#a75dacaf2d79b4a549ecb2a91ae8a6105" title="This function is called when all frames to be processed have been sent to the encoder...." alt="" coords="108,5,335,45"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="368,48,334,43,335,38,369,42"/>
-<area shape="rect" id="Node000004" href="$namespaceuvgvpcc__enc_1_1API.html#a69b67f40ff544ba840a735dc965ec185" title="Entry point of the uvgVPCCenc library. Take as input a uvgFrame. Create all the jobs for processing t..." alt="" coords="126,69,317,109"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="369,72,317,79,317,74,368,67"/>
-<area shape="rect" id="Node000003" href="$uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh..." alt="" coords="5,45,60,70"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="95,50,61,55,60,50,94,44"/>
-<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="112,73,60,64,61,59,113,68"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="381,109,539,154"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgvpcc__enc_1_1API.html#a75dacaf2d79b4a549ecb2a91ae8a6105" title="This function is called when all frames to be processed have been sent to the encoder...." alt="" coords="108,5,333,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="406,102,332,65,302,53,302,48,334,60,412,101"/>
+<area shape="rect" id="Node000004" href="$namespaceuvgvpccgs__enc_1_1API.html#a5693ae7781fc52c77f9b207354e71b1b" title=" " alt="" coords="143,75,298,119"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="363,119,298,111,298,105,369,117"/>
+<area shape="rect" id="Node000005" href="$namespaceuvgvpcc__enc_1_1API.html#a69b67f40ff544ba840a735dc965ec185" title="Entry point of the uvgVPCCenc library. Take as input a uvgFrame. Create all the jobs for processing t..." alt="" coords="126,144,315,189"/>
+<area shape="poly" id="edge5_Node000001_Node000005" title=" " alt="" coords="363,146,316,155,315,150,368,145"/>
+<area shape="rect" id="Node000006" href="$namespaceuvgvpccgs__enc_1_1API.html#a8b2aff24c551d946e08c83192034da1e" title=" " alt="" coords="146,213,295,258"/>
+<area shape="poly" id="edge7_Node000001_Node000006" title=" " alt="" coords="412,161,334,203,296,218,295,212,332,199,407,163"/>
+<area shape="rect" id="Node000003" href="$uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh..." alt="" coords="5,118,60,146"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="116,59,109,65,74,92,48,119,43,116,70,88,106,60,120,55"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="126,116,61,129,59,124,129,112"/>
+<area shape="poly" id="edge6_Node000005_Node000003" title=" " alt="" coords="109,148,61,139,59,134,113,144"/>
+<area shape="poly" id="edge8_Node000006_Node000003" title=" " alt="" coords="129,213,106,203,70,176,45,149,46,143,74,172,109,199,134,212"/>
 </map>

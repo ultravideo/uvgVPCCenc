@@ -1,0 +1,26 @@
+<map id="src/libuvgvpccenc/mapEncoding/encoderKvazaar.hpp" name="src/libuvgvpccenc/mapEncoding/encoderKvazaar.hpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="189,5,419,50"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="114,98,198,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="262,52,194,92,192,88,267,49"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,174,123,201"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="290,49,256,90,212,128,169,152,124,171,122,166,166,147,209,123,253,86,286,52"/>
+<area shape="rect" id="Node000004" href="$libuvgvpccenc_2mapEncoding_2abstract2DMapEncoder_8hpp.html" title=" " alt="" coords="274,98,473,126"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="323,48,355,86,350,85,321,53"/>
+<area shape="rect" id="Node000012" title=" " alt="" coords="496,98,653,126"/>
+<area shape="poly" id="edge12_Node000001_Node000012" title=" " alt="" coords="376,48,519,93,514,94,376,53"/>
+<area shape="poly" id="edge11_Node000004_Node000003" title=" " alt="" coords="318,129,135,172,134,167,317,124"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="147,174,216,201"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="342,126,231,170,229,165,336,127"/>
+<area shape="rect" id="Node000006" title=" " alt="" coords="241,174,306,201"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="358,125,304,167,302,162,353,127"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="330,174,416,201"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="375,124,375,160,371,156,371,128"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="440,174,517,201"/>
+<area shape="poly" id="edge7_Node000004_Node000008" title=" " alt="" coords="393,124,450,165,445,164,391,129"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="542,174,616,201"/>
+<area shape="poly" id="edge8_Node000004_Node000009" title=" " alt="" coords="411,124,530,168,525,168,410,129"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="640,174,698,201"/>
+<area shape="poly" id="edge9_Node000004_Node000010" title=" " alt="" coords="434,124,628,173,622,173,433,129"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="722,174,784,201"/>
+<area shape="poly" id="edge10_Node000004_Node000011" title=" " alt="" coords="462,124,575,143,710,173,705,173,574,148,461,129"/>
+</map>

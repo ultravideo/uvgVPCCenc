@@ -1,12 +1,20 @@
 <map id="byteStreamToSampleStream" name="byteStreamToSampleStream">
-<area shape="rect" id="Node000001" title=" " alt="" coords="620,45,828,70"/>
-<area shape="rect" id="Node000002" href="$classBitstreamGeneration.html#acb1668a86b1682b4043ae04db9fd178f" title=" " alt="" coords="383,37,572,77"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="606,60,572,60,572,55,606,55"/>
-<area shape="rect" id="Node000003" href="$namespaceuvgvpcc__enc_1_1API.html#a75dacaf2d79b4a549ecb2a91ae8a6105" title="This function is called when all frames to be processed have been sent to the encoder...." alt="" coords="108,5,335,45"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="368,46,334,42,335,37,369,41"/>
-<area shape="rect" id="Node000005" href="$namespaceuvgvpcc__enc_1_1API.html#a69b67f40ff544ba840a735dc965ec185" title="Entry point of the uvgVPCCenc library. Take as input a uvgFrame. Create all the jobs for processing t..." alt="" coords="126,69,317,109"/>
-<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="369,74,317,80,316,75,368,68"/>
-<area shape="rect" id="Node000004" href="$uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh..." alt="" coords="5,45,60,70"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="95,50,61,55,60,50,94,44"/>
-<area shape="poly" id="edge5_Node000005_Node000004" title=" " alt="" coords="112,73,60,64,61,59,113,68"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="689,118,897,146"/>
+<area shape="rect" id="Node000002" href="$classBitstreamGeneration.html#a59c0433712b1cadb85c83c6836382506" title=" " alt="" coords="417,75,605,119"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="671,117,606,111,606,106,677,117"/>
+<area shape="rect" id="Node000006" href="$classuvgvpccgs__enc_1_1BitstreamGeneration.html#aae52b2a7c5224cac881e58b8ae53e244" title=" " alt="" coords="381,144,641,189"/>
+<area shape="poly" id="edge6_Node000001_Node000006" title=" " alt="" coords="671,147,642,153,641,148,677,146"/>
+<area shape="rect" id="Node000003" href="$namespaceuvgvpcc__enc_1_1API.html#a75dacaf2d79b4a549ecb2a91ae8a6105" title="This function is called when all frames to be processed have been sent to the encoder...." alt="" coords="108,5,333,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="399,72,317,53,317,48,404,70"/>
+<area shape="rect" id="Node000005" href="$namespaceuvgvpcc__enc_1_1API.html#a69b67f40ff544ba840a735dc965ec185" title="Entry point of the uvgVPCCenc library. Take as input a uvgFrame. Create all the jobs for processing t..." alt="" coords="126,75,315,119"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="399,98,316,100,315,94,404,96"/>
+<area shape="rect" id="Node000004" href="$uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh..." alt="" coords="5,118,60,146"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="116,59,109,65,74,92,48,119,43,116,70,88,106,60,120,55"/>
+<area shape="poly" id="edge5_Node000005_Node000004" title=" " alt="" coords="109,119,61,129,59,124,112,115"/>
+<area shape="rect" id="Node000007" href="$namespaceuvgvpccgs__enc_1_1API.html#a5693ae7781fc52c77f9b207354e71b1b" title=" " alt="" coords="143,144,298,189"/>
+<area shape="poly" id="edge7_Node000006_Node000007" title=" " alt="" coords="363,167,298,169,298,164,368,166"/>
+<area shape="rect" id="Node000008" href="$namespaceuvgvpccgs__enc_1_1API.html#a8b2aff24c551d946e08c83192034da1e" title=" " alt="" coords="146,213,295,258"/>
+<area shape="poly" id="edge9_Node000006_Node000008" title=" " alt="" coords="402,192,296,221,295,215,397,193"/>
+<area shape="poly" id="edge8_Node000007_Node000004" title=" " alt="" coords="126,151,61,139,60,134,130,147"/>
+<area shape="poly" id="edge10_Node000008_Node000004" title=" " alt="" coords="129,213,106,203,70,176,45,149,46,143,74,172,109,199,134,212"/>
 </map>

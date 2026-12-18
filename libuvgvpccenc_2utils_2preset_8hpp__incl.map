@@ -1,0 +1,36 @@
+<map id="src/libuvgvpccenc/utils/preset.hpp" name="src/libuvgvpccenc/utils/preset.hpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="394,5,563,50"/>
+<area shape="rect" id="Node000002" href="$libuvgvpccenc_2utils_2parameters_8hpp.html" title=" " alt="" coords="416,98,541,126"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="480,48,481,84,476,81,477,53"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="5,249,75,277"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="414,126,328,147,230,176,148,210,79,244,76,240,146,205,228,171,326,142,419,124"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="559,325,617,353"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="494,124,541,175,565,210,584,248,591,280,592,311,588,308,586,280,579,250,560,213,536,178,492,129"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="644,174,706,201"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="514,124,632,169,626,169,513,129"/>
+<area shape="rect" id="Node000006" href="$utils_8hpp.html" title=" " alt="" coords="241,174,375,201"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="446,127,353,170,351,165,451,125"/>
+<area shape="poly" id="edge7_Node000006_Node000003" title=" " alt="" coords="260,205,90,251,88,246,261,199"/>
+<area shape="rect" id="Node000007" title=" " alt="" coords="150,249,205,277"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="287,201,215,244,212,239,282,203"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="503,249,569,277"/>
+<area shape="poly" id="edge8_Node000006_Node000008" title=" " alt="" coords="349,199,491,246,486,247,348,205"/>
+<area shape="rect" id="Node000009" title=" " alt="" coords="51,325,125,353"/>
+<area shape="poly" id="edge9_Node000006_Node000009" title=" " alt="" coords="238,202,188,222,162,235,139,251,115,280,99,312,95,309,111,277,136,247,160,230,186,217,243,200"/>
+<area shape="rect" id="Node000010" title=" " alt="" coords="323,249,381,277"/>
+<area shape="poly" id="edge10_Node000006_Node000010" title=" " alt="" coords="317,199,339,237,334,235,315,204"/>
+<area shape="rect" id="Node000011" title=" " alt="" coords="406,249,480,277"/>
+<area shape="poly" id="edge11_Node000006_Node000011" title=" " alt="" coords="333,199,408,242,403,242,332,205"/>
+<area shape="rect" id="Node000012" href="$log_8hpp.html" title=" " alt="" coords="229,249,299,277"/>
+<area shape="poly" id="edge12_Node000006_Node000012" title=" " alt="" coords="302,200,281,238,278,234,298,204"/>
+<area shape="poly" id="edge18_Node000012_Node000004" title=" " alt="" coords="299,271,311,274,546,327,541,330,310,280,299,277"/>
+<area shape="poly" id="edge15_Node000012_Node000009" title=" " alt="" coords="235,277,134,321,132,316,230,278"/>
+<area shape="rect" id="Node000013" title=" " alt="" coords="434,325,499,353"/>
+<area shape="poly" id="edge13_Node000012_Node000013" title=" " alt="" coords="300,275,422,320,417,321,299,280"/>
+<area shape="rect" id="Node000014" title=" " alt="" coords="149,325,219,353"/>
+<area shape="poly" id="edge14_Node000012_Node000014" title=" " alt="" coords="252,277,211,317,208,312,247,279"/>
+<area shape="rect" id="Node000015" title=" " alt="" coords="243,325,322,353"/>
+<area shape="poly" id="edge16_Node000012_Node000015" title=" " alt="" coords="269,275,278,311,273,309,266,280"/>
+<area shape="rect" id="Node000016" title=" " alt="" coords="347,325,410,353"/>
+<area shape="poly" id="edge17_Node000012_Node000016" title=" " alt="" coords="285,275,348,317,343,316,284,280"/>
+</map>

@@ -1,0 +1,13 @@
+<map id="sortPointsInMortonOrder" name="sortPointsInMortonOrder">
+<area shape="rect" id="Node000001" title="TMC2 does not sort the points: it keeps the input point order." alt="" coords="5,57,186,85"/>
+<area shape="rect" id="Node000002" href="$utilsPatchGeneration_8hpp.html#abf0285a6087e6b3b55b3738ef6ad29bd" title=" " alt="" coords="247,5,374,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="155,54,237,36,233,39,157,59"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="234,57,387,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="186,69,221,71,215,72,187,74"/>
+<area shape="rect" id="Node000006" href="$utilsPatchGeneration_8hpp.html#a5db7e0b5be27c2d16e03dbf6de9ea291" title=" " alt="" coords="253,109,368,137"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="156,83,240,105,235,106,156,88"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="440,14,617,59"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="387,56,427,53,422,54,388,62"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="435,84,621,128"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="388,81,423,89,417,89,387,86"/>
+</map>

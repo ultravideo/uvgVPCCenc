@@ -1,0 +1,5 @@
+<map id="uvgformat::convertStridedColumn" name="uvgformat::convertStridedColumn">
+<area shape="rect" id="Node000001" title="Convert count values of one property column (first value at src, one every rowStride bytes) to dst[0]..." alt="" coords="5,5,198,50"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgformat.html#a022bcb7419c1e6ed935632799fe2ec33" title=" " alt="" coords="246,14,412,42"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="198,25,233,27,227,28,198,30"/>
+</map>

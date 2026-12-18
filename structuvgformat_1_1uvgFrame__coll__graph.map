@@ -1,3 +1,13 @@
 <map id="uvgformat::uvgFrame" name="uvgformat::uvgFrame">
-<area shape="rect" id="Node000001" title="User&#45;facing point cloud frame." alt="" coords="5,5,160,111"/>
+<area shape="rect" id="Node000001" title="User&#45;facing point cloud frame." alt="" coords="218,781,370,898"/>
+<area shape="rect" id="Node000002" href="$structuvgformat_1_1AdaptMeta.html" title="Quantization metadata recorded when an adaptation step (voxelization or attribute quantization) was a..." alt="" coords="195,413,394,708"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="296,706,297,766,292,764,293,710"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1VectorN.html" title=" " alt="" coords="24,144,156,340"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="152,337,193,398,188,399,152,342"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="5,5,175,95"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="90,107,93,144,88,144,90,112"/>
+<area shape="rect" id="Node000005" href="$structuvgformat_1_1OpacityQuantRegions.html" title=" " alt="" coords="180,194,408,289"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="295,287,297,396,292,395,293,292"/>
+<area shape="rect" id="Node000006" href="$structuvgformat_1_1ScaleQuantRegions.html" title=" " alt="" coords="432,194,644,289"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="504,287,406,419,402,415,501,291"/>
 </map>

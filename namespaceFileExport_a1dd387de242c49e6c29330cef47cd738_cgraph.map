@@ -1,5 +1,11 @@
 <map id="FileExport::exportAttributeBitstream" name="FileExport::exportAttributeBitstream">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,200,45"/>
-<area shape="rect" id="Node000002" href="$namespaceuvgutils.html#a0abc693a4c9342061a1247ee333c53eb" title=" " alt="" coords="248,13,381,38"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="200,23,234,23,234,28,200,28"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,67,199,111"/>
+<area shape="rect" id="Node000002" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="247,48,400,76"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="199,75,234,73,229,74,200,80"/>
+<area shape="rect" id="Node000005" href="$namespaceuvgutils.html#a0abc693a4c9342061a1247ee333c53eb" title=" " alt="" coords="257,100,390,128"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="199,97,245,105,239,105,199,103"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="452,5,630,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="400,47,440,44,435,45,401,53"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="448,75,634,119"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="401,72,436,80,430,80,400,77"/>
 </map>

@@ -1,0 +1,12 @@
+<map id="uvgformat::readScalar" name="uvgformat::readScalar">
+<area shape="rect" id="Node000001" title=" " alt="" coords="734,56,901,84"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgformat.html#a4b7f4927a53e4174b9c1defea0d18d6e" title="Convert count values of one property column (first value at src, one every rowStride bytes) to dst[0]..." alt="" coords="494,48,686,93"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="716,70,687,73,687,68,721,70"/>
+<area shape="rect" id="Node000003" href="$namespaceuvgformat.html#a1f3343dc2d035a1934f0c11ae032356f" title=" " alt="" coords="241,5,433,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="476,52,433,47,433,41,481,51"/>
+<area shape="rect" id="Node000004" href="$namespaceuvgformat.html#a13a0bbc9d6565f177e6de95317b2a670" title="Load a 3D Gaussian Splatting PLY file from an already&#45;opened miniply reader positioned on the vertex ..." alt="" coords="228,98,446,126"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="481,88,426,100,426,95,476,89"/>
+<area shape="poly" id="edge4_Node000004_Node000004" title=" " alt="" coords="377,82,364,79,337,76,311,78,297,83,294,89,300,98,295,96,288,89,294,79,310,73,337,71,365,74,382,83"/>
+<area shape="rect" id="Node000005" href="$namespaceuvgformat_1_1API.html#a7e36e3ab9f014545372eb5d6f44eb523" title="Load a point cloud frame from a PLY file." alt="" coords="5,98,180,126"/>
+<area shape="poly" id="edge5_Node000004_Node000005" title=" " alt="" coords="209,112,180,114,180,109,215,112"/>
+</map>

@@ -1,0 +1,12 @@
+<map id="uvgv3cbitstream::writeGSV3cUnits" name="uvgv3cbitstream::writeGSV3cUnits">
+<area shape="rect" id="Node000001" title=" " alt="" coords="618,40,833,85"/>
+<area shape="rect" id="Node000002" href="$classuvgvpccgs__enc_1_1BitstreamGeneration.html#aae52b2a7c5224cac881e58b8ae53e244" title=" " alt="" coords="310,40,570,85"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="600,62,571,65,571,60,605,62"/>
+<area shape="rect" id="Node000003" href="$namespaceuvgvpccgs__enc_1_1API.html#a5693ae7781fc52c77f9b207354e71b1b" title=" " alt="" coords="108,5,262,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="292,43,262,41,262,35,297,42"/>
+<area shape="rect" id="Node000005" href="$namespaceuvgvpccgs__enc_1_1API.html#a8b2aff24c551d946e08c83192034da1e" title=" " alt="" coords="110,75,260,119"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="297,82,260,90,260,84,292,82"/>
+<area shape="rect" id="Node000004" href="$uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh..." alt="" coords="5,48,60,76"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="91,50,61,59,59,54,95,47"/>
+<area shape="poly" id="edge5_Node000005_Node000004" title=" " alt="" coords="92,78,60,71,60,66,97,75"/>
+</map>

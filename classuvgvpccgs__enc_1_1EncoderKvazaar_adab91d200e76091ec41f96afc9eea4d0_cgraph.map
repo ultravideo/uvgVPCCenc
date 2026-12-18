@@ -1,0 +1,14 @@
+<map id="uvgvpccgs_enc::EncoderKvazaar::initializeLogCallback" name="uvgvpccgs_enc::EncoderKvazaar::initializeLogCallback">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,40,239,85"/>
+<area shape="rect" id="Node000002" href="$libuvgvpccgsenc_2mapEncoding_2catchLibLog_8cpp.html#a76b193aeca9ee3eaf59eb0b1889b7900" title=" " alt="" coords="287,40,432,85"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="239,60,273,62,268,63,240,65"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="704,48,858,76"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="432,56,480,54,656,54,691,58,686,58,656,60,480,60,433,61"/>
+<area shape="rect" id="Node000006" href="$classuvgutils_1_1Logger.html#a5eeb2640a602ecd4e6d435f3e6bd94b6" title=" " alt="" coords="480,69,656,114"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="432,70,467,77,462,77,432,75"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="910,5,1088,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="858,47,892,45,897,44,859,53"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="906,75,1092,119"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="858,72,893,80,888,80,858,77"/>
+<area shape="poly" id="edge6_Node000006_Node000003" title=" " alt="" coords="657,77,686,75,691,75,657,82"/>
+</map>

@@ -1,5 +1,22 @@
 <map id="uvgformat::API::loadPly" name="uvgformat::API::loadPly">
-<area shape="rect" id="Node000001" title="Load a point cloud frame from a PLY file." alt="" coords="5,5,180,31"/>
-<area shape="rect" id="Node000002" href="$namespaceuvgformat.html#a78df4f061c4eb9bd62587f219efb6221" title="Voxelize a raw point cloud using the active library parameters (p_)." alt="" coords="228,5,380,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="180,15,214,15,214,21,180,21"/>
+<area shape="rect" id="Node000001" title="Load a point cloud frame from a PLY file." alt="" coords="5,124,180,152"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgformat.html#a13a0bbc9d6565f177e6de95317b2a670" title="Load a 3D Gaussian Splatting PLY file from an already&#45;opened miniply reader positioned on the vertex ..." alt="" coords="228,74,446,102"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="162,121,254,104,249,106,163,127"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="514,126,667,154"/>
+<area shape="poly" id="edge9_Node000001_Node000005" title=" " alt="" coords="180,136,498,137,497,142,180,141"/>
+<area shape="rect" id="Node000009" href="$namespaceuvgformat.html#a78df4f061c4eb9bd62587f219efb6221" title="Voxelize a raw point cloud using the active library parameters (p_)." alt="" coords="261,175,412,203"/>
+<area shape="poly" id="edge10_Node000001_Node000009" title=" " alt="" coords="163,150,254,171,249,172,162,155"/>
+<area shape="poly" id="edge4_Node000002_Node000002" title=" " alt="" coords="295,73,288,65,294,55,310,49,337,47,365,50,382,58,377,59,364,55,337,52,311,54,297,59,294,65,300,74"/>
+<area shape="rect" id="Node000003" href="$namespaceuvgformat.html#a4b7f4927a53e4174b9c1defea0d18d6e" title="Convert count values of one property column (first value at src, one every rowStride bytes) to dst[0]..." alt="" coords="494,5,686,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="398,71,481,53,476,55,399,76"/>
+<area shape="poly" id="edge5_Node000002_Node000005" title=" " alt="" coords="408,99,507,122,501,122,408,105"/>
+<area shape="rect" id="Node000008" href="$namespaceuvgutils.html#a3f9e948a5d3002cca074496dec226911" title="Calls body(i) for every i in [0, count) on up to nbThreads threads, the calling thread included...." alt="" coords="515,74,665,102"/>
+<area shape="poly" id="edge8_Node000002_Node000008" title=" " alt="" coords="446,85,502,87,497,88,447,90"/>
+<area shape="rect" id="Node000004" href="$namespaceuvgformat.html#a022bcb7419c1e6ed935632799fe2ec33" title=" " alt="" coords="744,14,911,42"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="687,25,732,27,726,28,687,30"/>
+<area shape="rect" id="Node000006" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="739,91,916,135"/>
+<area shape="poly" id="edge6_Node000005_Node000006" title=" " alt="" coords="667,128,721,125,726,124,667,134"/>
+<area shape="rect" id="Node000007" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="734,160,921,205"/>
+<area shape="poly" id="edge7_Node000005_Node000007" title=" " alt="" coords="667,151,722,163,717,163,667,156"/>
+<area shape="poly" id="edge11_Node000009_Node000005" title=" " alt="" coords="411,172,498,157,503,157,412,177"/>
 </map>

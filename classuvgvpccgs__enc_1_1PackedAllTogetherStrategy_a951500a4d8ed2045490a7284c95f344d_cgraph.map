@@ -1,0 +1,19 @@
+<map id="uvgvpccgs_enc::PackedAllTogetherStrategy::encodeGOF" name="uvgvpccgs_enc::PackedAllTogetherStrategy::encodeGOF">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,109,220,154"/>
+<area shape="rect" id="Node000002" href="$classuvgvpccgs__enc_1_1EncoderKvazaar.html#ae916da4f6836458cfec801b1953193f5" title="masks: one per frame, or empty to encode without a mask." alt="" coords="268,22,501,67"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="179,106,267,77,293,71,289,73,268,82,181,111"/>
+<area shape="rect" id="Node000007" href="$namespaceuvgvpccgs__enc.html#ae7a8826e1e1614563be3e374c8356162" title=" " alt="" coords="276,91,492,118"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="220,118,263,116,258,118,221,123"/>
+<area shape="rect" id="Node000008" href="$namespaceuvgvpccgs__enc.html#a739f316e5f020ac5118346f2b77cf01b" title=" " alt="" coords="270,143,499,170"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="220,139,257,144,252,145,221,144"/>
+<area shape="rect" id="Node000009" href="$classuvgvpccgs__enc_1_1EncoderKvazaar.html#a3747acb34159a18059f3feaeeafa82bc" title="Validity maps of slot slot of the GOF&#39;s frames (FrameContext::validSlot) for encode(),..." alt="" coords="268,194,501,239"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="183,151,268,179,294,189,289,189,267,184,182,157"/>
+<area shape="rect" id="Node000003" href="$namespaceuvgvpccgs__enc.html#a7e31554615d53f83a51aa0e389649099" title="True if output stream/slot slot holds only SH maps for the current packingMode (never for &quot;all&quot;)." alt="" coords="549,5,729,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="501,30,536,29,531,30,502,35"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="562,57,716,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="501,54,550,61,544,62,502,59"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="782,14,959,59"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="715,57,769,52,764,53,717,62"/>
+<area shape="rect" id="Node000006" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="777,84,964,128"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="716,80,765,89,759,90,716,85"/>
+</map>

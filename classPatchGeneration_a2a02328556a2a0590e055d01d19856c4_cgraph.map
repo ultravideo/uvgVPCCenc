@@ -1,0 +1,18 @@
+<map id="PatchGeneration::refineSegmentation" name="PatchGeneration::refineSegmentation">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,106,270,134"/>
+<area shape="rect" id="Node000002" href="$namespaceFileExport.html#a9c5b9b7600699ce5f6f06193fe6c1187" title=" " alt="" coords="318,97,524,142"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="270,117,305,119,299,120,270,122"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="576,48,730,76"/>
+<area shape="poly" id="edge7_Node000001_Node000003" title=" " alt="" coords="202,103,317,82,444,70,563,65,558,66,445,75,318,88,204,108"/>
+<area shape="rect" id="Node000008" href="$structuvgvpcc__enc_1_1FlatCSR.html#a3a608cf508bff536d541cb07d98373a0" title=" " alt="" coords="339,167,503,211"/>
+<area shape="poly" id="edge8_Node000001_Node000008" title=" " alt="" coords="198,131,326,164,321,166,197,137"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="514,94,577,81,582,80,515,99"/>
+<area shape="rect" id="Node000006" href="$namespaceuvgvpcc__enc.html#afe36ce49fa77964fac5506d001efc52a" title=" " alt="" coords="572,104,734,132"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="524,116,559,119,554,119,525,122"/>
+<area shape="rect" id="Node000007" href="$namespaceuvgutils.html#a0abc693a4c9342061a1247ee333c53eb" title=" " alt="" coords="587,156,719,184"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="525,140,574,153,569,153,524,145"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="787,5,964,50"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="730,48,774,43,769,44,731,53"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="782,75,969,119"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="730,72,769,80,764,80,730,77"/>
+</map>

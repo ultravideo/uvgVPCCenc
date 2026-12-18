@@ -1,0 +1,11 @@
+<map id="src/libuvgimportance/include/uvgimportance/importance.hpp" name="src/libuvgimportance/include/uvgimportance/importance.hpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="76,5,251,67"/>
+<area shape="rect" id="Node000002" title=" " alt="" coords="5,115,61,143"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="123,67,66,108,63,104,117,68"/>
+<area shape="rect" id="Node000003" title=" " alt="" coords="85,115,154,143"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="151,66,135,103,131,99,147,69"/>
+<area shape="rect" id="Node000004" title=" " alt="" coords="178,115,237,143"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="180,65,197,102,192,100,177,70"/>
+<area shape="rect" id="Node000005" title=" " alt="" coords="260,115,323,143"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="207,65,264,106,258,106,205,70"/>
+</map>

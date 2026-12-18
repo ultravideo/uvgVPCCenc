@@ -1,5 +1,11 @@
 <map id="uvgformat::API::initializeFormat" name="uvgformat::API::initializeFormat">
-<area shape="rect" id="Node000001" title="Finalize the parameter map and apply all staged values. Must be called once before loadPly()." alt="" coords="5,5,188,45"/>
-<area shape="rect" id="Node000002" href="$namespaceuvgformat.html#a2568823882ea5703cebc29d7fcbf1f1b" title=" " alt="" coords="236,13,485,38"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="188,23,222,23,222,28,188,28"/>
+<area shape="rect" id="Node000001" title="Finalize the parameter map and apply all staged values. Must be called once before loadPly()." alt="" coords="5,24,188,68"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgformat.html#a2568823882ea5703cebc29d7fcbf1f1b" title=" " alt="" coords="236,5,484,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="188,34,222,33,217,34,189,39"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="283,57,436,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="188,52,270,62,265,63,188,57"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="536,14,714,59"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="437,58,524,50,518,50,438,64"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="532,84,718,128"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="437,79,519,92,514,92,437,84"/>
 </map>

@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['nal_5finfo_0',['nal_info',['../video__sub__bitstream_8hpp.html#a70028a468fbeb2586e00d1c911bccd22',1,'video_sub_bitstream.hpp']]],
-  ['nanoflannadaptortype_1',['nanoflannAdaptorType',['../kdTree_8hpp.html#a4caf6f2edf2b998b8966497850f2a8c3',1,'kdTree.hpp']]]
+  ['geometrygaussiansplatattr10_0',['GeometryGaussianSplatAttr10',['../namespaceuvgformat.html#a20920b1b0d7004591ff84ca44f54f44d',1,'uvgformat']]],
+  ['geometrygaussiansplatattr8_1',['GeometryGaussianSplatAttr8',['../namespaceuvgformat.html#a15b11c5af39f7912311052ebe14921b8',1,'uvgformat']]]
 ];

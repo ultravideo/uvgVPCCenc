@@ -1,0 +1,11 @@
+<map id="uvgvpccgs_enc::EncoderKvazaar::encode" name="uvgvpccgs_enc::EncoderKvazaar::encode">
+<area shape="rect" id="Node000001" title="masks: one per frame, or empty to encode without a mask." alt="" coords="5,24,239,68"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgvpccgs__enc.html#a7e31554615d53f83a51aa0e389649099" title="True if output stream/slot slot holds only SH maps for the current packingMode (never for &quot;all&quot;)." alt="" coords="287,5,467,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="239,31,273,30,268,31,240,36"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="300,57,454,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="239,55,287,62,282,62,239,60"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="520,14,697,59"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="453,57,507,52,502,52,454,62"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="515,84,701,128"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="454,80,502,90,497,90,454,85"/>
+</map>

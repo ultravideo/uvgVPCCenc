@@ -1,0 +1,21 @@
+<map id="uvgvpccgs_enc::GroupedPackedStrategy::encodeGOF" name="uvgvpccgs_enc::GroupedPackedStrategy::encodeGOF">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,134,234,179"/>
+<area shape="rect" id="Node000002" href="$classuvgvpccgs__enc_1_1EncoderKvazaar.html#ae916da4f6836458cfec801b1953193f5" title="masks: one per frame, or empty to encode without a mask." alt="" coords="282,22,515,67"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="162,131,218,104,281,77,303,71,298,73,283,82,220,109,165,136"/>
+<area shape="rect" id="Node000007" href="$namespaceuvgutils.html#a3f9e948a5d3002cca074496dec226911" title="Calls body(i) for every i in [0, count) on up to nbThreads threads, the calling thread included...." alt="" coords="323,91,474,118"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="233,133,310,120,306,122,235,138"/>
+<area shape="rect" id="Node000008" href="$namespaceuvgvpccgs__enc.html#ae7a8826e1e1614563be3e374c8356162" title=" " alt="" coords="290,143,506,170"/>
+<area shape="poly" id="edge7_Node000001_Node000008" title=" " alt="" coords="233,154,277,156,272,157,234,159"/>
+<area shape="rect" id="Node000009" href="$namespaceuvgvpccgs__enc.html#a739f316e5f020ac5118346f2b77cf01b" title=" " alt="" coords="284,195,513,222"/>
+<area shape="poly" id="edge8_Node000001_Node000009" title=" " alt="" coords="234,175,308,191,303,192,234,180"/>
+<area shape="rect" id="Node000010" href="$classuvgvpccgs__enc_1_1EncoderKvazaar.html#a3747acb34159a18059f3feaeeafa82bc" title="Validity maps of slot slot of the GOF&#39;s frames (FrameContext::validSlot) for encode(),..." alt="" coords="282,246,515,291"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="164,177,220,204,283,231,303,241,298,241,281,236,218,209,163,182"/>
+<area shape="rect" id="Node000003" href="$namespaceuvgvpccgs__enc.html#a7e31554615d53f83a51aa0e389649099" title="True if output stream/slot slot holds only SH maps for the current packingMode (never for &quot;all&quot;)." alt="" coords="563,5,743,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="515,30,550,29,545,30,516,35"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="576,57,730,85"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="515,54,564,61,558,62,516,59"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="796,14,973,59"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="729,57,783,51,778,53,731,62"/>
+<area shape="rect" id="Node000006" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="791,84,978,128"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="730,80,779,89,773,90,730,85"/>
+</map>

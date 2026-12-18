@@ -1,0 +1,15 @@
+<map id="src/libuvgvpccgsenc/mapEncoding/abstract2DMapEncoder.hpp" name="src/libuvgvpccgsenc/mapEncoding/abstract2DMapEncoder.hpp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="448,5,664,67"/>
+<area shape="rect" id="Node000002" href="$libuvgvpccgsenc_2mapEncoding_2encoderKvazaar_8hpp.html" title=" " alt="" coords="286,115,536,160"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="502,75,444,117,441,112,497,77"/>
+<area shape="rect" id="Node000006" href="$mapEncodingStrategy_8hpp.html" title=" " alt="" coords="560,115,846,160"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="614,73,674,115,668,114,613,79"/>
+<area shape="rect" id="Node000003" href="$libuvgvpccgsenc_2mapEncoding_2encoderKvazaar_8cpp.html" title=" " alt="" coords="5,208,254,252"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="332,164,198,210,196,205,326,165"/>
+<area shape="rect" id="Node000004" href="$libuvgvpccgsenc_2mapEncoding_2mapEncoding_8cpp.html" title=" " alt="" coords="587,208,819,252"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="496,162,636,207,630,207,495,167"/>
+<area shape="rect" id="Node000005" href="$mapEncodingStrategy_8cpp.html" title=" " alt="" coords="278,208,563,252"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="416,173,420,209,416,206,413,177"/>
+<area shape="poly" id="edge6_Node000006_Node000004" title=" " alt="" coords="705,173,705,209,701,206,701,177"/>
+<area shape="poly" id="edge7_Node000006_Node000005" title=" " alt="" coords="623,164,488,210,487,205,618,165"/>
+</map>

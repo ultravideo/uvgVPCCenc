@@ -1,0 +1,10 @@
+<map id="uvgvpccgs_enc::makeMapEncodingStrategy" name="uvgvpccgs_enc::makeMapEncodingStrategy">
+<area shape="rect" id="Node000001" title="Factory: selects strategy based on p_&#45;&gt;packingMode (&quot;none&quot; / &quot;all&quot; / &quot;grouped&quot;)." alt="" coords="568,29,820,74"/>
+<area shape="poly" id="edge4_Node000001_Node000001" title=" " alt="" coords="738,14,723,10,694,8,668,10,651,15,644,21,646,30,641,27,639,19,648,10,667,5,694,3,724,5,744,14"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgvpccgs__enc_1_1MapEncoding.html#a9790bfbb25e08ddaec24c1695c119a66" title=" " alt="" coords="305,29,520,74"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="550,52,521,54,521,49,555,52"/>
+<area shape="rect" id="Node000003" href="$namespaceuvgvpccgs__enc_1_1API.html#a198eab1d6178c9f2e7627fdaf38592a4" title=" " alt="" coords="108,29,257,74"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="287,52,258,54,258,49,293,52"/>
+<area shape="rect" id="Node000004" href="$uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh..." alt="" coords="5,38,60,66"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="90,53,60,54,60,49,95,51"/>
+</map>

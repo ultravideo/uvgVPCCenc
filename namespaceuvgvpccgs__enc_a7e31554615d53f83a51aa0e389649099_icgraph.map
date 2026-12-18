@@ -1,0 +1,9 @@
+<map id="uvgvpccgs_enc::isShSlot" name="uvgvpccgs_enc::isShSlot">
+<area shape="rect" id="Node000001" title="True if output stream/slot slot holds only SH maps for the current packingMode (never for &quot;all&quot;)." alt="" coords="563,48,743,76"/>
+<area shape="rect" id="Node000002" href="$classuvgvpccgs__enc_1_1EncoderKvazaar.html#ae916da4f6836458cfec801b1953193f5" title="masks: one per frame, or empty to encode without a mask." alt="" coords="282,40,515,85"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="545,62,515,65,515,60,550,62"/>
+<area shape="rect" id="Node000003" href="$classuvgvpccgs__enc_1_1GroupedPackedStrategy.html#a0695eb2d95535aa5c4f42402183f7436" title=" " alt="" coords="5,5,234,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="263,46,234,45,234,39,269,46"/>
+<area shape="rect" id="Node000004" href="$classuvgvpccgs__enc_1_1PackedAllTogetherStrategy.html#a951500a4d8ed2045490a7284c95f344d" title=" " alt="" coords="12,75,227,119"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="263,79,228,86,227,81,269,78"/>
+</map>

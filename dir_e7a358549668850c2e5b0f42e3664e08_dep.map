@@ -1,10 +1,10 @@
 <map id="src/libuvgformat/adaptation" name="src/libuvgformat/adaptation">
-<area shape="rect" id="node1" href="dir_f07291b5de2b7ef5844619e665d2312c.html" title="include" alt="" coords="39,125,108,151"/>
-<area shape="rect" id="node2" href="dir_e7a358549668850c2e5b0f42e3664e08.html" title="adaptation" alt="" coords="27,52,119,77"/>
-<area shape="poly" id="edge2" href="dir_000000_000004.html" alt="" coords="76,78,76,112,71,112,71,78"/>
-<area shape="rect" id="edge2-headlabel" href="dir_000000_000004.html" title="1" alt="" coords="77,100,86,114"/>
-<area shape="rect" id="node3" href="dir_a622c5bdfd738cd0e4990bbfd2314a8c.html" title="libuvgutils" alt="" coords="141,125,232,151"/>
-<area shape="poly" id="edge1" href="dir_000000_000010.html" alt="" coords="93,75,158,116,155,120,90,80"/>
-<area shape="rect" id="edge1-headlabel" href="dir_000000_000010.html" title="2" alt="" coords="153,101,162,116"/>
-<area shape="rect" id="clust1" href="dir_1cc599e818b2878a4ac243f023169a00.html" title="libuvgformat" alt="" coords="16,16,131,161"/>
+<area shape="rect" id="node1" href="dir_f07291b5de2b7ef5844619e665d2312c.html" title="include" alt="" coords="38,130,106,158"/>
+<area shape="rect" id="node2" href="dir_e7a358549668850c2e5b0f42e3664e08.html" title="adaptation" alt="" coords="26,54,118,82"/>
+<area shape="poly" id="edge2" href="dir_000000_000005.html" alt="" coords="73,80,75,115,69,114,71,85"/>
+<area shape="rect" id="edge2-headlabel" href="dir_000000_000005.html" title="6" alt="" coords="76,103,84,120"/>
+<area shape="rect" id="node3" href="dir_a622c5bdfd738cd0e4990bbfd2314a8c.html" title="libuvgutils" alt="" coords="139,130,229,158"/>
+<area shape="poly" id="edge1" href="dir_000000_000014.html" alt="" coords="93,80,154,120,149,122,91,85"/>
+<area shape="rect" id="edge1-headlabel" href="dir_000000_000014.html" title="10" alt="" coords="146,104,162,121"/>
+<area shape="rect" id="clust1" href="dir_1cc599e818b2878a4ac243f023169a00.html" title="libuvgformat" alt="" coords="16,16,128,168"/>
 </map>

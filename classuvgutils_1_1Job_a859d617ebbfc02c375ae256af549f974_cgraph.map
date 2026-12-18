@@ -1,7 +1,13 @@
 <map id="uvgutils::Job::addDependency" name="uvgutils::Job::addDependency">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,31,220,56"/>
-<area shape="rect" id="Node000002" href="$classuvgutils_1_1Job.html#aee2a092b1e73b8a9d770b6c8b3402baf" title=" " alt="" coords="268,5,439,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="220,29,254,26,255,31,220,35"/>
-<area shape="rect" id="Node000003" href="$namespaceuvgutils.html#ab91367f5f20b6033f5dcedabbfe60193" title=" " alt="" coords="269,55,437,80"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="220,51,256,55,255,60,220,57"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,57,220,85"/>
+<area shape="rect" id="Node000002" href="$classuvgutils_1_1Job.html#aee2a092b1e73b8a9d770b6c8b3402baf" title=" " alt="" coords="268,5,437,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="179,54,272,36,268,38,181,59"/>
+<area shape="rect" id="Node000003" href="$namespaceuvgutils.html#ab91367f5f20b6033f5dcedabbfe60193" title=" " alt="" coords="269,57,436,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="220,69,256,70,250,72,221,74"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="276,109,429,137"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="180,83,272,104,267,106,180,88"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="490,66,667,111"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="429,109,477,104,471,105,430,114"/>
+<area shape="rect" id="Node000006" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="485,136,671,180"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="429,132,473,141,467,141,429,138"/>
 </map>

@@ -1,0 +1,13 @@
+<map id="uvgv3cbitstream::write_atlas_tile_layer_rbsp" name="uvgv3cbitstream::write_atlas_tile_layer_rbsp">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,109,178,154"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgv3cbitstream.html#a05670dbc2d776a31473d19267a030280" title=" " alt="" coords="226,75,398,119"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="178,115,213,112,208,114,179,121"/>
+<area shape="rect" id="Node000006" href="$namespaceuvgv3cbitstream.html#a72201e2f5707ea3770cf847589fe73fc" title=" " alt="" coords="226,144,398,189"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="178,143,213,150,208,151,178,148"/>
+<area shape="rect" id="Node000003" href="$namespaceuvgv3cbitstream.html#ab8a39149533c62499575f7c0f532b555" title=" " alt="" coords="446,5,618,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="384,72,442,56,447,54,386,77"/>
+<area shape="rect" id="Node000004" href="$namespaceuvgv3cbitstream.html#a5905ed709b5d0c6bbe1d1e55b8706307" title=" " alt="" coords="446,75,618,119"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="398,94,433,97,428,97,399,100"/>
+<area shape="rect" id="Node000005" href="$namespaceuvgv3cbitstream.html#a8fc792bc98e6a6974798d684a5d866ec" title=" " alt="" coords="446,144,618,189"/>
+<area shape="poly" id="edge4_Node000002_Node000005" title=" " alt="" coords="385,117,447,139,442,139,385,123"/>
+</map>

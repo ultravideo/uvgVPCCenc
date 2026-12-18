@@ -1,0 +1,42 @@
+<map id="uvgv3cbitstream::write_nal_hdr" name="uvgv3cbitstream::write_nal_hdr">
+<area shape="rect" id="Node000001" title=" " alt="" coords="1229,148,1401,193"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgv3cbitstream.html#af66f960dd4e0b6fb93b2f8e6a946509d" title=" " alt="" coords="972,36,1161,81"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="1264,139,1224,118,1180,95,1150,84,1150,78,1182,91,1227,113,1269,140"/>
+<area shape="rect" id="Node000005" href="$namespaceuvgv3cbitstream.html#a3a80f4e3edfa799af175346986bbff9c" title=" " alt="" coords="952,104,1181,132"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="1211,149,1136,135,1136,130,1216,149"/>
+<area shape="rect" id="Node000006" href="$namespaceuvgv3cbitstream.html#ac3001d252dbfa0c2f1beac4d872caf78" title=" " alt="" coords="953,156,1180,184"/>
+<area shape="poly" id="edge5_Node000001_Node000006" title=" " alt="" coords="1211,171,1180,173,1180,168,1216,170"/>
+<area shape="rect" id="Node000012" href="$namespaceuvgv3cbitstream.html#afc97b268c429b4a991a4630dfcc8959f" title=" " alt="" coords="964,208,1169,253"/>
+<area shape="poly" id="edge12_Node000001_Node000012" title=" " alt="" coords="1216,194,1162,210,1161,205,1211,195"/>
+<area shape="rect" id="Node000013" href="$namespaceuvgv3cbitstream.html#a52d513cbcbd46164069c1af07cb9ade4" title=" " alt="" coords="964,277,1169,322"/>
+<area shape="poly" id="edge14_Node000001_Node000013" title=" " alt="" coords="1278,202,1233,237,1182,267,1154,279,1152,274,1180,263,1230,233,1273,203"/>
+<area shape="rect" id="Node000003" href="$classatlas__context.html#ac6d1b6e1b0782e62993f7f85ec8c9faf" title=" " alt="" coords="710,5,883,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="953,46,884,40,884,35,959,45"/>
+<area shape="rect" id="Node000004" href="$classuvgvpccgs__enc_1_1atlas__context.html#a9daff9b6c1ebb84bf58d3da611329dd8" title=" " alt="" coords="716,74,877,136"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="954,78,878,94,877,89,959,77"/>
+<area shape="rect" id="Node000007" href="$namespaceuvgv3cbitstream.html#a1543807636482f3b2d4d866aa96587f3" title=" " alt="" coords="698,177,895,222"/>
+<area shape="poly" id="edge6_Node000006_Node000007" title=" " alt="" coords="934,185,896,192,895,186,940,184"/>
+<area shape="rect" id="Node000008" href="$classBitstreamGeneration.html#a59c0433712b1cadb85c83c6836382506" title=" " alt="" coords="417,195,605,239"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="680,207,606,214,605,209,685,206"/>
+<area shape="rect" id="Node000009" href="$namespaceuvgvpcc__enc_1_1API.html#a75dacaf2d79b4a549ecb2a91ae8a6105" title="This function is called when all frames to be processed have been sent to the encoder...." alt="" coords="108,143,333,187"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="400,198,334,188,333,183,405,197"/>
+<area shape="rect" id="Node000011" href="$namespaceuvgvpcc__enc_1_1API.html#a69b67f40ff544ba840a735dc965ec185" title="Entry point of the uvgVPCCenc library. Take as input a uvgFrame. Create all the jobs for processing t..." alt="" coords="126,212,315,257"/>
+<area shape="poly" id="edge10_Node000008_Node000011" title=" " alt="" coords="399,224,316,231,315,226,404,223"/>
+<area shape="rect" id="Node000010" href="$uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh..." alt="" coords="5,255,60,283"/>
+<area shape="poly" id="edge9_Node000009_Node000010" title=" " alt="" coords="116,196,109,202,74,229,48,256,43,253,70,225,106,197,120,192"/>
+<area shape="poly" id="edge11_Node000011_Node000010" title=" " alt="" coords="109,257,61,266,59,262,112,253"/>
+<area shape="poly" id="edge13_Node000012_Node000007" title=" " alt="" coords="946,217,895,213,895,208,951,217"/>
+<area shape="rect" id="Node000014" href="$namespaceuvgv3cbitstream.html#abd38ba275c8ee515cd07363840e16dec" title=" " alt="" coords="689,316,904,361"/>
+<area shape="poly" id="edge15_Node000013_Node000014" title=" " alt="" coords="951,316,905,326,904,320,945,317"/>
+<area shape="rect" id="Node000018" href="$namespaceuvgv3cbitstream.html#ab372974ab5d09e3e2f7a93c4e3b16d58" title=" " alt="" coords="698,247,895,291"/>
+<area shape="poly" id="edge21_Node000013_Node000018" title=" " alt="" coords="946,286,895,283,895,277,951,286"/>
+<area shape="rect" id="Node000015" href="$classuvgvpccgs__enc_1_1BitstreamGeneration.html#aae52b2a7c5224cac881e58b8ae53e244" title=" " alt="" coords="381,316,641,361"/>
+<area shape="poly" id="edge16_Node000014_Node000015" title=" " alt="" coords="671,338,642,341,642,336,676,338"/>
+<area shape="rect" id="Node000016" href="$namespaceuvgvpccgs__enc_1_1API.html#a5693ae7781fc52c77f9b207354e71b1b" title=" " alt="" coords="143,281,298,326"/>
+<area shape="poly" id="edge17_Node000015_Node000016" title=" " alt="" coords="363,321,298,315,298,310,369,321"/>
+<area shape="rect" id="Node000017" href="$namespaceuvgvpccgs__enc_1_1API.html#a8b2aff24c551d946e08c83192034da1e" title=" " alt="" coords="146,351,295,395"/>
+<area shape="poly" id="edge19_Node000015_Node000017" title=" " alt="" coords="368,355,296,367,295,361,363,356"/>
+<area shape="poly" id="edge18_Node000016_Node000010" title=" " alt="" coords="126,288,61,277,60,271,130,285"/>
+<area shape="poly" id="edge20_Node000017_Node000010" title=" " alt="" coords="129,350,106,341,70,313,45,286,46,281,74,309,109,336,134,350"/>
+<area shape="poly" id="edge22_Node000018_Node000008" title=" " alt="" coords="680,249,606,237,606,231,686,248"/>
+</map>

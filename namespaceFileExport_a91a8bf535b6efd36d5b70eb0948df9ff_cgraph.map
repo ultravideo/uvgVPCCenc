@@ -1,5 +1,11 @@
 <map id="FileExport::exportImageAttributeYUV" name="FileExport::exportImageAttributeYUV">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,268,31"/>
-<area shape="rect" id="Node000002" href="$namespaceuvgutils.html#a0abc693a4c9342061a1247ee333c53eb" title=" " alt="" coords="316,5,449,31"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="268,15,302,15,302,21,268,21"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,75,267,103"/>
+<area shape="rect" id="Node000002" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="315,48,468,76"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="267,73,302,72,296,72,267,78"/>
+<area shape="rect" id="Node000005" href="$namespaceuvgutils.html#a0abc693a4c9342061a1247ee333c53eb" title=" " alt="" coords="325,100,458,128"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="267,99,313,106,307,106,267,105"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="520,5,698,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="468,47,508,44,503,45,469,53"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="516,75,702,119"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="469,72,504,80,498,80,468,77"/>
 </map>

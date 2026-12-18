@@ -1,7 +1,13 @@
 <map id="uvgvpcc_enc::applyPreset" name="uvgvpcc_enc::applyPreset">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,13,196,38"/>
-<area shape="rect" id="Node000002" href="$namespaceuvgvpcc__enc.html#a5f0085b986c3146442ec6cfc354a1e1f" title=" " alt="" coords="244,5,445,45"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="196,23,231,23,231,28,196,28"/>
-<area shape="rect" id="Node000003" href="$namespaceuvgutils.html#a0bba9e11758af475d3a5168f179dc004" title=" " alt="" coords="493,13,699,38"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="445,23,480,23,480,28,445,28"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,114,196,142"/>
+<area shape="rect" id="Node000002" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="249,83,402,111"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="196,112,236,109,231,110,197,117"/>
+<area shape="rect" id="Node000005" href="$namespaceuvgvpcc__enc.html#ab8802eb3f1d30504679302bb594d6923" title=" " alt="" coords="244,139,408,167"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="196,136,231,142,226,142,196,141"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="466,5,643,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="373,80,461,56,466,54,375,85"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="461,75,647,119"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="403,94,448,97,443,97,403,100"/>
+<area shape="rect" id="Node000006" href="$namespaceuvgvpcc__enc.html#a53cdd5a90366249f40a10cdc0d21967f" title=" " alt="" coords="456,143,652,171"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="409,152,443,155,438,155,409,157"/>
 </map>

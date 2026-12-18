@@ -1,7 +1,10 @@
 <map id="uvgutils::JobManager::submitCurrentFrameJobs" name="uvgutils::JobManager::submitCurrentFrameJobs">
-<area shape="rect" id="Node000001" title=" " alt="" coords="347,5,537,45"/>
-<area shape="rect" id="Node000002" href="$namespaceuvgvpcc__enc_1_1API.html#a69b67f40ff544ba840a735dc965ec185" title="Entry point of the uvgVPCCenc library. Take as input a uvgFrame. Create all the jobs for processing t..." alt="" coords="108,5,299,45"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="333,28,299,28,299,23,333,23"/>
-<area shape="rect" id="Node000003" href="$uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh..." alt="" coords="5,13,60,38"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="94,28,60,28,60,23,94,23"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="345,40,535,85"/>
+<area shape="rect" id="Node000002" href="$namespaceuvgvpcc__enc_1_1API.html#a69b67f40ff544ba840a735dc965ec185" title="Entry point of the uvgVPCCenc library. Take as input a uvgFrame. Create all the jobs for processing t..." alt="" coords="108,5,297,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="327,46,298,44,298,39,332,46"/>
+<area shape="rect" id="Node000004" href="$namespaceuvgvpccgs__enc_1_1API.html#a8b2aff24c551d946e08c83192034da1e" title=" " alt="" coords="128,75,277,119"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="332,78,278,89,277,83,327,79"/>
+<area shape="rect" id="Node000003" href="$uvgVPCCencAppExample_8cpp.html#aee608aedd5b0b58f2966c2ff15101925" title="This example application offers a simple approach to working with the uvgVPCCenc library and highligh..." alt="" coords="5,48,60,76"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="90,52,61,59,59,54,94,48"/>
+<area shape="poly" id="edge4_Node000004_Node000003" title=" " alt="" coords="110,80,60,70,60,65,115,77"/>
 </map>

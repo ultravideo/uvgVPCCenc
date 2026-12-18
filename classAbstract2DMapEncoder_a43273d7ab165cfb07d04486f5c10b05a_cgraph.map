@@ -1,0 +1,21 @@
+<map id="Abstract2DMapEncoder::exportGofBitstream" name="Abstract2DMapEncoder::exportGofBitstream">
+<area shape="rect" id="Node000001" title="Writes the GOF bitstream of this video in the intermediate files, when exportIntermediateFiles is set..." alt="" coords="5,75,179,119"/>
+<area shape="rect" id="Node000002" href="$namespaceFileExport.html#a1dd387de242c49e6c29330cef47cd738" title=" " alt="" coords="234,5,427,50"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="170,72,238,54,234,56,172,77"/>
+<area shape="rect" id="Node000007" href="$namespaceFileExport.html#a303ebe8ace06be8e35f50ac2ee1c2b18" title=" " alt="" coords="230,75,431,119"/>
+<area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="179,94,217,96,212,98,180,100"/>
+<area shape="rect" id="Node000008" href="$namespaceFileExport.html#a7f638e98ce327128e84bd34f78bf98bc" title=" " alt="" coords="227,144,434,189"/>
+<area shape="poly" id="edge9_Node000001_Node000008" title=" " alt="" coords="171,117,239,138,234,140,171,123"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="482,58,635,86"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="427,44,471,54,466,55,427,49"/>
+<area shape="rect" id="Node000006" href="$namespaceuvgutils.html#a0abc693a4c9342061a1247ee333c53eb" title=" " alt="" coords="492,110,625,138"/>
+<area shape="poly" id="edge5_Node000002_Node000006" title=" " alt="" coords="408,48,435,60,460,77,483,95,498,104,493,103,481,99,456,82,433,65,407,53"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="688,15,865,59"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="635,57,675,53,670,54,636,62"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="683,84,870,129"/>
+<area shape="poly" id="edge4_Node000003_Node000005" title=" " alt="" coords="636,81,671,89,666,89,636,87"/>
+<area shape="poly" id="edge7_Node000007_Node000003" title=" " alt="" coords="431,83,469,81,464,82,432,88"/>
+<area shape="poly" id="edge8_Node000007_Node000006" title=" " alt="" coords="431,106,480,114,474,114,431,111"/>
+<area shape="poly" id="edge10_Node000008_Node000003" title=" " alt="" coords="406,141,433,129,457,113,481,96,494,92,499,91,483,101,460,117,435,134,408,146"/>
+<area shape="poly" id="edge11_Node000008_Node000006" title=" " alt="" coords="434,144,475,139,480,138,435,150"/>
+</map>

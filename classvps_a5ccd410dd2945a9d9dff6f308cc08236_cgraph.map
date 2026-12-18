@@ -1,5 +1,7 @@
 <map id="vps::vps" name="vps::vps">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,13,81,38"/>
-<area shape="rect" id="Node000002" href="$namespaceuvgv3cbitstream.html#a683d1b20c0670401a2513f29c702df3b" title=" " alt="" coords="129,5,293,45"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="81,23,115,23,115,28,81,28"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,32,81,60"/>
+<area shape="rect" id="Node000002" href="$namespaceMapEncoding.html#a76bf8ed465d548fda4d4fdffd148e294" title="The V&#45;PCC codec group of the three videos (ISO/IEC 23090&#45;5 ptl_profile_codec_group_idc),..." alt="" coords="129,5,341,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="81,38,118,35,113,37,82,43"/>
+<area shape="rect" id="Node000003" href="$v3c__bitstream__primitives_8hpp.html#a1bc1d56a5d7769c485c61ede874b3ebe" title=" " alt="" coords="154,57,316,85"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="81,48,141,57,136,60,81,53"/>
 </map>

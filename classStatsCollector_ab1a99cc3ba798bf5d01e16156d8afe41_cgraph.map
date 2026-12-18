@@ -1,0 +1,9 @@
+<map id="StatsCollector::collectData" name="StatsCollector::collectData">
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,48,200,76"/>
+<area shape="rect" id="Node000002" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="248,48,401,76"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="200,60,235,62,229,63,200,65"/>
+<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="454,5,631,50"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="401,47,441,44,436,45,402,53"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="449,75,635,119"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="402,72,437,80,431,80,401,77"/>
+</map>

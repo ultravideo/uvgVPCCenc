@@ -1,7 +1,16 @@
 <map id="EncoderKvazaar::initializeLogCallback" name="EncoderKvazaar::initializeLogCallback">
-<area shape="rect" id="Node000001" title=" " alt="" coords="5,5,196,45"/>
-<area shape="rect" id="Node000002" href="$catchLibLog_8cpp.html#adbbbbd21939ee7e3d31fde350c5fda01" title=" " alt="" coords="244,13,429,38"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="196,23,230,23,230,28,196,28"/>
-<area shape="rect" id="Node000003" href="$classuvgutils_1_1Logger.html#a5eeb2640a602ecd4e6d435f3e6bd94b6" title=" " alt="" coords="477,5,655,45"/>
-<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="430,23,464,23,464,28,430,28"/>
+<area shape="rect" id="Node000001" title=" " alt="" coords="5,48,196,92"/>
+<area shape="rect" id="Node000002" href="$libuvgvpccenc_2mapEncoding_2catchLibLog_8cpp.html#adbbbbd21939ee7e3d31fde350c5fda01" title=" " alt="" coords="244,56,428,84"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="196,67,230,69,225,70,197,72"/>
+<area shape="rect" id="Node000003" href="$libuvgvpccenc_2mapEncoding_2catchLibLog_8cpp.html#ab68cf1a5e0f042f896fd65428471cf74" title=" " alt="" coords="494,5,635,33"/>
+<area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="401,53,487,36,481,38,402,58"/>
+<area shape="rect" id="Node000004" href="$classuvgutils_1_1Logger.html#a97701a9f1c72fd59808cd2a0de8ddaa2" title=" " alt="" coords="700,87,854,114"/>
+<area shape="poly" id="edge3_Node000002_Node000004" title=" " alt="" coords="429,74,687,94,682,95,429,79"/>
+<area shape="rect" id="Node000007" href="$classuvgutils_1_1Logger.html#a5eeb2640a602ecd4e6d435f3e6bd94b6" title=" " alt="" coords="476,108,652,152"/>
+<area shape="poly" id="edge6_Node000002_Node000007" title=" " alt="" coords="391,82,465,103,459,103,391,87"/>
+<area shape="rect" id="Node000005" href="$classuvgutils_1_1Logger.html#a658d3473541fdbdceb103c03d3983c3c" title=" " alt="" coords="906,44,1084,88"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="854,86,888,83,893,82,855,91"/>
+<area shape="rect" id="Node000006" href="$classuvgutils_1_1Logger.html#a074599c14c09f7f74ff2d9f9654cd8a1" title=" " alt="" coords="902,113,1088,158"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="854,110,889,118,884,118,854,115"/>
+<area shape="poly" id="edge7_Node000007_Node000004" title=" " alt="" coords="653,115,682,113,687,113,653,120"/>
 </map>
