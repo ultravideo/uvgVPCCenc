@@ -285,7 +285,7 @@ struct Parameters {
     /// TMC2 lossless cfgs use attributeBGFill 3 (no padding).
     AttributeBgFill attributeBgFill = AttributeBgFill::BBPE;
     /// BBPE block size in pixels.
-    size_t blockSizeBBPE = 0;       // 0 means an automatic selection based on the chosen rate (BBPE+)
+    size_t blockSizeBBPE = 16;
     /// RGB to YUV420 conversion of the attribute maps computed per 2x2 block ("Direct") instead of a full-frame filtered downsampling.
     /// When false, the conversion reproduces the TMC2 internal converter (PCCInternalColorConverter, DF_GS chroma filter), which TMC2
     /// uses when colorSpaceConversionPath is empty; otherwise TMC2 calls HDRTools with colorSpaceConversionConfig.

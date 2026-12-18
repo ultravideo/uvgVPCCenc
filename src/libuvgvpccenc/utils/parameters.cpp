@@ -145,7 +145,7 @@ void initializeParameterMap(Parameters& param) {
         {"mapGenerationBackgroundValueAttribute", {UINT, "", &param.mapGenerationBackgroundValueAttribute}},
         {"mapGenerationBackgroundValueGeometry", {UINT, "", &param.mapGenerationBackgroundValueGeometry}},
         {"attributeBgFill", uvgutils::makeEnumParameter(param.attributeBgFill, attributeBgFillTable)},
-        {"blockSizeBBPE", {UINT, "0,1,2,4,8,16,32,64,128", &param.blockSizeBBPE}},
+        {"blockSizeBBPE", {UINT, "1,2,4,8,16,32,64,128", &param.blockSizeBBPE}},
         {"useDirectAttributeMapConversion", {BOOL, "", &param.useDirectAttributeMapConversion}},
         {"dynamicMapHeight", {BOOL, "", &param.dynamicMapHeight}},
         {"groupDilation", {BOOL, "", &param.groupDilation}},

@@ -979,31 +979,6 @@ void parseUvgvpccParameters() {
         }
 
         setParameterValue("intermediateFilesDir", dir + oss.str(), false);
-    }    
-
-    if (p_->attributeBgFill == AttributeBgFill::BBPE) {
-        const size_t gqp = p_->geometryEncodingQp;
-        const size_t aqp = p_->attributeEncodingQp;
-        const size_t oqp = p_->occupancyMapDSResolution;
-        if (p_->blockSizeBBPE == 0 && (p_->geometryEncoderName == "FFmpeg" || p_->attributeEncoderName == "FFmpeg")) {
-            setParameterValue("blockSizeBBPE", "8", false);
-            uvgutils::Logger::log<uvgutils::LogLevel::INFO>(
-                "API", "'blockSizeBBPE' is 0 (default value), which chooses it from the rate, but a QP is set in an FFmpeg command line: "
-                       "'blockSizeBBPE' is set to 8. Set it to the value of the CTC rate the QPs follow (see the README).\n");
-        } else if (p_->blockSizeBBPE == 0) {
-             uvgutils::Logger::log<uvgutils::LogLevel::DEBUG>(
-                    "API", "'attributeBgFill' is set to 'bbpe' and 'blockSizeBBPE' is set to 0 (default value). The 'blockSizeBBPE' therefore depends on the selected rate.\n");
-            if (gqp == 32 && aqp == 42 && oqp == 4) {setParameterValue("blockSizeBBPE", "16", false);}
-            else if (gqp == 28 && aqp == 37 && oqp == 4) {setParameterValue("blockSizeBBPE", "16", false);}
-            else if (gqp == 24 && aqp == 32 && oqp == 4) {setParameterValue("blockSizeBBPE", "8", false);}
-            else if (gqp == 20 && aqp == 27 && oqp == 4) {setParameterValue("blockSizeBBPE", "8", false);}
-            else if (gqp == 16 && aqp == 22 && oqp == 2) {setParameterValue("blockSizeBBPE", "8", false);}
-            else {
-                setParameterValue("blockSizeBBPE", "8", false);
-                uvgutils::Logger::log<uvgutils::LogLevel::WARNING>(
-                    "API", "'attributeBgFill' is set to 'bbpe' and 'blockSizeBBPE' is set to 0 (default value). The 'blockSizeBBPE' therefore depends on the selected rate. However, the selected rate is not one of the 5 rates from the CTC for V-PCC (R1--R5). 'blockSizeBBPE' is therefore set to 8. Here are the chosen qps which do not match one of the five V-PCC rate: [" + std::to_string(gqp) + "," + std::to_string(aqp) + "," + std::to_string(oqp) + "]\n");
-            }
-        }
     }
 }
 
